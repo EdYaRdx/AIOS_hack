@@ -1,0 +1,17 @@
+{
+  "provenance": "SYNTHETIC/MOCK",
+  "constraints": {
+    "max_producer_liquid_rate": 500.0,
+    "max_injection_rate": 300.0,
+    "max_rate_change": 50.0,
+    "allow_producer_to_injector_conversion": true
+  },
+  "optimization": {
+    "beam_width": 4,
+    "iterations": 2,
+    "rate_step": 10.0,
+    "regional_factors": [0.9, 1.1],
+    "allow_conversion": false
+  },
+  "warning": "Demo-only synthetic limits and trajectories; not organizer validation values or Model Z results."
+}

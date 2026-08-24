@@ -1,0 +1,11 @@
+.tools/
+.venv/
+outputs/
+.pytest_cache/
+**/__pycache__/
+**/*.pyc
+docs/organizer/
+external/**/archive/
+external/**/__MACOSX/
+external/organizer/chdd/original/extracted/CHDD_PYTHON/input/
+external/organizer/chdd/original/extracted/CHDD_PYTHON/output/

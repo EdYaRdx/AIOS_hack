@@ -1,0 +1,26 @@
+{
+  "provenance": "PROJECT CONFIGURATION",
+  "constraints": {
+    "max_producer_liquid_rate": 500.0,
+    "max_injection_rate": null,
+    "max_rate_change": null,
+    "allow_producer_to_injector_conversion": true
+  },
+  "risk": {
+    "uncertainty_penalty": 0.0,
+    "ood_penalty": 0.0,
+    "trust_region_penalty": 0.0
+  },
+  "optimization": {
+    "beam_width": 4,
+    "iterations": 3,
+    "rate_step": 10.0,
+    "regional_factors": [0.9, 1.1],
+    "allow_conversion": false
+  },
+  "notes": [
+    "The 500 liquid-rate limit comes from the official CHDD methodology.",
+    "Injection and rate-change validation limits remain unknown/unconfigured.",
+    "Risk penalties are zero until calibrated by verified experiments."
+  ]
+}

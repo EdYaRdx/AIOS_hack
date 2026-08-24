@@ -1,0 +1,77 @@
+{
+  "experiment_id": "EXP-001",
+  "status": "COMPLETED",
+  "provenance": "SYNTHETIC/MOCK",
+  "claim_scope": "Interface and deterministic smoke validation only; no Model Z quality claim.",
+  "config": {
+    "experiment_id": "EXP-001",
+    "provenance": "SYNTHETIC/MOCK",
+    "seed": 20260823,
+    "rows": 240,
+    "ensemble_members": 7,
+    "ridge_alpha": 0.001,
+    "beam_width": 4,
+    "beam_iterations": 2,
+    "rate_step": 10.0
+  },
+  "compact_baseline": {
+    "metrics": {
+      "wlpr": {
+        "mae": 2.876852299817555,
+        "rmse": 3.2939139117386826,
+        "normalized_rmse": 0.09849834549134101
+      },
+      "womr": {
+        "mae": 0.8122229099961261,
+        "rmse": 0.9406749106266833,
+        "normalized_rmse": 0.09699095273159265
+      }
+    },
+    "mean_inference_ms": 0.0960260000283597,
+    "mean_ensemble_disagreement": 0.3380662780223124,
+    "test_ood_fraction": 1.0,
+    "shifted_ood_fraction": 1.0,
+    "split": {
+      "train_rows": 168,
+      "validation_rows": 36,
+      "test_rows": 36,
+      "train_max_time": 167.0,
+      "test_min_time": 204.0
+    }
+  },
+  "graph_conditioned": {
+    "metrics": {
+      "wlpr": {
+        "mae": 0.25781547478339156,
+        "rmse": 0.33428140875980544,
+        "normalized_rmse": 0.009996061394930483
+      },
+      "womr": {
+        "mae": 0.2296495121330089,
+        "rmse": 0.28808358809880863,
+        "normalized_rmse": 0.02970367484067834
+      }
+    },
+    "mean_inference_ms": 0.09817300000577234,
+    "mean_ensemble_disagreement": 0.11459361971872367,
+    "test_ood_fraction": 1.0,
+    "shifted_ood_fraction": 1.0,
+    "split": {
+      "train_rows": 168,
+      "validation_rows": 36,
+      "test_rows": 36,
+      "train_max_time": 167.0,
+      "test_min_time": 204.0
+    }
+  },
+  "optimization": {
+    "evaluated_candidates": 41,
+    "best_candidate_id": "exp001-seed-n0006-n0012",
+    "best_risk_adjusted_score": 7.102494999999996,
+    "best_predicted_chdd_m": 7.102494999999996,
+    "economic_value_status": "synthetic_mock_not_model_z",
+    "trajectory_provider": "synthetic-decline-mock",
+    "validation_ready": true,
+    "warning": "Synthetic/mock result; not verified against Model Z and not submission NPV."
+  }
+}

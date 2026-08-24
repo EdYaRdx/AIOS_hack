@@ -1,0 +1,11 @@
+{
+  "experiment_id": "EXP-001",
+  "provenance": "SYNTHETIC/MOCK",
+  "seed": 20260823,
+  "rows": 240,
+  "ensemble_members": 7,
+  "ridge_alpha": 0.001,
+  "beam_width": 4,
+  "beam_iterations": 2,
+  "rate_step": 10.0
+}

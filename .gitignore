@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.tools/
+
+# IDE and operating-system local files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# Runtime and generated artifacts
+*.log
+checkpoints/
+outputs/schedules/*
+outputs/predictions/*
+outputs/reports/*
+data/generated/*
+
+# Local secrets
+.env
+.env.*
+!.env.example
