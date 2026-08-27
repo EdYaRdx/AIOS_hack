@@ -68,7 +68,7 @@ The current repository lacks the environment, evidence, and validated constraint
 
 - `docs/organizer/AIOS_Лекция.pptx`
 - `docs/organizer/AIOS_Онбординг (4).pptx`
-- `docs/prompts/prompt_10.md`
+- `docs/internal/prompts/prompt_10.md`
 
 No numerical comparison between MARL and the listed numerical optimizers is available.
 

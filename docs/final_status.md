@@ -34,13 +34,15 @@ The project-owned architecture and an explicit synthetic/mock end-to-end path ar
 
 ## Verified
 
-- Project-owned test suite: **46 passed** in the latest Phase 2 run.
+- Project-owned test suite: **46 passed** in the latest release-preparation run (`2.17s`).
 - Dependency integrity: `pip check` reported no broken requirements.
 - Source/tests/experiment compilation: completed successfully.
 - Official CHDD regression subset: **9 passed, 2 skipped**.
 - Model Z schedule read-only inspection: 103 declared wells, 370 dated steps, 21,978 producer control rows, 9,352 injector control rows, 1994-11-01 through 2025-08-01.
 - CLI `status`, `inspect-model-z`, and `demo` executed successfully.
 - CLI `optimize --scenario configs\phase1.known_stub.json` executed successfully for the Phase 1 offline integration harness.
+- CLI `optimize --scenario configs\phase1.known_stub.json` selected `phase1-known-stub-seed-n0003`, generated schedule/report/manifest artifacts, and passed supported-subset parse-back validation.
+- CLI `demo` executed successfully with the explicit `SYNTHETIC/MOCK` status and `high_fidelity_verified=false`.
 - Optimizer diagnostics are written into scenario run reports and cover generated candidates, cache hits, provider-bound evaluations, scored/rejected candidates, search events, refinements, and budget exhaustion.
 - Local HTTP `/api/status` endpoint exercised by integration test.
 - Organizer archive hashes remain:
@@ -130,7 +132,7 @@ Status: **predicted/synthetic, provisional, not simulator-verified, not organize
 
 ## NPV status
 
-- Synthetic demo CHDD/NPV-like result: `39.43910913574957` million RUB, calculated by official CHDD over a synthetic/mock trajectory.
+- Synthetic demo CHDD/NPV-like result: `33.00954902860316` million RUB in the latest run, calculated by official CHDD over a synthetic/mock trajectory.
 - Predicted Model Z NPV: unavailable.
 - High-fidelity verified Model Z NPV: unavailable.
 
@@ -198,3 +200,11 @@ Not ready:
 - confirmed submission NPV.
 
 These gaps require organizer/infrastructure evidence and cannot be filled without fabricating results or altering source-of-truth material.
+
+## Repository release status
+
+- `PRIVATE_TEAM_GITLAB_READY = true` for the technical repository preparation, subject to human confirmation that private storage of organizer-provided materials is permitted by the hackathon terms.
+- `PUBLIC_SAFE_GITLAB_READY = false` because organizer redistribution permission and a private bootstrap/mount path for the official assets are unresolved.
+- Internal review, research, and prompt notes live under `docs/internal/`; canonical project documentation remains directly under `docs/`.
+- Extracted CHDD `input/` and `output/` artifacts are no longer tracked. Organizer originals under `docs/organizer/` and `external/organizer/` were not edited or deleted.
+- The existing GitHub `origin` and repository history were left unchanged. No GitLab push, remote addition, commit, tag, or history rewrite was performed.

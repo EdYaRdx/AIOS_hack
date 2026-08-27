@@ -7,26 +7,29 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
-.tools/
 
-# IDE and operating-system local files
+# Build and packaging output
+build/
+dist/
+
+# IDE, operating-system, and local tooling files
 .idea/
 .vscode/
+.tools/
 .DS_Store
 Thumbs.db
 __MACOSX/
 
-# Runtime and generated artifacts
-*.log
-build/
+# Runtime, experiment, and generated data
+outputs/
 checkpoints/
-dist/
-outputs/schedules/*
-outputs/predictions/*
-outputs/reports/*
-outputs/analysis/*
-outputs/runs/*
-data/generated/*
+data/generated/
+*.log
+
+# Extracted organizer workbooks and generated CHDD output.
+# The byte-identical archive remains the preserved organizer reference.
+external/organizer/chdd/original/extracted/CHDD_PYTHON/input/
+external/organizer/chdd/original/extracted/CHDD_PYTHON/output/
 
 # Local secrets
 .env

@@ -1,11 +1,28 @@
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from aios_track2.domain import Provenance, Trajectory, TrajectoryPoint, WellMode
 from aios_track2.economics import OfficialChddAdapter
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+CHDD_INPUT_DIR = (
+    REPO_ROOT
+    / "external"
+    / "organizer"
+    / "chdd"
+    / "original"
+    / "extracted"
+    / "CHDD_PYTHON"
+    / "input"
+)
+
+
+def _has_packaged_chdd_workbooks() -> bool:
+    sizes = {path.stat().st_size for path in CHDD_INPUT_DIR.glob("*.xlsx")}
+    return {8559, 8673}.issubset(sizes)
 
 
 def _trajectory() -> Trajectory:
@@ -47,9 +64,13 @@ def test_adapter_uses_official_version_and_explicit_monthly_values() -> None:
     assert result.total_chdd_m > 0
 
 
+@pytest.mark.skipif(
+    not _has_packaged_chdd_workbooks(),
+    reason="optional organizer CHDD example workbooks are not bootstrapped in this checkout",
+)
 def test_official_loader_and_norms_work_on_packaged_example() -> None:
     adapter = OfficialChddAdapter()
-    input_dir = REPO_ROOT / "external" / "organizer" / "chdd" / "original" / "extracted" / "CHDD_PYTHON" / "input"
+    input_dir = CHDD_INPUT_DIR
     workbooks = list(input_dir.glob("*.xlsx"))
     example = next(path for path in workbooks if path.stat().st_size == 8559)
     norms = next(path for path in workbooks if path.stat().st_size == 8673)

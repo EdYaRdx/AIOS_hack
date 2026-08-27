@@ -23,8 +23,9 @@ This ledger records only work that was actually performed and verified. Empty or
 | final_review | COMPLETED WITH LIMITATIONS | 32 project tests passed; official CHDD 9 passed/2 skipped; compile and dependency checks passed | Synchronized docs, final status, CLI/UI/demo validation, integrity hashes | BLK-001, BLK-002, BLK-005, BLK-006 |
 | phase1_core_integration_hardening | COMPLETED | 38 project tests passed; compileall passed; pip check passed; sample CLI optimize passed | `src/aios_track2` source-tree policy, removed tracked `build/` and `*.egg-info/`, parser command-event audit, provider contract, known stub provider, scenario loader, provider factory, `optimize --scenario`, offline E2E acceptance | Real surrogate, Polza.ai, sparse optimizer, risk calibration, Model Z validation remain out of scope |
 | phase2_sparse_hierarchical_optimizer | COMPLETED | 46 project tests passed | Evidence-based sparse events, regional allocation, selected-well plateau refinement, deterministic evaluation cache, budget diagnostics, optional bounded DE refinement, run-report optimizer diagnostics | Real surrogate, MAS/LLM redesign, risk calibration, Model Z high-fidelity validation remain out of scope |
+| repository_release_preparation | COMPLETED WITH LIMITATIONS | 46 project tests passed; compileall passed; pip check passed; optimize and demo passed | Cleaned ignore policy, moved internal notes under `docs/internal/`, untracked extracted CHDD input/output artifacts without deleting local copies, added release policy and minimal GitLab CI | Organizer redistribution permission, license choice, and high-fidelity Model Z blockers remain human/external decisions |
 
-Milestone boundaries are recorded here because Git is unavailable in the execution environment.
+Milestone boundaries are recorded here as a compact project history. This release-preparation change does not push, commit, tag, rewrite history, or modify remotes.
 
 ## Milestone notes
 
@@ -67,4 +68,14 @@ Milestone boundaries are recorded here because Git is unavailable in the executi
 - Optional selected-well bounded Differential Evolution is available through optimizer config and remains off by default.
 - `optimize --scenario` run reports now include `optimizer_diagnostics`.
 - Phase 2 did not integrate Polza.ai, start live LLM/MAS redesign, train a surrogate, calibrate risk, tune regions, or modify organizer originals / official CHDD.
-- Latest Phase 2 verification on this machine: `.\.venv\Scripts\python.exe -m pytest -q` -> 46 passed in 2.46s.
+- Latest Phase 2 verification on this machine: `.\.venv\Scripts\python.exe -m pytest -q` -> 46 passed in 2.17s.
+
+### Repository release preparation
+
+- Audited the clean starting tree: branch `main`, existing GitHub `origin`, 157 tracked files, and 99,553,359 tracked payload bytes.
+- Kept project-owned code in `src/aios_track2/` as the only editable Python source tree.
+- Moved internal review, research, and organizer prompt notes under `docs/internal/` and updated the affected references.
+- Removed extracted CHDD `input/` and `output/` files from Git tracking while preserving the eight local files and the byte-identical organizer archive.
+- Normalized `.gitignore` and `.dockerignore`, added a minimal Python 3.11 GitLab CI job, and documented private/public organizer-asset policy in `docs/repository_release.md`.
+- Secret scan found no obvious credential signature in the tracked working tree or reasonable recent history scan. No license was added.
+- Actual verification: `46 passed in 2.17s`; compileall passed; `pip check` reported no broken requirements; known-stub optimize and synthetic demo exited 0.

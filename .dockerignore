@@ -1,9 +1,37 @@
+# Git and local development metadata
+.git/
+.gitignore
+.gitattributes
+.gitlab-ci.yml
 .tools/
 .venv/
-outputs/
-.pytest_cache/
+venv/
+.idea/
+.vscode/
+
+# Python/build/test caches
+__pycache__/
 **/__pycache__/
-**/*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Runtime and generated data
+outputs/
+checkpoints/
+data/generated/
+*.log
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Organizer material not needed by the local web image
 docs/organizer/
 external/**/archive/
 external/**/__MACOSX/

@@ -1,0 +1,16 @@
+image: python:3.11-slim
+
+stages:
+  - test
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+project-tests:
+  stage: test
+  script:
+    - python -m pip install -e ".[dev]"
+    - python -m pytest -q
+    - python -m compileall -q src tests experiments
+    - python -m pip check
