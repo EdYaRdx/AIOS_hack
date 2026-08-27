@@ -73,7 +73,9 @@ The deterministic synthetic provider exists only for interface tests and demos. 
 
 ### Optimization
 
-Hierarchical candidate generation performs sparse discrete interventions, regional target scaling, and bounded per-well corrections. Beam search ranks only scored candidates. A generic seeded Differential Evolution implementation is available for bounded continuous subproblems. The optimizer depends on `CandidateEvaluator`, not a particular neural architecture.
+Hierarchical candidate generation performs baseline-relative sparse events, regional allocation, plateau-window rate changes, and selected-well bounded corrections. Beam search ranks only scored candidates and uses a stable schedule/evaluator cache so duplicate schedules are not resent to the provider/CHDD path. It reports deterministic search diagnostics: generated and deduplicated candidates, cache hits, rejected candidates, provider-bound evaluations, scored candidates, event counts, regional changes, selected-well refinements, optional continuous refinements, and budget use.
+
+The generic seeded Differential Evolution utility is available as an optional selected-well refinement stage and is disabled by default. The optimizer depends on `CandidateEvaluator`, not a particular neural architecture. Research-derived Model Z facts such as monthly chronology, 98.69% zero same-mode control changes, historical producer/injector ranges, and sparse producer-to-injector conversions are encoded as search priors/trust-region evidence only; they are not validation constraints.
 
 ### Active learning
 

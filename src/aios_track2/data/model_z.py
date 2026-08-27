@@ -17,9 +17,19 @@ class WellLocation:
 
 
 @dataclass(frozen=True, slots=True)
+class SupportedScheduleCommand:
+    sequence_index: int
+    date: date
+    keyword: str
+    control: WellControl
+    overwritten_by_later_same_date_command: bool = False
+
+
+@dataclass(frozen=True, slots=True)
 class ParsedModelZSchedule:
     schedule: ControlSchedule
     locations: tuple[WellLocation, ...]
+    command_events: tuple[SupportedScheduleCommand, ...] = ()
 
 
 def _tokens(line: str) -> list[str]:
@@ -57,6 +67,8 @@ class ModelZScheduleParser:
         current_date = None
         locations: dict[str, WellLocation] = {}
         controls_by_date: dict[object, dict[str, WellControl]] = {}
+        command_events: list[SupportedScheduleCommand] = []
+        active_command_index: dict[tuple[date, str], int] = {}
 
         for raw_line in text.splitlines():
             line = raw_line.split("--", 1)[0].strip()
@@ -89,10 +101,19 @@ class ModelZScheduleParser:
                 else:
                     rate = self._first_number(values[6:7] or values[3:])
                     control = WellControl(well_id, WellMode.PRODUCER, rate, values[2].upper())
-                controls_by_date[current_date][well_id] = control
+                self._record_command(
+                    command_events, active_command_index, controls_by_date, current_date, "WCONPROD", control
+                )
             elif block == "WELOPEN" and current_date is not None and len(values) >= 2:
                 if values[1].upper() == "SHUT":
-                    controls_by_date[current_date][values[0]] = WellControl(values[0], WellMode.SHUT)
+                    self._record_command(
+                        command_events,
+                        active_command_index,
+                        controls_by_date,
+                        current_date,
+                        "WELOPEN",
+                        WellControl(values[0], WellMode.SHUT),
+                    )
             elif block == "WCONINJE" and current_date is not None and len(values) >= 4:
                 well_id, status = values[0], values[2].upper()
                 if status == "SHUT":
@@ -100,7 +121,9 @@ class ModelZScheduleParser:
                 else:
                     rate = self._first_number(values[4:5])
                     control = WellControl(well_id, WellMode.INJECTOR, rate, values[3].upper())
-                controls_by_date[current_date][well_id] = control
+                self._record_command(
+                    command_events, active_command_index, controls_by_date, current_date, "WCONINJE", control
+                )
 
         steps = tuple(
             ScheduleStep(step_date, tuple(sorted(controls.values(), key=lambda item: item.well_id)))
@@ -110,6 +133,7 @@ class ModelZScheduleParser:
         return ParsedModelZSchedule(
             schedule=ControlSchedule(steps, name=name, provenance=Provenance.ORGANIZER),
             locations=tuple(sorted(locations.values(), key=lambda item: item.well_id)),
+            command_events=tuple(command_events),
         )
 
     @staticmethod
@@ -122,6 +146,32 @@ class ModelZScheduleParser:
             except ValueError:
                 continue
         return 0.0
+
+    @staticmethod
+    def _record_command(
+        command_events: list[SupportedScheduleCommand],
+        active_command_index: dict[tuple[date, str], int],
+        controls_by_date: dict[object, dict[str, WellControl]],
+        command_date: date,
+        keyword: str,
+        control: WellControl,
+    ) -> None:
+        key = (command_date, control.well_id)
+        previous_index = active_command_index.get(key)
+        if previous_index is not None:
+            previous = command_events[previous_index]
+            command_events[previous_index] = SupportedScheduleCommand(
+                previous.sequence_index,
+                previous.date,
+                previous.keyword,
+                previous.control,
+                overwritten_by_later_same_date_command=True,
+            )
+        active_command_index[key] = len(command_events)
+        command_events.append(
+            SupportedScheduleCommand(len(command_events), command_date, keyword, control)
+        )
+        controls_by_date.setdefault(command_date, {})[control.well_id] = control
 
 
 class ModelZScheduleWriter:

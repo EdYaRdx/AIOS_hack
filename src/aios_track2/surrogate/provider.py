@@ -143,6 +143,10 @@ class EnsembleTrajectoryProvider:
             provider=self.name,
             provenance=self.provenance,
             metadata={
+                "provider_version": "ridge-ensemble-provider-v1",
+                "model_version": self.name,
+                "dataset_version": "fitted_runtime_dataset",
+                "feature_schema_version": ",".join(self._feature_names),
                 "ensemble_disagreement": float(np.max(prediction.disagreement, initial=0.0)),
                 "ood_score": float(np.max(ood.scores, initial=0.0)),
                 "ood_threshold": ood.threshold,

@@ -1,5 +1,21 @@
-"""Parsing and data transformation interfaces."""
+"""Parsing and data transformation interfaces.
 
-from .model_z import ModelZScheduleParser, ModelZScheduleWriter, ParsedModelZSchedule, WellLocation
+The editable source of truth is ``src/aios_track2``. Generated build output must
+not be edited as source.
+"""
 
-__all__ = ["ModelZScheduleParser", "ModelZScheduleWriter", "ParsedModelZSchedule", "WellLocation"]
+from .model_z import (
+    ModelZScheduleParser,
+    ModelZScheduleWriter,
+    ParsedModelZSchedule,
+    SupportedScheduleCommand,
+    WellLocation,
+)
+
+__all__ = [
+    "ModelZScheduleParser",
+    "ModelZScheduleWriter",
+    "ParsedModelZSchedule",
+    "SupportedScheduleCommand",
+    "WellLocation",
+]

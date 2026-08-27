@@ -15,6 +15,12 @@ The project-owned software pipeline is executable and tested, but the repository
 
 The included demo is deliberately marked `SYNTHETIC/MOCK` and validates interfaces, provenance, constraints, optimization, MAS orchestration, official CHDD integration, and schedule export only.
 
+## Source tree policy
+
+The only editable Python source tree is `src/aios_track2/`.
+
+Generated build artifacts such as `build/` and `*.egg-info/` are ignored and must not be edited as source. If an IDE opens `build/lib/...`, switch to the corresponding file under `src/aios_track2/...`.
+
 ## Implemented architecture
 
 ```text
@@ -62,6 +68,9 @@ Run the complete project-owned test suite:
 
 # Local web status and demo UI
 .\.venv\Scripts\aios-track2.exe serve --host 127.0.0.1 --port 8000
+
+# Phase 1 scenario-driven offline integration harness
+.\.venv\Scripts\aios-track2.exe optimize --scenario configs\phase1.known_stub.json
 
 # Reproduce EXP-001 synthetic baseline/graph/interface experiment
 .\.venv\Scripts\python.exe experiments\exp_001_synthetic_smoke.py
@@ -116,5 +125,7 @@ The Dockerfile is provided for reproducibility but was not built in the current 
 ## Important warning
 
 Read `AGENTS.md` and Accepted ADRs before changing architecture. Never modify organizer originals silently. Never present synthetic/mock or surrogate output as verified Model Z behavior.
+
+See `docs/trajectory_provider_contract.md` for the frozen Phase 1 provider integration contract.
 
 See [`docs/final_status.md`](docs/final_status.md) for exact readiness and blockers.

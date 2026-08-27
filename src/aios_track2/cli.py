@@ -9,6 +9,7 @@ from aios_track2.api import build_status_payload, serve
 from aios_track2.data import ModelZScheduleParser
 from aios_track2.demo import run_synthetic_demo
 from aios_track2.paths import discover_repo_root
+from aios_track2.runtime import load_optimization_scenario, optimize_scenario
 
 
 def _repo_root() -> Path:
@@ -54,6 +55,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     demo_parser = subparsers.add_parser("demo", help="Run the explicit SYNTHETIC/MOCK offline pipeline")
     demo_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs")
+    optimize_parser = subparsers.add_parser("optimize", help="Run a scenario-driven Phase 1 optimization")
+    optimize_parser.add_argument("--scenario", type=Path, required=True)
     serve_parser = subparsers.add_parser("serve", help="Start the local status and synthetic demo UI")
     serve_parser.add_argument("--host", default="127.0.0.1")
     serve_parser.add_argument("--port", type=int, default=8000)
@@ -66,6 +69,9 @@ def main(argv: list[str] | None = None) -> int:
         payload = _inspect_model_z(args.path)
     elif args.command == "demo":
         payload = run_synthetic_demo(args.output_root)
+    elif args.command == "optimize":
+        result = optimize_scenario(load_optimization_scenario(args.scenario))
+        payload = result.payload
     else:
         serve(host=args.host, port=args.port, output_root=args.output_root)
         return 0

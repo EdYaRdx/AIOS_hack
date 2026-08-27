@@ -87,5 +87,10 @@ class SyntheticDeclineProvider:
             tuple(sorted(points, key=lambda item: (item.date, item.well_id))),
             provider=self.name,
             provenance=self.provenance,
-            metadata={"warning": "SYNTHETIC/MOCK; not verified against Model Z"},
+            metadata={
+                "provider_version": "synthetic-decline-provider-v1",
+                "model_version": "not_applicable_synthetic_mock",
+                "dataset_version": "not_applicable_synthetic_mock",
+                "warning": "SYNTHETIC/MOCK; not verified against Model Z",
+            },
         )

@@ -1,2 +1,0 @@
-[console_scripts]
-aios-track2 = aios_track2.cli:main

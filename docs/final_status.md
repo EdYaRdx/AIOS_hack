@@ -2,6 +2,12 @@
 
 Overall: **COMPLETE WITH EXTERNAL BLOCKERS**
 
+CORE_INTEGRATION_READY: **true** for Phase 1 offline provider/scenario integration.
+
+SPARSE_HIERARCHICAL_OPTIMIZER_READY: **true** for Phase 2 offline evidence-based sparse search.
+
+Submission/high-fidelity Model Z readiness remains **false**.
+
 The project-owned architecture and an explicit synthetic/mock end-to-end path are implemented and tested. A final organizer-valid schedule and confirmed Model Z NPV cannot be produced honestly without a verified high-fidelity simulator path, complete validation limits, and Model Z trajectory labels.
 
 ## Implemented
@@ -13,23 +19,29 @@ The project-owned architecture and an explicit synthetic/mock end-to-end path ar
 - Official organizer CHDD adapter, including delegation to official workbook/CSV and norms loaders.
 - Configuration-driven constraints with hard reject, visible repair, warning, and unknown/unconfigured states.
 - Trajectory provider protocol, explicit blocked Model Z truth engine, and deterministic synthetic/mock provider.
+- Frozen Phase 1 `TrajectoryProvider` contract with typed provider failures and required metadata.
+- Deterministic `KnownStubTrajectoryProvider` for exact predefined offline integration tests.
+- `OptimizationScenario`, JSON scenario loading, provider factory, and `aios-track2 optimize --scenario`.
 - Compact and graph-conditioned ridge trajectory ensemble interfaces with chronological splitting, per-target metrics, uncertainty, OOD, and NaN protection.
 - Risk-aware `CandidateEvaluation` with provenance, CHDD, repair, margins, disagreement, OOD, trust distance, and penalties.
-- Hierarchical beam/candidate search and seeded bounded Differential Evolution utility.
+- Evidence-based sparse hierarchical beam search with stable schedule/evaluator cache, plateau events, regional allocation, selected-well refinements, budget diagnostics, and seeded bounded Differential Evolution refinement support.
 - Active-learning selection/labeling interface with fail-closed real labeling and explicit mock mode.
 - Five-role tool-driven MAS, offline deterministic coordinator, separate prompts, and optional typed LLM reasoning boundary.
 - CLI commands for status, Model Z inspection, synthetic demo, and local web UI.
+- CLI scenario optimization command for Phase 1 known-stub/synthetic offline runs.
 - Provisional schedule/report export with explicit synthetic provenance.
 - Dockerfile and `.dockerignore` for local UI packaging.
 
 ## Verified
 
-- Project-owned test suite: **32 passed** in the final run.
+- Project-owned test suite: **46 passed** in the latest Phase 2 run.
 - Dependency integrity: `pip check` reported no broken requirements.
 - Source/tests/experiment compilation: completed successfully.
 - Official CHDD regression subset: **9 passed, 2 skipped**.
 - Model Z schedule read-only inspection: 103 declared wells, 370 dated steps, 21,978 producer control rows, 9,352 injector control rows, 1994-11-01 through 2025-08-01.
 - CLI `status`, `inspect-model-z`, and `demo` executed successfully.
+- CLI `optimize --scenario configs\phase1.known_stub.json` executed successfully for the Phase 1 offline integration harness.
+- Optimizer diagnostics are written into scenario run reports and cover generated candidates, cache hits, provider-bound evaluations, scored/rejected candidates, search events, refinements, and budget exhaustion.
 - Local HTTP `/api/status` endpoint exercised by integration test.
 - Organizer archive hashes remain:
   - Model Z: `4AF3B60F8C053B858D52882BC514F2CDF434573C3919574E532E620D06C45AAA`
@@ -65,15 +77,18 @@ Model Z training status: **BLOCKED** by missing verified trajectory labels. Ther
 
 Implemented:
 
-- sparse upper-level STOP and optional conversion candidates;
-- regional rate scaling;
-- per-well bounded corrections;
+- baseline-relative sparse STOP and optional conversion candidates;
+- plateau-window rate changes;
+- regional allocation;
+- selected-well bounded corrections;
+- stable schedule/evaluator cache;
+- deterministic evaluation budget accounting and diagnostics;
+- optional bounded Differential Evolution refinement over selected wells;
 - deterministic beam search;
-- independent Differential Evolution utility;
 - hard-constraint gating and visible repairs;
 - risk penalties for disagreement, OOD, and trust distance.
 
-The optimizer works in project tests and synthetic integration, but solution quality is unverified on Model Z.
+The optimizer works in project tests and synthetic/offline integration, but solution quality is unverified on Model Z. Research-derived values such as monthly chronology, 98.69% zero same-mode changes, historical producer/injector ranges, and sparse conversions are search priors, not hard constraints.
 
 ## MAS status
 
@@ -106,6 +121,10 @@ No organizer-validation-ready `wells_schedule.inc` exists.
 The runnable demo produces:
 
 `outputs/schedules/provisional_synthetic_wells_schedule.inc`
+
+The Phase 1 scenario harness can produce:
+
+`outputs/runs/phase1-known-stub-run/wells_schedule.inc`
 
 Status: **predicted/synthetic, provisional, not simulator-verified, not organizer-validation-ready**.
 
@@ -143,6 +162,7 @@ python -m venv .venv
 .\.venv\Scripts\aios-track2.exe inspect-model-z
 .\.venv\Scripts\aios-track2.exe demo
 .\.venv\Scripts\aios-track2.exe serve --host 127.0.0.1 --port 8000
+.\.venv\Scripts\aios-track2.exe optimize --scenario configs\phase1.known_stub.json
 ```
 
 Reproduce the synthetic experiment:

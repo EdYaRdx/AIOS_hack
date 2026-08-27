@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.egg-info/
 .venv/
 venv/
 .tools/
@@ -17,10 +18,14 @@ __MACOSX/
 
 # Runtime and generated artifacts
 *.log
+build/
 checkpoints/
+dist/
 outputs/schedules/*
 outputs/predictions/*
 outputs/reports/*
+outputs/analysis/*
+outputs/runs/*
 data/generated/*
 
 # Local secrets

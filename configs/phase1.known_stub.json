@@ -1,0 +1,149 @@
+{
+  "scenario_id": "phase1-known-stub",
+  "run_id": "phase1-known-stub-run",
+  "objective": "maximize_official_chdd_subject_to_constraints",
+  "horizon": {
+    "start": "2025-01-01",
+    "months": 1
+  },
+  "baseline_schedule": {
+    "name": "phase1-baseline",
+    "provenance": "synthetic_mock",
+    "steps": [
+      {
+        "date": "2025-01-01",
+        "controls": [
+          {
+            "well_id": "P1",
+            "mode": "producer",
+            "target_rate": 50.0
+          }
+        ]
+      }
+    ]
+  },
+  "initial_state": {
+    "date": "2025-01-01",
+    "wells": []
+  },
+  "constraints": {
+    "max_producer_liquid_rate": 55.0,
+    "max_injection_rate": 300.0,
+    "max_rate_change": null,
+    "allow_producer_to_injector_conversion": false
+  },
+  "provider": {
+    "type": "known_stub",
+    "settings": {
+      "cases": [
+        {
+          "match_controls": [
+            {
+              "well_id": "P1",
+              "mode": "producer",
+              "target_rate": 50.0
+            }
+          ],
+          "points": [
+            {
+              "date": "2025-01-01",
+              "well_id": "P1",
+              "mode": "producer",
+              "wlpr": 50.0,
+              "womr": 6.451612903225806,
+              "monthly_liquid": 1550.0,
+              "monthly_oil": 200.0,
+              "bhp": 120.0,
+              "thp": 30.0
+            }
+          ]
+        },
+        {
+          "match_controls": [
+            {
+              "well_id": "P1",
+              "mode": "producer",
+              "target_rate": 40.0
+            }
+          ],
+          "points": [
+            {
+              "date": "2025-01-01",
+              "well_id": "P1",
+              "mode": "producer",
+              "wlpr": 40.0,
+              "womr": 3.870967741935484,
+              "monthly_liquid": 1240.0,
+              "monthly_oil": 120.0,
+              "bhp": 120.0,
+              "thp": 30.0
+            }
+          ]
+        },
+        {
+          "match_controls": [
+            {
+              "well_id": "P1",
+              "mode": "producer",
+              "target_rate": 55.0
+            }
+          ],
+          "points": [
+            {
+              "date": "2025-01-01",
+              "well_id": "P1",
+              "mode": "producer",
+              "wlpr": 55.0,
+              "womr": 14.516129032258064,
+              "monthly_liquid": 1705.0,
+              "monthly_oil": 450.0,
+              "bhp": 120.0,
+              "thp": 30.0
+            }
+          ]
+        },
+        {
+          "match_controls": [
+            {
+              "well_id": "P1",
+              "mode": "shut",
+              "target_rate": 0.0
+            }
+          ],
+          "points": [
+            {
+              "date": "2025-01-01",
+              "well_id": "P1",
+              "mode": "shut",
+              "wlpr": 0.0,
+              "womr": 0.0,
+              "monthly_liquid": 0.0,
+              "monthly_oil": 0.0,
+              "bhp": 0.0,
+              "thp": 0.0,
+              "weff": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "optimizer": {
+    "beam_width": 2,
+    "iterations": 1,
+    "rate_step": 10.0,
+    "regional_factors": [],
+    "allow_conversion": false
+  },
+  "risk": {
+    "uncertainty_penalty": 0.0,
+    "ood_penalty": 0.0,
+    "trust_region_penalty": 0.0
+  },
+  "mas": {
+    "mode": "offline_deterministic"
+  },
+  "artifacts": {
+    "output_root": "outputs/runs"
+  }
+}

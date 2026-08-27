@@ -21,6 +21,8 @@ This ledger records only work that was actually performed and verified. Empty or
 | optimization | COMPLETED | Beam/evaluator/DE and integration tests passed | Hierarchical neighbors, risk scoring, hard-reject gate, seeded Differential Evolution | Performance unverified on Model Z |
 | integration | COMPLETED WITH LIMITATIONS | CLI/API/demo/MAS/schedule tests passed | Status/inspect/demo/serve CLI, local UI, provisional export, Dockerfile | No high-fidelity Model Z validation; Docker daemon unavailable |
 | final_review | COMPLETED WITH LIMITATIONS | 32 project tests passed; official CHDD 9 passed/2 skipped; compile and dependency checks passed | Synchronized docs, final status, CLI/UI/demo validation, integrity hashes | BLK-001, BLK-002, BLK-005, BLK-006 |
+| phase1_core_integration_hardening | COMPLETED | 38 project tests passed; compileall passed; pip check passed; sample CLI optimize passed | `src/aios_track2` source-tree policy, removed tracked `build/` and `*.egg-info/`, parser command-event audit, provider contract, known stub provider, scenario loader, provider factory, `optimize --scenario`, offline E2E acceptance | Real surrogate, Polza.ai, sparse optimizer, risk calibration, Model Z validation remain out of scope |
+| phase2_sparse_hierarchical_optimizer | COMPLETED | 46 project tests passed | Evidence-based sparse events, regional allocation, selected-well plateau refinement, deterministic evaluation cache, budget diagnostics, optional bounded DE refinement, run-report optimizer diagnostics | Real surrogate, MAS/LLM redesign, risk calibration, Model Z high-fidelity validation remain out of scope |
 
 Milestone boundaries are recorded here because Git is unavailable in the execution environment.
 
@@ -42,3 +44,27 @@ Milestone boundaries are recorded here because Git is unavailable in the executi
 - The CLI inspected 103 Model Z wells, 370 schedule steps, 21,978 producer control rows, and 9,352 injector control rows without modifying the deck.
 - The generated provisional demo schedule and CHDD value are explicitly synthetic/mock and not organizer-validation-ready.
 - Final project suite: 32 passed in the last run. Dependency check and forced compile completed successfully.
+
+### Phase 1 core integration hardening
+
+- `src/aios_track2` is now documented as the only editable Python source tree.
+- Tracked generated `build/` and `src/aios_track2.egg-info/` artifacts were removed; `build/` and `*.egg-info/` are ignored.
+- `ModelZScheduleParser` now keeps ordered supported `command_events` so same-date overwritten commands, including `SHUT`, remain auditable while the effective schedule remains one final supported control per well/date.
+- `docs/trajectory_provider_contract.md` freezes the Phase 1 provider boundary and typed failure taxonomy.
+- `KnownStubTrajectoryProvider` provides exact predefined trajectories for offline acceptance tests and contains no reservoir-response formula.
+- `OptimizationScenario` plus JSON loading, provider factory, and `aios-track2 optimize --scenario <path>` were added.
+- The sample known-stub scenario writes deterministic ignored artifacts under `outputs/runs/<run_id>/`.
+- Research findings such as monthly chronology, 98.69% zero same-mode changes, historical rate ranges, and sparse conversions are documented as future optimizer priors only, not hard constraints.
+- Latest Phase 1 verification on this machine: `python -m pytest -q` -> 38 passed; `python -m compileall -q src tests experiments` passed; `python -m pip check` reported no broken requirements; `aios-track2 optimize --scenario configs\phase1.known_stub.json` produced `outputs/runs/phase1-known-stub-run/`.
+
+### Phase 2 evidence-based sparse hierarchical optimizer
+
+- `BeamSearchOptimizer` now uses a stable evaluator-context schedule cache so identical schedules under the same provider/CHDD/constraint/risk context are not reevaluated.
+- `HierarchicalCandidateGenerator` now emits baseline-relative sparse events with explicit metadata: `STOP`, optional producer-to-injector conversion, `RATE_PLATEAU_CHANGE`, and `REGIONAL_SCALE`.
+- Search acts over plateau windows and selected wells, not a flat all-well continuous action vector.
+- Historical Model Z findings are encoded as typed `SearchPlan` evidence: monthly cadence, 98.69% zero same-mode monthly control changes, observed producer/injector ranges, and sparse conversions remain `SEARCH_PRIOR` / `TRUST_REGION` metadata, not hard validation constraints.
+- Deterministic diagnostics report generated candidates, deduplication, cache hits, rejected candidates, provider-bound evaluations, scored candidates, event counts, regional changes, selected-well refinements, optional continuous refinements, budget use, and budget exhaustion.
+- Optional selected-well bounded Differential Evolution is available through optimizer config and remains off by default.
+- `optimize --scenario` run reports now include `optimizer_diagnostics`.
+- Phase 2 did not integrate Polza.ai, start live LLM/MAS redesign, train a surrogate, calibrate risk, tune regions, or modify organizer originals / official CHDD.
+- Latest Phase 2 verification on this machine: `.\.venv\Scripts\python.exe -m pytest -q` -> 46 passed in 2.46s.

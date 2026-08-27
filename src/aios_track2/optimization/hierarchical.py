@@ -2,12 +2,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from itertools import count
-from typing import Mapping
+from math import inf
+from typing import Mapping, Sequence
+
+import numpy as np
 
 from aios_track2.domain import Candidate, ControlSchedule, FieldState, ScheduleStep, WellControl, WellMode
 
+from .differential_evolution import DifferentialEvolution
 from .evaluator import CandidateEvaluator
 from .models import CandidateEvaluation, EvaluationStatus
+from .search import (
+    SearchBudget,
+    SearchDiagnostics,
+    SearchEventType,
+    SearchPlan,
+    SparseSearchEvent,
+    evaluator_context_fingerprint,
+    schedule_fingerprint,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -17,76 +30,239 @@ class BeamSearchConfig:
     rate_step: float = 10.0
     regional_factors: tuple[float, ...] = (0.9, 1.1)
     allow_conversion: bool = False
+    max_discrete_candidates: int = 64
+    max_regions: int = 8
+    max_selected_wells: int = 8
+    continuous_population: int = 0
+    continuous_iterations: int = 0
+    total_evaluation_budget: int = 256
+    seed: int = 42
 
     def __post_init__(self) -> None:
         if self.beam_width < 1 or self.iterations < 1 or self.rate_step <= 0:
             raise ValueError("beam_width, iterations, and rate_step must be positive")
+        SearchBudget(
+            max_discrete_candidates=self.max_discrete_candidates,
+            max_regions=self.max_regions,
+            max_selected_wells=self.max_selected_wells,
+            continuous_population=self.continuous_population,
+            continuous_iterations=self.continuous_iterations,
+            total_evaluation_budget=self.total_evaluation_budget,
+            seed=self.seed,
+        )
+
+    def to_search_budget(self) -> SearchBudget:
+        return SearchBudget(
+            max_discrete_candidates=self.max_discrete_candidates,
+            max_regions=self.max_regions,
+            max_selected_wells=self.max_selected_wells,
+            continuous_population=self.continuous_population,
+            continuous_iterations=self.continuous_iterations,
+            total_evaluation_budget=self.total_evaluation_budget,
+            seed=self.seed,
+        )
 
 
 class HierarchicalCandidateGenerator:
-    """Upper discrete, regional target, then lower bounded-correction neighbors."""
+    """Evidence-based sparse hierarchy: events, regions, selected-well plateau refinements."""
 
     def __init__(
         self,
         config: BeamSearchConfig | None = None,
         *,
         regions: Mapping[str, str] | None = None,
+        search_plan: SearchPlan | None = None,
     ) -> None:
         self.config = config or BeamSearchConfig()
         self.regions = dict(regions or {})
+        self.search_plan = search_plan or SearchPlan(budget=self.config.to_search_budget())
         self._ids = count(1)
+        self.last_generated_count = 0
+        self.last_deduplicated_count = 0
+        self.last_event_counts: dict[str, int] = {}
+        self.last_regional_changes = 0
+        self.last_selected_well_refinements = 0
 
     def neighbors(self, candidate: Candidate) -> tuple[Candidate, ...]:
         if not candidate.schedule.steps:
             return ()
-        generated: list[ControlSchedule] = []
+        generated: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
+        indices = self._window_indices(candidate.schedule)
+        if not indices:
+            return ()
+        effective_date = candidate.schedule.steps[indices[0]].date
+        selected = self._selected_controls(candidate.schedule, indices[0])
 
-        # Upper level: sparse STOP and optional producer-to-injector conversion.
-        last_index = len(candidate.schedule.steps) - 1
-        for control in candidate.schedule.steps[last_index].controls:
-            if control.mode is not WellMode.SHUT:
-                generated.append(self._replace_control(candidate.schedule, last_index, replace(control, mode=WellMode.SHUT, target_rate=0)))
-            if self.config.allow_conversion and control.mode is WellMode.PRODUCER:
-                generated.append(self._replace_control(candidate.schedule, last_index, replace(control, mode=WellMode.INJECTOR)))
+        if SearchEventType.STOP in self.search_plan.allowed_events:
+            for control in selected:
+                if control.mode is not WellMode.SHUT:
+                    event = SparseSearchEvent(
+                        SearchEventType.STOP,
+                        control.well_id,
+                        effective_date,
+                        self.search_plan.window_months,
+                        target_rate=0.0,
+                        target_mode=WellMode.SHUT,
+                    )
+                    generated.append((self._apply_control(candidate.schedule, indices, control.well_id, WellMode.SHUT, 0.0), (event,)))
 
-        # Regional level: scale controls sharing a region across the horizon.
-        region_ids = sorted(set(self.regions.get(well_id, "field") for well_id in candidate.schedule.well_ids))
-        for region_id in region_ids:
+        if (
+            self.config.allow_conversion
+            and SearchEventType.PRODUCER_TO_INJECTOR in self.search_plan.allowed_events
+        ):
+            for control in selected:
+                if control.mode is WellMode.PRODUCER:
+                    event = SparseSearchEvent(
+                        SearchEventType.PRODUCER_TO_INJECTOR,
+                        control.well_id,
+                        effective_date,
+                        self.search_plan.window_months,
+                        target_rate=control.target_rate,
+                        target_mode=WellMode.INJECTOR,
+                    )
+                    generated.append(
+                        (
+                            self._apply_control(
+                                candidate.schedule,
+                                indices,
+                                control.well_id,
+                                WellMode.INJECTOR,
+                                control.target_rate,
+                            ),
+                            (event,),
+                        )
+                    )
+
+        for region_id in self._target_regions(candidate.schedule):
             for factor in self.config.regional_factors:
-                generated.append(self._scale_region(candidate.schedule, region_id, factor))
+                event = SparseSearchEvent(
+                    SearchEventType.REGIONAL_SCALE,
+                    None,
+                    effective_date,
+                    self.search_plan.window_months,
+                    target_rate=factor,
+                )
+                generated.append((self._scale_region(candidate.schedule, indices, region_id, factor), (event,)))
 
-        # Lower level: bounded per-well rate corrections on the latest step.
-        for control in candidate.schedule.steps[last_index].controls:
-            if control.mode is WellMode.SHUT:
-                continue
-            for delta in (-self.config.rate_step, self.config.rate_step):
-                updated = replace(control, target_rate=max(0.0, control.target_rate + delta))
-                generated.append(self._replace_control(candidate.schedule, last_index, updated))
+        if SearchEventType.RATE_PLATEAU_CHANGE in self.search_plan.allowed_events:
+            for control in selected:
+                if control.mode is WellMode.SHUT:
+                    continue
+                for delta in (-self.config.rate_step, self.config.rate_step):
+                    target = max(0.0, control.target_rate + delta)
+                    mode = WellMode.SHUT if target == 0.0 else control.mode
+                    event = SparseSearchEvent(
+                        SearchEventType.RATE_PLATEAU_CHANGE,
+                        control.well_id,
+                        effective_date,
+                        self.search_plan.window_months,
+                        target_rate=target,
+                        target_mode=mode,
+                    )
+                    generated.append((self._apply_control(candidate.schedule, indices, control.well_id, mode, target), (event,)))
 
-        unique: dict[str, ControlSchedule] = {}
-        for schedule in generated:
-            key = repr(schedule.steps)
-            unique[key] = schedule
-        return tuple(
-            Candidate(
-                f"{candidate.candidate_id}-n{next(self._ids):04d}",
-                schedule,
-                parent_id=candidate.candidate_id,
-                metadata={"generator": "hierarchical"},
+        unique: dict[str, tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = {}
+        for schedule, events in generated:
+            unique[schedule_fingerprint(schedule)] = (schedule, events)
+
+        self.last_generated_count = len(generated)
+        self.last_deduplicated_count = len(generated) - len(unique)
+        self.last_event_counts = {}
+        self.last_regional_changes = 0
+        self.last_selected_well_refinements = 0
+        candidates: list[Candidate] = []
+        for schedule, events in list(unique.values())[: self.search_plan.budget.max_discrete_candidates]:
+            for event in events:
+                self.last_event_counts[event.event_type.value] = self.last_event_counts.get(event.event_type.value, 0) + 1
+                if event.event_type is SearchEventType.REGIONAL_SCALE:
+                    self.last_regional_changes += 1
+                if event.event_type is SearchEventType.RATE_PLATEAU_CHANGE:
+                    self.last_selected_well_refinements += 1
+            candidates.append(
+                Candidate(
+                    f"{candidate.candidate_id}-n{next(self._ids):04d}",
+                    schedule,
+                    parent_id=candidate.candidate_id,
+                    metadata={
+                        "generator": "evidence_based_sparse_hierarchical",
+                        "search_plan_provenance": self.search_plan.provenance,
+                        "events": [event.to_metadata() for event in events],
+                        "research_priors_are_constraints": False,
+                    },
+                )
             )
-            for schedule in unique.values()
+        return tuple(candidates)
+
+    def _window_indices(self, schedule: ControlSchedule) -> tuple[int, ...]:
+        start_index = len(schedule.steps) - 1
+        if self.search_plan.start_date is not None:
+            start_index = next(
+                (index for index, step in enumerate(schedule.steps) if step.date >= self.search_plan.start_date),
+                len(schedule.steps),
+            )
+        if start_index >= len(schedule.steps):
+            return ()
+        if self.search_plan.window_months is None:
+            return tuple(range(start_index, len(schedule.steps)))
+        return tuple(range(start_index, min(len(schedule.steps), start_index + self.search_plan.window_months)))
+
+    def _selected_controls(self, schedule: ControlSchedule, step_index: int) -> tuple[WellControl, ...]:
+        allowed = set(self.search_plan.candidate_wells)
+        controls = [
+            control
+            for control in schedule.steps[step_index].controls
+            if not allowed or control.well_id in allowed
+        ]
+        controls.sort(
+            key=lambda item: (
+                -float(self.search_plan.priority.get(item.well_id, 0.0)),
+                item.mode.value,
+                -item.target_rate,
+                item.well_id,
+            )
         )
+        return tuple(controls[: self.search_plan.budget.max_selected_wells])
+
+    def _target_regions(self, schedule: ControlSchedule) -> tuple[str, ...]:
+        configured = tuple(self.search_plan.target_regions)
+        if configured:
+            return configured[: self.search_plan.budget.max_regions]
+        region_ids = sorted(set(self.regions.get(well_id, "field") for well_id in schedule.well_ids))
+        return tuple(region_ids[: self.search_plan.budget.max_regions])
 
     @staticmethod
-    def _replace_control(schedule: ControlSchedule, step_index: int, updated: WellControl) -> ControlSchedule:
+    def _apply_control(
+        schedule: ControlSchedule,
+        step_indices: Sequence[int],
+        well_id: str,
+        mode: WellMode,
+        target_rate: float,
+    ) -> ControlSchedule:
         steps = list(schedule.steps)
-        controls = tuple(updated if item.well_id == updated.well_id else item for item in steps[step_index].controls)
-        steps[step_index] = ScheduleStep(steps[step_index].date, controls)
+        for step_index in step_indices:
+            step = steps[step_index]
+            controls = tuple(
+                replace(control, mode=mode, target_rate=target_rate)
+                if control.well_id == well_id
+                else control
+                for control in step.controls
+            )
+            steps[step_index] = ScheduleStep(step.date, controls)
         return ControlSchedule(tuple(steps), schedule.name, schedule.provenance)
 
-    def _scale_region(self, schedule: ControlSchedule, region_id: str, factor: float) -> ControlSchedule:
-        steps = tuple(
-            ScheduleStep(
+    def _scale_region(
+        self,
+        schedule: ControlSchedule,
+        step_indices: Sequence[int],
+        region_id: str,
+        factor: float,
+    ) -> ControlSchedule:
+        steps = list(schedule.steps)
+        target_indices = set(step_indices)
+        for index, step in enumerate(schedule.steps):
+            if index not in target_indices:
+                continue
+            steps[index] = ScheduleStep(
                 step.date,
                 tuple(
                     replace(control, target_rate=control.target_rate * factor)
@@ -95,35 +271,185 @@ class HierarchicalCandidateGenerator:
                     for control in step.controls
                 ),
             )
-            for step in schedule.steps
-        )
-        return ControlSchedule(steps, schedule.name, schedule.provenance)
+        return ControlSchedule(tuple(steps), schedule.name, schedule.provenance)
 
 
 class BeamSearchOptimizer:
     def __init__(self, generator: HierarchicalCandidateGenerator) -> None:
         self.generator = generator
+        self.last_diagnostics = SearchDiagnostics()
+        self._cache: dict[str, CandidateEvaluation] = {}
+        self._budget_used = 0
+        self._cache_hits = 0
+        self._rejected = 0
+        self._sent_to_provider = 0
+        self._scored = 0
+        self._budget_exhausted = False
+        self._continuous_refinements = 0
 
     def optimize(
         self, initial: Candidate, state: FieldState, evaluator: CandidateEvaluator
     ) -> tuple[CandidateEvaluation, tuple[CandidateEvaluation, ...]]:
-        first = evaluator.evaluate(initial, state)
+        self._cache = {}
+        self._budget_used = 0
+        self._cache_hits = 0
+        self._rejected = 0
+        self._sent_to_provider = 0
+        self._scored = 0
+        self._budget_exhausted = False
+        self._continuous_refinements = 0
+
+        generated = 0
+        deduplicated = 0
+        regional_changes = 0
+        selected_refinements = 0
+        event_counts: dict[str, int] = {}
+        best_scores: list[float] = []
+
+        first = self._evaluate_cached(initial, state, evaluator)
         history: list[CandidateEvaluation] = [first]
         beam = [first]
+        best_scores.append(self._best_score(history))
+
         for _ in range(self.generator.config.iterations):
-            candidates = [neighbor for item in beam for neighbor in self.generator.neighbors(item.candidate)]
+            candidates: list[Candidate] = []
+            for item in beam:
+                neighbors = self.generator.neighbors(item.candidate)
+                candidates.extend(neighbors)
+                generated += self.generator.last_generated_count
+                deduplicated += self.generator.last_deduplicated_count
+                regional_changes += self.generator.last_regional_changes
+                selected_refinements += self.generator.last_selected_well_refinements
+                for key, value in self.generator.last_event_counts.items():
+                    event_counts[key] = event_counts.get(key, 0) + value
             if not candidates:
                 break
-            evaluated = [evaluator.evaluate(candidate, state) for candidate in candidates]
+
+            evaluated: list[CandidateEvaluation] = []
+            for candidate in candidates:
+                if self._budget_used >= self.generator.search_plan.budget.total_evaluation_budget:
+                    self._budget_exhausted = True
+                    break
+                evaluated.append(self._evaluate_cached(candidate, state, evaluator))
             history.extend(evaluated)
+
+            if self._continuous_enabled() and evaluated:
+                refined = self._continuous_refine(evaluated, state, evaluator)
+                history.extend(refined)
+
             scored = [item for item in evaluated if item.status is EvaluationStatus.SCORED]
             if not scored:
                 break
             beam = sorted(scored, key=lambda item: (-item.risk_adjusted_score, item.candidate.candidate_id))[
                 : self.generator.config.beam_width
             ]
+            best_scores.append(self._best_score(history))
+            if self._budget_exhausted:
+                break
+
         viable = [item for item in history if item.status is EvaluationStatus.SCORED]
-        if not viable:
-            return first, tuple(history)
-        best = sorted(viable, key=lambda item: (-item.risk_adjusted_score, item.candidate.candidate_id))[0]
+        best = first if not viable else sorted(viable, key=lambda item: (-item.risk_adjusted_score, item.candidate.candidate_id))[0]
+        self.last_diagnostics = SearchDiagnostics(
+            generated_candidates=generated,
+            deduplicated_candidates=deduplicated,
+            rejected_by_constraints=self._rejected,
+            sent_to_provider=self._sent_to_provider,
+            scored=self._scored,
+            cache_hits=self._cache_hits,
+            evaluation_budget_used=self._budget_used,
+            best_score_by_iteration=tuple(best_scores),
+            event_counts=event_counts,
+            regional_changes=regional_changes,
+            selected_well_refinements=selected_refinements,
+            continuous_refinements=self._continuous_refinements,
+            budget_exhausted=self._budget_exhausted,
+        )
         return best, tuple(history)
+
+    def _evaluate_cached(self, candidate: Candidate, state: FieldState, evaluator: CandidateEvaluator) -> CandidateEvaluation:
+        key = evaluator_context_fingerprint(candidate, evaluator)
+        cached = self._cache.get(key)
+        if cached is not None:
+            self._cache_hits += 1
+            return cached
+        self._budget_used += 1
+        result = evaluator.evaluate(candidate, state)
+        self._cache[key] = result
+        if result.status is EvaluationStatus.REJECTED:
+            self._rejected += 1
+        elif result.status is EvaluationStatus.SCORED:
+            self._sent_to_provider += 1
+            self._scored += 1
+        elif result.status is EvaluationStatus.FAILED:
+            self._sent_to_provider += 1
+        return result
+
+    def _continuous_enabled(self) -> bool:
+        budget = self.generator.search_plan.budget
+        return budget.continuous_population >= 4 and budget.continuous_iterations >= 1
+
+    def _continuous_refine(
+        self,
+        evaluated: Sequence[CandidateEvaluation],
+        state: FieldState,
+        evaluator: CandidateEvaluator,
+    ) -> tuple[CandidateEvaluation, ...]:
+        seed_items = [item for item in evaluated if item.status is EvaluationStatus.SCORED]
+        if not seed_items or self._budget_used >= self.generator.search_plan.budget.total_evaluation_budget:
+            return ()
+        seed = sorted(seed_items, key=lambda item: (-item.risk_adjusted_score, item.candidate.candidate_id))[0]
+        indices = self.generator._window_indices(seed.candidate.schedule)
+        if not indices:
+            return ()
+        controls = self.generator._selected_controls(seed.candidate.schedule, indices[0])
+        controls = tuple(control for control in controls if control.mode is not WellMode.SHUT)
+        if not controls:
+            return ()
+
+        bounds = []
+        for control in controls:
+            delta = self.generator.search_plan.trust_region.max_delta
+            bounds.append((max(0.0, control.target_rate - delta), control.target_rate + delta))
+
+        best: CandidateEvaluation | None = None
+
+        def objective(vector: np.ndarray) -> float:
+            nonlocal best
+            if self._budget_used >= self.generator.search_plan.budget.total_evaluation_budget:
+                self._budget_exhausted = True
+                return inf
+            schedule = seed.candidate.schedule
+            for control, target_rate in zip(controls, vector, strict=True):
+                mode = WellMode.SHUT if float(target_rate) == 0.0 else control.mode
+                schedule = self.generator._apply_control(schedule, indices, control.well_id, mode, float(target_rate))
+            candidate = Candidate(
+                f"{seed.candidate.candidate_id}-de{self._continuous_refinements + 1:04d}",
+                schedule,
+                parent_id=seed.candidate.candidate_id,
+                metadata={
+                    "generator": "evidence_based_sparse_hierarchical_de",
+                    "selected_wells": [control.well_id for control in controls],
+                    "research_priors_are_constraints": False,
+                },
+            )
+            result = self._evaluate_cached(candidate, state, evaluator)
+            self._continuous_refinements += 1
+            if result.status is EvaluationStatus.SCORED and (
+                best is None or result.risk_adjusted_score > best.risk_adjusted_score
+            ):
+                best = result
+            return -result.risk_adjusted_score if result.status is EvaluationStatus.SCORED else inf
+
+        budget = self.generator.search_plan.budget
+        optimizer = DifferentialEvolution(
+            population_size=budget.continuous_population,
+            generations=budget.continuous_iterations,
+            seed=budget.seed,
+        )
+        optimizer.minimize(objective, bounds)
+        return () if best is None else (best,)
+
+    @staticmethod
+    def _best_score(history: Sequence[CandidateEvaluation]) -> float:
+        scored = [item.risk_adjusted_score for item in history if item.status is EvaluationStatus.SCORED]
+        return max(scored) if scored else -inf
