@@ -1,83 +1,52 @@
 # ADR 0003: Hierarchical mixed-variable action space
 
-## Status
+## Статус
 
 Accepted
 
-## Context
+## Контекст
 
-Organizer-provided facts:
+Задача требует sequences с opening, stopping, rate changes и
+producer-to-injector conversion при соблюдении constraints. Решение должно
+масштабироваться по wells и сложности scenario.
 
-- The task requires well-control sequences that can include opening, stopping, rate changes, and producer-to-injector conversion while respecting constraints.
-- Track 2 is expected to remain scalable as the number of wells and scenario complexity increase.
+Flat representation растёт примерно как `wells x time x control variables` и
+содержит много low-value комбинаций. Дискретные дорогие interventions
+предположительно sparse относительно bounded corrections. Benchmark flat vs
+hierarchical пока отсутствует; точные regions, time resolution, bounds и
+repair rules не определены экспериментально.
 
-Experimentally verified facts:
+## Решение
 
-- No project benchmark currently compares flat and hierarchical action representations.
-- No implemented optimizer or canonical action schema exists in the repository.
+По умолчанию не оптимизировать все wells независимо в каждый timestep как flat
+vector. Использовать hierarchical mixed-variable action space:
 
-Architectural assumptions:
+- upper level: START, STOP, producer-to-injector и другие sparse discrete
+  interventions;
+- regional level: production targets, injection targets и validated
+  pressure-support targets;
+- lower level: bounded per-well corrections.
 
-- A flat default representation grows approximately with `wells x time x control variables` and includes many low-value combinations.
-- Expensive discrete interventions are relatively sparse compared with continuous or bounded operating corrections.
+## Обоснование и последствия
 
-Unresolved unknowns:
+Разделение sparse interventions, regional allocation и local correction
+уменьшает effective dimensionality и сохраняет local control. Цена — allocation
+logic, reconciliation и deterministic разрешение cross-level conflicts.
+Плохие regions или bounds могут исключить хорошие решения.
 
-- The final regional partitioning, time resolution, bounds, and repair rules are not yet defined.
-- The best division of authority between hierarchy levels has not been experimentally established.
+## Рассмотренные альтернативы
 
-## Decision
-
-Do not optimize all wells independently at every time step as a flat vector by default. Use a hierarchical mixed-variable action representation.
-
-Upper level:
-
-- START;
-- STOP;
-- producer-to-injector conversion;
-- other sparse, expensive discrete interventions.
-
-Regional level:
-
-- production targets;
-- injection targets;
-- pressure-support or compensation targets when supported by available data and validated constraints.
-
-Lower level:
-
-- bounded per-well corrections.
-
-## Rationale
-
-The naive action space grows approximately as `wells x time x control variables` and is unnecessarily large. Separating sparse interventions, regional allocation, and local correction reduces effective dimensionality without removing local control.
-
-## Consequences
-
-### Positive
-
-- Candidate search can focus on the most consequential discrete choices.
-- Regional coordination and local feasibility can be handled at appropriate levels.
-- The representation is compatible with mixed discrete and continuous search methods.
-
-### Negative / Trade-offs
-
-- The hierarchy introduces allocation and reconciliation logic.
-- Poor regional definitions or bounds can exclude useful solutions.
-- Cross-level conflicts require deterministic validation and repair.
-
-## Alternatives considered
-
-- One flat per-well, per-time-step vector: rejected as the default because of dimensional growth and weak structural guidance.
-- Only field-level aggregate controls: rejected because they remove necessary local well control.
-- Only independent per-well controllers: rejected because they do not naturally enforce field and regional coordination.
+- Flat per-well/per-time vector — отклонён как default из-за dimensional growth.
+- Только field aggregates — не хватает local well control.
+- Только independent per-well controllers — плохо задают field/regional
+  coordination.
 
 ## Evidence
 
-- `docs/organizer/Техническое_задание_хакатона_«AIOS».docx`
-- `docs/organizer/AIOS_Онбординг (4).pptx`
+Organizer technical assignment и onboarding materials в `docs/organizer/`. В
+репозитории нет numerical benchmark action-space representations.
 
-No numerical benchmark of action-space representations exists in the repository.
+## Условия пересмотра
 
-## Review triggers
-
-Reconsider the hierarchy if validated experiments show that a flat or differently factored representation provides better feasible solutions within the same compute budget, or if organizer constraints require a different control granularity.
+Пересмотр возможен при validated experiment с лучшим feasible result в том же
+compute budget или при organizer requirement другой granularity.

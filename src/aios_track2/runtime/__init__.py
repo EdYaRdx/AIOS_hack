@@ -10,15 +10,26 @@ from .scenario import (
     ProviderConfig,
     load_optimization_scenario,
 )
+from .regions import RegionMap, resolve_region_map
+from .report import OptimizationRunReport, RunCandidateSummary, RunReport, RunResult
+from .search_plan import SearchPlanCompiler, compile_search_plan
 
 __all__ = [
     "ArtifactConfig",
     "HorizonConfig",
     "MasConfig",
     "OptimizationRunResult",
+    "OptimizationRunReport",
+    "RunReport",
+    "RunCandidateSummary",
+    "RunResult",
     "OptimizationScenario",
     "ProviderConfig",
     "build_trajectory_provider",
     "load_optimization_scenario",
     "optimize_scenario",
+    "RegionMap",
+    "resolve_region_map",
+    "SearchPlanCompiler",
+    "compile_search_plan",
 ]

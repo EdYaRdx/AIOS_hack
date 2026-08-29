@@ -50,6 +50,11 @@ class ArtifactConfig:
     schedule_filename: str = "wells_schedule.inc"
     report_filename: str = "run_report.json"
     manifest_filename: str = "manifest.json"
+    top_k: int = 5
+
+    def __post_init__(self) -> None:
+        if self.top_k < 1:
+            raise ValueError("artifacts.top_k must be positive")
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,12 +71,28 @@ class OptimizationScenario:
     objective: str = "maximize_official_chdd_subject_to_constraints"
     artifacts: ArtifactConfig = ArtifactConfig()
     run_id: str | None = None
+    region_mapping: Mapping[str, str] = field(default_factory=dict)
+    region_mode: str = "field"
+    well_locations: Mapping[str, tuple[int, int]] = field(default_factory=dict)
+    region_size: int = 20
+    region_provenance: str = "field_wide_fallback"
 
     def __post_init__(self) -> None:
         if not self.scenario_id.strip():
             raise ValueError("scenario_id must not be blank")
         if self.objective != "maximize_official_chdd_subject_to_constraints":
             raise ValueError("unsupported objective for Phase 1")
+        if self.region_mode not in {"field", "explicit", "spatial"}:
+            raise ValueError("region mode must be field, explicit, or spatial")
+        if self.region_size < 1:
+            raise ValueError("region_size must be positive")
+        known_wells = set(self.baseline_schedule.well_ids)
+        unknown_mapped_wells = set(self.region_mapping) - known_wells
+        if unknown_mapped_wells:
+            raise ValueError(f"region mapping contains unknown wells: {sorted(unknown_mapped_wells)}")
+        unknown_locations = set(self.well_locations) - known_wells
+        if unknown_locations:
+            raise ValueError(f"well locations contain unknown wells: {sorted(unknown_locations)}")
 
     @property
     def effective_run_id(self) -> str:
@@ -80,6 +101,9 @@ class OptimizationScenario:
 
 def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
     payload = load_json_config(path)
+    region_mapping, region_mode, well_locations, region_size, region_provenance = _parse_regions(
+        payload.get("regions", payload.get("region_mapping", {}))
+    )
     try:
         scenario = OptimizationScenario(
             scenario_id=str(payload["scenario_id"]),
@@ -100,6 +124,12 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 iterations=int(payload["optimizer"].get("iterations", 3)),
                 rate_step=float(payload["optimizer"].get("rate_step", 10.0)),
                 regional_factors=tuple(float(item) for item in payload["optimizer"].get("regional_factors", [0.9, 1.1])),
+                producer_regional_factors=tuple(
+                    float(item) for item in payload["optimizer"].get("producer_regional_factors", [])
+                ),
+                injector_regional_factors=tuple(
+                    float(item) for item in payload["optimizer"].get("injector_regional_factors", [])
+                ),
                 allow_conversion=bool(payload["optimizer"].get("allow_conversion", False)),
                 max_discrete_candidates=int(payload["optimizer"].get("max_discrete_candidates", 64)),
                 max_regions=int(payload["optimizer"].get("max_regions", 8)),
@@ -121,7 +151,13 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 schedule_filename=str(payload.get("artifacts", {}).get("schedule_filename", "wells_schedule.inc")),
                 report_filename=str(payload.get("artifacts", {}).get("report_filename", "run_report.json")),
                 manifest_filename=str(payload.get("artifacts", {}).get("manifest_filename", "manifest.json")),
+                top_k=int(payload.get("artifacts", {}).get("top_k", 5)),
             ),
+            region_mapping=region_mapping,
+            region_mode=region_mode,
+            well_locations=well_locations,
+            region_size=region_size,
+            region_provenance=region_provenance,
         )
     except KeyError as exc:
         raise ValueError(f"missing scenario field: {exc}") from exc
@@ -169,3 +205,33 @@ def _parse_field_state(payload: Mapping[str, Any]) -> FieldState:
             for well in payload.get("wells", [])
         ),
     )
+
+
+def _parse_regions(
+    payload: object,
+) -> tuple[dict[str, str], str, dict[str, tuple[int, int]], int, str]:
+    """Parse explicit or deterministic spatial region configuration."""
+    if not payload:
+        return {}, "field", {}, 20, "field_wide_fallback"
+    if not isinstance(payload, Mapping):
+        raise ValueError("regions must be an object")
+    if "mode" not in payload and "mapping" not in payload and "locations" not in payload:
+        return {str(well_id): str(region_id) for well_id, region_id in payload.items()}, "explicit", {}, 20, "scenario_explicit_region_map"
+    mode = str(payload.get("mode", "explicit"))
+    mapping_payload = payload.get("mapping", {})
+    if not isinstance(mapping_payload, Mapping):
+        raise ValueError("regions.mapping must be an object")
+    mapping = {str(well_id): str(region_id) for well_id, region_id in mapping_payload.items()}
+    locations_payload = payload.get("locations", {})
+    if not isinstance(locations_payload, Mapping):
+        raise ValueError("regions.locations must be an object")
+    locations: dict[str, tuple[int, int]] = {}
+    for well_id, location in locations_payload.items():
+        if isinstance(location, Mapping):
+            locations[str(well_id)] = (int(location["i"]), int(location["j"]))
+        elif isinstance(location, (list, tuple)) and len(location) == 2:
+            locations[str(well_id)] = (int(location[0]), int(location[1]))
+        else:
+            raise ValueError(f"invalid spatial location for well {well_id!r}")
+    provenance = str(payload.get("provenance", "scenario_explicit_region_map" if mode == "explicit" else "project_spatial_region_generation"))
+    return mapping, mode, locations, int(payload.get("region_size", 20)), provenance

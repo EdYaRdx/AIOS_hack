@@ -1,106 +1,90 @@
-# TrajectoryProvider Contract
+# Контракт `TrajectoryProvider`
 
-Status: Phase 1 frozen integration contract.
-
-The core system depends on a model-free provider boundary:
+Статус: frozen integration contract Phase 1.
 
 ```text
 predict(state: FieldState, schedule: ControlSchedule) -> Trajectory
 status() -> SimulatorStatus
 ```
 
-Provider implementations must not expose ML-framework tensors, modules, optimizer state, training dataloaders, or checkpoint internals through this boundary.
+Optimizer и evaluator зависят от этого project-owned boundary, а не от
+архитектуры ML-модели. Через него нельзя отдавать tensors, modules, optimizer
+state, dataloaders или checkpoint internals.
 
-## Inputs
+## Вход
 
-- `FieldState`: scenario initial/current state.
-- `ControlSchedule`: candidate controls after deterministic constraint repair.
+- `FieldState` — initial/current state сценария.
+- `ControlSchedule` — candidate controls после deterministic constraint repair.
 
-The provider may maintain its own internal normalization and model-specific feature construction. Those internals are not part of the core runtime contract.
+Provider может использовать собственную normalization и feature construction;
+это не часть runtime contract.
 
-## Required Output
+## Обязательный output
 
-Return a `Trajectory` with sorted, unique `(date, well_id)` points.
+`Trajectory` должен содержать отсортированные уникальные `(date, well_id)`.
+Каждый `TrajectoryPoint` заполняет:
 
-Each `TrajectoryPoint` must populate:
+`date`, `well_id`, `mode`, `wlpr`, `womr`, `wwir`, `bhp`, `thp`,
+`monthly_liquid`, `monthly_oil`, `monthly_injection`, `weff`.
 
-- `date`
-- `well_id`
-- `mode`
-- `wlpr`
-- `womr`
-- `wwir`
-- `bhp`
-- `thp`
-- `monthly_liquid`
-- `monthly_oil`
-- `monthly_injection`
-- `weff`
+Единицы:
 
-Required units:
+- `wlpr`, `wwir`: m3/day;
+- `womr`: единица oil rate, совместимая с official CHDD;
+- `monthly_liquid`, `monthly_oil`, `monthly_injection`: явные monthly totals,
+  совместимые с CHDD `*_Diff`;
+- `bhp`, `thp`: единицы давления, объявленные provider.
 
-- `wlpr`, `wwir`: cubic meters per day.
-- `womr`: organizer-compatible oil-rate unit used by official CHDD inputs.
-- `monthly_liquid`, `monthly_oil`, `monthly_injection`: explicit monthly totals compatible with official CHDD `*_Diff` columns.
-- `bhp`, `thp`: provider-declared pressure units; used for diagnostics/future constraints until organizer validation units are frozen.
+Нельзя молча считать monthly totals как rate умножить на число дней.
 
-The CHDD adapter does not infer monthly totals from rates. Providers must supply monthly totals explicitly.
+## Provenance и версии
 
-## Provenance
+`Trajectory.provenance` обязан быть одним из:
 
-`Trajectory.provenance` must be one of:
+- `verified_high_fidelity`;
+- `predicted`;
+- `synthetic_mock`;
+- `organizer`.
 
-- `verified_high_fidelity`
-- `predicted`
-- `synthetic_mock`
-- `organizer`
+Только `verified_high_fidelity` допускает high-fidelity Model Z claim. Каждый
+provider обязан указать metadata:
 
-Only `verified_high_fidelity` may support high-fidelity Model Z claims. Phase 1 known-stub and synthetic providers are `synthetic_mock`.
+- `provider_version`;
+- `model_version`;
+- `dataset_version`.
 
-## Required Metadata
+Для stub/mock разрешены значения `not_applicable_*`.
 
-Every provider trajectory must include:
+## Необязательные risk/OOD metadata
 
-- `provider_version`
-- `model_version`
-- `dataset_version`
+При наличии provider может передать `feature_schema_version`,
+`ensemble_disagreement`, `ood_score`, `ood_threshold`,
+`trust_region_distance`, `is_ood`, `warnings`. Risk penalties остаются
+uncalibrated до появления verified Model Z labels.
 
-Use `not_applicable_*` values for deterministic stubs/mocks where appropriate.
+## Typed failures
 
-## Optional Metadata
+Используются ошибки из `aios_track2.simulator.base`:
 
-When available, use these keys:
+- `ProviderUnavailableError`;
+- `ProviderSchemaError`;
+- `ProviderUnsupportedHorizonError`;
+- `ProviderOodRefusalError`;
+- `ProviderPredictionError`;
+- `HighFidelityUnavailableError`.
 
-- `feature_schema_version`
-- `ensemble_disagreement`
-- `ood_score`
-- `ood_threshold`
-- `trust_region_distance`
-- `is_ood`
-- `warnings`
+Core evaluator превращает provider failure в failed candidate evaluation там,
+где это разрешено runtime policy.
 
-Risk penalties remain uncalibrated until verified Model Z labels exist.
+## Реализации текущей версии
 
-## Typed Failures
+- `known_stub`: exact predefined trajectory lookup; reservoir physics нет.
+- `synthetic_mock`: deterministic mock для demo/test; это не Model Z physics.
+- `surrogate`: factory path есть, но provider unavailable без teammate model.
+- `model_z`: fail-closed, пока unchanged authoritative execution недоступен.
 
-Providers should raise typed failures from `aios_track2.simulator.base`:
+## Приоры не являются constraints
 
-- `ProviderUnavailableError`
-- `ProviderSchemaError`
-- `ProviderUnsupportedHorizonError`
-- `ProviderOodRefusalError`
-- `ProviderPredictionError`
-- `HighFidelityUnavailableError`
-
-The core evaluator converts provider failures into failed candidate evaluations where appropriate.
-
-## Phase 1 Providers
-
-- `known_stub`: exact predefined trajectory lookup; no reservoir physics.
-- `synthetic_mock`: deterministic mock demo provider; not Model Z physics.
-- `surrogate`: unavailable until teammate adapter is provided.
-- `model_z`: fail-closed while authoritative unchanged Model Z execution is unavailable.
-
-## Future Priors Are Not Constraints
-
-Research findings such as monthly chronology, 98.69 percent zero same-mode rate changes, historical producer/injector ranges, and sparse conversions are future optimizer priors only. They must not silently become hard constraints.
+Monthly chronology, 98.69 percent zero same-mode changes, historical ranges и
+sparse conversions — evidence для будущего поиска. Они не должны молча
+становиться hard validation constraints.

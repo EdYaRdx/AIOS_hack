@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 import json
 from pathlib import Path
 from typing import Any
@@ -10,28 +10,38 @@ from aios_track2.data import ModelZScheduleParser, ModelZScheduleWriter
 from aios_track2.domain import Candidate, ControlSchedule
 from aios_track2.economics import OfficialChddAdapter
 from aios_track2.mas import CoordinationRequest, NumericalPlanningTools, OfflineFieldCoordinator
+from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent, to_jsonable
+from aios_track2.mas.schemas import CandidateSummary
 from aios_track2.optimization import BeamSearchOptimizer, CandidateEvaluator, HierarchicalCandidateGenerator
-from aios_track2.simulator import ProviderUnavailableError, TrajectoryProvider
+from aios_track2.simulator import ProviderUnavailableError
 
 from .providers import build_trajectory_provider
+from .regions import resolve_region_map
+from .report import OptimizationRunReport, OptimizationRunResult, RunCandidateSummary, RunResult
 from .scenario import OptimizationScenario
+from .search_plan import SearchPlanCompiler
 
 
-@dataclass(frozen=True, slots=True)
-class OptimizationRunResult:
-    run_id: str
-    run_dir: Path
-    report_path: Path
-    schedule_path: Path
-    manifest_path: Path
-    payload: dict[str, Any]
-
-
-def optimize_scenario(scenario: OptimizationScenario) -> OptimizationRunResult:
+def optimize_scenario(
+    scenario: OptimizationScenario,
+    *,
+    production_intent: ProductionSearchIntent | None = None,
+    injection_intent: InjectionSearchIntent | None = None,
+    constraint_review: ConstraintReview | None = None,
+) -> RunResult:
     provider = build_trajectory_provider(scenario.provider)
     status = provider.status()
     if not status.available:
         raise ProviderUnavailableError(status.detail)
+
+    region_map = resolve_region_map(scenario)
+    search_plan = SearchPlanCompiler().compile(
+        scenario,
+        production_intent=production_intent,
+        injection_intent=injection_intent,
+        constraint_review=constraint_review,
+        region_map=region_map,
+    )
 
     evaluator = CandidateEvaluator(
         provider,
@@ -40,7 +50,13 @@ def optimize_scenario(scenario: OptimizationScenario) -> OptimizationRunResult:
         risk_config=scenario.risk,
     )
     tools = NumericalPlanningTools(
-        BeamSearchOptimizer(HierarchicalCandidateGenerator(scenario.optimizer)),
+        BeamSearchOptimizer(
+            HierarchicalCandidateGenerator(
+                scenario.optimizer,
+                regions=region_map.mapping,
+                search_plan=search_plan,
+            )
+        ),
         evaluator,
     )
     decision = OfflineFieldCoordinator(tools).coordinate(
@@ -52,6 +68,24 @@ def optimize_scenario(scenario: OptimizationScenario) -> OptimizationRunResult:
         )
     )
     optimizer_diagnostics = asdict(tools.optimizer.last_diagnostics)
+    baseline_evaluation = decision.baseline_evaluation or decision.history[0]
+    ranked_evaluations = sorted(
+        decision.history,
+        key=lambda item: (
+            0 if item.status.value == "scored" else 1,
+            -(item.risk_adjusted_score if item.status.value == "scored" else float("-inf")),
+            item.candidate.candidate_id,
+        ),
+    )
+    top_evaluations = []
+    seen_candidate_ids: set[str] = set()
+    for evaluation in ranked_evaluations:
+        if evaluation.candidate.candidate_id in seen_candidate_ids:
+            continue
+        seen_candidate_ids.add(evaluation.candidate.candidate_id)
+        top_evaluations.append(evaluation)
+        if len(top_evaluations) >= scenario.artifacts.top_k:
+            break
 
     run_dir = scenario.artifacts.output_root / scenario.effective_run_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -62,36 +96,82 @@ def optimize_scenario(scenario: OptimizationScenario) -> OptimizationRunResult:
     ModelZScheduleWriter().write(decision.selected_candidate.schedule, schedule_path)
     parseback = validate_supported_schedule_parseback(decision.selected_candidate.schedule, schedule_path)
     high_fidelity_verified = decision.selected.economic_value_status == "high_fidelity_verified"
-    payload = {
-        "run_id": scenario.effective_run_id,
-        "scenario_id": scenario.scenario_id,
-        "objective": scenario.objective,
-        "mode": decision.mode,
-        "accepted_by_pipeline": decision.accepted,
-        "selected": asdict(decision.selected),
-        "alternatives_considered": decision.alternatives_considered,
-        "explanation": decision.explanation,
-        "official_chdd_authority": "official-organizer-python",
-        "trajectory_provider": provider.name,
-        "provider_status": asdict(status),
-        "provider_invocation_count": getattr(provider, "invocation_count", None),
-        "optimizer_diagnostics": optimizer_diagnostics,
-        "high_fidelity_verified": high_fidelity_verified,
-        "organizer_validation_ready": high_fidelity_verified and decision.selected.validation_ready,
-        "schedule_path": str(schedule_path),
-        "report_path": str(report_path),
-        "manifest_path": str(manifest_path),
-        "schedule_parseback": parseback,
-        "traces": [asdict(trace) for trace in decision.traces],
-        "phase": "EVIDENCE_BASED_SPARSE_HIERARCHICAL_OPTIMIZER_PHASE_2",
-        "core_integration_ready": True,
-        "sparse_hierarchical_optimizer_ready": True,
-        "warnings": [
+    provider_status = {
+        "name": provider.name,
+        "available": status.available,
+        "authoritative": status.authoritative,
+        "provenance": status.provenance.value,
+        "detail": status.detail,
+        "blocker_id": status.blocker_id,
+    }
+    from aios_track2.mas.analytics import ScenarioAnalytics
+
+    analytics = ScenarioAnalytics(
+        scenario,
+        status,
+        region_map=region_map,
+        baseline_evaluation=baseline_evaluation,
+    )
+    optimized_summary = RunCandidateSummary.from_evaluation(
+        next(
+            item for item in decision.history
+            if item.candidate.candidate_id == decision.selected_candidate.candidate_id
+        ),
+        baseline_evaluation,
+    )
+    baseline_chdd = baseline_evaluation.predicted_chdd_m
+    optimized_chdd = optimized_summary.predicted_chdd_m
+    delta_chdd = optimized_chdd - baseline_chdd if optimized_chdd is not None and baseline_chdd is not None else None
+    delta_percent = (delta_chdd / baseline_chdd * 100.0) if delta_chdd is not None and baseline_chdd else None
+    report = OptimizationRunReport(
+        schema_version="aios.track2.run-report.v1",
+        run_id=scenario.effective_run_id,
+        scenario_id=scenario.scenario_id,
+        objective=scenario.objective,
+        mode=decision.mode,
+        accepted_by_pipeline=decision.accepted,
+        selected=CandidateSummary.from_evaluation(
+            next(item for item in decision.history if item.candidate.candidate_id == decision.selected_candidate.candidate_id)
+        ).to_dict(),
+        baseline=CandidateSummary.from_evaluation(baseline_evaluation).to_dict(),
+        optimized=optimized_summary,
+        baseline_chdd_m=baseline_chdd,
+        optimized_chdd_m=optimized_chdd,
+        delta_chdd_m=delta_chdd,
+        delta_chdd_percent=delta_percent,
+        baseline_economic_value_status=baseline_evaluation.economic_value_status,
+        optimized_economic_value_status=decision.selected.economic_value_status,
+        economic_authority="official-organizer-python",
+        top_candidates=tuple(RunCandidateSummary.from_evaluation(item, baseline_evaluation) for item in top_evaluations),
+        diagnostics=optimizer_diagnostics,
+        constraint_summary=analytics.get_constraint_summary().to_dict(),
+        provider_status=provider_status,
+        provider_invocation_count=getattr(provider, "invocation_count", None),
+        search_plan=search_plan.to_dict(),
+        region_map=region_map.to_dict(),
+        traces=tuple(trace.to_dict() for trace in decision.traces),
+        artifact={"schedule": str(schedule_path), "report": str(report_path), "manifest": str(manifest_path)},
+        schedule_parseback=parseback,
+        flags={
+            "high_fidelity_verified": high_fidelity_verified,
+            "organizer_validation_ready": high_fidelity_verified and decision.selected.validation_ready,
+            "core_integration_ready": True,
+            "sparse_hierarchical_optimizer_ready": True,
+            "harness_domain_boundary_ready": True,
+        },
+        limitations=(
+            "Run is not high-fidelity verified unless high_fidelity_verified is true.",
+            "Research observations are future optimizer priors, not hard constraints.",
+            "Spatial regions are search groupings, not hydrodynamic connectivity claims.",
+        ),
+        alternatives_considered=decision.alternatives_considered,
+        explanation=decision.explanation,
+        warnings=(
             "Run is not high-fidelity verified unless high_fidelity_verified is true.",
             "Historical Model Z control statistics are future optimizer priors, not hard constraints.",
-        ],
-    }
-    _write_json(report_path, payload)
+        ),
+    )
+    _write_json(report_path, report.to_dict())
     _write_json(
         manifest_path,
         {
@@ -100,19 +180,21 @@ def optimize_scenario(scenario: OptimizationScenario) -> OptimizationRunResult:
             "artifacts": {
                 "schedule": str(schedule_path),
                 "report": str(report_path),
+                "manifest": str(manifest_path),
             },
+            "report_schema_version": report.schema_version,
             "source_tree": "src/aios_track2",
             "organizer_originals_modified": False,
             "official_chdd_modified": False,
         },
     )
-    return OptimizationRunResult(
+    return RunResult(
         scenario.effective_run_id,
         run_dir,
         report_path,
         schedule_path,
         manifest_path,
-        payload,
+        report,
     )
 
 
@@ -153,5 +235,5 @@ def _schedule_signature(schedule: ControlSchedule) -> tuple[tuple[str, str, str,
     )
 
 
-def _write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+def _write_json(path: Path, payload: Any) -> None:
+    path.write_text(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")

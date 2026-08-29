@@ -22,6 +22,8 @@ class SearchEventType(StrEnum):
     PRODUCER_TO_INJECTOR = "producer_to_injector"
     RATE_PLATEAU_CHANGE = "rate_plateau_change"
     REGIONAL_SCALE = "regional_scale"
+    PRODUCER_REGIONAL_SCALE = "producer_regional_scale"
+    INJECTOR_REGIONAL_SCALE = "injector_regional_scale"
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +80,7 @@ class SparseSearchEvent:
     window_months: int | None
     target_rate: float | None = None
     target_mode: WellMode | None = None
+    region_id: str | None = None
     provenance: str = "evidence_based_sparse_hierarchical_optimizer"
 
     def to_metadata(self) -> dict[str, Any]:
@@ -88,6 +91,7 @@ class SparseSearchEvent:
             "window_months": self.window_months,
             "target_rate": self.target_rate,
             "target_mode": self.target_mode.value if self.target_mode else None,
+            "region_id": self.region_id,
             "provenance": self.provenance,
         }
 
@@ -161,11 +165,64 @@ class SearchPlan:
     trust_region: TrustRegion = DEFAULT_RATE_TRUST_REGION
     budget: SearchBudget = SearchBudget()
     priority: Mapping[str, float] = field(default_factory=dict)
+    producer_regional_factors: tuple[float, ...] = ()
+    injector_regional_factors: tuple[float, ...] = ()
     provenance: str = "research_current_system+research_model_z"
 
     def __post_init__(self) -> None:
         if self.window_months is not None and self.window_months < 1:
             raise ValueError("window_months must be positive when configured")
+        for name, factors in (
+            ("producer_regional_factors", self.producer_regional_factors),
+            ("injector_regional_factors", self.injector_regional_factors),
+        ):
+            if any(factor <= 0 for factor in factors):
+                raise ValueError(f"{name} must contain positive factors")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "target_regions": list(self.target_regions),
+            "candidate_wells": list(self.candidate_wells),
+            "start_date": self.start_date.isoformat() if self.start_date else None,
+            "window_months": self.window_months,
+            "allowed_events": [event.value for event in self.allowed_events],
+            "producer_prior": {
+                "mode": self.producer_prior.mode.value,
+                "typical_min": self.producer_prior.typical_min,
+                "typical_max": self.producer_prior.typical_max,
+                "supported_min": self.producer_prior.supported_min,
+                "supported_max": self.producer_prior.supported_max,
+                "aggressive_min": self.producer_prior.aggressive_min,
+                "aggressive_max": self.producer_prior.aggressive_max,
+                "source": self.producer_prior.source,
+                "kind": self.producer_prior.kind.value,
+            },
+            "injector_prior": {
+                "mode": self.injector_prior.mode.value,
+                "typical_min": self.injector_prior.typical_min,
+                "typical_max": self.injector_prior.typical_max,
+                "supported_min": self.injector_prior.supported_min,
+                "supported_max": self.injector_prior.supported_max,
+                "aggressive_min": self.injector_prior.aggressive_min,
+                "aggressive_max": self.injector_prior.aggressive_max,
+                "source": self.injector_prior.source,
+                "kind": self.injector_prior.kind.value,
+            },
+            "trust_region": {"max_delta": self.trust_region.max_delta, "source": self.trust_region.source},
+            "budget": {
+                "max_discrete_candidates": self.budget.max_discrete_candidates,
+                "max_regions": self.budget.max_regions,
+                "max_selected_wells": self.budget.max_selected_wells,
+                "continuous_population": self.budget.continuous_population,
+                "continuous_iterations": self.budget.continuous_iterations,
+                "total_evaluation_budget": self.budget.total_evaluation_budget,
+                "seed": self.budget.seed,
+            },
+            "priority": dict(sorted(self.priority.items())),
+            "producer_regional_factors": list(self.producer_regional_factors),
+            "injector_regional_factors": list(self.injector_regional_factors),
+            "provenance": self.provenance,
+        }
 
 
 @dataclass(frozen=True, slots=True)

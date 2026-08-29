@@ -1,51 +1,81 @@
-# Data contracts
+# Контракты данных
 
-## Model Z schedule input
+## Входной schedule Model Z
 
-| Keyword | Project interpretation |
+| Keyword | Интерпретация проекта |
 |---|---|
-| `WELSPECS` | Well identifier, group, and grid `i/j` location |
-| `DATES` | Effective schedule date |
-| `WCONPROD` | Producer status, control mode, and liquid target |
-| `WCONINJE` | Injector status and water injection target |
-| `WELOPEN` | Explicit shut state |
+| `WELSPECS` | well id, group и grid `i/j` location |
+| `DATES` | effective schedule date |
+| `WCONPROD` | producer status, control mode и liquid target |
+| `WCONINJE` | injector status и water injection target |
+| `WELOPEN` | явное состояние `shut` |
 
-Unsupported deck physics remain in the immutable original and are not rewritten by the schedule parser.
+Parser поддерживает только этот subset. Остальная deck physics остаётся в
+неизменённом organizer original.
 
-## Trajectory point
+## Same-date commands
 
-| Field | Meaning | Economic use |
+Parser сохраняет каждую поддерживаемую команду в `command_events` с
+`sequence_index`, keyword и control. Для одной пары date/well последняя команда
+становится effective control в `ControlSchedule`, а предыдущие получают
+`overwritten_by_later_same_date_command = true`. Это сохраняет, в частности,
+аудит `SHUT`, который иначе потерялся бы при обычном словарном overwrite.
+
+Это ограниченное правило порядка для поддерживаемого subset, а не полная
+модель Eclipse command semantics.
+
+## `TrajectoryPoint`
+
+| Поле | Значение | Экономическое использование |
 |---|---|---|
-| `wlpr` | Liquid production rate | Official `WLPR` and pump/rate validation |
-| `womr` | Oil production rate | Official `WOMR` |
-| `wwir` | Water injection rate | Official `WWIR` |
-| `bhp`, `thp` | Bottom-hole/tubing-head pressure | Diagnostics and future configured constraints |
-| `monthly_liquid` | Explicit monthly liquid quantity | `WLPT_Diff` |
-| `monthly_oil` | Explicit monthly oil quantity | `WOMT_Diff` |
-| `monthly_injection` | Explicit monthly injection quantity | `WWIT_Diff` |
-| `weff` | Operating efficiency | Official `WEFF` |
+| `wlpr` | liquid production rate | official `WLPR` и rate validation |
+| `womr` | oil production rate | official `WOMR` |
+| `wwir` | water injection rate | official `WWIR` |
+| `bhp`, `thp` | bottom-hole/tubing-head pressure | diagnostics и будущие configured constraints |
+| `monthly_liquid` | явный monthly liquid total | `WLPT_Diff` |
+| `monthly_oil` | явный monthly oil total | `WOMT_Diff` |
+| `monthly_injection` | явный monthly injection total | `WWIT_Diff` |
+| `weff` | operating efficiency | official `WEFF` |
 
-The CHDD adapter accumulates explicit monthly quantities into `WLPT`, `WOMT`, and `WWIT`. It does not infer monthly volumes from rates. A trajectory provider must supply quantities with units compatible with the organizer methodology.
+Проверенные единицы boundary: `wlpr` и `wwir` — cubic meters per day;
+`womr` — organizer-compatible oil-rate unit; monthly fields — totals,
+совместимые с `*_Diff` CHDD. `bhp` и `thp` должны иметь provider-declared
+pressure units; проект пока не объявляет organizer validation unit.
+
+CHDD adapter не выводит monthly totals из rates: provider должен передать их
+явно.
 
 ## Official CHDD boundary
 
-Required columns are read from the organizer module at runtime:
+Adapter передаёт organizer implementation следующие поля:
 
 ```text
 DATA, well, WLPT, WLPR, WOMT, WOMR, WWIR, WWIT,
 THP, BHP, WEFF, WLPT_Diff, WOMT_Diff, WWIT_Diff
 ```
 
-The adapter returns total CHDD, annual rows, diagnostics, organizer version, and `official-organizer-python` provenance. The authority of the calculation does not imply that the input trajectory is high-fidelity.
+`OfficialChddAdapter` возвращает total CHDD, annual rows, diagnostics и
+organizer version. `official-organizer-python` обозначает authority расчёта,
+но не качество входной trajectory.
 
 ## Constraint result
 
-Each violation has a constraint name, kind, status, message, optional well, observed value, limit, and margin. Each repair records date, well, before, and after. `feasible` means no hard rejection; `validation_ready` additionally requires no unknown/unconfigured validation constraint.
+Каждый violation содержит constraint name, kind, status, message, optional
+well, observed value, limit и margin. Каждая repair содержит date, well, before
+и after. `feasible` означает отсутствие hard rejection;
+`validation_ready` дополнительно требует отсутствия unknown/unconfigured
+validation constraint.
 
-## Candidate evaluation
+## Candidate evaluation и report
 
-The stable evaluator exposes predicted trajectory/provider, official deterministic CHDD, feasibility, hard violations, visible repairs, constraint margins, ensemble disagreement, OOD score/threshold, trust-region distance, risk-adjusted score, economic value status, and typed failure text.
+Evaluation содержит provider trajectory, official CHDD, feasibility, hard
+violations, visible repairs, risk/OOD/trust diagnostics, risk-adjusted score,
+economic status и failure text. `RunResult` сохраняет baseline, optimized,
+`delta_chdd_m`, `delta_chdd_percent`, top candidates, traces, provenance,
+artifact paths и parse-back status.
 
-## Generated schedule policy
+## Generated schedule
 
-`outputs/schedules/provisional_synthetic_wells_schedule.inc` is generated only by the explicit synthetic demo and includes provenance comments. It is not organizer-validation-ready and must not be renamed as a final schedule without verified Model Z execution and validation.
+`outputs/` содержит provisional generated files. Они помечены provenance и не
+являются organizer-validation-ready. Нельзя переименовывать synthetic/mock
+schedule в final schedule без verified Model Z execution.

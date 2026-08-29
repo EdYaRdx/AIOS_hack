@@ -1,0 +1,164 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Mapping
+
+from aios_track2.mas.intents import to_jsonable
+from aios_track2.mas.schemas import CandidateSummary
+from aios_track2.optimization import CandidateEvaluation, EvaluationStatus
+
+
+def _schedule_changes(baseline: CandidateEvaluation, current: CandidateEvaluation) -> tuple[dict[str, Any], ...]:
+    before = {
+        (step.date.isoformat(), control.well_id): (control.mode.value, float(control.target_rate))
+        for step in baseline.candidate.schedule.steps
+        for control in step.controls
+    }
+    after = {
+        (step.date.isoformat(), control.well_id): (control.mode.value, float(control.target_rate))
+        for step in current.candidate.schedule.steps
+        for control in step.controls
+    }
+    changes = []
+    for key in sorted(set(before) | set(after)):
+        if before.get(key) == after.get(key):
+            continue
+        changes.append(
+            {
+                "date": key[0],
+                "well_id": key[1],
+                "before": before.get(key),
+                "after": after.get(key),
+            }
+        )
+    return tuple(changes)
+
+
+@dataclass(frozen=True, slots=True)
+class RunCandidateSummary:
+    candidate_id: str
+    status: str
+    feasible: bool
+    validation_ready: bool
+    score: float | None
+    predicted_chdd_m: float | None
+    delta_chdd_m: float | None
+    economic_value_status: str
+    trajectory_provider: str | None
+    trajectory_provenance: str | None
+    provider_metadata: Mapping[str, Any]
+    repairs: tuple[Mapping[str, Any], ...]
+    violations: tuple[Mapping[str, Any], ...]
+    risk: Mapping[str, Any]
+    schedule_changes: tuple[Mapping[str, Any], ...]
+    error: str | None
+
+    @classmethod
+    def from_evaluation(
+        cls,
+        evaluation: CandidateEvaluation,
+        baseline: CandidateEvaluation | None = None,
+    ) -> "RunCandidateSummary":
+        delta = None
+        if baseline and evaluation.predicted_chdd_m is not None and baseline.predicted_chdd_m is not None:
+            delta = evaluation.predicted_chdd_m - baseline.predicted_chdd_m
+        trajectory = evaluation.trajectory
+        return cls(
+            candidate_id=evaluation.candidate.candidate_id,
+            status=evaluation.status.value,
+            feasible=evaluation.constraint_report.feasible,
+            validation_ready=evaluation.constraint_report.validation_ready,
+            score=evaluation.risk_adjusted_score if evaluation.status is EvaluationStatus.SCORED else None,
+            predicted_chdd_m=evaluation.predicted_chdd_m,
+            delta_chdd_m=delta,
+            economic_value_status=evaluation.economic_value_status,
+            trajectory_provider=trajectory.provider if trajectory else None,
+            trajectory_provenance=trajectory.provenance.value if trajectory else None,
+            provider_metadata=dict(trajectory.metadata) if trajectory else {},
+            repairs=tuple(to_jsonable(item) for item in evaluation.constraint_report.repairs),
+            violations=tuple(to_jsonable(item) for item in evaluation.constraint_report.violations),
+            risk=to_jsonable(evaluation.risk),
+            schedule_changes=_schedule_changes(baseline, evaluation) if baseline else (),
+            error=evaluation.error,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return to_jsonable(self)
+
+
+@dataclass(frozen=True, slots=True)
+class OptimizationRunReport:
+    schema_version: str
+    run_id: str
+    scenario_id: str
+    objective: str
+    mode: str
+    accepted_by_pipeline: bool
+    selected: Mapping[str, Any]
+    baseline: Mapping[str, Any]
+    optimized: RunCandidateSummary
+    baseline_chdd_m: float | None
+    optimized_chdd_m: float | None
+    delta_chdd_m: float | None
+    delta_chdd_percent: float | None
+    baseline_economic_value_status: str
+    optimized_economic_value_status: str
+    economic_authority: str
+    top_candidates: tuple[RunCandidateSummary, ...]
+    diagnostics: Mapping[str, Any]
+    constraint_summary: Mapping[str, Any]
+    provider_status: Mapping[str, Any]
+    provider_invocation_count: int | None
+    search_plan: Mapping[str, Any]
+    region_map: Mapping[str, Any]
+    traces: tuple[Mapping[str, Any], ...]
+    artifact: Mapping[str, Any]
+    schedule_parseback: Mapping[str, Any]
+    flags: Mapping[str, bool]
+    limitations: tuple[str, ...]
+    alternatives_considered: int
+    explanation: str
+    warnings: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        payload = to_jsonable(self)
+        payload["baseline_npv_m"] = self.baseline_chdd_m
+        payload["optimized_npv_m"] = self.optimized_chdd_m
+        payload["delta_npv_m"] = self.delta_chdd_m
+        payload["delta_npv_percent"] = self.delta_chdd_percent
+        payload["official_chdd_authority"] = self.economic_authority
+        payload["trajectory_provider"] = self.provider_status.get("name")
+        payload["high_fidelity_verified"] = self.flags.get("high_fidelity_verified", False)
+        payload["organizer_validation_ready"] = self.flags.get("organizer_validation_ready", False)
+        payload["optimizer_diagnostics"] = to_jsonable(self.diagnostics)
+        payload["schedule_path"] = self.artifact.get("schedule")
+        payload["report_path"] = self.artifact.get("report")
+        payload["manifest_path"] = self.artifact.get("manifest")
+        payload["phase"] = "HARNESS_READY_MAS_DOMAIN_BOUNDARY_PHASE_3A"
+        payload["core_integration_ready"] = True
+        payload["sparse_hierarchical_optimizer_ready"] = True
+        payload["provider_status"] = self.provider_status
+        payload["warnings"] = list(self.warnings)
+        return payload
+
+
+@dataclass(frozen=True, slots=True)
+class RunResult:
+    run_id: str
+    run_dir: Path
+    report_path: Path
+    schedule_path: Path
+    manifest_path: Path
+    report: OptimizationRunReport
+
+    @property
+    def payload(self) -> dict[str, Any]:
+        return self.report.to_dict()
+
+    def to_dict(self) -> dict[str, Any]:
+        return self.payload
+
+
+OptimizationRunResult = RunResult
+RunReport = OptimizationRunReport

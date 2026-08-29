@@ -1,77 +1,48 @@
-# ADR 0002: No MARL in critical path
+# ADR 0002: Не использовать MARL в critical path
 
-## Status
+## Статус
 
 Accepted
 
-## Context
+## Контекст
 
-Organizer-provided facts:
+Track 2 требует scalable multi-agent system и допускает learned surrogate.
+Организаторские материалы обсуждают RL/MAS, но не доказывают, что MARL
+является обязательным или лучшим numerical optimizer для Model Z.
 
-- Track 2 requires a scalable multi-agent system and permits learned surrogate models.
-- The organizer materials discuss reinforcement learning and multi-agent systems, but do not provide repository evidence that MARL is the required or best numerical optimizer for Model Z.
+В репозитории нет MARL benchmark, дешёвого verified training environment,
+label corpus, validated reward или проверенной обработки constraints.
 
-Experimentally verified facts:
+## Решение
 
-- No MARL-versus-numerical-search experiment or benchmark is recorded in this repository.
-- No verified cheap training environment or simulator label corpus is present in the repository.
+MARL/RL не является primary numerical optimization engine текущего critical
+path. Основой служит прозрачный constrained numerical search: beam/candidate
+search для sparse interventions, CMA-ES, Differential Evolution или другой
+обоснованный derivative-free optimizer.
 
-Architectural assumptions:
+RL/MARL можно изучать позже только при наличии дешёвого reliable environment,
+достаточных simulator labels, проверенных rewards/constraints и transfer на
+Model Z. Это не утверждает, что MARL экспериментально хуже.
 
-- Transparent constrained numerical search offers a more inspectable initial critical path while simulator access, labels, rewards, and constraint handling remain unresolved.
-- MAS responsibilities can remain tool-driven without making language-model agents or MARL policies the numerical source of well rates.
+## Обоснование и последствия
 
-Unresolved unknowns:
+Прозрачный поиск проще инспектировать: видны candidate generation,
+feasibility и official CHDD. Цена решения — возможная потребность в большем
+числе surrogate evaluations и tuning mixed variables. MARL не запрещён
+навсегда, а отложен до появления evidence.
 
-- MARL sample efficiency, constraint compliance, and transfer quality for Model Z are unknown.
-- The eventual cost and reliability of a verified simulator or surrogate environment are unknown.
-
-## Decision
-
-MARL/RL must not be the primary numerical optimization engine in the current critical path.
-
-Primary optimization should use transparent constrained numerical search, such as:
-
-- beam or candidate search for sparse discrete interventions;
-- CMA-ES;
-- Differential Evolution;
-- another justified derivative-free optimizer.
-
-RL/MARL may later be evaluated experimentally only if a reliable cheap environment exists, sufficient simulator labels exist, rewards and constraints can be validated, and transfer to Model Z can be demonstrated.
-
-This decision does not claim that MARL is experimentally inferior.
-
-## Rationale
-
-The current repository lacks the environment, evidence, and validated constraint treatment needed to make MARL a dependable optimization dependency. Transparent search methods expose candidate generation, feasibility decisions, and objective evaluation more directly.
-
-## Consequences
-
-### Positive
-
-- The critical optimization path remains inspectable and reproducible.
-- Constraint handling and official CHDD evaluation can remain explicit.
-- MARL research can proceed independently without blocking the baseline system.
-
-### Negative / Trade-offs
-
-- Derivative-free search may require many surrogate evaluations.
-- The selected search strategy may need substantial tuning for mixed variables.
-- Potential benefits of learned policies are deferred rather than resolved.
-
-## Alternatives considered
-
-- MARL as the initial primary optimizer: deferred because the required environment and transfer evidence do not exist in the repository.
-- Language-model agents directly choosing final well rates: rejected for the critical numerical path because it would bypass deterministic optimization and validation boundaries.
+LLM agents также не выбирают final rates напрямую: это обошло бы
+deterministic optimizer и validation boundaries.
 
 ## Evidence
 
-- `docs/organizer/AIOS_Лекция.pptx`
-- `docs/organizer/AIOS_Онбординг (4).pptx`
-- `docs/internal/prompts/prompt_10.md`
+- organizer AIOS lecture/onboarding materials в `docs/organizer/`;
+- `docs/internal/prompts/prompt_10.md`.
 
-No numerical comparison between MARL and the listed numerical optimizers is available.
+В репозитории нет численного сравнения MARL с выбранным numerical search.
 
-## Review triggers
+## Условия пересмотра
 
-Reconsider this decision after a reproducible experiment demonstrates a reliable cheap environment, validated reward and constraint behavior, adequate sample efficiency, and successful transfer to unchanged Model Z. A replacement decision must supersede ADR 0002 explicitly.
+Нужен воспроизводимый эксперимент с reliable cheap environment, validated
+reward/constraints, sample efficiency и transfer. Новый ADR должен явно
+supersede ADR 0002.

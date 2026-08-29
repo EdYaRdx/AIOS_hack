@@ -15,6 +15,9 @@ from .search import (
     TrustRegion,
     evaluator_context_fingerprint,
     schedule_fingerprint,
+    DEFAULT_INJECTOR_PRIOR,
+    DEFAULT_PRODUCER_PRIOR,
+    DEFAULT_RATE_TRUST_REGION,
 )
 
 __all__ = [
@@ -38,4 +41,7 @@ __all__ = [
     "TrustRegion",
     "evaluator_context_fingerprint",
     "schedule_fingerprint",
+    "DEFAULT_INJECTOR_PRIOR",
+    "DEFAULT_PRODUCER_PRIOR",
+    "DEFAULT_RATE_TRUST_REGION",
 ]

@@ -12,7 +12,11 @@ class OfflineFieldCoordinator:
 
     def coordinate(self, request: CoordinationRequest) -> CoordinationDecision:
         initial, diagnostic_trace = self.tools.diagnose(request.initial_candidate, request.field_state)
-        optimization = self.tools.optimize(initial.candidate, request.field_state)
+        optimization = self.tools.optimize(
+            initial.candidate,
+            request.field_state,
+            initial_evaluation=initial,
+        )
         verification_trace = self.tools.verify(optimization.best)
         summary = CandidateSummary.from_evaluation(optimization.best)
         accepted = (
@@ -34,13 +38,15 @@ class OfflineFieldCoordinator:
         )
         explanation = self._explain(summary, accepted)
         return CoordinationDecision(
-            request.request_id,
-            accepted,
-            summary,
-            len(optimization.history),
-            explanation,
-            optimization.best.candidate,
-            (planning_trace, injection_trace, diagnostic_trace, optimization.trace, verification_trace),
+            request_id=request.request_id,
+            accepted=accepted,
+            selected=summary,
+            alternatives_considered=len(optimization.history),
+            explanation=explanation,
+            selected_candidate=optimization.best.candidate,
+            traces=(planning_trace, injection_trace, diagnostic_trace, optimization.trace, verification_trace),
+            baseline_evaluation=initial,
+            history=optimization.history,
         )
 
     @staticmethod

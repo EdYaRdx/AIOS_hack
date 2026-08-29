@@ -1,37 +1,29 @@
-# ADR 0001: Use official CHDD
+# ADR 0001: Использовать official CHDD
 
-## Status
+## Статус
 
 Accepted
 
-## Context
+## Контекст
 
-Organizer-provided facts:
+Организаторы предоставили methodology CHDD и официальный Python implementation
+для economic evaluation. Методика задаёт deterministic discounted cash flow и
+total CHDD для well-management scenario; Track 2 требует NPV/CHDD и сохраняет
+финальную проверку по organizer rules.
 
-- The organizers supplied a CHDD methodology and an official Python implementation for economic evaluation.
-- The methodology defines the deterministic calculation of discounted cash flow and total CHDD for a well-management scenario.
-- The Track 2 materials require an NPV/CHDD result and preserve final validation against organizer-provided rules.
+В репозитории нет эксперимента, сравнивающего official CHDD с learned
+economic evaluator. Поэтому расчёт через surrogate не является альтернативой
+официальной формуле.
 
-Experimentally verified facts:
+Предполагается, что physical/operational trajectory можно детерминированно
+адаптировать к входу evaluator, а constraints нужно проверять до economic
+scoring. Полный canonical trajectory-to-CHDD contract и часть organizer
+validation behavior остаются предметом проверки.
 
-- No project experiment in this repository compares the official CHDD result with a learned economic evaluator.
-- The official package contains tests and reference outputs, but they have not been executed as part of this ADR task.
+## Решение
 
-Architectural assumptions:
-
-- Predicted physical and operational trajectories can be converted into the inputs required by the official evaluator through a deterministic adapter.
-- Constraint evaluation should occur before authoritative economic scoring so that infeasible candidates are not presented as valid economic optima.
-
-Unresolved unknowns:
-
-- The final canonical trajectory-to-CHDD data contract has not yet been implemented or verified.
-- Any additional organizer validation behavior outside the supplied package remains to be confirmed.
-
-## Decision
-
-The organizer-provided CHDD/NPV implementation and methodology remain the authoritative economic evaluator.
-
-The preferred pipeline is:
+Organizer-provided CHDD methodology и Python implementation остаются
+authoritative economic evaluator.
 
 ```text
 surrogate trajectory
@@ -40,40 +32,36 @@ surrogate trajectory
     -> NPV
 ```
 
-The surrogate must not replace official CHDD as the authoritative economic calculator. Project code must wrap or adapt the official implementation outside its immutable original directory.
+Surrogate не заменяет official CHDD. Project code может только оборачивать или
+адаптировать immutable organizer implementation.
 
-## Rationale
+## Обоснование
 
-CHDD is explicitly defined by the organizers. Replacing it with a learned approximation would introduce avoidable economic-model error and another validation surface without changing the official scoring definition.
+CHDD задан организаторами. Learned approximation добавила бы экономическую
+ошибку и отдельную поверхность валидации, не меняя official scoring definition.
 
-## Consequences
+## Последствия
 
-### Positive
+Плюсы: экономический score соответствует methodology, surrogate error отделён
+от economic error, результат deterministic и audit-friendly.
 
-- Economic scoring remains aligned with the supplied methodology.
-- Surrogate error is kept separate from economic-calculation error.
-- CHDD calculations remain deterministic and auditable.
+Минусы: нужен строгий trajectory adapter, расчёт зависит от скорости official
+package, а изменения organizer package потребуют поддерживать adapter.
 
-### Negative / Trade-offs
+## Рассмотренные альтернативы
 
-- A stable trajectory-to-CHDD adapter and strict data contract are required.
-- Evaluation speed remains partly constrained by the official implementation.
-- Changes to the organizer package may require adapter maintenance.
-
-## Alternatives considered
-
-- Direct neural NPV prediction as the primary scorer: rejected because it approximates an already available deterministic authority. It may be explored only as an auxiliary experimental signal.
-- Reimplementing CHDD in project code: rejected because duplicate formulas could drift from the official source.
+- Neural NPV как primary scorer — отклонено: это приближение доступного
+  deterministic authority.
+- Повторная реализация CHDD в проекте — отклонено: формулы могут разойтись.
 
 ## Evidence
 
-- `docs/organizer/Методика_расчета_ЧДД_скорректированная.docx`
-- `docs/organizer/Техническое_задание_хакатона_«AIOS».docx`
-- `external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py`
-- `external/organizer/chdd/original/extracted/CHDD_PYTHON/README.md`
+- organizer methodology и technical assignment в `docs/organizer/`;
+- `external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py`;
+- `external/organizer/chdd/original/extracted/CHDD_PYTHON/README.md`.
 
-No project numerical benchmark supports replacing official CHDD.
+## Условия пересмотра
 
-## Review triggers
-
-Reconsider this decision if the organizers publish a superseding authoritative evaluator, materially revise the methodology, or provide validated evidence that another implementation is required for official scoring.
+Решение пересматривается только при появлении superseding authoritative
+evaluator, изменении methodology или verified требования использовать другой
+расчёт.

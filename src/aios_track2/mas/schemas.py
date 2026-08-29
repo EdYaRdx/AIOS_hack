@@ -7,6 +7,8 @@ from typing import Any, Mapping
 from aios_track2.domain import Candidate, FieldState
 from aios_track2.optimization import CandidateEvaluation, EvaluationStatus
 
+from .intents import to_jsonable
+
 
 class AgentRole(StrEnum):
     FIELD_COORDINATOR = "field_coordinator"
@@ -58,6 +60,9 @@ class CandidateSummary:
             error=evaluation.error,
         )
 
+    def to_dict(self) -> dict[str, Any]:
+        return to_jsonable(self)
+
 
 @dataclass(frozen=True, slots=True)
 class ToolTrace:
@@ -65,6 +70,9 @@ class ToolTrace:
     tool: str
     outcome: str
     details: Mapping[str, Any]
+
+    def to_dict(self) -> dict[str, Any]:
+        return to_jsonable(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,3 +85,8 @@ class CoordinationDecision:
     selected_candidate: Candidate
     traces: tuple[ToolTrace, ...]
     mode: str = "offline_deterministic"
+    baseline_evaluation: CandidateEvaluation | None = None
+    history: tuple[CandidateEvaluation, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return to_jsonable(self)

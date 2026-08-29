@@ -1,12 +1,13 @@
-# Blockers
+# Блокеры
 
-| ID | Priority | Type | Status | Description | Impact / containment |
+| ID | Приоритет | Тип | Статус | Описание | Влияние |
 |---|---|---|---|---|---|
-| BLK-001 | P0 submission | External | OPEN | No verified authoritative simulator path for unchanged Model Z; OPM Flow compatibility remains unverified around `PINCHREG`. | Real high-fidelity labels, simulator-confirmed schedule, and confirmed Model Z NPV remain blocked. Preserve a simulator interface and explicit mocks only. |
-| BLK-002 | P1 | External | OPEN | Complete organizer validation constraint values are not available as a machine-readable contract. | Implement configuration slots and distinguish unknown constraints from satisfied constraints; never invent limits. |
-| BLK-003 | P2 | Repository | CONTAINED | `docs/internal/prompts/prompt_0.md` through `prompt_9.md` are empty organizer-supplied files. | Preserve them unchanged and implement against the master orchestration prompt, organizer requirements, and Accepted ADRs. |
-| BLK-004 | P2 | Organizer package | CONTAINED | The extracted official CHDD CLI filename is mojibake, while its input-selection test references the intended Cyrillic name. | Import `chdd_model.py` directly through the project adapter; do not rename immutable originals. Methodology tests remain runnable. |
-| BLK-005 | P0 surrogate | External data | OPEN | No verified Model Z trajectory label dataset is present. The CHDD package contains only a 50-row instructional example with synthetic well names and a blank template. | Surrogate training and Model Z quality metrics remain unavailable; keep baseline/graph results synthetic-only. |
-| BLK-006 | P2 packaging | Local environment | OPEN | Docker CLI is installed but the Docker Desktop Linux daemon is not running. | Dockerfile is provided but image build/runtime validation was not performed here. Native `.venv` execution is verified. |
+| BLK-001 | P0 | external | OPEN | Нет проверенного authoritative simulator path для unchanged Model Z; совместимость OPM Flow с `PINCHREG` не подтверждена. | Нет high-fidelity labels, simulator-confirmed schedule и подтверждённого Model Z NPV. |
+| BLK-002 | P1 | external | OPEN | Полный набор organizer validation limits не представлен как machine-readable contract. | Часть проверок остаётся `unknown/unconfigured`; пределы нельзя выдумывать. |
+| BLK-003 | P2 | organizer material | CONTAINED | `docs/internal/prompts/prompt_0.md`–`prompt_9.md` пусты. | Файлы сохранены для provenance; runtime не зависит от них. |
+| BLK-004 | P2 | organizer package | CONTAINED | В extracted CHDD CLI есть filename encoding mismatch с тестом input selection. | Adapter импортирует `chdd_model.py` напрямую; originals не переименовываются. |
+| BLK-005 | P0 | external data | OPEN | Нет verified Model Z trajectory label dataset. | Настоящий surrogate и Model Z quality metrics создать нельзя. |
+| BLK-006 | P2 | local environment | OPEN | Docker CLI есть, но Docker Desktop Linux daemon не запущен. | Docker build/runtime на этой машине не подтверждены. |
 
-Blockers are not evidence of failure in independent components. They limit only claims or paths that depend on the missing authority.
+Блокер ограничивает только зависящие от него заявления. Он не отменяет
+проверенную synthetic/mock интеграцию, тесты или официальный CHDD adapter.

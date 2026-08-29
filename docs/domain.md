@@ -1,35 +1,39 @@
-# Domain model
+# Доменная модель
 
-## Core types
+## Основные типы
 
-- `WellMode`: `producer`, `injector`, or `shut`.
-- `WellControl`: a well identifier, mode, non-negative target rate, control mode, and structured metadata.
-- `ScheduleStep`: one date with at most one control per well.
-- `ControlSchedule`: chronologically ordered unique steps plus name and provenance.
-- `WellState` / `FieldState`: current physical/operational state.
-- `TrajectoryPoint`: predicted or measured rates, pressures, efficiency, and explicit monthly economic quantities.
-- `Trajectory`: ordered date/well points, provider identity, provenance, and risk metadata.
-- `Candidate`: an immutable schedule candidate with parent lineage.
-- `ConstraintReport`: repaired schedule, violations, repair operations, feasibility, and validation readiness.
-- `CandidateEvaluation`: constraint result, trajectory, official CHDD result, uncertainty/OOD/trust diagnostics, risk-adjusted score, and value status.
+- `WellMode`: `producer`, `injector`, `shut`.
+- `WellControl`: well id, mode, неотрицательный target rate, control mode и
+  metadata.
+- `ScheduleStep`: одна дата и не более одного control на скважину.
+- `ControlSchedule`: отсортированные по времени уникальные steps, name и
+  provenance.
+- `WellState` / `FieldState`: текущее физическое и операционное состояние.
+- `TrajectoryPoint`: rates, pressures, efficiency и явные monthly quantities.
+- `Trajectory`: ordered points, provider, provenance и metadata риска.
+- `Candidate`: immutable schedule candidate с parent lineage.
+- `ConstraintReport`: repaired schedule, violations, repairs, feasibility и
+  validation readiness.
+- `CandidateEvaluation`: constraint result, trajectory, CHDD, risk-adjusted
+  score, economic status и typed failure text.
 
 ## Provenance
 
-`Provenance` is mandatory on schedules and trajectories:
+`Provenance` обязателен для schedule и trajectory:
 
-- `organizer` — source material supplied by organizers;
-- `verified_high_fidelity` — reserved for a verified authoritative simulator result;
-- `predicted` — learned surrogate output not verified by Model Z;
-- `synthetic_mock` — artificial test/demo output.
+- `organizer` — материал, предоставленный организаторами;
+- `verified_high_fidelity` — подтверждённый authoritative simulator result;
+- `predicted` — output surrogate, не подтверждённый Model Z;
+- `synthetic_mock` — искусственный output для тестов и demo.
 
-The current repository produces no `verified_high_fidelity` trajectory.
+Текущий проект не производит `verified_high_fidelity` trajectory.
 
-## Invariants
+## Инварианты
 
-- Well identifiers are strings and are never renumbered.
-- Dates are unique and sorted within schedules.
-- Date/well pairs are unique and sorted within trajectories.
-- Rates, volumes, pressures, and efficiency must be finite and non-negative.
-- Shut controls always have zero target rate.
-- Duplicate controls or states are rejected at construction.
-- Candidate lineage is descriptive and never mutates parent candidates.
+- Well identifiers — строки и не перенумеровываются.
+- Dates внутри schedule уникальны и отсортированы.
+- Пары date/well внутри trajectory уникальны и отсортированы.
+- Rates, volumes, pressures и efficiency конечны и неотрицательны.
+- Для `shut` target rate всегда равен нулю.
+- Дубликаты controls и states отвергаются при создании объекта.
+- Candidate lineage описывает происхождение и не мутирует parent.

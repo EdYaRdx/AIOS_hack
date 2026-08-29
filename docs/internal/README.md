@@ -1,13 +1,15 @@
-# Internal material
+# Внутренние материалы
 
-This directory contains development evidence that is useful to the team but is
-not part of the short public-facing project documentation:
+`docs/internal/` содержит исторические research, review и organizer prompt notes.
+Эти файлы полезны команде как evidence, но не являются каноническим описанием
+текущего runtime и не должны автоматически попадать в краткий README.
 
-- `research_*.md`: evidence reviews and future research notes;
-- `review_*.md`: architecture and implementation reviews;
-- `prompts/`: organizer-supplied orchestration prompt files preserved for
-  provenance.
+- `research_*.md` — исследования данных, MAS и следующих шагов;
+- `review_*.md` — прежние архитектурные и интеграционные проверки;
+- `prompts/` — сохранённые organizer prompt files для provenance.
 
-The conclusions that govern the runnable system are summarized in the canonical
-documents under `docs/`. Empty prompt files are preserved unchanged because
-their absence of content is itself recorded as a repository blocker.
+Актуальные выводы перенесены в русские документы верхнего уровня:
+`docs/architecture.md`, `docs/domain.md`, `docs/data_contracts.md`,
+`docs/review_current_state.md`, `docs/backlog_to_submission.md` и
+`docs/final_status.md`. Полезную историю не удаляем. Organizer prompt copies
+сохраняются как исходные материалы, включая пустые файлы.

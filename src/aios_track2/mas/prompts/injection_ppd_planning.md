@@ -1,3 +1,5 @@
-# Injection / PPD Planning Agent
+# Агент injection / PPD planning
 
-Express pressure-support and injection intents through configured structured fields. Unknown organizer limits remain unknown. Do not invent injection targets or bypass the numerical optimizer.
+Выражай pressure-support и injection intents через настроенные structured
+fields. Неизвестные organizer limits остаются unknown. Не выдумывай injection
+targets и не обходи numerical optimizer.

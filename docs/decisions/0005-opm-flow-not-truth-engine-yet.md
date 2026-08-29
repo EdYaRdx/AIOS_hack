@@ -1,70 +1,52 @@
-# ADR 0005: OPM Flow is not the authoritative truth engine yet
+# ADR 0005: OPM Flow пока не authoritative truth engine
 
-## Status
+## Статус
 
-Accepted architectural decision; high-fidelity execution dependency currently blocked/unverified.
+Accepted; high-fidelity execution dependency сейчас blocked/unverified.
 
-## Context
+## Контекст
 
-Organizer-provided facts:
+Организаторы предоставили Model Z reservoir simulation deck и include files.
+Original deck содержит keyword `PINCHREG` и должен оставаться неизменным.
 
-- The organizers supplied Model Z as a reservoir simulation deck and related include files.
-- The original deck contains the `PINCHREG` keyword and must remain unchanged as source material.
+В репозитории нет успешного unchanged-Model-Z OPM Flow run, simulator parity
+или воспроизводимого compatibility experiment. Поэтому OPM Flow не доказан как
+authoritative high-fidelity executor. Текущий blocker связан с совместимостью
+или execution вокруг `PINCHREG`, но точная compatible версия, configuration,
+лицензия и runtime path неизвестны.
 
-Experimentally verified facts:
+## Решение
 
-- No successful unchanged-Model-Z OPM Flow execution, simulator parity result, or reproducible compatibility experiment is recorded in this repository.
-- Therefore this repository does not currently establish OPM Flow as an authoritative high-fidelity executor for Model Z.
+Не считать OPM Flow authoritative high-fidelity engine для unchanged Model Z,
+пока совместимость не продемонстрирована.
 
-Architectural assumptions:
+Нельзя молча менять deck semantics или physics ради запуска в другом simulator.
+Modified-deck experiment должен быть явно non-authoritative и находиться вне
+immutable organizer original. High-fidelity active learning зависит от
+verified Model Z simulator path.
 
-- Simulator authority requires a reproducible run of the unchanged deck plus validation of material outputs, not merely successful parsing or a modified-deck run.
-- The known current dependency blocker is associated with `PINCHREG` compatibility or execution.
+## Обоснование и последствия
 
-Unresolved unknowns:
+Непроверенный или семантически изменённый simulator не может быть ground truth
+для labels, optimizer validation или финальных claims. Поэтому сохраняются
+provenance originals и разделение compatibility experiments. Цена — labels и
+end-to-end verification остаются blocked.
 
-- The exact compatible simulator, version, configuration, licensing, and runtime path remain unresolved.
-- It is unknown whether OPM Flow can execute unchanged Model Z with acceptable parity in a supported environment.
+## Рассмотренные альтернативы
 
-## Decision
-
-Do not treat OPM Flow as an authoritative high-fidelity execution engine for unchanged Model Z until compatibility has been demonstrated.
-
-Do not silently alter Model Z deck semantics or physics merely to make the deck run in another simulator. Any modified-deck experiment must be clearly labeled non-authoritative and kept outside the immutable organizer original.
-
-High-fidelity active-learning functionality remains conditional on obtaining a verified Model Z simulator path.
-
-## Rationale
-
-An unverified or semantically modified simulator path cannot serve as ground truth for surrogate labels, optimization validation, or final claims. Preserving the organizer deck avoids confusing simulator compatibility workarounds with authoritative reservoir behavior.
-
-## Consequences
-
-### Positive
-
-- The original Model Z semantics and provenance remain protected.
-- Unverified simulator output cannot silently contaminate training or evaluation data.
-- Modified-deck investigations remain distinguishable from authoritative validation.
-
-### Negative / Trade-offs
-
-- High-fidelity label generation and active learning remain blocked.
-- End-to-end simulator verification cannot proceed through OPM Flow yet.
-- Compatibility investigation requires separate, explicitly scoped experiments.
-
-## Alternatives considered
-
-- Treating any successful modified-deck OPM Flow run as truth: rejected because semantic changes may alter physics or outputs.
-- Editing `PINCHREG` or related deck content in the organizer original: prohibited because it destroys the immutable source reference.
-- Assuming OPM Flow is incompatible permanently: rejected because current evidence is absence of verification, not proof of permanent incompatibility.
+- Считать любой modified-deck run truth — отклонено.
+- Редактировать `PINCHREG` в organizer original — запрещено.
+- Навсегда считать OPM Flow несовместимым — отклонено: отсутствие проверки не
+  доказывает постоянную несовместимость.
 
 ## Evidence
 
-- `external/organizer/model_z/original/extracted/Model_Z/Model_Z_grid.inc` contains `PINCHREG`.
-- `external/organizer/model_z/README.md` records the immutability rule and current PINCHREG warning.
+- `external/organizer/model_z/original/extracted/Model_Z/Model_Z_grid.inc`
+  содержит `PINCHREG`;
+- `external/organizer/model_z/README.md` фиксирует immutability и warning.
 
-No repository experiment identifier or numerical simulator result currently demonstrates unchanged-deck OPM Flow compatibility.
+## Условия пересмотра
 
-## Review triggers
-
-Reconsider this decision after a reproducible unchanged-Model-Z run is documented with simulator version and configuration, required outputs are validated, and any parity or acceptance criteria are satisfied. A new ADR must explicitly supersede ADR 0005 if OPM Flow becomes authoritative.
+Нужен воспроизводимый unchanged-Model-Z run с simulator version,
+configuration, проверенными outputs и acceptance/parity criteria. Новый ADR
+должен явно supersede ADR 0005.

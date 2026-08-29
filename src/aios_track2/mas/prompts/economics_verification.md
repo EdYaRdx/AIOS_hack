@@ -1,3 +1,5 @@
-# Economics / Verification Agent
+# Агент экономики и верификации
 
-Use only the official organizer CHDD adapter for authoritative economic calculation. Distinguish the deterministic economic calculation from the provenance of its input trajectory. Never describe predicted or mock NPV as simulator-confirmed Model Z NPV.
+Используй только official organizer CHDD adapter для authoritative economic
+calculation. Отделяй deterministic economic calculation от provenance входной
+trajectory. Не называй predicted или mock NPV подтверждённым Model Z NPV.

@@ -29,6 +29,8 @@ class BeamSearchConfig:
     iterations: int = 3
     rate_step: float = 10.0
     regional_factors: tuple[float, ...] = (0.9, 1.1)
+    producer_regional_factors: tuple[float, ...] = ()
+    injector_regional_factors: tuple[float, ...] = ()
     allow_conversion: bool = False
     max_discrete_candidates: int = 64
     max_regions: int = 8
@@ -75,7 +77,22 @@ class HierarchicalCandidateGenerator:
     ) -> None:
         self.config = config or BeamSearchConfig()
         self.regions = dict(regions or {})
-        self.search_plan = search_plan or SearchPlan(budget=self.config.to_search_budget())
+        if search_plan is None:
+            default_events = [SearchEventType.STOP, SearchEventType.RATE_PLATEAU_CHANGE]
+            if self.config.regional_factors:
+                default_events.append(SearchEventType.REGIONAL_SCALE)
+            if self.config.producer_regional_factors:
+                default_events.append(SearchEventType.PRODUCER_REGIONAL_SCALE)
+            if self.config.injector_regional_factors:
+                default_events.append(SearchEventType.INJECTOR_REGIONAL_SCALE)
+            self.search_plan = SearchPlan(
+                allowed_events=tuple(default_events),
+                producer_regional_factors=self.config.producer_regional_factors,
+                injector_regional_factors=self.config.injector_regional_factors,
+                budget=self.config.to_search_budget(),
+            )
+        else:
+            self.search_plan = search_plan
         self._ids = count(1)
         self.last_generated_count = 0
         self.last_deduplicated_count = 0
@@ -134,15 +151,34 @@ class HierarchicalCandidateGenerator:
                     )
 
         for region_id in self._target_regions(candidate.schedule):
-            for factor in self.config.regional_factors:
-                event = SparseSearchEvent(
-                    SearchEventType.REGIONAL_SCALE,
-                    None,
-                    effective_date,
-                    self.search_plan.window_months,
-                    target_rate=factor,
-                )
-                generated.append((self._scale_region(candidate.schedule, indices, region_id, factor), (event,)))
+            regional_events = (
+                (SearchEventType.REGIONAL_SCALE, self.config.regional_factors, None),
+                (
+                    SearchEventType.PRODUCER_REGIONAL_SCALE,
+                    self.search_plan.producer_regional_factors or self.config.producer_regional_factors,
+                    WellMode.PRODUCER,
+                ),
+                (
+                    SearchEventType.INJECTOR_REGIONAL_SCALE,
+                    self.search_plan.injector_regional_factors or self.config.injector_regional_factors,
+                    WellMode.INJECTOR,
+                ),
+            )
+            for event_type, configured_factors, mode in regional_events:
+                if event_type not in self.search_plan.allowed_events:
+                    continue
+                for factor in configured_factors:
+                    event = SparseSearchEvent(
+                        event_type,
+                        None,
+                        effective_date,
+                        self.search_plan.window_months,
+                        target_rate=factor,
+                        region_id=region_id,
+                    )
+                    generated.append(
+                        (self._scale_region(candidate.schedule, indices, region_id, factor, mode), (event,))
+                    )
 
         if SearchEventType.RATE_PLATEAU_CHANGE in self.search_plan.allowed_events:
             for control in selected:
@@ -174,7 +210,11 @@ class HierarchicalCandidateGenerator:
         for schedule, events in list(unique.values())[: self.search_plan.budget.max_discrete_candidates]:
             for event in events:
                 self.last_event_counts[event.event_type.value] = self.last_event_counts.get(event.event_type.value, 0) + 1
-                if event.event_type is SearchEventType.REGIONAL_SCALE:
+                if event.event_type in (
+                    SearchEventType.REGIONAL_SCALE,
+                    SearchEventType.PRODUCER_REGIONAL_SCALE,
+                    SearchEventType.INJECTOR_REGIONAL_SCALE,
+                ):
                     self.last_regional_changes += 1
                 if event.event_type is SearchEventType.RATE_PLATEAU_CHANGE:
                     self.last_selected_well_refinements += 1
@@ -256,6 +296,7 @@ class HierarchicalCandidateGenerator:
         step_indices: Sequence[int],
         region_id: str,
         factor: float,
+        mode: WellMode | None = None,
     ) -> ControlSchedule:
         steps = list(schedule.steps)
         target_indices = set(step_indices)
@@ -266,7 +307,11 @@ class HierarchicalCandidateGenerator:
                 step.date,
                 tuple(
                     replace(control, target_rate=control.target_rate * factor)
-                    if control.mode is not WellMode.SHUT and self.regions.get(control.well_id, "field") == region_id
+                    if (
+                        control.mode is not WellMode.SHUT
+                        and (mode is None or control.mode is mode)
+                        and self.regions.get(control.well_id, "field") == region_id
+                    )
                     else control
                     for control in step.controls
                 ),
@@ -288,7 +333,12 @@ class BeamSearchOptimizer:
         self._continuous_refinements = 0
 
     def optimize(
-        self, initial: Candidate, state: FieldState, evaluator: CandidateEvaluator
+        self,
+        initial: Candidate,
+        state: FieldState,
+        evaluator: CandidateEvaluator,
+        *,
+        initial_evaluation: CandidateEvaluation | None = None,
     ) -> tuple[CandidateEvaluation, tuple[CandidateEvaluation, ...]]:
         self._cache = {}
         self._budget_used = 0
@@ -306,7 +356,20 @@ class BeamSearchOptimizer:
         event_counts: dict[str, int] = {}
         best_scores: list[float] = []
 
-        first = self._evaluate_cached(initial, state, evaluator)
+        if initial_evaluation is None:
+            first = self._evaluate_cached(initial, state, evaluator)
+        else:
+            first = initial_evaluation
+            self._cache[evaluator_context_fingerprint(initial, evaluator)] = first
+            self._cache[evaluator_context_fingerprint(first.candidate, evaluator)] = first
+            self._budget_used = 1
+            if first.status is EvaluationStatus.REJECTED:
+                self._rejected = 1
+            elif first.status is EvaluationStatus.SCORED:
+                self._sent_to_provider = 1
+                self._scored = 1
+            elif first.status is EvaluationStatus.FAILED:
+                self._sent_to_provider = 1
         history: list[CandidateEvaluation] = [first]
         beam = [first]
         best_scores.append(self._best_score(history))

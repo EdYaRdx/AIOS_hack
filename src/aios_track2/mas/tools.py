@@ -39,8 +39,19 @@ class NumericalPlanningTools:
         )
         return evaluation, trace
 
-    def optimize(self, candidate: Candidate, state: FieldState) -> OptimizationToolOutput:
-        best, history = self.optimizer.optimize(candidate, state, self.evaluator)
+    def optimize(
+        self,
+        candidate: Candidate,
+        state: FieldState,
+        *,
+        initial_evaluation: CandidateEvaluation | None = None,
+    ) -> OptimizationToolOutput:
+        best, history = self.optimizer.optimize(
+            candidate,
+            state,
+            self.evaluator,
+            initial_evaluation=initial_evaluation,
+        )
         trace = ToolTrace(
             AgentRole.FIELD_COORDINATOR,
             "hierarchical_candidate_optimization",
