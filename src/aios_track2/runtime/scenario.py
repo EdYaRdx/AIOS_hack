@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date
+from calendar import monthrange
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -16,6 +17,7 @@ from aios_track2.domain import (
     WellMode,
     WellState,
 )
+from aios_track2.economics import ChddRuntimeConfig
 from aios_track2.optimization import BeamSearchConfig, RiskConfig
 
 
@@ -27,6 +29,10 @@ class HorizonConfig:
     def __post_init__(self) -> None:
         if self.months < 1:
             raise ValueError("horizon.months must be positive")
+
+    @property
+    def end(self) -> date:
+        return _add_months(self.start, self.months)
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +73,8 @@ class OptimizationScenario:
     provider: ProviderConfig
     optimizer: BeamSearchConfig
     risk: RiskConfig
+    evaluation_horizon: HorizonConfig | None = None
+    economic: ChddRuntimeConfig = field(default_factory=ChddRuntimeConfig)
     mas: MasConfig = MasConfig()
     objective: str = "maximize_official_chdd_subject_to_constraints"
     artifacts: ArtifactConfig = ArtifactConfig()
@@ -78,6 +86,8 @@ class OptimizationScenario:
     region_provenance: str = "field_wide_fallback"
 
     def __post_init__(self) -> None:
+        if self.evaluation_horizon is None:
+            object.__setattr__(self, "evaluation_horizon", self.horizon)
         if not self.scenario_id.strip():
             raise ValueError("scenario_id must not be blank")
         if self.objective != "maximize_official_chdd_subject_to_constraints":
@@ -86,6 +96,19 @@ class OptimizationScenario:
             raise ValueError("region mode must be field, explicit, or spatial")
         if self.region_size < 1:
             raise ValueError("region_size must be positive")
+        assert self.evaluation_horizon is not None
+        if self.horizon.start < self.evaluation_horizon.start or self.horizon.end > self.evaluation_horizon.end:
+            raise ValueError("optimization horizon must be contained in evaluation horizon")
+        schedule_dates = {step.date for step in self.baseline_schedule.steps}
+        expected_evaluation_dates = {
+            _add_months(self.evaluation_horizon.start, month)
+            for month in range(self.evaluation_horizon.months)
+        }
+        if not expected_evaluation_dates.issubset(schedule_dates):
+            missing = sorted(expected_evaluation_dates - schedule_dates)
+            raise ValueError(f"baseline schedule does not cover evaluation horizon: {missing}")
+        if self.initial_state.date > self.evaluation_horizon.start:
+            raise ValueError("initial_state.date must not be after evaluation horizon start")
         known_wells = set(self.baseline_schedule.well_ids)
         unknown_mapped_wells = set(self.region_mapping) - known_wells
         if unknown_mapped_wells:
@@ -98,21 +121,35 @@ class OptimizationScenario:
     def effective_run_id(self) -> str:
         return self.run_id or self.scenario_id
 
+    @property
+    def optimization_horizon(self) -> HorizonConfig:
+        """Canonical optimizer mutation window; ``horizon`` remains a legacy alias."""
+        return self.horizon
+
 
 def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
-    payload = load_json_config(path)
+    source_path = Path(path)
+    payload = load_json_config(source_path)
     region_mapping, region_mode, well_locations, region_size, region_provenance = _parse_regions(
         payload.get("regions", payload.get("region_mapping", {}))
     )
     try:
+        optimization_horizon_payload = payload.get("optimization_horizon", payload.get("horizon"))
+        evaluation_horizon_payload = payload.get("evaluation_horizon", optimization_horizon_payload)
+        if not isinstance(optimization_horizon_payload, Mapping) or not isinstance(evaluation_horizon_payload, Mapping):
+            raise ValueError("optimization_horizon and evaluation_horizon must be objects")
         scenario = OptimizationScenario(
             scenario_id=str(payload["scenario_id"]),
             run_id=payload.get("run_id"),
             baseline_schedule=_parse_schedule(payload["baseline_schedule"]),
             initial_state=_parse_field_state(payload["initial_state"]),
             horizon=HorizonConfig(
-                date.fromisoformat(str(payload["horizon"]["start"])),
-                int(payload["horizon"]["months"]),
+                date.fromisoformat(str(optimization_horizon_payload["start"])),
+                int(optimization_horizon_payload["months"]),
+            ),
+            evaluation_horizon=HorizonConfig(
+                date.fromisoformat(str(evaluation_horizon_payload["start"])),
+                int(evaluation_horizon_payload["months"]),
             ),
             constraints=ConstraintConfig(**payload["constraints"]),
             provider=ProviderConfig(
@@ -144,6 +181,7 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 ood_penalty=float(payload.get("risk", {}).get("ood_penalty", 0.0)),
                 trust_region_penalty=float(payload.get("risk", {}).get("trust_region_penalty", 0.0)),
             ),
+            economic=_parse_economic_config(payload.get("economic", payload.get("economics", {})), source_path.parent),
             mas=MasConfig(str(payload.get("mas", {}).get("mode", "offline_deterministic"))),
             objective=str(payload.get("objective", "maximize_official_chdd_subject_to_constraints")),
             artifacts=ArtifactConfig(
@@ -235,3 +273,35 @@ def _parse_regions(
             raise ValueError(f"invalid spatial location for well {well_id!r}")
     provenance = str(payload.get("provenance", "scenario_explicit_region_map" if mode == "explicit" else "project_spatial_region_generation"))
     return mapping, mode, locations, int(payload.get("region_size", 20)), provenance
+
+
+def _parse_economic_config(payload: object, base_dir: Path) -> ChddRuntimeConfig:
+    if not payload:
+        return ChddRuntimeConfig()
+    if not isinstance(payload, Mapping):
+        raise ValueError("economic must be an object")
+    assumptions = payload.get("assumptions", {})
+    if not isinstance(assumptions, Mapping):
+        raise ValueError("economic.assumptions must be an object")
+    pumps_payload = payload.get("pumps", [])
+    if not isinstance(pumps_payload, list) or any(not isinstance(item, Mapping) for item in pumps_payload):
+        raise ValueError("economic.pumps must be a list of objects")
+    norms_value = payload.get("norms_path")
+    norms_path = None
+    if norms_value is not None:
+        norms_path = Path(str(norms_value))
+        if not norms_path.is_absolute():
+            norms_path = (base_dir / norms_path).resolve()
+    return ChddRuntimeConfig(
+        calculation_start_date=payload.get("calculation_start_date"),
+        assumptions=dict(assumptions),
+        pumps=tuple(dict(item) for item in pumps_payload),
+        norms_path=norms_path,
+    )
+
+
+def _add_months(value: date, months: int) -> date:
+    month_index = value.year * 12 + value.month - 1 + months
+    year, month_zero = divmod(month_index, 12)
+    month = month_zero + 1
+    return date(year, month, min(value.day, monthrange(year, month)[1]))

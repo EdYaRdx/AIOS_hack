@@ -167,6 +167,8 @@ class SearchPlan:
     priority: Mapping[str, float] = field(default_factory=dict)
     producer_regional_factors: tuple[float, ...] = ()
     injector_regional_factors: tuple[float, ...] = ()
+    producer_allowed_events: tuple[SearchEventType, ...] | None = None
+    injector_allowed_events: tuple[SearchEventType, ...] | None = None
     provenance: str = "research_current_system+research_model_z"
 
     def __post_init__(self) -> None:
@@ -221,6 +223,10 @@ class SearchPlan:
             "priority": dict(sorted(self.priority.items())),
             "producer_regional_factors": list(self.producer_regional_factors),
             "injector_regional_factors": list(self.injector_regional_factors),
+            "producer_allowed_events": [event.value for event in self.producer_allowed_events or ()],
+            "injector_allowed_events": [event.value for event in self.injector_allowed_events or ()],
+            "producer_event_scope_configured": self.producer_allowed_events is not None,
+            "injector_event_scope_configured": self.injector_allowed_events is not None,
             "provenance": self.provenance,
         }
 
@@ -263,6 +269,14 @@ def evaluator_context_fingerprint(candidate: Candidate, evaluator: Any) -> str:
     chdd_version = getattr(evaluator.chdd, "official_version", "unknown")
     constraints = repr(getattr(evaluator.constraint_engine, "config", "unknown"))
     risk = repr(getattr(evaluator, "risk_config", "unknown"))
+    evaluation_window = repr(
+        (
+            getattr(evaluator, "evaluation_start", None),
+            getattr(evaluator, "evaluation_end", None),
+        )
+    )
+    runtime_config = getattr(getattr(evaluator, "chdd", None), "runtime_config", None)
+    economics = repr(runtime_config.to_dict() if runtime_config is not None else "unknown")
     return "|".join(
         (
             str(provider),
@@ -270,6 +284,8 @@ def evaluator_context_fingerprint(candidate: Candidate, evaluator: Any) -> str:
             str(chdd_version),
             constraints,
             risk,
+            evaluation_window,
+            economics,
             schedule_fingerprint(candidate.schedule),
         )
     )

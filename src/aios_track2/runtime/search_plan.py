@@ -50,6 +50,9 @@ class SearchPlanCompiler:
 
         start, window = self._compile_window(scenario, intents)
         allowed_events = self._compile_events(scenario, production_intent, injection_intent, review)
+        producer_events, injector_events = self._compile_role_events(
+            scenario, production_intent, injection_intent, review, allowed_events
+        )
         target_regions = self._compile_regions(intents, resolved)
         candidate_wells = tuple(sorted({well_id for intent in intents for well_id in intent.candidate_wells}))
         priority = self._compile_priority(intents)
@@ -74,6 +77,8 @@ class SearchPlanCompiler:
             priority=priority,
             producer_regional_factors=tuple(producer_factors),
             injector_regional_factors=tuple(injector_factors),
+            producer_allowed_events=producer_events,
+            injector_allowed_events=injector_events,
             provenance=(
                 "search_plan_compiler:v1;"
                 f"scenario={scenario.scenario_id};regions={resolved.provenance};sources={intent_sources}"
@@ -130,6 +135,54 @@ class SearchPlanCompiler:
             events.remove(SearchEventType.PRODUCER_TO_INJECTOR)
         return events
 
+    def _compile_role_events(
+        self,
+        scenario: OptimizationScenario,
+        production: ProductionSearchIntent | None,
+        injection: InjectionSearchIntent | None,
+        review: ConstraintReview,
+        allowed_events: set[SearchEventType],
+    ) -> tuple[tuple[SearchEventType, ...], tuple[SearchEventType, ...]]:
+        if production is None and injection is None:
+            scoped = tuple(sorted(allowed_events, key=lambda item: item.value))
+            return scoped, scoped
+        producer_events = (
+            set(production.allowed_events)
+            & {
+                SearchEventType.START,
+                SearchEventType.STOP,
+                SearchEventType.RATE_PLATEAU_CHANGE,
+                SearchEventType.PRODUCER_REGIONAL_SCALE,
+                SearchEventType.PRODUCER_TO_INJECTOR,
+            }
+            if production is not None
+            else set()
+        )
+        injector_events = (
+            set(injection.allowed_events)
+            & {
+                SearchEventType.START,
+                SearchEventType.STOP,
+                SearchEventType.RATE_PLATEAU_CHANGE,
+                SearchEventType.INJECTOR_REGIONAL_SCALE,
+            }
+            if injection is not None
+            else set()
+        )
+        review_events = review.allowed_events or review.allowed_event_types
+        if review_events:
+            allowed_review = set(review_events)
+            producer_events &= allowed_review
+            injector_events &= allowed_review
+        producer_events &= allowed_events
+        injector_events &= allowed_events
+        if not (scenario.optimizer.allow_conversion and scenario.constraints.allow_producer_to_injector_conversion):
+            producer_events.discard(SearchEventType.PRODUCER_TO_INJECTOR)
+        return (
+            tuple(sorted(producer_events, key=lambda item: item.value)),
+            tuple(sorted(injector_events, key=lambda item: item.value)),
+        )
+
     @staticmethod
     def _compile_regions(intents: tuple[object, ...], region_map: RegionMap) -> tuple[str, ...]:
         requested = {region for intent in intents for region in intent.target_regions}
@@ -150,11 +203,11 @@ class SearchPlanCompiler:
 
     @staticmethod
     def _compile_window(scenario: OptimizationScenario, intents: tuple[object, ...]) -> tuple[date, int]:
-        horizon_start = scenario.horizon.start
-        horizon_end = add_months(horizon_start, scenario.horizon.months)
+        horizon_start = scenario.optimization_horizon.start
+        horizon_end = add_months(horizon_start, scenario.optimization_horizon.months)
         for intent in intents:
             intent_start = intent.start_date or horizon_start
-            intent_window = intent.window_months or scenario.horizon.months
+            intent_window = intent.window_months or scenario.optimization_horizon.months
             if intent_start < horizon_start or intent_start >= horizon_end:
                 raise ValueError("search intent start_date must fall inside scenario horizon")
             if add_months(intent_start, intent_window) > horizon_end:
@@ -165,7 +218,13 @@ class SearchPlanCompiler:
             raise ValueError("search intent start_date must fall inside scenario horizon")
         end = min(
             [horizon_end]
-            + [add_months(intent.start_date or horizon_start, intent.window_months or scenario.horizon.months) for intent in intents]
+            + [
+                add_months(
+                    intent.start_date or horizon_start,
+                    intent.window_months or scenario.optimization_horizon.months,
+                )
+                for intent in intents
+            ]
         )
         if end <= start:
             raise ValueError("search intent time windows do not overlap")
@@ -174,7 +233,7 @@ class SearchPlanCompiler:
         while cursor < end:
             months += 1
             cursor = add_months(cursor, 1)
-        return start, min(months, scenario.horizon.months)
+        return start, min(months, scenario.optimization_horizon.months)
 
 
 def compile_search_plan(

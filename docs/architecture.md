@@ -152,3 +152,46 @@ API — минимальный stdlib HTTP status/demo server. Он не явл�
 Synthetic/mock provider, `KnownStubTrajectoryProvider` и их CHDD results нужны
 для integration evidence. Они не доказывают reservoir physics, unchanged
 Model Z execution или verified Model Z NPV.
+## Phase 4A numerical runtime boundary
+
+The Phase 4A runtime path is explicitly:
+
+```text
+OptimizationScenario
+  -> baseline CandidateEvaluator
+  -> SearchPlanCompiler (optimization_horizon only)
+  -> sparse optimizer
+  -> CandidateEvaluator
+  -> ConstraintEngine
+  -> TrajectoryProvider (evaluation_horizon only)
+  -> TrajectoryValidator
+  -> OfficialChddAdapter (same evaluation horizon and economic config)
+  -> RunReport / schedule artifact
+```
+
+`OptimizationScenario.horizon` remains a compatibility alias for
+`optimization_horizon`; `evaluation_horizon` is explicit and defaults to the
+same interval. The optimizer may mutate only inside the optimization horizon.
+Provider, trajectory validation, and CHDD use the evaluation horizon. An
+invalid horizon combination is rejected during scenario construction.
+
+`TrajectoryValidator` checks contract shape, exact date/well coverage, finite
+numeric fields, units when declared, provenance, and provider/model/dataset
+metadata. It does not validate reservoir physics and it does not derive
+monthly totals from rates. A validation failure is retained as a typed failed
+candidate and prevents any CHDD call for that candidate.
+
+The scenario economic configuration is resolved once by
+`OfficialChddAdapter`. The report records whether values came from official
+defaults, inline scenario values, or a norms file, together with the effective
+inputs. Baseline and optimized values therefore share one official CHDD
+authority and one configuration.
+
+`search_feasible` means that the deterministic search pipeline accepted a
+scored candidate. `validation_ready` additionally requires a validated
+trajectory and no unknown configured constraints. Neither status is an
+organizer submission claim; `organizer_validation_ready` additionally
+requires verified high-fidelity provenance. Producer and injector generic
+events have role-scoped SearchPlan permissions. `START` is currently an
+enumerated event with no generator implementation, so it cannot mutate either
+role.

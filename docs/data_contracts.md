@@ -79,3 +79,35 @@ artifact paths и parse-back status.
 `outputs/` содержит provisional generated files. Они помечены provenance и не
 являются organizer-validation-ready. Нельзя переименовывать synthetic/mock
 schedule в final schedule без verified Model Z execution.
+## Phase 4A runtime contracts
+
+`OptimizationScenario` has two time windows:
+
+- `optimization_horizon`: dates on which the sparse optimizer may mutate
+  controls;
+- `evaluation_horizon`: dates sent to the provider, trajectory validator, and
+  official CHDD. It defaults to the optimization horizon for legacy JSON.
+
+The evaluation horizon must be covered by baseline schedule dates, and the
+optimization horizon must be contained in it. The report stores both windows
+with inclusive start and exclusive end semantics.
+
+`economic` may contain `calculation_start_date`, `assumptions`, `pumps`, or a
+`norms_path`. The adapter records the effective official defaults or explicit
+source in `economic_configuration`; it never replaces organizer CHDD formulas.
+
+Before economics, `TrajectoryValidator` rejects missing, duplicate, unknown,
+or out-of-horizon date/well points; missing required fields or metadata;
+non-finite/negative numeric values; and declared unit mismatches. Typed failure
+codes include `TRAJECTORY_MISSING_POINT`, `TRAJECTORY_DUPLICATE_POINT`,
+`TRAJECTORY_INVALID_NUMBER`, `TRAJECTORY_UNIT_MISMATCH`,
+`TRAJECTORY_HORIZON_MISMATCH`, and `TRAJECTORY_METADATA_MISSING`.
+Monthly totals are explicit provider outputs and are not recomputed from rates;
+no physics validation is implied.
+
+The canonical report status block contains provider provenance,
+`trajectory_validated`, `search_feasible`, `validation_ready`,
+`high_fidelity_verified`, `organizer_validation_ready`, and
+`economic_value_status`. `delta_chdd_percent` is computed only for a positive
+baseline. For a negative baseline its status is `undefined_negative_baseline`;
+for zero it is `undefined_zero_baseline`; unavailable values use `unavailable`.

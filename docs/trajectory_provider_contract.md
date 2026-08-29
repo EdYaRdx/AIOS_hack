@@ -88,3 +88,24 @@ Core evaluator превращает provider failure в failed candidate evaluat
 Monthly chronology, 98.69 percent zero same-mode changes, historical ranges и
 sparse conversions — evidence для будущего поиска. Они не должны молча
 становиться hard validation constraints.
+## Phase 4A validation boundary
+
+Every provider result passes through `TrajectoryValidator` before
+`OfficialChddAdapter`. The validator requires the exact expected date/well
+coverage for the evaluation horizon, all fields listed above, finite numeric
+values, and non-empty `provider_version`, `model_version`, and
+`dataset_version`. A provider may declare a `units` mapping using the project
+field names; declared units are checked against the provider contract. The
+validator checks contract data only and makes no reservoir-physics claim.
+
+Invalid results produce a failed candidate with a typed `failure_type`; the
+trajectory metadata is retained for diagnosis and CHDD is not called. The
+current typed validation codes are `TRAJECTORY_MISSING_POINT`,
+`TRAJECTORY_DUPLICATE_POINT`, `TRAJECTORY_INVALID_NUMBER`,
+`TRAJECTORY_UNIT_MISMATCH`, `TRAJECTORY_HORIZON_MISMATCH`,
+`TRAJECTORY_METADATA_MISSING`, plus schema/provenance mismatch codes.
+
+`KnownStubTrajectoryProvider` and `SyntheticDeclineProvider` declare explicit
+mock provenance and units metadata. They are reusable offline conformance
+fixtures, not Model Z physics. The same provider instance and identity are
+used by baseline evaluation, optimization candidates, and the run report.

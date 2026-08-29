@@ -32,3 +32,10 @@
 | Задача | Почему | Зависимость | Критерий готовности |
 |---|---|---|---|
 | MARL, новый optimizer и новая physics | Нет evidence, labels и необходимости менять critical path | Verified benchmark и simulator | Отдельный experiment/ADR с доказанным выигрышем |
+## Completed Phase 4A
+
+Numerical runtime hardening is complete: explicit economic configuration,
+pre-CHDD trajectory validation, separate optimization/evaluation horizons,
+provider identity checks, role-scoped events, and defined NPV percentage
+semantics are now covered by deterministic tests. This does not make mock or
+synthetic runs high-fidelity or submission-ready.

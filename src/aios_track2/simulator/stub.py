@@ -14,7 +14,7 @@ from aios_track2.domain import (
     WellMode,
 )
 
-from .base import ProviderPredictionError, SimulatorStatus
+from .base import ProviderPredictionError, SimulatorStatus, TRAJECTORY_UNITS
 
 
 ScheduleControlKey = tuple[tuple[str, str, str, float], ...]
@@ -58,6 +58,7 @@ class KnownStubTrajectoryProvider:
 
     name = "known-stub-trajectory-provider"
     provenance = Provenance.SYNTHETIC_MOCK
+    trajectory_units = TRAJECTORY_UNITS
 
     def __init__(
         self,
@@ -95,6 +96,7 @@ class KnownStubTrajectoryProvider:
         metadata.setdefault("provider_version", self.provider_version)
         metadata.setdefault("model_version", "not_applicable_known_stub")
         metadata.setdefault("dataset_version", "not_applicable_known_stub")
+        metadata.setdefault("units", dict(TRAJECTORY_UNITS))
         metadata.setdefault("warning", "KNOWN STUB; predefined integration fixture, not Model Z physics")
         return Trajectory(
             trajectory.points,

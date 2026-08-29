@@ -50,12 +50,29 @@ class AiosAgentTools:
             provider = build_trajectory_provider(scenario.provider)
         self.provider = provider
         self.status = provider.status()
+        if evaluator is not None and evaluator.trajectory_provider is not provider:
+            raise ValueError("injected provider and evaluator must use the same provider instance")
+        if evaluator is not None:
+            runtime_config = getattr(evaluator.chdd, "runtime_config", None)
+            if runtime_config is None or runtime_config.to_dict() != scenario.economic.to_dict():
+                raise ValueError("injected evaluator economic configuration does not match scenario")
         self.evaluator = evaluator or CandidateEvaluator(
             provider,
             ConstraintEngine(scenario.constraints),
-            OfficialChddAdapter(),
+            OfficialChddAdapter(runtime_config=scenario.economic),
             risk_config=scenario.risk,
+            evaluation_start=scenario.evaluation_horizon.start,
+            evaluation_end=scenario.evaluation_horizon.end,
         )
+        if evaluator is not None:
+            if evaluator.evaluation_start is None:
+                evaluator.evaluation_start = scenario.evaluation_horizon.start
+                evaluator.evaluation_end = scenario.evaluation_horizon.end
+            elif (
+                evaluator.evaluation_start != scenario.evaluation_horizon.start
+                or evaluator.evaluation_end != scenario.evaluation_horizon.end
+            ):
+                raise ValueError("injected evaluator evaluation horizon does not match scenario")
         self._run_result: Any = None
 
     def get_scenario_brief(self) -> ScenarioBrief:
@@ -114,6 +131,8 @@ class AiosAgentTools:
             production_intent=production_intent,
             injection_intent=injection_intent,
             constraint_review=constraint_review,
+            provider=self.provider,
+            evaluator=self.evaluator,
         )
         return self._run_result
 

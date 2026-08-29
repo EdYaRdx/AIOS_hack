@@ -112,7 +112,7 @@ class HierarchicalCandidateGenerator:
 
         if SearchEventType.STOP in self.search_plan.allowed_events:
             for control in selected:
-                if control.mode is not WellMode.SHUT:
+                if control.mode is not WellMode.SHUT and self._role_allows(SearchEventType.STOP, control.mode):
                     event = SparseSearchEvent(
                         SearchEventType.STOP,
                         control.well_id,
@@ -129,6 +129,8 @@ class HierarchicalCandidateGenerator:
         ):
             for control in selected:
                 if control.mode is WellMode.PRODUCER:
+                    if not self._role_allows(SearchEventType.PRODUCER_TO_INJECTOR, control.mode):
+                        continue
                     event = SparseSearchEvent(
                         SearchEventType.PRODUCER_TO_INJECTOR,
                         control.well_id,
@@ -167,6 +169,8 @@ class HierarchicalCandidateGenerator:
             for event_type, configured_factors, mode in regional_events:
                 if event_type not in self.search_plan.allowed_events:
                     continue
+                if mode is None and not self._regional_event_applies_to_any_role(event_type):
+                    continue
                 for factor in configured_factors:
                     event = SparseSearchEvent(
                         event_type,
@@ -177,12 +181,12 @@ class HierarchicalCandidateGenerator:
                         region_id=region_id,
                     )
                     generated.append(
-                        (self._scale_region(candidate.schedule, indices, region_id, factor, mode), (event,))
+                        (self._scale_region(candidate.schedule, indices, region_id, factor, mode, event_type), (event,))
                     )
 
         if SearchEventType.RATE_PLATEAU_CHANGE in self.search_plan.allowed_events:
             for control in selected:
-                if control.mode is WellMode.SHUT:
+                if control.mode is WellMode.SHUT or not self._role_allows(SearchEventType.RATE_PLATEAU_CHANGE, control.mode):
                     continue
                 for delta in (-self.config.rate_step, self.config.rate_step):
                     target = max(0.0, control.target_rate + delta)
@@ -297,6 +301,7 @@ class HierarchicalCandidateGenerator:
         region_id: str,
         factor: float,
         mode: WellMode | None = None,
+        event_type: SearchEventType = SearchEventType.REGIONAL_SCALE,
     ) -> ControlSchedule:
         steps = list(schedule.steps)
         target_indices = set(step_indices)
@@ -310,6 +315,7 @@ class HierarchicalCandidateGenerator:
                     if (
                         control.mode is not WellMode.SHUT
                         and (mode is None or control.mode is mode)
+                        and (mode is not None or self._role_allows(event_type, control.mode))
                         and self.regions.get(control.well_id, "field") == region_id
                     )
                     else control
@@ -317,6 +323,18 @@ class HierarchicalCandidateGenerator:
                 ),
             )
         return ControlSchedule(tuple(steps), schedule.name, schedule.provenance)
+
+    def _role_allows(self, event_type: SearchEventType, mode: WellMode) -> bool:
+        if mode is WellMode.PRODUCER:
+            scoped = self.search_plan.producer_allowed_events
+        elif mode is WellMode.INJECTOR:
+            scoped = self.search_plan.injector_allowed_events
+        else:
+            return False
+        return event_type in (self.search_plan.allowed_events if scoped is None else scoped)
+
+    def _regional_event_applies_to_any_role(self, event_type: SearchEventType) -> bool:
+        return self._role_allows(event_type, WellMode.PRODUCER) or self._role_allows(event_type, WellMode.INJECTOR)
 
 
 class BeamSearchOptimizer:

@@ -49,7 +49,21 @@ class CandidateEvaluation:
     risk_adjusted_score: float = -inf
     economic_value_status: str = "unavailable"
     error: str | None = None
+    failure_type: str | None = None
+    trajectory_validated: bool = False
 
     @property
     def predicted_chdd_m(self) -> float | None:
         return self.chdd.total_chdd_m if self.chdd is not None else None
+
+    @property
+    def search_feasible(self) -> bool:
+        return self.constraint_report.feasible
+
+    @property
+    def validation_ready(self) -> bool:
+        return (
+            self.status is EvaluationStatus.SCORED
+            and self.trajectory_validated
+            and self.constraint_report.validation_ready
+        )

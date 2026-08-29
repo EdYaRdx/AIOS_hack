@@ -13,11 +13,11 @@ from aios_track2.mas import CoordinationRequest, NumericalPlanningTools, Offline
 from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent, to_jsonable
 from aios_track2.mas.schemas import CandidateSummary
 from aios_track2.optimization import BeamSearchOptimizer, CandidateEvaluator, HierarchicalCandidateGenerator
-from aios_track2.simulator import ProviderUnavailableError
+from aios_track2.simulator import ProviderUnavailableError, TrajectoryProvider
 
 from .providers import build_trajectory_provider
 from .regions import resolve_region_map
-from .report import OptimizationRunReport, OptimizationRunResult, RunCandidateSummary, RunResult
+from .report import OptimizationRunReport, OptimizationRunResult, RunCandidateSummary, RunResult, npv_change_percent
 from .scenario import OptimizationScenario
 from .search_plan import SearchPlanCompiler
 
@@ -28,8 +28,16 @@ def optimize_scenario(
     production_intent: ProductionSearchIntent | None = None,
     injection_intent: InjectionSearchIntent | None = None,
     constraint_review: ConstraintReview | None = None,
+    provider: TrajectoryProvider | None = None,
+    evaluator: CandidateEvaluator | None = None,
 ) -> RunResult:
-    provider = build_trajectory_provider(scenario.provider)
+    if evaluator is not None:
+        if provider is None:
+            provider = evaluator.trajectory_provider
+        elif evaluator.trajectory_provider is not provider:
+            raise ValueError("injected provider and evaluator must use the same provider instance")
+    if provider is None:
+        provider = build_trajectory_provider(scenario.provider)
     status = provider.status()
     if not status.available:
         raise ProviderUnavailableError(status.detail)
@@ -43,12 +51,25 @@ def optimize_scenario(
         region_map=region_map,
     )
 
-    evaluator = CandidateEvaluator(
-        provider,
-        ConstraintEngine(scenario.constraints),
-        OfficialChddAdapter(),
-        risk_config=scenario.risk,
-    )
+    if evaluator is None:
+        evaluator = CandidateEvaluator(
+            provider,
+            ConstraintEngine(scenario.constraints),
+            OfficialChddAdapter(runtime_config=scenario.economic),
+            risk_config=scenario.risk,
+            evaluation_start=scenario.evaluation_horizon.start,
+            evaluation_end=scenario.evaluation_horizon.end,
+        )
+    else:
+        _ensure_evaluator_contract(evaluator, scenario)
+        if evaluator.evaluation_start is None:
+            evaluator.evaluation_start = scenario.evaluation_horizon.start
+            evaluator.evaluation_end = scenario.evaluation_horizon.end
+        elif (
+            evaluator.evaluation_start != scenario.evaluation_horizon.start
+            or evaluator.evaluation_end != scenario.evaluation_horizon.end
+        ):
+            raise ValueError("injected evaluator evaluation horizon does not match scenario")
     tools = NumericalPlanningTools(
         BeamSearchOptimizer(
             HierarchicalCandidateGenerator(
@@ -95,7 +116,6 @@ def optimize_scenario(
 
     ModelZScheduleWriter().write(decision.selected_candidate.schedule, schedule_path)
     parseback = validate_supported_schedule_parseback(decision.selected_candidate.schedule, schedule_path)
-    high_fidelity_verified = decision.selected.economic_value_status == "high_fidelity_verified"
     provider_status = {
         "name": provider.name,
         "available": status.available,
@@ -113,16 +133,26 @@ def optimize_scenario(
         baseline_evaluation=baseline_evaluation,
     )
     optimized_summary = RunCandidateSummary.from_evaluation(
-        next(
-            item for item in decision.history
-            if item.candidate.candidate_id == decision.selected_candidate.candidate_id
-        ),
+        decision.selected_evaluation,
         baseline_evaluation,
     )
     baseline_chdd = baseline_evaluation.predicted_chdd_m
     optimized_chdd = optimized_summary.predicted_chdd_m
     delta_chdd = optimized_chdd - baseline_chdd if optimized_chdd is not None and baseline_chdd is not None else None
-    delta_percent = (delta_chdd / baseline_chdd * 100.0) if delta_chdd is not None and baseline_chdd else None
+    delta_percent, delta_percent_status, uplift_percent = npv_change_percent(baseline_chdd, optimized_chdd)
+    selected_evaluation = decision.selected_evaluation
+    high_fidelity_verified = selected_evaluation.economic_value_status == "high_fidelity_verified"
+    verification = {
+        "provider_provenance": status.provenance.value,
+        "trajectory_validated": selected_evaluation.trajectory_validated,
+        "search_feasible": decision.accepted,
+        "validation_ready": selected_evaluation.validation_ready,
+        "high_fidelity_verified": high_fidelity_verified,
+        "organizer_validation_ready": high_fidelity_verified and selected_evaluation.validation_ready,
+        "not_validation_ready": not (high_fidelity_verified and selected_evaluation.validation_ready),
+        "submission_ready": False,
+        "economic_value_status": selected_evaluation.economic_value_status,
+    }
     report = OptimizationRunReport(
         schema_version="aios.track2.run-report.v1",
         run_id=scenario.effective_run_id,
@@ -130,18 +160,30 @@ def optimize_scenario(
         objective=scenario.objective,
         mode=decision.mode,
         accepted_by_pipeline=decision.accepted,
-        selected=CandidateSummary.from_evaluation(
-            next(item for item in decision.history if item.candidate.candidate_id == decision.selected_candidate.candidate_id)
-        ).to_dict(),
+        selected=CandidateSummary.from_evaluation(selected_evaluation).to_dict(),
         baseline=CandidateSummary.from_evaluation(baseline_evaluation).to_dict(),
         optimized=optimized_summary,
         baseline_chdd_m=baseline_chdd,
         optimized_chdd_m=optimized_chdd,
         delta_chdd_m=delta_chdd,
         delta_chdd_percent=delta_percent,
+        delta_percent_status=delta_percent_status,
+        uplift_percent=uplift_percent,
         baseline_economic_value_status=baseline_evaluation.economic_value_status,
         optimized_economic_value_status=decision.selected.economic_value_status,
         economic_authority="official-organizer-python",
+        economic_configuration=evaluator.chdd.effective_configuration(),
+        optimization_horizon={
+            "start": scenario.optimization_horizon.start.isoformat(),
+            "months": scenario.optimization_horizon.months,
+            "end": scenario.optimization_horizon.end.isoformat(),
+        },
+        evaluation_horizon={
+            "start": scenario.evaluation_horizon.start.isoformat(),
+            "months": scenario.evaluation_horizon.months,
+            "end": scenario.evaluation_horizon.end.isoformat(),
+        },
+        verification=verification,
         top_candidates=tuple(RunCandidateSummary.from_evaluation(item, baseline_evaluation) for item in top_evaluations),
         diagnostics=optimizer_diagnostics,
         constraint_summary=analytics.get_constraint_summary().to_dict(),
@@ -154,13 +196,20 @@ def optimize_scenario(
         schedule_parseback=parseback,
         flags={
             "high_fidelity_verified": high_fidelity_verified,
-            "organizer_validation_ready": high_fidelity_verified and decision.selected.validation_ready,
+            "organizer_validation_ready": high_fidelity_verified and selected_evaluation.validation_ready,
+            "not_validation_ready": not (high_fidelity_verified and selected_evaluation.validation_ready),
+            "submission_ready": False,
+            "search_feasible": decision.accepted,
+            "validation_ready": selected_evaluation.validation_ready,
+            "trajectory_validated": selected_evaluation.trajectory_validated,
+            "numerical_runtime_hardened": True,
             "core_integration_ready": True,
             "sparse_hierarchical_optimizer_ready": True,
             "harness_domain_boundary_ready": True,
         },
         limitations=(
             "Run is not high-fidelity verified unless high_fidelity_verified is true.",
+            "Validation-ready means the project contract and configured constraints passed; it is not organizer submission validation.",
             "Research observations are future optimizer priors, not hard constraints.",
             "Spatial regions are search groupings, not hydrodynamic connectivity claims.",
         ),
@@ -183,6 +232,10 @@ def optimize_scenario(
                 "manifest": str(manifest_path),
             },
             "report_schema_version": report.schema_version,
+            "validation_status": report.to_dict()["validation_status"],
+            "economic_configuration": report.economic_configuration,
+            "optimization_horizon": report.optimization_horizon,
+            "evaluation_horizon": report.evaluation_horizon,
             "source_tree": "src/aios_track2",
             "organizer_originals_modified": False,
             "official_chdd_modified": False,
@@ -196,6 +249,13 @@ def optimize_scenario(
         manifest_path,
         report,
     )
+
+
+def _ensure_evaluator_contract(evaluator: CandidateEvaluator, scenario: OptimizationScenario) -> None:
+    """Reject injected evaluators that would hide an explicit scenario config."""
+    runtime_config = getattr(evaluator.chdd, "runtime_config", None)
+    if runtime_config is None or runtime_config.to_dict() != scenario.economic.to_dict():
+        raise ValueError("injected evaluator economic configuration does not match scenario")
 
 
 def validate_supported_schedule_parseback(schedule: ControlSchedule, path: str | Path) -> dict[str, Any]:

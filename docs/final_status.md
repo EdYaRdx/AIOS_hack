@@ -50,7 +50,8 @@ CLI
 
 Hard-rejected candidate не вызывает provider. Baseline и optimized используют
 один evaluator и один official CHDD authority. `delta_chdd_m` вычисляется как
-optimized minus baseline; percent появляется только при ненулевом baseline.
+optimized minus baseline; relative percent is computed only for a positive
+baseline, with explicit undefined status for negative or zero baselines.
 Отдельная UI-ready модель отчёта пока отсутствует, но stable JSON schema есть.
 
 ## MAS
@@ -79,3 +80,16 @@ surrogate. `BLK-002` ограничивает validation readiness. Docker не 
 
 Версия готова для ревью, но не для автоматического commit/push или заявления о
 submission readiness. Следующая фаза не начинается автоматически.
+## Phase 4A status
+
+`NUMERICAL_RUNTIME_HARDENED=true`. This means the offline runtime has explicit
+economic configuration provenance, pre-CHDD trajectory validation, separate
+horizons, provider identity checks, role isolation, and defined NPV percentage
+semantics. It does not mean high-fidelity Model Z verification.
+
+`REAL_SURROGATE_READY=false`, `REAL_LLM_MAS_READY=false`, and
+`SUBMISSION_READY=false` remain unchanged. Mock/synthetic runs remain
+non-authoritative for Model Z claims.
+Offline artifacts explicitly carry `not_validation_ready=true` and
+`validation_status=NOT_VALIDATION_READY` plus `submission_ready=false` while
+real provider/UI work is absent.

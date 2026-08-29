@@ -1,5 +1,5 @@
 """Adapters around the authoritative organizer CHDD implementation."""
 
-from .chdd import ChddResult, OfficialChddAdapter
+from .chdd import ChddResult, ChddRuntimeConfig, OfficialChddAdapter
 
-__all__ = ["ChddResult", "OfficialChddAdapter"]
+__all__ = ["ChddResult", "ChddRuntimeConfig", "OfficialChddAdapter"]

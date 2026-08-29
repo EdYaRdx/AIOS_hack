@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -35,12 +36,36 @@ def _schedule_changes(baseline: CandidateEvaluation, current: CandidateEvaluatio
     return tuple(changes)
 
 
+def npv_change_percent(
+    baseline: float | None,
+    optimized: float | None,
+) -> tuple[float | None, str, float | None]:
+    """Return relative change only when a positive baseline makes it meaningful."""
+    if (
+        baseline is None
+        or optimized is None
+        or not math.isfinite(float(baseline))
+        or not math.isfinite(float(optimized))
+    ):
+        return None, "unavailable", None
+    delta = optimized - baseline
+    if baseline > 0:
+        relative = delta / baseline * 100.0
+        uplift = max(delta, 0.0) / baseline * 100.0
+        return relative, "computed_positive_baseline", uplift
+    if baseline < 0:
+        return None, "undefined_negative_baseline", None
+    return None, "undefined_zero_baseline", None
+
+
 @dataclass(frozen=True, slots=True)
 class RunCandidateSummary:
     candidate_id: str
     status: str
     feasible: bool
+    search_feasible: bool
     validation_ready: bool
+    trajectory_validated: bool
     score: float | None
     predicted_chdd_m: float | None
     delta_chdd_m: float | None
@@ -53,6 +78,7 @@ class RunCandidateSummary:
     risk: Mapping[str, Any]
     schedule_changes: tuple[Mapping[str, Any], ...]
     error: str | None
+    failure_type: str | None
 
     @classmethod
     def from_evaluation(
@@ -68,7 +94,9 @@ class RunCandidateSummary:
             candidate_id=evaluation.candidate.candidate_id,
             status=evaluation.status.value,
             feasible=evaluation.constraint_report.feasible,
-            validation_ready=evaluation.constraint_report.validation_ready,
+            search_feasible=evaluation.search_feasible,
+            validation_ready=evaluation.validation_ready,
+            trajectory_validated=evaluation.trajectory_validated,
             score=evaluation.risk_adjusted_score if evaluation.status is EvaluationStatus.SCORED else None,
             predicted_chdd_m=evaluation.predicted_chdd_m,
             delta_chdd_m=delta,
@@ -81,6 +109,7 @@ class RunCandidateSummary:
             risk=to_jsonable(evaluation.risk),
             schedule_changes=_schedule_changes(baseline, evaluation) if baseline else (),
             error=evaluation.error,
+            failure_type=evaluation.failure_type,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -102,9 +131,15 @@ class OptimizationRunReport:
     optimized_chdd_m: float | None
     delta_chdd_m: float | None
     delta_chdd_percent: float | None
+    delta_percent_status: str
+    uplift_percent: float | None
     baseline_economic_value_status: str
     optimized_economic_value_status: str
     economic_authority: str
+    economic_configuration: Mapping[str, Any]
+    optimization_horizon: Mapping[str, Any]
+    evaluation_horizon: Mapping[str, Any]
+    verification: Mapping[str, Any]
     top_candidates: tuple[RunCandidateSummary, ...]
     diagnostics: Mapping[str, Any]
     constraint_summary: Mapping[str, Any]
@@ -127,15 +162,29 @@ class OptimizationRunReport:
         payload["optimized_npv_m"] = self.optimized_chdd_m
         payload["delta_npv_m"] = self.delta_chdd_m
         payload["delta_npv_percent"] = self.delta_chdd_percent
+        payload["delta_percent_status"] = self.delta_percent_status
+        payload["uplift_percent"] = self.uplift_percent
         payload["official_chdd_authority"] = self.economic_authority
         payload["trajectory_provider"] = self.provider_status.get("name")
         payload["high_fidelity_verified"] = self.flags.get("high_fidelity_verified", False)
         payload["organizer_validation_ready"] = self.flags.get("organizer_validation_ready", False)
+        payload["not_validation_ready"] = self.flags.get("not_validation_ready", True)
+        payload["validation_status"] = (
+            "ORGANIZER_VALIDATION_READY"
+            if self.flags.get("organizer_validation_ready", False)
+            else "NOT_VALIDATION_READY"
+        )
+        payload["submission_ready"] = self.flags.get("submission_ready", False)
+        payload["search_feasible"] = self.flags.get("search_feasible", False)
+        payload["validation_ready"] = self.flags.get("validation_ready", False)
+        payload["trajectory_validated"] = self.flags.get("trajectory_validated", False)
+        payload["numerical_runtime_hardened"] = self.flags.get("numerical_runtime_hardened", False)
+        payload["verification"] = to_jsonable(self.verification)
         payload["optimizer_diagnostics"] = to_jsonable(self.diagnostics)
         payload["schedule_path"] = self.artifact.get("schedule")
         payload["report_path"] = self.artifact.get("report")
         payload["manifest_path"] = self.artifact.get("manifest")
-        payload["phase"] = "HARNESS_READY_MAS_DOMAIN_BOUNDARY_PHASE_3A"
+        payload["phase"] = "NUMERICAL_RUNTIME_HARDENING_PHASE_4A"
         payload["core_integration_ready"] = True
         payload["sparse_hierarchical_optimizer_ready"] = True
         payload["provider_status"] = self.provider_status

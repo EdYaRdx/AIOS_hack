@@ -13,7 +13,7 @@ from aios_track2.domain import (
     WellMode,
 )
 
-from .base import SimulatorStatus
+from .base import SimulatorStatus, TRAJECTORY_UNITS
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +36,7 @@ class SyntheticDeclineProvider:
 
     name = "synthetic-decline-mock"
     provenance = Provenance.SYNTHETIC_MOCK
+    trajectory_units = TRAJECTORY_UNITS
 
     def __init__(self, config: SyntheticProviderConfig | None = None) -> None:
         self.config = config or SyntheticProviderConfig()
@@ -91,6 +92,7 @@ class SyntheticDeclineProvider:
                 "provider_version": "synthetic-decline-provider-v1",
                 "model_version": "not_applicable_synthetic_mock",
                 "dataset_version": "not_applicable_synthetic_mock",
+                "units": dict(TRAJECTORY_UNITS),
                 "warning": "SYNTHETIC/MOCK; not verified against Model Z",
             },
         )

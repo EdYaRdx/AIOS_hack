@@ -37,6 +37,18 @@ OPTIONAL_TRAJECTORY_METADATA_KEYS = (
     "warnings",
 )
 
+TRAJECTORY_UNITS = {
+    "wlpr": "m3/day",
+    "wwir": "m3/day",
+    "womr": "organizer-compatible oil-rate unit",
+    "bhp": "provider-declared pressure unit",
+    "thp": "provider-declared pressure unit",
+    "monthly_liquid": "m3/month",
+    "monthly_oil": "organizer-compatible oil-volume unit/month",
+    "monthly_injection": "m3/month",
+    "weff": "fraction",
+}
+
 
 class TrajectoryProviderError(RuntimeError):
     pass
@@ -60,6 +72,39 @@ class ProviderOodRefusalError(TrajectoryProviderError):
 
 class ProviderPredictionError(TrajectoryProviderError):
     pass
+
+
+class TrajectoryValidationError(TrajectoryProviderError):
+    code = "TRAJECTORY_INVALID"
+
+    def __init__(self, message: str, *, code: str | None = None) -> None:
+        super().__init__(message)
+        if code is not None:
+            self.code = code
+
+
+class TrajectoryMissingPointError(TrajectoryValidationError):
+    code = "TRAJECTORY_MISSING_POINT"
+
+
+class TrajectoryDuplicatePointError(TrajectoryValidationError):
+    code = "TRAJECTORY_DUPLICATE_POINT"
+
+
+class TrajectoryInvalidNumberError(TrajectoryValidationError):
+    code = "TRAJECTORY_INVALID_NUMBER"
+
+
+class TrajectoryUnitMismatchError(TrajectoryValidationError):
+    code = "TRAJECTORY_UNIT_MISMATCH"
+
+
+class TrajectoryHorizonMismatchError(TrajectoryValidationError):
+    code = "TRAJECTORY_HORIZON_MISMATCH"
+
+
+class TrajectoryMetadataMissingError(TrajectoryValidationError):
+    code = "TRAJECTORY_METADATA_MISSING"
 
 
 class HighFidelityUnavailableError(ProviderUnavailableError):
@@ -91,7 +136,8 @@ class TrajectoryProvider(Protocol):
     - pressure fields: provider-declared pressure units, carried for diagnostics
       and future constraints.
 
-    Required metadata keys are listed in
+    The ``units`` metadata mapping may carry provider-verified units using the
+    field names in ``TRAJECTORY_UNITS``. Required metadata keys are listed in
     ``REQUIRED_TRAJECTORY_METADATA_KEYS``. Uncertainty/OOD metadata is optional
     but should use ``OPTIONAL_TRAJECTORY_METADATA_KEYS`` when present.
     """

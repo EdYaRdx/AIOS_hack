@@ -31,7 +31,9 @@ class CandidateSummary:
     candidate_id: str
     status: str
     feasible: bool
+    search_feasible: bool
     validation_ready: bool
+    trajectory_validated: bool
     predicted_chdd_m: float | None
     risk_adjusted_score: float | None
     trajectory_provider: str | None
@@ -39,6 +41,7 @@ class CandidateSummary:
     repairs: int
     violations: int
     error: str | None
+    failure_type: str | None
 
     @classmethod
     def from_evaluation(cls, evaluation: CandidateEvaluation) -> "CandidateSummary":
@@ -46,7 +49,9 @@ class CandidateSummary:
             candidate_id=evaluation.candidate.candidate_id,
             status=evaluation.status.value,
             feasible=evaluation.constraint_report.feasible,
-            validation_ready=evaluation.constraint_report.validation_ready,
+            search_feasible=evaluation.search_feasible,
+            validation_ready=evaluation.validation_ready,
+            trajectory_validated=evaluation.trajectory_validated,
             predicted_chdd_m=evaluation.predicted_chdd_m,
             risk_adjusted_score=(
                 evaluation.risk_adjusted_score
@@ -58,6 +63,7 @@ class CandidateSummary:
             repairs=len(evaluation.constraint_report.repairs),
             violations=len(evaluation.constraint_report.violations),
             error=evaluation.error,
+            failure_type=evaluation.failure_type,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -90,3 +96,10 @@ class CoordinationDecision:
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)
+
+    @property
+    def selected_evaluation(self) -> CandidateEvaluation:
+        for evaluation in self.history:
+            if evaluation.candidate.candidate_id == self.selected_candidate.candidate_id:
+                return evaluation
+        raise ValueError("coordination decision has no evaluation for selected candidate")

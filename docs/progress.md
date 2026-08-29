@@ -38,7 +38,7 @@ synthetic/mock и не являются Model Z NPV.
 
 На этой машине зафиксировано:
 
-- project tests: 52 passed;
+- project tests: 64 passed;
 - `compileall`: успешно;
 - `pip check`: `No broken requirements found.`;
 - known-stub optimize: exit code 0;
@@ -46,3 +46,21 @@ synthetic/mock и не являются Model Z NPV.
 - `git diff --check`: без ошибок.
 
 Точные команды и ограничения приведены в `docs/release_snapshot.md`.
+## Phase 4A numerical runtime hardening
+
+Completed in the current working version:
+
+- explicit official CHDD runtime configuration with report provenance;
+- deterministic trajectory contract validation before economics;
+- separate optimization and evaluation horizons with coverage checks;
+- explicit `search_feasible` versus `validation_ready` statuses;
+- one injected provider/evaluator identity per run;
+- producer/injector role-scoped search events;
+- defined NPV percentage semantics for positive, negative, zero, and missing baselines;
+- regression evidence for invalid trajectories, CHDD short-circuiting, horizon slicing, economics, provider identity, role isolation, and stable JSON.
+
+`NUMERICAL_RUNTIME_HARDENED=true`.
+`CORE_INTEGRATION_READY=true`, `SPARSE_HIERARCHICAL_OPTIMIZER_READY=true`, and
+`HARNESS_DOMAIN_BOUNDARY_READY=true` remain true. No surrogate, live LLM/MAS,
+MCP, DeepSeek Harness, Polza.ai, UI, MARL, new physics, or new optimizer was
+added in this phase.

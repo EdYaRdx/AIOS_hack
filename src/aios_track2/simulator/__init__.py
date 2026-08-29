@@ -5,6 +5,14 @@ from .base import (
     OPTIONAL_TRAJECTORY_METADATA_KEYS,
     REQUIRED_TRAJECTORY_METADATA_KEYS,
     REQUIRED_TRAJECTORY_POINT_FIELDS,
+    TRAJECTORY_UNITS,
+    TrajectoryDuplicatePointError,
+    TrajectoryHorizonMismatchError,
+    TrajectoryInvalidNumberError,
+    TrajectoryMetadataMissingError,
+    TrajectoryMissingPointError,
+    TrajectoryUnitMismatchError,
+    TrajectoryValidationError,
     ProviderOodRefusalError,
     ProviderPredictionError,
     ProviderSchemaError,
@@ -17,12 +25,21 @@ from .base import (
 from .model_z import UnavailableModelZTruthEngine
 from .stub import KnownStubTrajectoryProvider, KnownTrajectoryCase, schedule_key
 from .synthetic import SyntheticDeclineProvider, SyntheticProviderConfig
+from .validator import TrajectoryValidationReport, TrajectoryValidator
 
 __all__ = [
     "HighFidelityUnavailableError",
     "OPTIONAL_TRAJECTORY_METADATA_KEYS",
     "REQUIRED_TRAJECTORY_METADATA_KEYS",
     "REQUIRED_TRAJECTORY_POINT_FIELDS",
+    "TRAJECTORY_UNITS",
+    "TrajectoryDuplicatePointError",
+    "TrajectoryHorizonMismatchError",
+    "TrajectoryInvalidNumberError",
+    "TrajectoryMetadataMissingError",
+    "TrajectoryMissingPointError",
+    "TrajectoryUnitMismatchError",
+    "TrajectoryValidationError",
     "ProviderOodRefusalError",
     "ProviderPredictionError",
     "ProviderSchemaError",
@@ -37,4 +54,6 @@ __all__ = [
     "schedule_key",
     "SyntheticDeclineProvider",
     "SyntheticProviderConfig",
+    "TrajectoryValidationReport",
+    "TrajectoryValidator",
 ]

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date
 import importlib.util
 from pathlib import Path
 import sys
@@ -21,10 +22,55 @@ class ChddResult:
     provenance: str = "official-organizer-python"
 
 
+@dataclass(frozen=True, slots=True)
+class ChddRuntimeConfig:
+    """Explicit inputs passed to the official CHDD implementation.
+
+    The project owns this configuration boundary; assumptions and pump rows
+    are forwarded to organizer code without reimplementing its economics.
+    """
+
+    calculation_start_date: date | str | None = None
+    assumptions: Mapping[str, Any] = field(default_factory=dict)
+    pumps: tuple[Mapping[str, Any], ...] = ()
+    norms_path: Path | None = None
+
+    def __post_init__(self) -> None:
+        if self.calculation_start_date is not None:
+            try:
+                value = (
+                    self.calculation_start_date.isoformat()
+                    if isinstance(self.calculation_start_date, date)
+                    else str(self.calculation_start_date)
+                )
+                date.fromisoformat(value)
+            except ValueError as exc:
+                raise ValueError("economic.calculation_start_date must be ISO date") from exc
+        if not isinstance(self.assumptions, Mapping):
+            raise ValueError("economic.assumptions must be an object")
+        if any(not isinstance(pump, Mapping) for pump in self.pumps):
+            raise ValueError("economic.pumps must contain objects")
+        if self.norms_path is not None and (self.assumptions or self.pumps):
+            raise ValueError("economic.norms_path cannot be combined with inline assumptions or pumps")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "calculation_start_date": _iso_date(self.calculation_start_date),
+            "assumptions": dict(self.assumptions),
+            "pumps": [dict(pump) for pump in self.pumps],
+            "norms_path": str(self.norms_path) if self.norms_path is not None else None,
+        }
+
+
 class OfficialChddAdapter:
     """Thin project-owned adapter; formulas remain in the immutable package."""
 
-    def __init__(self, module_path: str | Path | None = None) -> None:
+    def __init__(
+        self,
+        module_path: str | Path | None = None,
+        *,
+        runtime_config: ChddRuntimeConfig | None = None,
+    ) -> None:
         if module_path is None:
             repo_root = discover_repo_root()
             module_path = (
@@ -40,6 +86,8 @@ class OfficialChddAdapter:
         self.module_path = Path(module_path)
         self._module = self._load_module(self.module_path)
         self._excel_module: ModuleType | None = None
+        self.runtime_config = runtime_config or ChddRuntimeConfig()
+        self._resolved_configuration: dict[str, Any] | None = None
 
     @staticmethod
     def _load_module(path: Path) -> ModuleType:
@@ -70,12 +118,13 @@ class OfficialChddAdapter:
         name: str = "AIOS candidate",
     ) -> ChddResult:
         normalized = [dict(record) for record in records]
+        configuration = self.effective_configuration()
         result = self._module.compute_calculation(
             normalized,
             headers=self.required_columns,
-            assumptions=dict(assumptions or {}),
-            pumps=pumps,
-            start_date=start_date,
+            assumptions=dict(configuration["assumptions"] if assumptions is None else assumptions),
+            pumps=list(configuration["pumps"] if pumps is None else pumps),
+            start_date=start_date if start_date is not None else configuration["calculation_start_date"],
             name=name,
             source_file="project-owned adapter",
         )
@@ -86,6 +135,44 @@ class OfficialChddAdapter:
             diagnostics=result["diagnostics"],
             official_version=self.official_version,
         )
+
+    def effective_configuration(self) -> dict[str, Any]:
+        """Return the exact serializable inputs used for an evaluation.
+
+        Organizer methodology locks and calculation formulas remain in the
+        immutable organizer module. This method only resolves input sources so
+        reports cannot hide which defaults or explicit values were used.
+        """
+        if self._resolved_configuration is not None:
+            return self._resolved_configuration
+        config = self.runtime_config
+        if config.norms_path is not None:
+            assumptions, pumps = self.load_norms(config.norms_path)
+            source = "norms_file"
+            assumptions_source = str(config.norms_path)
+            pumps_source = str(config.norms_path)
+        else:
+            assumptions = dict(self._module.DEFAULT_ASSUMPTIONS)
+            pumps = [dict(pump) for pump in self._module.DEFAULT_PUMPS]
+            if config.assumptions:
+                assumptions.update(config.assumptions)
+            if config.pumps:
+                pumps = [dict(pump) for pump in config.pumps]
+            source = "scenario_inline" if config.assumptions or config.pumps else "official_defaults"
+            assumptions_source = "scenario_inline" if config.assumptions else "official_defaults"
+            pumps_source = "scenario_inline" if config.pumps else "official_defaults"
+        self._resolved_configuration = {
+            "source": source,
+            "assumptions_source": assumptions_source,
+            "pumps_source": pumps_source,
+            "calculation_start_date": _iso_date(config.calculation_start_date),
+            "assumptions": assumptions,
+            "pumps": pumps,
+            "norms_path": str(config.norms_path) if config.norms_path is not None else None,
+            "official_version": self.official_version,
+            "provenance": "official-organizer-python",
+        }
+        return self._resolved_configuration
 
     def records_from_trajectory(self, trajectory: Trajectory) -> list[dict[str, Any]]:
         """Map explicit monthly quantities to official columns without estimating physics."""
@@ -145,3 +232,9 @@ class OfficialChddAdapter:
                 sys.modules["chdd_model"] = previous
         self._excel_module = module
         return module
+
+
+def _iso_date(value: date | str | None) -> str | None:
+    if value is None:
+        return None
+    return value.isoformat() if isinstance(value, date) else str(value)
