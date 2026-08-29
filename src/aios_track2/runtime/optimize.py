@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 from aios_track2.constraints import ConstraintEngine
@@ -30,7 +33,9 @@ def optimize_scenario(
     constraint_review: ConstraintReview | None = None,
     provider: TrajectoryProvider | None = None,
     evaluator: CandidateEvaluator | None = None,
+    llm_provider: Any | None = None,
 ) -> RunResult:
+    started = perf_counter()
     if evaluator is not None:
         if provider is None:
             provider = evaluator.trajectory_provider
@@ -41,15 +46,6 @@ def optimize_scenario(
     status = provider.status()
     if not status.available:
         raise ProviderUnavailableError(status.detail)
-
-    region_map = resolve_region_map(scenario)
-    search_plan = SearchPlanCompiler().compile(
-        scenario,
-        production_intent=production_intent,
-        injection_intent=injection_intent,
-        constraint_review=constraint_review,
-        region_map=region_map,
-    )
 
     if evaluator is None:
         evaluator = CandidateEvaluator(
@@ -70,6 +66,29 @@ def optimize_scenario(
             or evaluator.evaluation_end != scenario.evaluation_horizon.end
         ):
             raise ValueError("injected evaluator evaluation horizon does not match scenario")
+
+    live_mas = None
+    if scenario.mas.enabled:
+        from aios_track2.mas.facade import AiosAgentTools
+        from aios_track2.mas.live import LiveMasRunner
+
+        live_mas = LiveMasRunner(
+            scenario,
+            AiosAgentTools(scenario, provider=provider, evaluator=evaluator),
+            reasoner=llm_provider,
+        ).run()
+        production_intent = live_mas.production_intent
+        injection_intent = live_mas.injection_intent
+
+    region_map = resolve_region_map(scenario)
+    search_plan = SearchPlanCompiler().compile(
+        scenario,
+        production_intent=production_intent,
+        injection_intent=injection_intent,
+        constraint_review=constraint_review,
+        region_map=region_map,
+    )
+
     tools = NumericalPlanningTools(
         BeamSearchOptimizer(
             HierarchicalCandidateGenerator(
@@ -153,12 +172,17 @@ def optimize_scenario(
         "submission_ready": False,
         "economic_value_status": selected_evaluation.economic_value_status,
     }
+    all_traces = tuple(
+        trace.to_dict()
+        for trace in ((live_mas.traces if live_mas is not None else ()) + decision.traces)
+    )
+    run_timestamp = datetime.now(timezone.utc).isoformat() if live_mas is not None else ""
     report = OptimizationRunReport(
         schema_version="aios.track2.run-report.v1",
         run_id=scenario.effective_run_id,
         scenario_id=scenario.scenario_id,
         objective=scenario.objective,
-        mode=decision.mode,
+        mode="live_mas" if live_mas is not None else decision.mode,
         accepted_by_pipeline=decision.accepted,
         selected=CandidateSummary.from_evaluation(selected_evaluation).to_dict(),
         baseline=CandidateSummary.from_evaluation(baseline_evaluation).to_dict(),
@@ -191,7 +215,7 @@ def optimize_scenario(
         provider_invocation_count=getattr(provider, "invocation_count", None),
         search_plan=search_plan.to_dict(),
         region_map=region_map.to_dict(),
-        traces=tuple(trace.to_dict() for trace in decision.traces),
+        traces=all_traces,
         artifact={"schedule": str(schedule_path), "report": str(report_path), "manifest": str(manifest_path)},
         schedule_parseback=parseback,
         flags={
@@ -206,6 +230,12 @@ def optimize_scenario(
             "core_integration_ready": True,
             "sparse_hierarchical_optimizer_ready": True,
             "harness_domain_boundary_ready": True,
+            "live_llm_provider_ready": live_mas is not None,
+            "real_llm_mas_ready": live_mas is not None,
+            "experiment_api_ready": False,
+            "experiment_ui_ready": False,
+            "team_surrogate_slot_ready": True,
+            "polza_live_smoke_passed": False,
         },
         limitations=(
             "Run is not high-fidelity verified unless high_fidelity_verified is true.",
@@ -219,6 +249,18 @@ def optimize_scenario(
             "Run is not high-fidelity verified unless high_fidelity_verified is true.",
             "Historical Model Z control statistics are future optimizer priors, not hard constraints.",
         ),
+        timestamp=run_timestamp,
+        scenario_config_hash=_scenario_config_hash(scenario),
+        seed=scenario.optimizer.seed,
+        runtime_ms=(perf_counter() - started) * 1000.0 if live_mas is not None else None,
+        schedule_hash=hashlib.sha256(
+            json.dumps(_schedule_signature(decision.selected_candidate.schedule), separators=(",", ":")).encode("utf-8")
+        ).hexdigest(),
+        mas_enabled=live_mas is not None,
+        llm_provenance=live_mas.provenance if live_mas is not None else {},
+        llm_diagnostics=live_mas.diagnostics if live_mas is not None else {},
+        mas_decision=live_mas.coordinator.to_dict() if live_mas is not None else {},
+        agent_trace=all_traces if live_mas is not None else (),
     )
     _write_json(report_path, report.to_dict())
     _write_json(
@@ -239,6 +281,13 @@ def optimize_scenario(
             "source_tree": "src/aios_track2",
             "organizer_originals_modified": False,
             "official_chdd_modified": False,
+            "timestamp": report.timestamp,
+            "scenario_config_hash": report.scenario_config_hash,
+            "seed": report.seed,
+            "runtime_ms": report.runtime_ms,
+            "schedule_hash": report.schedule_hash,
+            "mas_enabled": report.mas_enabled,
+            "llm_provenance": report.llm_provenance,
         },
     )
     return RunResult(
@@ -256,6 +305,11 @@ def _ensure_evaluator_contract(evaluator: CandidateEvaluator, scenario: Optimiza
     runtime_config = getattr(evaluator.chdd, "runtime_config", None)
     if runtime_config is None or runtime_config.to_dict() != scenario.economic.to_dict():
         raise ValueError("injected evaluator economic configuration does not match scenario")
+
+
+def _scenario_config_hash(scenario: OptimizationScenario) -> str:
+    payload = json.dumps(to_jsonable(scenario), ensure_ascii=False, sort_keys=True, default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def validate_supported_schedule_parseback(schedule: ControlSchedule, path: str | Path) -> dict[str, Any]:

@@ -1,197 +1,122 @@
 # Архитектура
 
-## Каноническая схема
+Дата актуального описания: 2026-08-30.
+
+Документ описывает фактический pre-surrogate runtime. Он не означает verified
+Model Z physics или submission readiness.
+
+## Канонический flow
 
 ```text
-Input / Scenario
-        |
-        v
-ScenarioBrief
-        |
-        v
-Future MAS / LLM (не подключено)
-        |
-        v
-Agent Intents
-        |
-        v
-SearchPlanCompiler
-        |
-        v
-SearchPlan
-        |
-        v
-Sparse Hierarchical Optimizer
-        |
-        v
-CandidateEvaluator
-        |
-   +----+----------------+
-   |                     |
-   v                     v
-ConstraintEngine    TrajectoryProvider
-                         |
-                      Surrogate
-                         |
-                         v
-                   Official CHDD
-                         |
-                         v
-                    RunResult
-                         |
-                         v
-                wells_schedule.inc
-
-Будущее, сейчас не реализовано:
-DeepSeek Harness
-        |
-        v
-        MCP
-        |
-        v
-    AiosAgentTools
+UI / CLI / API
+       |
+       v
+OptimizationScenario
+       |
+       v
+MAS ON/OFF
+       |
+       +--> live MAS: planners/coordinator -> typed intents/decision
+       |
+       +--> offline: OfflineFieldCoordinator
+                     |
+                     v
+             SearchPlanCompiler
+                     |
+                     v
+        Sparse Hierarchical Optimizer
+                     |
+                     v
+              CandidateEvaluator
+                     |
+       +-------------+-------------+
+       v                           v
+ConstraintEngine           TrajectoryProvider
+                                   |
+                            TrajectoryValidator
+                                   |
+                             Official CHDD
+                                   |
+                                RunResult
+                                   |
+                    ModelZScheduleWriter + parse-back
+                                   |
+                         wells_schedule.inc
 ```
 
-Схема описывает границы, а не утверждает, что будущие компоненты уже
-подключены. Текущая CLI-цепочка начинает с `OptimizationScenario` и использует
-`OfflineFieldCoordinator`; live LLM, DeepSeek Harness и MCP в ней отсутствуют.
+В runtime baseline оценивается тем же `CandidateEvaluator`, что и generated
+кандидаты. Optimizer создаёт numerical controls внутри SearchPlan, а provider
+возвращает trajectory на evaluation horizon. Invalid trajectory не доходит до
+CHDD. Final report сохраняет baseline, optimized candidate, top-K, diagnostics,
+traces, provenance, repairs и artifact status.
 
-## Источники истины и полномочия
+## Control plane
 
-- `ConstraintEngine` применяет project constraint profile: hard reject,
-  visible repair, warning и unknown/unconfigured status.
-- `TrajectoryProvider` возвращает trajectory и provenance. Он не рассчитывает
-  authoritative economics.
-- `OfficialChddAdapter` вызывает неизменённый organizer CHDD. Это единственный
-  экономический авторитет для NPV/CHDD в проекте.
-- Optimizer создаёт concrete numerical controls и не получает rates от LLM.
-- LLM в будущем сможет формулировать ограниченные semantic intents и
-  orchestration decisions, но не final rates, NPV, constraints или произвольные
-  trajectories.
-- DeepSeek Harness в будущем будет слоем orchestration. MCP в будущем будет
-  transport/tool boundary. Ни один из них не является business logic,
-  optimizer или agent authority.
+Control plane состоит из:
 
-## Runtime-путь
+- `OptimizationScenario` как canonical runtime input;
+- `OfflineFieldCoordinator` для deterministic planning;
+- live `Coordinator`, `Production Planner` и `Injection Planner`;
+- typed `ProductionSearchIntent`, `InjectionSearchIntent` и
+  `CoordinatorDecision`;
+- `SearchPlanCompiler`, который проверяет identifiers, horizon, event
+  capabilities, priority и provenance.
 
-Для `aios-track2 optimize --scenario <path>` фактический путь такой:
+Live LLM выбирает bounded semantic scope и orchestration intent. Он не задаёт
+final rates, не создаёт `Candidate`, не генерирует trajectory, не рассчитывает
+NPV и не вызывает CHDD напрямую. LLM output не обходит compiler, constraints,
+provider или evaluator.
 
-```text
-CLI
-  -> load_optimization_scenario
-  -> build_trajectory_provider
-  -> baseline CandidateEvaluator.evaluate
-  -> SearchPlanCompiler.compile
-  -> HierarchicalCandidateGenerator
-  -> OfflineFieldCoordinator
-  -> BeamSearchOptimizer
-  -> CandidateEvaluator
-  -> ConstraintEngine
-  -> TrajectoryProvider
-  -> OfficialChddAdapter
-  -> ranking / best candidate
-  -> ModelZScheduleWriter
-  -> parser parse-back / semantic validation
-  -> OptimizationRunReport / RunResult
-```
+## Numerical plane
 
-Hard rejected candidates останавливаются до `TrajectoryProvider`. Repairs
-остаются в evaluation и отчёте. Baseline и optimized проходят через один
-`CandidateEvaluator` и один `OfficialChddAdapter`.
+Numerical plane состоит из:
+
+- `HierarchicalCandidateGenerator` и sparse/beam optimizer;
+- `ConstraintEngine` с hard reject, repair, warning и unknown status;
+- frozen `TrajectoryProvider` contract;
+- `TrajectoryValidator` для shape, coverage, units и provenance;
+- `OfficialChddAdapter`, который вызывает неизменённый organizer CHDD;
+- `ModelZScheduleWriter` и supported-subset parser parse-back.
+
+`OfficialChddAdapter` — единственный economic authority проекта. Surrogate или
+mock provider может предсказать trajectory, но не заменяет CHDD. Producer и
+injector regional actions остаются раздельными SearchPlan capabilities.
+
+## Experiment / interface plane
+
+CLI предоставляет `status`, `inspect-model-z`, `demo`,
+`optimize --scenario <path>`, `serve` и `llm-smoke`. FastAPI surface даёт
+scenario/provider catalogs, synchronous runs, history, report retrieval, trace
+и schedule download. Vanilla UI показывает metrics, validation badges,
+provenance, traces, top candidates, diagnostics и run history.
+
+Artifacts создаются в `outputs/runs/<run_id>/`. В Git они не versioned.
 
 ## Model Z и schedule I/O
 
-`ModelZScheduleParser` читает только поддерживаемое подмножество
-`WELSPECS`, `DATES`, `WCONPROD`, `WCONINJE`, `WELOPEN` и сохраняет ordered
-`command_events`. При нескольких командах для одной пары date/well effective
-schedule использует последнюю команду, а предыдущая помечается
-`overwritten_by_later_same_date_command`. Поэтому `SHUT` не теряется из аудита,
-но это не заявление о полной Eclipse-семантике.
+`ModelZScheduleParser` поддерживает только `WELSPECS`, `DATES`, `WCONPROD`,
+`WCONINJE` и `WELOPEN`. Каждая поддерживаемая команда сохраняется в ordered
+`command_events`. Для одинаковых date/well effective schedule использует
+последнюю команду, а предыдущая получает
+`overwritten_by_later_same_date_command`; поэтому `SHUT` остаётся в audit.
+Это ограниченное правило supported subset, а не заявление о полной Eclipse
+semantics.
 
-`ModelZScheduleWriter` создаёт консервативный include-файл. Parse-back
-проверяет только supported subset, а не всю физику и не полную validation
-организаторов.
+## Provider boundary
 
-## Domain и data boundary
+`TrajectoryProvider` скрывает ML framework types и требует typed trajectory,
+verified units, provenance и provider/model/dataset version metadata. Текущие
+`known_stub` и `synthetic_mock` — development-only. Team surrogate slot
+подготовлен, но real model не интегрирован. `surrogate` unavailable без model
+artifact, `model_z` fail-closed до unchanged high-fidelity verification.
 
-`FieldState`, `ControlSchedule`, `Trajectory`, `Candidate` и reports используют
-проверяемые dataclasses. `OptimizationScenario` содержит baseline schedule,
-initial state, horizon, constraints, provider, optimizer, risk, MAS mode,
-objective, artifacts и region configuration.
+## ADR и будущие transport layers
 
-Обязательные trajectory fields: `date`, `well_id`, `mode`, `wlpr`, `womr`,
-`wwir`, `bhp`, `thp`, `monthly_liquid`, `monthly_oil`, `monthly_injection`,
-`weff`. ML framework types через boundary не проходят.
+Accepted ADR 0001–0006 сохраняют authority: official CHDD, отсутствие MARL в
+critical path, hierarchical action space, trajectory surrogate boundary,
+непроверенный OPM Flow и transport-neutral MAS boundary. ADR 0007 фиксирует
+availability-oriented LLM routing и provenance.
 
-## Optimizer
-
-`HierarchicalCandidateGenerator` и `BeamSearchOptimizer` поддерживают sparse
-events, plateau-window changes, regions, selected-well refinement, dedup,
-evaluator cache, budget и deterministic seed. Producer и injector regional
-actions являются разными событиями. `DifferentialEvolution` существует как
-опциональный selected-well utility и по умолчанию выключен.
-
-Исследовательские факты о monthly chronology, 98.69% zero same-mode changes,
-historical ranges и sparse conversions хранятся как priors/trust metadata. В
-этой версии они не превращены в hard constraints.
-
-## MAS и API
-
-Текущие `AgentRole`, traces, intents и `AiosAgentTools` образуют подготовленный
-доменный и инструментальный boundary. `OfflineFieldCoordinator` вызывает
-детерминированные numerical tools. `ToolDrivenLlmCoordinator` принимает
-структурированную директиву от внешнего reasoner, но реального LLM-клиента нет.
-Production/Injection/Constraint/Economics роли не являются пятью автономными
-агентами: часть из них сейчас представлена trace и guardrail boundary.
-
-API — минимальный stdlib HTTP status/demo server. Он не является полной UI/API
-для настройки сценария, истории запусков и сравнения top candidates.
-
-## Нельзя заявлять
-
-Synthetic/mock provider, `KnownStubTrajectoryProvider` и их CHDD results нужны
-для integration evidence. Они не доказывают reservoir physics, unchanged
-Model Z execution или verified Model Z NPV.
-## Phase 4A numerical runtime boundary
-
-The Phase 4A runtime path is explicitly:
-
-```text
-OptimizationScenario
-  -> baseline CandidateEvaluator
-  -> SearchPlanCompiler (optimization_horizon only)
-  -> sparse optimizer
-  -> CandidateEvaluator
-  -> ConstraintEngine
-  -> TrajectoryProvider (evaluation_horizon only)
-  -> TrajectoryValidator
-  -> OfficialChddAdapter (same evaluation horizon and economic config)
-  -> RunReport / schedule artifact
-```
-
-`OptimizationScenario.horizon` remains a compatibility alias for
-`optimization_horizon`; `evaluation_horizon` is explicit and defaults to the
-same interval. The optimizer may mutate only inside the optimization horizon.
-Provider, trajectory validation, and CHDD use the evaluation horizon. An
-invalid horizon combination is rejected during scenario construction.
-
-`TrajectoryValidator` checks contract shape, exact date/well coverage, finite
-numeric fields, units when declared, provenance, and provider/model/dataset
-metadata. It does not validate reservoir physics and it does not derive
-monthly totals from rates. A validation failure is retained as a typed failed
-candidate and prevents any CHDD call for that candidate.
-
-The scenario economic configuration is resolved once by
-`OfficialChddAdapter`. The report records whether values came from official
-defaults, inline scenario values, or a norms file, together with the effective
-inputs. Baseline and optimized values therefore share one official CHDD
-authority and one configuration.
-
-`search_feasible` means that the deterministic search pipeline accepted a
-scored candidate. `validation_ready` additionally requires a validated
-trajectory and no unknown configured constraints. Neither status is an
-organizer submission claim; `organizer_validation_ready` additionally
-requires verified high-fidelity provenance. Producer and injector generic
-events have role-scoped SearchPlan permissions. `START` is currently an
-enumerated event with no generator implementation, so it cannot mutate either
-role.
+DeepSeek Harness и MCP не являются частью текущего runtime. Они могут быть
+добавлены только как orchestration/transport details после отдельного решения;
+business logic, optimizer, constraints и CHDD не переносятся в transport.

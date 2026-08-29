@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 from pathlib import Path
 from typing import Any, Mapping
@@ -155,6 +155,16 @@ class OptimizationRunReport:
     alternatives_considered: int
     explanation: str
     warnings: tuple[str, ...]
+    timestamp: str = ""
+    scenario_config_hash: str = ""
+    seed: int | None = None
+    runtime_ms: float | None = None
+    schedule_hash: str | None = None
+    mas_enabled: bool = False
+    llm_provenance: Mapping[str, Any] = field(default_factory=dict)
+    llm_diagnostics: Mapping[str, Any] = field(default_factory=dict)
+    mas_decision: Mapping[str, Any] = field(default_factory=dict)
+    agent_trace: tuple[Mapping[str, Any], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         payload = to_jsonable(self)
@@ -185,10 +195,25 @@ class OptimizationRunReport:
         payload["report_path"] = self.artifact.get("report")
         payload["manifest_path"] = self.artifact.get("manifest")
         payload["phase"] = "NUMERICAL_RUNTIME_HARDENING_PHASE_4A"
+        if self.mas_enabled:
+            payload["phase"] = "LIVE_MAS_POLZA_EXPERIMENT_UI_PHASE_4B"
         payload["core_integration_ready"] = True
         payload["sparse_hierarchical_optimizer_ready"] = True
         payload["provider_status"] = self.provider_status
         payload["warnings"] = list(self.warnings)
+        payload["mas_enabled"] = self.mas_enabled
+        payload["llm_provenance"] = to_jsonable(self.llm_provenance)
+        payload["llm_diagnostics"] = to_jsonable(self.llm_diagnostics)
+        payload["mas_decision"] = to_jsonable(self.mas_decision)
+        payload["agent_trace"] = to_jsonable(self.agent_trace)
+        payload["timestamp"] = self.timestamp
+        payload["scenario_config_hash"] = self.scenario_config_hash
+        payload["seed"] = self.seed
+        payload["runtime_ms"] = self.runtime_ms
+        payload["schedule_hash"] = self.schedule_hash
+        payload["live_llm_provider_ready"] = self.mas_enabled and bool(self.llm_provenance)
+        payload["real_llm_mas_ready"] = self.mas_enabled and bool(self.agent_trace)
+        payload["team_surrogate_slot_ready"] = True
         return payload
 
 

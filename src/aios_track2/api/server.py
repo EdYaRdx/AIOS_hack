@@ -1,18 +1,38 @@
 from __future__ import annotations
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from dataclasses import replace
 import json
 from pathlib import Path
+import re
+from datetime import datetime, timezone
 from typing import Any
+from uuid import uuid4
 
 from aios_track2.demo import run_synthetic_demo
+from aios_track2.config import get_polza_settings
 from aios_track2.economics import OfficialChddAdapter
+from aios_track2.runtime import (
+    ArtifactConfig,
+    MasConfig,
+    ProviderConfig,
+    load_optimization_scenario,
+    optimize_scenario,
+    trajectory_provider_catalog,
+)
+from aios_track2.mas.llm import (
+    LlmConfigurationError,
+    LlmError,
+    LlmOutputInvalid,
+    LlmProviderUnavailable,
+)
 from aios_track2.simulator import UnavailableModelZTruthEngine
 
 
 def build_status_payload() -> dict[str, Any]:
     simulator = UnavailableModelZTruthEngine().status()
     chdd = OfficialChddAdapter()
+    polza = get_polza_settings()
     return {
         "project": "AIOS Hackathon Track 2",
         "implementation_status": "COMPLETE_WITH_EXTERNAL_BLOCKERS",
@@ -24,15 +44,200 @@ def build_status_payload() -> dict[str, Any]:
             "detail": simulator.detail,
         },
         "demo": "SYNTHETIC/MOCK only",
+        "live_llm": {
+            "provider": "polza",
+            "configured": polza.api_key_configured,
+            "model": polza.model,
+            "provider_route": polza.provider,
+            "routing_mode": polza.routing_mode,
+            "allow_fallbacks": polza.allow_fallbacks,
+        },
+        "flags": {
+            "live_llm_provider_ready": polza.api_key_configured,
+            "real_llm_mas_ready": False,
+            "experiment_api_ready": True,
+            "experiment_ui_ready": True,
+            "team_surrogate_slot_ready": True,
+            "polza_live_smoke_passed": False,
+        },
     }
 
 
 def _html() -> bytes:
-    return b"""<!doctype html><html><head><meta charset='utf-8'><title>AIOS Track 2</title>
-<style>body{font-family:system-ui;max-width:900px;margin:3rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:1rem;white-space:pre-wrap}.warning{border-left:5px solid #c33;padding:1rem;background:#fff4f4}</style></head>
-<body><h1>AIOS Track 2</h1><p class='warning'><strong>Important:</strong> Model Z high-fidelity execution is unverified. Demo outputs are synthetic/mock and are not organizer NPV.</p><button id='run'>Run deterministic synthetic demo</button><h2>Status</h2><pre id='status'>Loading...</pre><script>
-async function status(){document.getElementById('status').textContent=JSON.stringify(await (await fetch('/api/status')).json(),null,2)}
-document.getElementById('run').onclick=async()=>{document.getElementById('status').textContent='Running...';document.getElementById('status').textContent=JSON.stringify(await (await fetch('/api/demo',{method:'POST'})).json(),null,2)};status();</script></body></html>"""
+    polza = get_polza_settings()
+    return """<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>AIOS Track 2 Experiments</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#18222b;background:#f5f7f8}body{margin:0}main{max-width:1280px;margin:0 auto;padding:28px 20px 56px}h1{margin:0 0 8px;font-size:28px}h2{font-size:18px;margin:0 0 16px}section{margin-top:22px}.warning{padding:14px 16px;border-left:4px solid #c43d28;background:#fff0ec;font-weight:650}.controls{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;align-items:end}label{display:grid;gap:6px;font-size:13px;font-weight:650}select,input,button{font:inherit;min-height:38px;border:1px solid #bdc7cd;border-radius:5px;background:#fff;padding:8px 10px}button{background:#176b63;color:white;border-color:#176b63;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.status{margin-top:14px;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px}.metric{background:white;border:1px solid #dce3e7;padding:14px}.metric strong{display:block;font-size:22px;margin-top:5px}.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.badge{padding:6px 9px;border-radius:12px;background:#e5ecee;font-size:12px}.badge.ok{background:#d9f0e5;color:#12583f}.badge.no{background:#ffe1db;color:#82271b}table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{text-align:left;border-bottom:1px solid #e3e8ea;padding:9px 8px;vertical-align:top}th{background:#edf2f3;font-weight:700}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}pre{margin:0;background:#162127;color:#e6eff0;padding:14px;overflow:auto;max-height:360px;font-size:12px}.muted{color:#5e6d74}@media(max-width:800px){.controls,.metrics,.split{grid-template-columns:1fr 1fr}}@media(max-width:520px){main{padding:20px 12px}.controls,.metrics,.split{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>AIOS Track 2 experiment console</h1>
+<div class='warning'>DEVELOPMENT / SYNTHETIC RUN: known_stub and synthetic are NOT MODEL Z VERIFIED and NOT SUBMISSION NPV.</div>
+<section><h2>Run controls</h2><div class='controls'>
+<label>Scenario<select id='scenario'></select></label><label>Trajectory provider<select id='provider'></select></label>
+<label>MAS<select id='mas'><option value='false'>OFF</option><option value='true'>ON</option></select></label>
+<label>LLM model<input id='model' value='deepseek/deepseek-v4-flash-0731' readonly></label>
+<label>LLM provider<input id='llm-provider' value='fireworks' readonly></label><label>Seed<input id='seed' type='number' value='42'></label>
+<label>Optimization budget<input id='budget' type='number' min='1' value='256'></label><button id='run'>Run experiment</button>
+</div><div class='status' id='status'>Ready</div></section>
+<section id='result' hidden><h2>Result summary</h2><div class='metrics'><div class='metric'>Baseline NPV<strong id='baseline'>-</strong></div><div class='metric'>Optimized NPV<strong id='optimized'>-</strong></div><div class='metric'>Delta NPV<strong id='delta'>-</strong></div><div class='metric'>Uplift %<strong id='uplift'>-</strong></div><div class='metric'>Runtime<strong id='runtime'>-</strong></div></div><div class='badges' id='badges'></div><p class='muted' id='warning'></p><p><a id='download' href='#'>Download wells_schedule.inc</a></p></section>
+<section id='candidates' hidden><h2>Top candidates</h2><table><thead><tr><th>Rank</th><th>Candidate</th><th>CHDD</th><th>Delta</th><th>Search</th><th>Validation</th><th>Trajectory</th><th>Changes</th></tr></thead><tbody id='candidate-body'></tbody></table></section>
+<section id='trace' hidden><h2>MAS trace</h2><div class='split'><pre id='trace-data'></pre><pre id='diagnostics'></pre></div></section>
+<section><h2>Run history</h2><table><thead><tr><th>Run</th><th>Time</th><th>Scenario</th><th>Provider</th><th>MAS</th><th>LLM</th><th>Seed</th><th>Budget</th><th>Baseline</th><th>Best</th><th>Delta</th><th>Runtime</th><th>Validation</th></tr></thead><tbody id='history-body'></tbody></table></section>
+<script>
+const $=id=>document.getElementById(id); const fmt=v=>v===null||v===undefined?'-':typeof v==='number'?v.toFixed(2):v;
+async function get(url,options){const r=await fetch(url,options);const p=await r.json();if(!r.ok)throw new Error(p.detail?.message||p.detail||'Request failed');return p}
+async function load(){const [scenarios,providers]=await Promise.all([get('/api/scenarios'),get('/api/providers')]);$('scenario').innerHTML=scenarios.map(x=>`<option value='${x.id}'>${x.id}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${x.type}' ${x.available?'':'disabled'}>${x.type}${x.available?'':' (unavailable)'}</option>`).join('');await history()}
+function badge(name,value){return `<span class='badge ${value?'ok':'no'}'>${name}: ${value?'YES':'NO'}</span>`}
+function render(p){$('result').hidden=false;$('candidates').hidden=false;$('trace').hidden=false;$('baseline').textContent=fmt(p.baseline_npv_m);$('optimized').textContent=fmt(p.optimized_npv_m);$('delta').textContent=fmt(p.delta_npv_m);$('uplift').textContent=fmt(p.uplift_percent);$('runtime').textContent=fmt(p.runtime_ms)+' ms';$('badges').innerHTML=[badge('Trajectory Validated',p.trajectory_validated),badge('Search Feasible',p.search_feasible),badge('Validation Ready',p.validation_ready),badge('High Fidelity Verified',p.high_fidelity_verified)].join('');$('warning').textContent=(p.warnings||[]).join(' ');$('download').href='/api/runs/'+encodeURIComponent(p.run_id)+'/schedule';$('candidate-body').innerHTML=(p.top_candidates||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${x.candidate_id}</td><td>${fmt(x.predicted_chdd_m)}</td><td>${fmt(x.delta_chdd_m)}</td><td>${x.search_feasible?'YES':'NO'}</td><td>${x.validation_ready?'YES':'NO'}</td><td>${x.trajectory_provider||'-'}</td><td>${(x.schedule_changes||[]).length}</td></tr>`).join('');$('trace-data').textContent=JSON.stringify(p.agent_trace||p.traces||[],null,2);$('diagnostics').textContent=JSON.stringify(p.optimizer_diagnostics||p.llm_diagnostics||{},null,2)}
+async function history(){const rows=await get('/api/runs');$('history-body').innerHTML=rows.map(x=>`<tr><td><a href='/api/runs/${x.run_id}'>${x.run_id}</a></td><td>${x.timestamp||'-'}</td><td>${x.scenario_id}</td><td>${x.trajectory_provider||'-'}</td><td>${x.mas_enabled?'ON':'OFF'}</td><td>${x.llm_model||'-'}</td><td>${x.seed??'-'}</td><td>${x.budget??'-'}</td><td>${fmt(x.baseline_npv_m)}</td><td>${fmt(x.optimized_npv_m)}</td><td>${fmt(x.delta_npv_m)}</td><td>${fmt(x.runtime_ms)} ms</td><td>${x.validation_status}</td></tr>`).join('')}
+$('run').onclick=async()=>{ $('run').disabled=true;$('status').textContent='Running...';try{const p=await get('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:$('scenario').value,trajectory_provider:$('provider').value,mas_enabled:$('mas').value==='true',seed:Number($('seed').value),optimization_budget:Number($('budget').value),llm_model:$('model').value,llm_provider:$('llm-provider').value})});render(p);$('status').textContent='Completed';await history()}catch(e){$('status').textContent=e.message}finally{$('run').disabled=false}};load().catch(e=>$('status').textContent=e.message);
+ </script></main></body></html>""".replace("deepseek/deepseek-v4-flash-0731", polza.model).replace("fireworks", polza.provider).encode("utf-8")
+
+
+_SAFE_RUN_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
+
+
+class ExperimentService:
+    def __init__(self, repo_root: str | Path, output_root: str | Path) -> None:
+        self.repo_root = Path(repo_root).resolve()
+        self.output_root = Path(output_root).resolve()
+        self.output_root.mkdir(parents=True, exist_ok=True)
+        self.history_path = self.output_root / "run_history.jsonl"
+        self._results: dict[str, Any] = {}
+
+    def scenarios(self) -> list[dict[str, Any]]:
+        result = []
+        for path in sorted((self.repo_root / "configs").glob("*.json")):
+            try:
+                scenario = load_optimization_scenario(path)
+            except (ValueError, KeyError, TypeError):
+                continue
+            result.append({"id": scenario.scenario_id, "filename": path.name, "provider": scenario.provider.type})
+        return result
+
+    def providers(self) -> list[dict[str, Any]]:
+        return [dict(item) for item in trajectory_provider_catalog()]
+
+    def resolve_scenario(self, spec: str):
+        if not spec or Path(spec).name != spec or Path(spec).suffix.lower() != ".json":
+            match = next((item for item in self.scenarios() if item["id"] == spec), None)
+            if match is None:
+                raise ValueError("scenario must be a known scenario id or config filename")
+            spec = match["filename"]
+        path = (self.repo_root / "configs" / spec).resolve()
+        if path.parent != (self.repo_root / "configs").resolve() or not path.is_file():
+            raise ValueError("scenario is outside the config catalog")
+        return load_optimization_scenario(path)
+
+    def run(
+        self,
+        *,
+        scenario_spec: str,
+        trajectory_provider: str | None,
+        mas_enabled: bool,
+        seed: int | None,
+        optimization_budget: int | None,
+        llm_model: str | None,
+        llm_provider: str | None,
+        routing_mode: str | None,
+    ) -> dict[str, Any]:
+        scenario = self.resolve_scenario(scenario_spec)
+        run_id = f"{scenario.scenario_id}-{uuid4().hex[:10]}"
+        artifacts = replace(scenario.artifacts, output_root=self.output_root)
+        optimizer = scenario.optimizer
+        if seed is not None:
+            optimizer = replace(optimizer, seed=seed)
+        if optimization_budget is not None:
+            optimizer = replace(optimizer, total_evaluation_budget=optimization_budget)
+        provider_type = trajectory_provider or scenario.provider.type
+        if provider_type not in {item["type"] for item in self.providers()}:
+            raise ValueError(f"unsupported trajectory_provider: {provider_type}")
+        effective_routing_mode = routing_mode or ("auto" if mas_enabled else scenario.mas.routing_mode)
+        mas = MasConfig(
+            mode="live" if mas_enabled else "offline_deterministic",
+            llm_model=llm_model or scenario.mas.llm_model,
+            llm_provider=llm_provider or scenario.mas.llm_provider,
+            llm_base_url=scenario.mas.llm_base_url,
+            routing_mode=effective_routing_mode,
+            allow_fallbacks=effective_routing_mode == "auto",
+            reasoning=scenario.mas.reasoning,
+            max_llm_calls=scenario.mas.max_llm_calls,
+            max_tool_calls_per_agent=scenario.mas.max_tool_calls_per_agent,
+            max_output_tokens=scenario.mas.max_output_tokens,
+            timeout_seconds=scenario.mas.timeout_seconds,
+            max_retries=scenario.mas.max_retries,
+        )
+        scenario = replace(
+            scenario,
+            run_id=run_id,
+            provider=ProviderConfig(provider_type, scenario.provider.settings if provider_type == scenario.provider.type else {}),
+            optimizer=optimizer,
+            mas=mas,
+            artifacts=artifacts,
+        )
+        result = optimize_scenario(scenario)
+        payload = result.to_dict()
+        self._results[run_id] = result
+        self._append_history(payload)
+        return payload
+
+    def get(self, run_id: str) -> dict[str, Any]:
+        self._validate_run_id(run_id)
+        if run_id in self._results:
+            return self._results[run_id].to_dict()
+        report_path = self.output_root / run_id / "run_report.json"
+        if report_path.parent.parent != self.output_root or not report_path.is_file():
+            raise KeyError(run_id)
+        return json.loads(report_path.read_text(encoding="utf-8"))
+
+    def schedule_path(self, run_id: str) -> Path:
+        self._validate_run_id(run_id)
+        result = self._results.get(run_id)
+        path = result.schedule_path if result is not None else self.output_root / run_id / "wells_schedule.inc"
+        path = Path(path).resolve()
+        run_dir = (self.output_root / run_id).resolve()
+        if path.parent != run_dir or not path.is_file():
+            raise KeyError(run_id)
+        return path
+
+    def history(self) -> list[dict[str, Any]]:
+        records: dict[str, dict[str, Any]] = {}
+        if self.history_path.is_file():
+            for line in self.history_path.read_text(encoding="utf-8").splitlines():
+                try:
+                    item = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(item, dict) and item.get("run_id"):
+                    records[str(item["run_id"])] = item
+        return sorted(records.values(), key=lambda item: str(item.get("timestamp", "")), reverse=True)
+
+    def _append_history(self, payload: Mapping[str, Any]) -> None:
+        record = {
+            "run_id": payload.get("run_id"),
+            "timestamp": payload.get("timestamp") or datetime.now(timezone.utc).isoformat(),
+            "scenario_id": payload.get("scenario_id"),
+            "trajectory_provider": payload.get("trajectory_provider"),
+            "mas_enabled": payload.get("mas_enabled", False),
+            "llm_model": payload.get("llm_provenance", {}).get("model") if isinstance(payload.get("llm_provenance"), dict) else None,
+            "seed": payload.get("seed"),
+            "budget": (
+                payload.get("search_plan", {}).get("budget", {}).get("total_evaluation_budget")
+                if isinstance(payload.get("search_plan"), dict)
+                else None
+            ),
+            "baseline_npv_m": payload.get("baseline_npv_m"),
+            "optimized_npv_m": payload.get("optimized_npv_m"),
+            "delta_npv_m": payload.get("delta_npv_m"),
+            "runtime_ms": payload.get("runtime_ms"),
+            "validation_status": payload.get("validation_status", "NOT_VALIDATION_READY"),
+        }
+        with self.history_path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
+    @staticmethod
+    def _validate_run_id(run_id: str) -> None:
+        if not _SAFE_RUN_ID.fullmatch(run_id):
+            raise KeyError(run_id)
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -70,7 +275,128 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 def serve(*, host: str = "127.0.0.1", port: int = 8000, output_root: str | Path = "outputs") -> None:
-    _Handler.output_root = Path(output_root)
-    server = ThreadingHTTPServer((host, port), _Handler)
-    print(f"AIOS Track 2 local UI: http://{host}:{port}")
-    server.serve_forever()
+    try:
+        import uvicorn
+    except ImportError as exc:
+        raise RuntimeError("FastAPI UI dependencies are missing; install the project dependencies") from exc
+    print(f"AIOS Track 2 experiment UI: http://{host}:{port}")
+    uvicorn.run(create_app(output_root=output_root), host=host, port=port, log_level="warning")
+
+
+def create_app(*, repo_root: str | Path | None = None, output_root: str | Path = "outputs") -> Any:
+    """Build the single FastAPI application used by CLI and local experiments."""
+    try:
+        from fastapi import Body, FastAPI, HTTPException
+        from fastapi.responses import FileResponse
+        from pydantic import BaseModel, ConfigDict, Field, ValidationError
+    except ImportError as exc:
+        raise RuntimeError("FastAPI UI dependencies are missing; install the project dependencies") from exc
+
+    root = Path(repo_root).resolve() if repo_root is not None else Path.cwd().resolve()
+    if not (root / "configs").is_dir():
+        from aios_track2.paths import discover_repo_root
+
+        root = discover_repo_root()
+    output = Path(output_root)
+    if output.name != "runs":
+        output = output / "runs"
+    service = ExperimentService(root, output)
+    app = FastAPI(title="AIOS Track 2 Experiment API", version="1")
+    app.state.experiment_service = service
+
+    class RunRequest(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+
+        scenario: str = "phase1.known_stub.json"
+        trajectory_provider: str | None = None
+        mas_enabled: bool = False
+        seed: int | None = None
+        optimization_budget: int | None = Field(default=None, ge=1)
+        llm_model: str | None = None
+        llm_provider: str | None = None
+        routing_mode: str | None = None
+
+    @app.get("/")
+    def index() -> Any:
+        from fastapi.responses import HTMLResponse
+
+        return HTMLResponse(_html())
+
+    @app.get("/api/status")
+    def status() -> dict[str, Any]:
+        return build_status_payload()
+
+    @app.get("/api/scenarios")
+    def scenarios() -> list[dict[str, Any]]:
+        return service.scenarios()
+
+    @app.get("/api/providers")
+    def providers() -> list[dict[str, Any]]:
+        return service.providers()
+
+    @app.get("/api/llm/models")
+    def llm_models() -> dict[str, Any]:
+        polza = get_polza_settings()
+        return {
+            "models": [{"id": polza.model, "default": True}],
+            "provider": "polza",
+            "provider_route": polza.provider,
+            "routing_mode": polza.routing_mode,
+            "allow_fallbacks": polza.allow_fallbacks,
+            "configured": polza.api_key_configured,
+        }
+
+    @app.post("/api/runs")
+    def create_run(request: Any = Body(...)) -> dict[str, Any]:
+        try:
+            request = RunRequest.model_validate(request)
+            return service.run(
+                scenario_spec=request.scenario,
+                trajectory_provider=request.trajectory_provider,
+                mas_enabled=request.mas_enabled,
+                seed=request.seed,
+                optimization_budget=request.optimization_budget,
+                llm_model=request.llm_model,
+                llm_provider=request.llm_provider,
+                routing_mode=request.routing_mode,
+            )
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail={"code": "REQUEST_INVALID", "message": "invalid run request"}) from exc
+        except LlmConfigurationError as exc:
+            raise HTTPException(status_code=400, detail={"code": exc.code, "message": str(exc)}) from exc
+        except LlmOutputInvalid as exc:
+            raise HTTPException(status_code=422, detail={"code": exc.code, "message": str(exc)}) from exc
+        except LlmProviderUnavailable as exc:
+            raise HTTPException(status_code=503, detail={"code": exc.code, "message": str(exc)}) from exc
+        except LlmError as exc:
+            raise HTTPException(status_code=422, detail={"code": exc.code, "message": str(exc)}) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail={"code": type(exc).__name__, "message": str(exc)}) from exc
+
+    @app.get("/api/runs")
+    def list_or_create_runs() -> list[dict[str, Any]]:
+        return service.history()
+
+    @app.get("/api/runs/{run_id}/schedule")
+    def download_schedule(run_id: str) -> Any:
+        try:
+            return FileResponse(service.schedule_path(run_id), filename="wells_schedule.inc", media_type="text/plain")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail={"code": "RUN_NOT_FOUND", "message": "run not found"}) from exc
+
+    @app.get("/api/runs/{run_id}/trace")
+    def get_trace(run_id: str) -> Any:
+        try:
+            payload = service.get(run_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail={"code": "RUN_NOT_FOUND", "message": "run not found"}) from exc
+        return {"run_id": run_id, "agent_trace": payload.get("agent_trace", payload.get("traces", []))}
+
+    @app.get("/api/runs/{run_id}")
+    def get_run(run_id: str) -> dict[str, Any]:
+        try:
+            return service.get(run_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail={"code": "RUN_NOT_FOUND", "message": "run not found"}) from exc
+
+    return app

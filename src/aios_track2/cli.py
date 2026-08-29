@@ -3,11 +3,19 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict
 import json
+import os
 from pathlib import Path
+from typing import Any, Mapping
+
+from pydantic import BaseModel, ConfigDict
 
 from aios_track2.api import build_status_payload, serve
+from aios_track2.config import get_polza_settings
 from aios_track2.data import ModelZScheduleParser
 from aios_track2.demo import run_synthetic_demo
+from aios_track2.mas.llm import LlmConfigurationError, LlmError, LlmOutputInvalid, LlmRequest, LlmResponse, PolzaLlmProvider
+from aios_track2.mas.live import _tool
+from aios_track2.mas.structured import StructuredOutputFailure, parse_structured_output, parse_with_repair
 from aios_track2.paths import discover_repo_root
 from aios_track2.runtime import load_optimization_scenario, optimize_scenario
 
@@ -61,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     serve_parser.add_argument("--host", default="127.0.0.1")
     serve_parser.add_argument("--port", type=int, default=8000)
     serve_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs")
+    subparsers.add_parser("llm-smoke", help="Run an optional Polza live integration diagnostic")
     args = parser.parse_args(argv)
 
     if args.command == "status":
@@ -72,11 +81,312 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "optimize":
         result = optimize_scenario(load_optimization_scenario(args.scenario))
         payload = result.payload
+    elif args.command == "llm-smoke":
+        payload, code = _llm_smoke()
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        return code
     else:
         serve(host=args.host, port=args.port, output_root=args.output_root)
         return 0
     print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
     return 0
+
+
+def _llm_smoke() -> tuple[dict[str, Any], int]:
+    settings = get_polza_settings()
+    if not settings.api_key_configured:
+        return {
+            "status": "SKIPPED",
+            "reason": "POLZA_API_KEY is not configured",
+            "secret_exposed": False,
+        }, 0
+    model = settings.model
+    route = settings.provider
+    routing_mode = settings.routing_mode
+    allow_fallbacks = settings.allow_fallbacks
+    try:
+        provider = PolzaLlmProvider()
+        models = provider.list_models()
+        model_items = models.get("data", ()) if isinstance(models, dict) else ()
+        model_available = not model_items or any(
+            isinstance(item, dict) and item.get("id") == model for item in model_items
+        )
+        if not model_available:
+            return {
+                "status": "FAILED",
+                "model": model,
+                "requested_provider_route": route,
+                "model_available": False,
+                "checks": {
+                    "config_loaded": True,
+                    "model_available": False,
+                },
+                "secret_exposed": False,
+            }, 1
+
+        tool = _tool("smoke_echo", "Return the supplied text.", {"text": {"type": "string"}})
+        schema = SmokePayload.model_json_schema()
+        responses = []
+        simple_response = _smoke_complete(
+            provider,
+            model=model,
+            route=route,
+            routing_mode=routing_mode,
+            allow_fallbacks=allow_fallbacks,
+            messages=(
+                {"role": "system", "content": "Reply with a short health-check response."},
+                {"role": "user", "content": "Reply with OK."},
+            ),
+        )
+        responses.append(simple_response)
+        simple_completed = bool(simple_response.content and simple_response.content.strip())
+
+        structured_response, structured_result = _smoke_structured_call(
+            provider,
+            model=model,
+            route=route,
+            routing_mode=routing_mode,
+            allow_fallbacks=allow_fallbacks,
+            messages=(
+                {"role": "system", "content": "Return only the requested JSON object."},
+                {"role": "user", "content": "Return exactly {\"ok\":true}."},
+            ),
+            response_schema=schema,
+            responses=responses,
+        )
+
+        tool_response = _smoke_complete(
+            provider,
+            model=model,
+            route=route,
+            routing_mode=routing_mode,
+            allow_fallbacks=allow_fallbacks,
+            messages=(
+                {"role": "system", "content": "Use the supplied tool exactly once; do not answer yet."},
+                {"role": "user", "content": "Call smoke_echo with text 'ok'."},
+            ),
+            tools=(tool,),
+        )
+        responses.append(tool_response)
+        if len(tool_response.tool_calls) != 1:
+            raise LlmOutputInvalid("smoke tool-call response did not contain exactly one tool call")
+        call = tool_response.tool_calls[0]
+        if call.name != "smoke_echo" or call.arguments.get("text") != "ok":
+            raise LlmOutputInvalid("smoke tool-call response did not match smoke_echo contract")
+
+        continuation_messages = [
+            {"role": "system", "content": "Return only the requested JSON object after the tool result."},
+            {"role": "user", "content": "Complete the smoke test."},
+            {
+                "role": "assistant",
+                "content": tool_response.content or "",
+                "tool_calls": [
+                    {
+                        "id": call.call_id,
+                        "type": "function",
+                        "function": {
+                            "name": call.name,
+                            "arguments": json.dumps(dict(call.arguments), separators=(",", ":")),
+                        },
+                    }
+                ],
+            },
+            {
+                "role": "tool",
+                "tool_call_id": call.call_id,
+                "name": call.name,
+                "content": json.dumps({"text": call.arguments["text"]}, separators=(",", ":")),
+            },
+        ]
+        continuation_response, continuation_result = _smoke_structured_call(
+            provider,
+            model=model,
+            route=route,
+            routing_mode=routing_mode,
+            allow_fallbacks=allow_fallbacks,
+            messages=tuple(continuation_messages),
+            response_schema=schema,
+            responses=responses,
+        )
+
+        reported_routes = [response.provider_route for response in responses if response.provider_route]
+        reported_provider_routes = [
+            response.reported_provider_route for response in responses if response.reported_provider_route
+        ]
+        reported_models = [response.model for response in responses if response.model]
+        provider_statuses = [response.provider_match_status for response in responses]
+        provider_verification_status = "reported" if reported_provider_routes else "unverified"
+        provider_match_status = (
+            "fallback"
+            if any(response.fallback_used for response in responses)
+            else "matched"
+            if provider_statuses and all(status == "matched" for status in provider_statuses)
+            else "unverified"
+        )
+        provenance_ok = bool(reported_provider_routes) if routing_mode == "auto" else provider_match_status == "matched"
+        all_checks_passed = all(
+            (
+                simple_completed,
+                bool(structured_response.content),
+                bool(tool_response.tool_calls),
+                bool(continuation_response.content),
+                provenance_ok,
+            )
+        )
+        return {
+            "status": "PASSED" if all_checks_passed else "FAILED",
+            "model": reported_models[-1] if reported_models else model,
+            "requested_model": model,
+            "actual_model": reported_models[-1] if reported_models else model,
+            "routing_mode": routing_mode,
+            "configured_provider_route": route,
+            "requested_provider_route": route if routing_mode == "strict" else None,
+            "reported_provider_route": reported_provider_routes[-1] if reported_provider_routes else None,
+            "actual_provider_route": reported_routes[-1] if reported_routes else None,
+            "provider_verification_status": provider_verification_status,
+            "provider_match_status": provider_match_status,
+            "fallback_allowed": allow_fallbacks,
+            "model_available": model_available,
+            "structured_response": bool(structured_response.content),
+            "tool_calling": bool(tool_response.tool_calls),
+            "tool_result_return": bool(continuation_response.content),
+            "schema_validation": True,
+            "checks": {
+                "config_loaded": True,
+                "model_available": model_available,
+                "simple_completion": simple_completed,
+                "structured_json": True,
+                "tool_calling": True,
+                "tool_result_continuation": True,
+                "schema_validation": True,
+                "provider_provenance": provider_verification_status,
+            },
+            "usage": continuation_response.usage.to_dict(),
+            "usage_by_stage": [response.usage.to_dict() for response in responses],
+            "latency_ms_by_stage": [response.latency_ms for response in responses],
+            "fallback_used": any(response.fallback_used for response in responses),
+            "network_retries": sum(response.network_retry_count for response in responses),
+            "structured_repairs": int(structured_result.repair_attempted) + int(continuation_result.repair_attempted),
+            "secret_exposed": False,
+        }, 0 if model_available and all_checks_passed else 1
+    except LlmConfigurationError as exc:
+        return {"status": "SKIPPED", "reason": str(exc), "secret_exposed": False}, 0
+    except LlmError as exc:
+        payload = {"status": "FAILED", "code": exc.code, "message": str(exc), "secret_exposed": False}
+        if exc.details:
+            payload["details"] = exc.details
+        if exc.network_retry_count:
+            payload["network_retries"] = exc.network_retry_count
+        return payload, 1
+    except (ValueError, TypeError, json.JSONDecodeError) as exc:
+        return {"status": "FAILED", "code": "LLM_SMOKE_INVALID_RESPONSE", "message": str(exc), "secret_exposed": False}, 1
+
+
+def _smoke_complete(
+    provider: PolzaLlmProvider,
+    *,
+    model: str,
+    route: str,
+    routing_mode: str,
+    allow_fallbacks: bool,
+    messages: tuple[Mapping[str, Any], ...],
+    response_schema: Mapping[str, Any] | None = None,
+    tools: tuple[Mapping[str, Any], ...] = (),
+) -> LlmResponse:
+    return provider.complete(
+        LlmRequest(
+            messages=messages,
+            model=model,
+            provider_route=route,
+            allow_fallbacks=allow_fallbacks,
+            temperature=0.0,
+            reasoning="low",
+            max_output_tokens=128,
+            timeout_seconds=15.0,
+            response_schema=response_schema,
+            tools=tools,
+            routing_mode=routing_mode,
+        )
+    )
+
+
+def _validate_smoke_json(content: str | None, schema: Mapping[str, Any]) -> dict[str, Any]:
+    try:
+        parsed = parse_structured_output(SmokePayload, content)
+    except StructuredOutputFailure as exc:
+        raise LlmOutputInvalid("smoke structured response did not match the local schema", details=exc.to_dict()) from exc
+    if not parsed.ok:
+        raise LlmOutputInvalid("smoke structured response did not match the local schema")
+    return parsed.model_dump(mode="json")
+
+
+class SmokePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    ok: bool
+
+
+def _smoke_structured_call(
+    provider: PolzaLlmProvider,
+    *,
+    model: str,
+    route: str,
+    routing_mode: str,
+    allow_fallbacks: bool,
+    messages: tuple[Mapping[str, Any], ...],
+    response_schema: Mapping[str, Any],
+    responses: list[LlmResponse],
+) -> tuple[LlmResponse, Any]:
+    response = _smoke_complete(
+        provider,
+        model=model,
+        route=route,
+        routing_mode=routing_mode,
+        allow_fallbacks=allow_fallbacks,
+        messages=messages,
+        response_schema=response_schema,
+    )
+    responses.append(response)
+    final_response = response
+
+    def repair_content(raw_output: str, schema: Mapping[str, Any], validation_error: str) -> str | None:
+        nonlocal final_response
+        final_response = _smoke_complete(
+            provider,
+            model=model,
+            route=route,
+            routing_mode=routing_mode,
+            allow_fallbacks=allow_fallbacks,
+            messages=(
+                *messages,
+                {"role": "assistant", "content": raw_output},
+                {
+                    "role": "user",
+                    "content": (
+                        "Return ONLY corrected JSON matching the schema.\n"
+                        f"Schema: {json.dumps(schema, sort_keys=True, separators=(',', ':'))}\n"
+                        f"Validation error: {validation_error}"
+                    ),
+                },
+            ),
+            response_schema=response_schema,
+        )
+        responses.append(final_response)
+        return final_response.content
+
+    try:
+        result = parse_with_repair(
+            SmokePayload,
+            response.content,
+            schema=response_schema,
+            repair=repair_content,
+            finish_reason=response.finish_reason,
+        )
+    except StructuredOutputFailure as exc:
+        raise LlmOutputInvalid("smoke structured response did not match the local schema", details=exc.to_dict()) from exc
+    if not result.value.ok:
+        raise LlmOutputInvalid("smoke structured response did not match the local schema")
+    return final_response, result
 
 
 if __name__ == "__main__":

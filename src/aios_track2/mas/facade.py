@@ -149,6 +149,27 @@ class AiosAgentTools:
     def get_run_result(self) -> Any:
         return self._run_result
 
+    def get_candidate_summary(self, candidate_id: str) -> dict[str, Any]:
+        if self._run_result is None:
+            return {"candidate_id": candidate_id, "status": "not_available"}
+        for candidate in self._run_result.report.top_candidates:
+            if candidate.candidate_id == candidate_id:
+                return candidate.to_dict()
+        return {"candidate_id": candidate_id, "status": "not_found"}
+
+    def compare_candidate_ids(self, candidate_ids: Iterable[str]) -> tuple[dict[str, Any], ...]:
+        return tuple(self.get_candidate_summary(candidate_id) for candidate_id in candidate_ids)
+
+    def export_selected_schedule(self) -> dict[str, Any]:
+        """Return a bounded artifact status; callers never provide a filesystem path."""
+        if self._run_result is None:
+            return {"available": False, "status": "run_not_completed"}
+        return {
+            "available": True,
+            "status": "artifact_ready",
+            "not_validation_ready": self._run_result.report.flags.get("not_validation_ready", True),
+        }
+
     def export_schedule(self, candidate: Candidate | None = None, path: str | Path | None = None) -> Path:
         if path is None:
             raise ValueError("path is required for schedule export")

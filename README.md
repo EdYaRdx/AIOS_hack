@@ -1,191 +1,224 @@
 # AIOS Track 2
 
-## Задача
+## Назначение
 
-Проект исследует риск-ориентированную оптимизацию управления добывающими и
-нагнетательными скважинами для AIOS Hackathon Track 2. На вход подаются
-типизированное состояние месторождения, базовое расписание и настройки
-сценария. На выходе получается проверенный в поддерживаемом подмножестве
-расписания кандидат, экономический отчёт и диагностические артефакты.
+AIOS Track 2 solution: масштабируемая multi-agent system с границей
+trajectory-provider для будущей neural/surrogate модели и официальной CHDD
+оценкой управления добывающими и нагнетательными скважинами.
 
-Текущая версия демонстрирует offline-интеграцию на deterministic
-synthetic/mock providers. Она не выдаёт подтверждённый результат Model Z.
+Текущий snapshot является pre-surrogate integration release. Он доказывает
+wiring, authority boundaries, воспроизводимость и live MAS path, но не
+подтверждает физику Model Z или submission NPV.
 
-## Архитектура
+## Текущая архитектура
 
 ```text
-Input / OptimizationScenario
-              |
-              v
-       ScenarioBrief
-              |
-              v
-   Future MAS / LLM (optional)
-              |
-              v
-       Agent Intents
-              |
-              v
-     SearchPlanCompiler
-              |
-              v
-          SearchPlan
-              |
-              v
- Sparse Hierarchical Optimizer
-              |
-              v
-       CandidateEvaluator
-          |            |
-          v            v
- ConstraintEngine  TrajectoryProvider
-                         |
-                      Surrogate
-                         |
-                         v
-                   Official CHDD
-                         |
-                         v
-                      RunResult
-                         |
-                         v
-                 wells_schedule.inc
-
-Будущее, сейчас не подключено:
-DeepSeek Harness -> MCP -> AiosAgentTools
+UI / CLI / API
+       |
+       v
+OptimizationScenario
+       |
+       v
+MAS ON/OFF
+       |
+       +--> live: Production Planner + Injection Planner + Coordinator
+       |             |
+       |             v
+       |       typed intents / decision
+       |
+       +--> offline: deterministic coordinator
+                     |
+                     v
+             SearchPlanCompiler
+                     |
+                     v
+        Sparse Hierarchical Optimizer
+                     |
+                     v
+              CandidateEvaluator
+                     |
+       +-------------+-------------+
+       v                           v
+ConstraintEngine           TrajectoryProvider
+                                   |
+                            TrajectoryValidator
+                                   |
+                             Official CHDD
+                                   |
+                                RunResult
+                                   |
+                         wells_schedule.inc
 ```
 
-Численные rates задаёт optimizer. Provider предсказывает trajectory.
-`ConstraintEngine` отвечает за ограничения проекта, а официальный CHDD остаётся
-экономическим авторитетом. LLM не рассчитывает NPV и не обходит эти границы.
+Numerical rates создаёт optimizer. `TrajectoryProvider` возвращает trajectory
+через project-owned contract. `ConstraintEngine`, `TrajectoryValidator` и
+official CHDD остаются deterministic authority. LLM не задаёт final rates,
+NPV или constraint truth.
 
-## Что реализовано
+## Что делает MAS
 
-- Единственный редактируемый Python-источник: `src/aios_track2/`.
-- Типизированные модели `FieldState`, `ControlSchedule`, `Trajectory`,
-  `Candidate`, `ConstraintReport` и `CandidateEvaluation`.
-- Поддерживаемый parser/writer Model Z для `WELSPECS`, `DATES`, `WCONPROD`,
-  `WCONINJE`, `WELOPEN` с аудитом same-date command events.
-- `TrajectoryProvider` contract, `KnownStubTrajectoryProvider` и
-  `SyntheticDeclineProvider` без фиктивной reservoir physics.
-- JSON `OptimizationScenario`, provider factory и CLI
-  `aios-track2 optimize --scenario <path>`.
-- Sparse hierarchical beam search с plateau, region, cache, dedup, budget,
-  seed и независимыми producer/injector regional actions.
-- Официальный `OfficialChddAdapter`; baseline и optimized считаются одной и
-  той же economic authority.
-- `RunResult` / `OptimizationRunReport` со стабильным JSON, top-K, repairs,
-  traces, provenance, diagnostics и parse-back.
-- Offline coordinator, типизированные MAS intents и transport-neutral facade.
-- Локальный stdlib status/demo API.
+LLM agents:
+
+- интерпретируют bounded scenario context;
+- формируют typed production/injection search intents;
+- координируют scope и приоритет поиска;
+- оставляют проверяемый trace.
+
+LLM не:
+
+- рассчитывает NPV напрямую;
+- заменяет official CHDD;
+- мутирует authoritative numerical state;
+- обходит constraints;
+- создаёт `Candidate` или trajectory;
+- подменяет optimizer или заявляет simulator truth.
 
 ## Текущий статус
 
-Ядро и offline-интеграция готовы для ревью: `CORE_INTEGRATION_READY = true`.
-Sparse optimizer и доменный boundary для будущего harness реализованы.
-`REAL_SURROGATE_READY`, `REAL_LLM_MAS_READY`, `MCP_READY` и high-fidelity Model Z
-пока не готовы.
+| Область | Статус |
+|---|---|
+| Numerical runtime hardened | `true` |
+| Core integration | `true` |
+| Sparse hierarchical optimizer | `true` |
+| Official CHDD boundary | `true` |
+| Live LLM provider | `true` |
+| Polza live smoke | `true` |
+| Real LLM MAS runtime | `true` |
+| Experiment API | `true` |
+| Experiment UI | `true` |
+| Team surrogate slot | `true` |
+| Real surrogate | `false` |
+| High-fidelity Model Z verified | `false` |
+| Submission ready | `false` |
 
-## Что пока не реализовано
+Live acceptance использует модель
+`deepseek/deepseek-v4-flash-0731`, `routing_mode=auto` и
+`allow_fallbacks=true`. В успешных вызовах фактический route был
+`openrouter`, при configured provider preference `fireworks`; route сохраняется
+в provenance. `reasoning=none` используется для трёх текущих MAS ролей.
 
-- Подключение Polza.ai, DeepSeek Harness, MCP и live LLM.
-- Обученный и проверенный на Model Z surrogate.
-- Успешный unchanged-Model-Z запуск в authoritative simulator.
-- Полный machine-readable набор organizer validation constraints.
-- UI для редактирования сценария, сравнения runs и просмотра всех diagnostics.
-
-## Структура репозитория
-
-```text
-src/aios_track2/       единственный редактируемый Python-источник
-tests/                 тесты проекта
-configs/               конфигурации сценариев и demo
-experiments/           воспроизводимые synthetic эксперименты
-docs/                  каноническая документация, решения и статус
-docs/internal/         внутренняя история research/review, не канон
-external/organizer/    сохранённые organizer originals
-```
-
-`build/`, `dist/`, `*.egg-info/`, `.venv/`, cache и `outputs/` являются
-генерируемыми файлами и не должны редактироваться или коммититься.
-
-## Установка
+## Быстрый запуск
 
 Требуется Python 3.11 или 3.12:
 
 ```powershell
 python -m venv .venv
-.\\.venv\\Scripts\\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
-## Запуск тестов
+Проверка локальной конфигурации и блокеров:
 
 ```powershell
-.\\.venv\\Scripts\\python.exe -m pytest -q
-.\\.venv\\Scripts\\python.exe -m compileall -q src tests experiments
-.\\.venv\\Scripts\\python.exe -m pip check
+.\.venv\Scripts\aios-track2.exe status
 ```
 
-## Запуск known-stub
+Live Polza smoke:
 
 ```powershell
-.\\.venv\\Scripts\\aios-track2.exe optimize --scenario configs\\phase1.known_stub.json
+.\.venv\Scripts\aios-track2.exe llm-smoke
 ```
 
-Команда создаёт `outputs/runs/<run_id>/` с `run_report.json`, manifest и
-provisional `wells_schedule.inc`.
-
-## Запуск synthetic demo
+Offline known-stub optimization:
 
 ```powershell
-.\\.venv\\Scripts\\aios-track2.exe demo
+.\.venv\Scripts\aios-track2.exe optimize --scenario configs\phase1.known_stub.json
 ```
 
-## Запуск optimization scenario
+Synthetic demo:
 
 ```powershell
-.\\.venv\\Scripts\\aios-track2.exe optimize --scenario <path-to-scenario.json>
+.\.venv\Scripts\aios-track2.exe demo
 ```
 
-Успешный runtime сейчас разрешён для `known_stub` и `synthetic_mock`.
-`surrogate` завершается как unavailable, а `model_z` fail-closed.
-
-## API / UI
+Local API/UI:
 
 ```powershell
-.\\.venv\\Scripts\\aios-track2.exe serve --host 127.0.0.1 --port 8000
+.\.venv\Scripts\aios-track2.exe serve --host 127.0.0.1 --port 8000
 ```
 
-Локальная страница показывает status и запускает synthetic demo через
-`GET /api/status` и `POST /api/demo`. Это smoke UI, а не submission UI.
+После запуска UI доступен по адресу `http://127.0.0.1:8000/`. Основные API:
+`GET /api/status`, `/api/scenarios`, `/api/providers`, `/api/llm/models`,
+`POST /api/runs`, `GET /api/runs`, `GET /api/runs/{run_id}`,
+`GET /api/runs/{run_id}/trace` и `GET /api/runs/{run_id}/schedule`.
 
-## Организаторские материалы
+Тесты и статические проверки:
 
-`docs/organizer/` и `external/organizer/` содержат материалы, предоставленные
-организаторами. Они сохранены для private team use и не должны публиковаться
-без подтверждённого права на redistribution. Официальный CHDD адаптируется,
-но его исходники не изменяются.
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m compileall -q src tests experiments
+.\.venv\Scripts\python.exe -m pip check
+```
 
-## Ограничения текущей версии
+## Providers и environment
 
-- `BLK-001`: нет verified authoritative simulator path для unchanged Model Z.
-- `BLK-005`: нет verified Model Z trajectory labels для surrogate.
-- Часть organizer limits остаётся unknown/unconfigured.
-- Spatial regions являются группировкой поиска, а не доказанной
-  hydrodynamic connectivity.
-- Риск-штрафы и Model Z quality metrics не calibrated.
+`known_stub` и `synthetic_mock` — development providers. Они нужны для
+детерминированных integration tests и не являются Model Z physics.
+`team_surrogate` — подготовленный integration slot; реальная модель пока не
+подключена. Provider `surrogate` остаётся unavailable без teammate artifact.
+`model_z` fail-closed до verified unchanged high-fidelity execution.
 
-`synthetic/stub CHDD != Model Z verified NPV.`
+Локальные Polza settings задаются в игнорируемом `.env`; безопасный шаблон
+находится в [`.env.example`](.env.example):
 
-## Воспроизводимость
+```dotenv
+POLZA_API_KEY=
+POLZA_BASE_URL=https://polza.ai/api/v1
+POLZA_MODEL=deepseek/deepseek-v4-flash-0731
+POLZA_PROVIDER=fireworks
+POLZA_ROUTING_MODE=auto
+POLZA_ALLOW_FALLBACKS=true
+```
 
-Offline runs детерминированы для фиксированных версии Python, конфигурации и
-seed. Артефакты сохраняются в `outputs/` и игнорируются Git. У каждой
-trajectory есть provenance, а у run есть manifest и стабильный JSON report.
+Process environment имеет приоритет над `.env`. Production/demo policy —
+availability-oriented `auto` routing с fallback и сохранением actual provider
+provenance. Strict provider pinning с `routing_mode=strict` и
+`POLZA_ALLOW_FALLBACKS=false` предназначена для benchmark/debug policy и
+fail-closed при подтверждённом route mismatch. Значение `POLZA_API_KEY` не
+попадает в reports, traces, frontend, logs или exception messages.
 
-## Безопасность экономических заявлений
+## Outputs и claims
 
-Официальный CHDD является authority только для переданных ему данных. Это не
-делает synthetic или predicted trajectory подтверждённой физикой Model Z.
-Называть значение Model Z NPV можно только после verified high-fidelity run и
-organizer validation.
+Каждый run сохраняется в `outputs/runs/<run_id>/` и содержит stable
+`RunResult`/`OptimizationRunReport`, manifest, top candidate summaries,
+baseline/optimized/delta NPV/CHDD, provider provenance, repairs, agent traces,
+optimizer diagnostics, generated `wells_schedule.inc` и parser parse-back.
+
+`OfficialChddAdapter` остаётся единственным economic authority. Synthetic/mock
+и predicted trajectories могут дать `CHDD` только для переданных им данных:
+
+```text
+synthetic/stub CHDD != Model Z verified NPV
+```
+
+## Ограничения
+
+- Реальный team surrogate ещё не интегрирован.
+- High-fidelity unchanged Model Z execution не подтверждён.
+- Final submission NPV ещё не получен.
+- MAS `SearchPlan` может чрезмерно сузить candidate space, например выбрать
+  `producer_regional_scale` при пустых `producer_regional_factors`.
+- При `auto` фактический Polza backend может отличаться от configured
+  preference; actual route записывается в provenance.
+- Development provider results не являются submission claims.
+- Часть organizer validation limits остаётся `unknown/unconfigured`.
+
+## Структура репозитория
+
+```text
+src/aios_track2/       единственный редактируемый Python source tree
+tests/                  тесты проекта
+configs/               scenario-конфигурации
+experiments/           воспроизводимые development experiments
+docs/                  канонические docs, ADR и release status
+docs/internal/         исторические research/review, non-canonical
+external/organizer/    сохранённые organizer originals
+```
+
+`build/`, `dist/`, `*.egg-info/`, `.venv/`, caches и `outputs/` — generated
+files. Они игнорируются Git и не должны редактироваться или коммититься.
+
+## Organizer materials
+
+`docs/organizer/` и `external/organizer/` содержат материалы организаторов.
+Они сохранены как reference/originals и не изменялись. Их публикация зависит
+от прав команды и должна быть отдельно проверена перед public release.

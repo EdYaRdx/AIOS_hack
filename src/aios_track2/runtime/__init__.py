@@ -1,7 +1,7 @@
 """Scenario-driven runtime integration layer."""
 
 from .optimize import OptimizationRunResult, optimize_scenario
-from .providers import build_trajectory_provider
+from .providers import build_trajectory_provider, trajectory_provider_catalog
 from .scenario import (
     ArtifactConfig,
     HorizonConfig,
@@ -26,6 +26,7 @@ __all__ = [
     "OptimizationScenario",
     "ProviderConfig",
     "build_trajectory_provider",
+    "trajectory_provider_catalog",
     "load_optimization_scenario",
     "optimize_scenario",
     "RegionMap",

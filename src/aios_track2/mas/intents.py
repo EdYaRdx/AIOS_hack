@@ -135,6 +135,19 @@ class CoordinatorDecision:
     economics_review: EconomicsReview = EconomicsReview()
     accepted: bool = True
     rationale: str = "offline deterministic coordinator"
+    needs_optimization: bool = True
+    continue_planning: bool = False
+    selected_regions: tuple[str, ...] = ()
+    selected_wells: tuple[str, ...] = ()
+    accept_stop: str = "accept"
+    reason_codes: tuple[str, ...] = ()
+    confidence: float = 0.0
+
+    def __post_init__(self) -> None:
+        if self.accept_stop not in {"accept", "stop"}:
+            raise ValueError("accept_stop must be 'accept' or 'stop'")
+        if not 0.0 <= self.confidence <= 1.0:
+            raise ValueError("confidence must be in [0, 1]")
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)

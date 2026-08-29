@@ -1,75 +1,69 @@
-# Release snapshot
+# Pre-surrogate release snapshot
 
-Дата: 2026-08-29
-Версия проекта: 0.1.0
-Ветка: main
-HEAD на момент аудита: d8c9e90
-Состояние: freeze documentation prepared; commit и push не выполнялись.
+Дата: 2026-08-30
+Состояние: documentation freeze prepared; commit, tag и push не выполнялись.
+Commit: pending release commit
 
-## Возможности снимка
+## Snapshot
 
-- Единственный editable Python source: src/aios_track2/.
-- JSON OptimizationScenario и CLI optimize --scenario.
-- Offline KnownStubTrajectoryProvider и SyntheticDeclineProvider.
-- Constraint -> provider -> official CHDD -> ranking -> writer -> parse-back.
-- Baseline/optimized/delta report, top-K, repairs, provenance, traces и
-  diagnostics в outputs/runs/<run_id>/.
-- Local stdlib status/demo UI.
-- Русская каноническая документация, review и minimal backlog.
+**PRE-SURROGATE PHASE 4 COMPLETE**
 
-## Фактические проверки
+## Verified
 
-| Команда | Результат |
-|---|---|
-| .venv\Scripts\python.exe -m pytest -q | 52 passed |
-| .venv\Scripts\python.exe -m compileall -q src tests experiments | успешно |
-| .venv\Scripts\python.exe -m pip check | No broken requirements found. |
-| git diff --check | без ошибок |
-| aios-track2 optimize --scenario configs\phase1.known_stub.json | exit code 0 |
-| aios-track2 demo | exit code 0 |
-| aios-track2 status | exit code 0, CHDD available, BLK-001 |
-| aios-track2 inspect-model-z | exit code 0, 103 wells, 370 supported steps |
+- numerical runtime hardening и sparse hierarchical optimizer;
+- official CHDD authority и baseline/optimized evaluation;
+- frozen `TrajectoryProvider` boundary и trajectory validation;
+- live Polza LLM/MAS path с typed outputs, bounded tools и provenance;
+- FastAPI experiment API, UI, history и schedule download;
+- deterministic artifact generation и parser parse-back;
+- current regression suite: **88 passed**;
+- `compileall`, `pip check` и `git diff --check`.
 
-Docker image build не включён в verified results: локальный Docker Linux daemon
-недоступен. High-fidelity Model Z run не включён и не заявляется.
+## Live acceptance evidence
 
-## Ограничения
+Model: `deepseek/deepseek-v4-flash-0731`. Production Planner: 20/20.
+Injection Planner: 20/20. Coordinator: 9/10. Final `llm-smoke`: PASS.
+Known-stub MAS ON E2E: 3/3. Synthetic MAS ON E2E: 3/3. Full MAS API POST: 3/3
+HTTP 200. Current production policy is `routing_mode=auto` with
+`allow_fallbacks=true`; configured preference is `fireworks`, successful calls
+reported `openrouter`, and provenance records the actual route.
 
-synthetic/stub CHDD != Model Z verified NPV. Нет verified Model Z labels,
-trained/validated surrogate, unchanged authoritative simulator и полного
-machine-readable organizer validation profile. Organizer originals сохранены и
-не изменены; public redistribution policy требует решения владельцев.
+## Quality note
 
-Крупнейшие tracked assets: Model Z grid 75,258,040 bytes и archive
-18,414,034 bytes. Git LFS автоматически не включался.
+MAS OFF has development-provider uplift:
 
-## Flags
+- known-stub: `1.075250 -> 2.631125`;
+- synthetic: `3.222725 -> 3.879770`.
 
-- DOCUMENTATION_RU_READY = true
-- ARCHITECTURE_REVIEWED = true
-- CURRENT_VERSION_FROZEN = true (логический snapshot, не commit)
-- GITHUB_PUSH_READY = false
-- GITLAB_PUSH_READY = false
-- CORE_INTEGRATION_READY = true
-- HIGH_FIDELITY_MODEL_Z_VERIFIED = false
-- SUBMISSION_READY = false
+MAS ON can currently over-constrain SearchPlan by choosing
+`producer_regional_scale` when `producer_regional_factors=[]`; the result can
+remain baseline with no generated alternative. This is planner tuning backlog,
+not a numerical-core or CHDD failure, and was not changed in this freeze.
 
-## Следующий этап
+## Pending
 
-Следующий development phase не начинается автоматически. Перед ним человек
-должен проверить diff, policy organizer assets и внешний simulator/surrogate
-plan. До появления evidence проект нельзя называть production/high-fidelity.
+- real team surrogate integration;
+- verified trajectory labels and high-fidelity unchanged Model Z execution;
+- complete organizer validation profile;
+- final submission optimization and NPV evidence;
+- human decision on organizer asset publication scope.
 
-## Команды для человека
+## Readiness
 
-Команды ниже намеренно не выполняются автоматически:
+```text
+NUMERICAL_RUNTIME_HARDENED = true
+CORE_INTEGRATION_READY = true
+SPARSE_HIERARCHICAL_OPTIMIZER_READY = true
+LIVE_LLM_PROVIDER_READY = true
+POLZA_LIVE_SMOKE_PASSED = true
+REAL_LLM_MAS_READY = true
+EXPERIMENT_API_READY = true
+EXPERIMENT_UI_READY = true
+TEAM_SURROGATE_SLOT_READY = true
+REAL_SURROGATE_READY = false
+HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+SUBMISSION_READY = false
+```
 
-~~~powershell
-git status
-git diff --stat
-git diff
-git add -A
-git commit -m "Зафиксировать текущую версию проекта"
-git push origin main
-git push gitlab main
-~~~
+Synthetic/stub CHDD is not verified Model Z NPV. Organizer originals remain
+immutable and are not modified by this snapshot.

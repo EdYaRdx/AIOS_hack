@@ -6,7 +6,7 @@ from calendar import monthrange
 from pathlib import Path
 from typing import Any, Mapping
 
-from aios_track2.config import load_json_config
+from aios_track2.config import get_polza_settings, load_json_config
 from aios_track2.constraints import ConstraintConfig
 from aios_track2.domain import (
     ControlSchedule,
@@ -44,10 +44,37 @@ class ProviderConfig:
 @dataclass(frozen=True, slots=True)
 class MasConfig:
     mode: str = "offline_deterministic"
+    llm_model: str = "deepseek/deepseek-v4-flash-0731"
+    llm_provider: str = "fireworks"
+    llm_base_url: str = "https://polza.ai/api/v1"
+    routing_mode: str = "strict"
+    allow_fallbacks: bool = False
+    reasoning: str = "low"
+    max_llm_calls: int = 10
+    max_tool_calls_per_agent: int = 12
+    max_output_tokens: int = 512
+    timeout_seconds: float = 30.0
+    max_retries: int = 1
 
     def __post_init__(self) -> None:
-        if self.mode != "offline_deterministic":
-            raise ValueError("Phase 1 supports only mas.mode='offline_deterministic'")
+        if self.mode not in {"offline_deterministic", "offline", "live"}:
+            raise ValueError("mas.mode must be offline_deterministic, offline, or live")
+        if not self.llm_model.strip() or not self.llm_provider.strip() or not self.llm_base_url.strip():
+            raise ValueError("live MAS model, provider, and base URL must not be blank")
+        if self.routing_mode not in {"auto", "strict"}:
+            raise ValueError("mas.routing_mode must be auto or strict")
+        if self.allow_fallbacks != (self.routing_mode == "auto"):
+            raise ValueError("mas.allow_fallbacks must match mas.routing_mode")
+        if self.reasoning not in {"none", "low", "medium", "high", "minimal"}:
+            raise ValueError("mas.reasoning must be none, low, medium, high, or minimal")
+        if self.max_llm_calls < 1 or self.max_tool_calls_per_agent < 0 or self.max_output_tokens < 1:
+            raise ValueError("MAS call and output limits must be positive")
+        if self.timeout_seconds <= 0 or self.max_retries < 0 or self.max_retries > 1:
+            raise ValueError("MAS timeout must be positive and max_retries must be 0 or 1")
+
+    @property
+    def enabled(self) -> bool:
+        return self.mode == "live"
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,10 +157,16 @@ class OptimizationScenario:
 def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
     source_path = Path(path)
     payload = load_json_config(source_path)
+    polza = get_polza_settings()
     region_mapping, region_mode, well_locations, region_size, region_provenance = _parse_regions(
         payload.get("regions", payload.get("region_mapping", {}))
     )
     try:
+        mas_payload = payload.get("mas", {})
+        if not isinstance(mas_payload, Mapping):
+            raise ValueError("mas must be an object")
+        mas_mode = str(mas_payload.get("mode", "offline_deterministic"))
+        routing_mode = str(mas_payload.get("routing_mode", "auto" if mas_mode == "live" else "strict"))
         optimization_horizon_payload = payload.get("optimization_horizon", payload.get("horizon"))
         evaluation_horizon_payload = payload.get("evaluation_horizon", optimization_horizon_payload)
         if not isinstance(optimization_horizon_payload, Mapping) or not isinstance(evaluation_horizon_payload, Mapping):
@@ -182,7 +215,20 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 trust_region_penalty=float(payload.get("risk", {}).get("trust_region_penalty", 0.0)),
             ),
             economic=_parse_economic_config(payload.get("economic", payload.get("economics", {})), source_path.parent),
-            mas=MasConfig(str(payload.get("mas", {}).get("mode", "offline_deterministic"))),
+            mas=MasConfig(
+                mode=mas_mode,
+                llm_model=str(mas_payload.get("llm_model", polza.model)),
+                llm_provider=str(mas_payload.get("llm_provider", polza.provider)),
+                llm_base_url=str(mas_payload.get("llm_base_url", polza.base_url)),
+                routing_mode=routing_mode,
+                allow_fallbacks=bool(mas_payload.get("allow_fallbacks", routing_mode == "auto")),
+                reasoning=str(mas_payload.get("reasoning", "low")),
+                max_llm_calls=int(mas_payload.get("max_llm_calls", 10)),
+                max_tool_calls_per_agent=int(mas_payload.get("max_tool_calls_per_agent", 12)),
+                max_output_tokens=int(mas_payload.get("max_output_tokens", 512)),
+                timeout_seconds=float(mas_payload.get("timeout_seconds", 30.0)),
+                max_retries=int(mas_payload.get("max_retries", 1)),
+            ),
             objective=str(payload.get("objective", "maximize_official_chdd_subject_to_constraints")),
             artifacts=ArtifactConfig(
                 output_root=Path(payload.get("artifacts", {}).get("output_root", "outputs/runs")),
