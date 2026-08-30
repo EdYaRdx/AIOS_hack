@@ -14,7 +14,7 @@ from aios_track2.domain import Candidate, ControlSchedule
 from aios_track2.economics import OfficialChddAdapter
 from aios_track2.mas import CoordinationRequest, NumericalPlanningTools, OfflineFieldCoordinator
 from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent, to_jsonable
-from aios_track2.mas.schemas import CandidateSummary
+from aios_track2.mas.schemas import AgentRole, CandidateSummary, ToolTrace
 from aios_track2.optimization import BeamSearchOptimizer, CandidateEvaluator, HierarchicalCandidateGenerator
 from aios_track2.simulator import ProviderUnavailableError, TrajectoryProvider
 
@@ -22,7 +22,7 @@ from .providers import build_trajectory_provider
 from .regions import resolve_region_map
 from .report import OptimizationRunReport, OptimizationRunResult, RunCandidateSummary, RunResult, npv_change_percent
 from .scenario import OptimizationScenario
-from .search_plan import SearchPlanCompiler
+from .search_plan import SearchPlanCompiler, ensure_executable_search_plan
 
 
 def optimize_scenario(
@@ -81,13 +81,15 @@ def optimize_scenario(
         injection_intent = live_mas.injection_intent
 
     region_map = resolve_region_map(scenario)
-    search_plan = SearchPlanCompiler().compile(
+    requested_search_plan = SearchPlanCompiler().compile(
         scenario,
         production_intent=production_intent,
         injection_intent=injection_intent,
         constraint_review=constraint_review,
         region_map=region_map,
     )
+    search_plan_resolution = ensure_executable_search_plan(scenario, requested_search_plan)
+    search_plan = search_plan_resolution.effective_plan
 
     tools = NumericalPlanningTools(
         BeamSearchOptimizer(
@@ -108,6 +110,36 @@ def optimize_scenario(
         )
     )
     optimizer_diagnostics = asdict(tools.optimizer.last_diagnostics)
+    optimizer_diagnostics.update(
+        {
+            "search_profile": scenario.optimizer.search_profile.value,
+            "historical_priors_version": search_plan.historical_priors_version,
+            "historical_priors_source": search_plan.historical_priors_source,
+            "requested_search_families": [item.value for item in requested_search_plan.allowed_events],
+            "effective_search_families": [item.value for item in search_plan.allowed_events],
+            "initial_plan_executable": search_plan_resolution.initial.executable,
+            "search_plan_fallback_used": search_plan_resolution.fallback_used,
+            "search_plan_fallback_reason": search_plan_resolution.fallback_reason,
+            "original_allowed_events": [item.value for item in requested_search_plan.allowed_events],
+            "effective_allowed_events": [item.value for item in search_plan.allowed_events],
+            "original_candidate_wells": list(requested_search_plan.candidate_wells),
+            "effective_candidate_wells": list(search_plan.candidate_wells),
+            "producer_delta_candidates": list(search_plan.producer_delta_candidates),
+            "injector_delta_candidates": list(search_plan.injector_delta_candidates),
+            "initial_search_plan_executability": search_plan_resolution.initial.to_dict(),
+            "effective_search_plan_executability": search_plan_resolution.effective.to_dict(),
+            "fallback_still_non_executable": not search_plan_resolution.effective.executable,
+            "typed_diagnostic": (
+                None
+                if search_plan_resolution.effective.executable
+                else "no_executable_search_family_after_deterministic_fallback"
+            ),
+        }
+    )
+    optimizer_diagnostics["generated_candidates_by_family"] = dict(
+        optimizer_diagnostics.get("generated_candidates_by_family")
+        or optimizer_diagnostics.get("event_counts", {})
+    )
     baseline_evaluation = decision.baseline_evaluation or decision.history[0]
     ranked_evaluations = sorted(
         decision.history,
@@ -172,10 +204,25 @@ def optimize_scenario(
         "submission_ready": False,
         "economic_value_status": selected_evaluation.economic_value_status,
     }
-    all_traces = tuple(
-        trace.to_dict()
-        for trace in ((live_mas.traces if live_mas is not None else ()) + decision.traces)
+    fallback_trace = ToolTrace(
+        AgentRole.FIELD_COORDINATOR,
+        "validate_search_plan_executability",
+        "fallback_used" if search_plan_resolution.fallback_used else "executable",
+        {
+            "initial_executable": search_plan_resolution.initial.executable,
+            "fallback_used": search_plan_resolution.fallback_used,
+            "fallback_reason": search_plan_resolution.fallback_reason,
+            "original_allowed_events": [item.value for item in requested_search_plan.allowed_events],
+            "effective_allowed_events": [item.value for item in search_plan.allowed_events],
+            "original_candidate_wells": list(requested_search_plan.candidate_wells),
+            "effective_candidate_wells": list(search_plan.candidate_wells),
+            "research_priors_are_constraints": False,
+        },
     )
+    trace_objects = (live_mas.traces if live_mas is not None else ()) + decision.traces
+    if search_plan_resolution.fallback_used:
+        trace_objects += (fallback_trace,)
+    all_traces = tuple(trace.to_dict() for trace in trace_objects)
     run_timestamp = datetime.now(timezone.utc).isoformat() if live_mas is not None else ""
     report = OptimizationRunReport(
         schema_version="aios.track2.run-report.v1",
@@ -230,6 +277,12 @@ def optimize_scenario(
             "core_integration_ready": True,
             "sparse_hierarchical_optimizer_ready": True,
             "harness_domain_boundary_ready": True,
+            "core_ready": True,
+            "optimizer_ready": True,
+            "historical_priors_ready": True,
+            "search_plan_executability_ready": True,
+            "live_llm_ready": live_mas is not None,
+            "mas_ready": live_mas is not None,
             "live_llm_provider_ready": live_mas is not None,
             "real_llm_mas_ready": live_mas is not None,
             "experiment_api_ready": False,

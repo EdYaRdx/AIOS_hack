@@ -4,6 +4,14 @@ from .differential_evolution import DifferentialEvolution, DifferentialEvolution
 from .evaluator import CandidateEvaluator
 from .hierarchical import BeamSearchConfig, BeamSearchOptimizer, HierarchicalCandidateGenerator
 from .models import CandidateEvaluation, EvaluationStatus, RiskConfig, RiskDiagnostics
+from .priors import (
+    DEFAULT_HISTORICAL_SEARCH_PRIORS,
+    SEARCH_PROFILES,
+    HistoricalSearchPriors,
+    SearchProfile,
+    SearchProfileConfig,
+    resolve_search_profile,
+)
 from .search import (
     ControlSearchPrior,
     EvidencePolicyKind,
@@ -31,6 +39,12 @@ __all__ = [
     "EvaluationStatus",
     "RiskConfig",
     "RiskDiagnostics",
+    "HistoricalSearchPriors",
+    "SearchProfile",
+    "SearchProfileConfig",
+    "SEARCH_PROFILES",
+    "DEFAULT_HISTORICAL_SEARCH_PRIORS",
+    "resolve_search_profile",
     "ControlSearchPrior",
     "EvidencePolicyKind",
     "SearchBudget",

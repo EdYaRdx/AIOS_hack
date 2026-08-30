@@ -1,5 +1,19 @@
 # Архитектура
 
+## Phase 4D search hardening
+
+`SearchPlanCompiler` produces a schema-valid plan, then the runtime evaluates
+whether its event family, role scope, candidate wells, deltas, and factors are
+actually executable by the existing hierarchical generator. A non-executable
+MAS plan receives one deterministic `rate_plateau_change` fallback. The
+original intent, effective plan, reason, and final result are retained in the
+report and trace; no second LLM call is made.
+
+`HistoricalSearchPriors` supplies Model Z control-history evidence and the
+`conservative`, `normal`, and `wide` proposal profiles. These values affect
+local proposal coverage/order only. `ConstraintEngine` remains the technical
+authority and `OfficialChddAdapter` remains the economic authority.
+
 Дата актуального описания: 2026-08-30.
 
 Документ описывает фактический pre-surrogate runtime. Он не означает verified

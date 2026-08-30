@@ -199,6 +199,12 @@ class OptimizationRunReport:
             payload["phase"] = "LIVE_MAS_POLZA_EXPERIMENT_UI_PHASE_4B"
         payload["core_integration_ready"] = True
         payload["sparse_hierarchical_optimizer_ready"] = True
+        payload["core_ready"] = self.flags.get("core_ready", True)
+        payload["optimizer_ready"] = self.flags.get("optimizer_ready", True)
+        payload["historical_priors_ready"] = self.flags.get("historical_priors_ready", True)
+        payload["search_plan_executability_ready"] = self.flags.get("search_plan_executability_ready", True)
+        payload["live_llm_ready"] = self.flags.get("live_llm_ready", self.mas_enabled)
+        payload["mas_ready"] = self.flags.get("mas_ready", self.mas_enabled)
         payload["provider_status"] = self.provider_status
         payload["warnings"] = list(self.warnings)
         payload["mas_enabled"] = self.mas_enabled

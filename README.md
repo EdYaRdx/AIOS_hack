@@ -1,5 +1,28 @@
 # AIOS Track 2
 
+## Phase 4D pre-surrogate hardening
+
+The current runtime includes a typed SearchPlan executability check and one
+deterministic rate fallback for schema-valid but non-executable MAS plans.
+Requested and effective scopes, fallback reason, repairs, candidate-family
+counts, profile, and historical-prior provenance are retained in reports.
+
+Historical Model Z controls are exposed through `HistoricalSearchPriors` and
+the reproducible `experiments/analyze_model_z_control_history.py` utility.
+They are proposal priors only, not hard constraints or physics validation.
+
+The default search profile is `normal`:
+
+```text
+producer: +/-5, +/-10
+injector: +/-5, +/-10, +/-15, +/-20
+```
+
+`conservative` and `wide` are configuration-driven alternatives. The
+trajectory provider, ConstraintEngine, and official CHDD authority are
+unchanged. The first real surrogate experiment plan is documented in
+`docs/first_surrogate_experiments.md`; no real surrogate is registered yet.
+
 ## Назначение
 
 AIOS Track 2 solution: масштабируемая multi-agent system с границей

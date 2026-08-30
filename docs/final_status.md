@@ -1,5 +1,34 @@
 # Итоговый статус
 
+## Phase 4D status
+
+The pre-surrogate runtime hardening is complete. Search plans now have a
+typed executability result and a single deterministic fallback for empty MAS
+scopes; the original and effective scopes are audited in JSON reports and
+traces. Historical Model Z control data is reproducible and used only as local
+proposal prior evidence.
+
+```text
+CORE_READY = true
+OPTIMIZER_READY = true
+HISTORICAL_PRIORS_READY = true
+SEARCHPLAN_EXECUTABILITY_READY = true
+LIVE_LLM_READY = true
+MAS_READY = true
+API_READY = true
+UI_READY = true
+TEAM_SURROGATE_SLOT_READY = true
+REAL_SURROGATE_READY = false
+HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+SUBMISSION_READY = false
+```
+
+PRE-SURROGATE DEVELOPMENT COMPLETE = YES. Stop feature development until the
+team trajectory surrogate is available and passes the provider contract.
+
+Phase 4D regression verification: `93 passed`; compileall, pip check, and
+git diff check passed.
+
 Дата snapshot: 2026-08-30. Это pre-surrogate release state. `true` в таблице
 означает проверенную integration capability и не означает high-fidelity Model Z
 или submission readiness.

@@ -12,7 +12,14 @@ from .scenario import (
 )
 from .regions import RegionMap, resolve_region_map
 from .report import OptimizationRunReport, RunCandidateSummary, RunReport, RunResult
-from .search_plan import SearchPlanCompiler, compile_search_plan
+from .search_plan import (
+    SearchPlanCompiler,
+    SearchPlanExecutabilityResult,
+    SearchPlanResolution,
+    assess_search_plan_executability,
+    compile_search_plan,
+    ensure_executable_search_plan,
+)
 
 __all__ = [
     "ArtifactConfig",
@@ -32,5 +39,9 @@ __all__ = [
     "RegionMap",
     "resolve_region_map",
     "SearchPlanCompiler",
+    "SearchPlanExecutabilityResult",
+    "SearchPlanResolution",
+    "assess_search_plan_executability",
+    "ensure_executable_search_plan",
     "compile_search_plan",
 ]

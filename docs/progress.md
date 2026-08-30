@@ -1,5 +1,25 @@
 # Текущий статус проекта
 
+## Phase 4D pre-surrogate hardening
+
+Phase 4D implemented: SearchPlan executability diagnostics, one deterministic
+rate fallback for schema-valid non-executable MAS plans, role-specific delta
+profiles, and reproducible historical Model Z control priors. The fallback
+preserves the original intent and provenance and is visible in run reports and
+traces. Historical observations remain proposal priors, not hard constraints.
+
+Readiness: `CORE_READY=true`, `OPTIMIZER_READY=true`,
+`HISTORICAL_PRIORS_READY=true`, `SEARCHPLAN_EXECUTABILITY_READY=true`,
+`LIVE_LLM_READY=true`, `MAS_READY=true`, `API_READY=true`, `UI_READY=true`,
+`TEAM_SURROGATE_SLOT_READY=true`, `REAL_SURROGATE_READY=false`,
+`HIGH_FIDELITY_MODEL_Z_VERIFIED=false`, `SUBMISSION_READY=false`.
+
+The implementation stops before real surrogate experiments. See
+`docs/optimizer_search.md` and `docs/first_surrogate_experiments.md`.
+
+Phase 4D verification: `93 passed`, `compileall` passed, `pip check` reported
+no broken requirements, and `git diff --check` passed.
+
 Дата snapshot: 2026-08-30. Документ описывает актуальный pre-surrogate state;
 исторические research/review материалы находятся в `docs/internal/`.
 

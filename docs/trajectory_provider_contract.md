@@ -1,5 +1,17 @@
 # Контракт `TrajectoryProvider`
 
+## Phase 4D contract freeze
+
+The provider boundary is the only integration surface for a future real
+surrogate. Required typed fields are the trajectory point fields listed below,
+verified units, `Trajectory.provenance`, and non-secret
+`provider_version`/`model_version`/`dataset_version` metadata. Providers may
+also return uncertainty, OOD, feature-schema, training-cutoff, and horizon
+metadata when available. Failures remain typed project-owned provider errors.
+
+No ML framework types cross this boundary, and no provider may become the CHDD
+authority. `known_stub` and `synthetic_mock` remain development providers.
+
 Статус: frozen integration contract Phase 1.
 
 ```text

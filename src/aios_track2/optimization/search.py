@@ -170,6 +170,13 @@ class SearchPlan:
     producer_allowed_events: tuple[SearchEventType, ...] | None = None
     injector_allowed_events: tuple[SearchEventType, ...] | None = None
     provenance: str = "research_current_system+research_model_z"
+    search_profile: str = "normal"
+    producer_delta_candidates: tuple[float, ...] = ()
+    injector_delta_candidates: tuple[float, ...] = ()
+    producer_trust_region: float = 10.0
+    injector_trust_region: float = 20.0
+    historical_priors_version: str = "model-z-control-history.v1"
+    historical_priors_source: str = "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc"
 
     def __post_init__(self) -> None:
         if self.window_months is not None and self.window_months < 1:
@@ -180,6 +187,14 @@ class SearchPlan:
         ):
             if any(factor <= 0 for factor in factors):
                 raise ValueError(f"{name} must contain positive factors")
+        for name, deltas in (
+            ("producer_delta_candidates", self.producer_delta_candidates),
+            ("injector_delta_candidates", self.injector_delta_candidates),
+        ):
+            if any(delta <= 0 for delta in deltas):
+                raise ValueError(f"{name} must contain positive deltas")
+        if self.producer_trust_region <= 0 or self.injector_trust_region <= 0:
+            raise ValueError("role trust regions must be positive")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -227,6 +242,13 @@ class SearchPlan:
             "injector_allowed_events": [event.value for event in self.injector_allowed_events or ()],
             "producer_event_scope_configured": self.producer_allowed_events is not None,
             "injector_event_scope_configured": self.injector_allowed_events is not None,
+            "search_profile": self.search_profile,
+            "producer_delta_candidates": list(self.producer_delta_candidates),
+            "injector_delta_candidates": list(self.injector_delta_candidates),
+            "producer_trust_region": self.producer_trust_region,
+            "injector_trust_region": self.injector_trust_region,
+            "historical_priors_version": self.historical_priors_version,
+            "historical_priors_source": self.historical_priors_source,
             "provenance": self.provenance,
         }
 
@@ -246,6 +268,10 @@ class SearchDiagnostics:
     selected_well_refinements: int = 0
     continuous_refinements: int = 0
     budget_exhausted: bool = False
+    generated_candidates_by_family: Mapping[str, int] = field(default_factory=dict)
+    search_profile: str = "normal"
+    historical_priors_version: str = "model-z-control-history.v1"
+    historical_priors_source: str = "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc"
 
 
 def schedule_fingerprint(schedule: ControlSchedule) -> str:

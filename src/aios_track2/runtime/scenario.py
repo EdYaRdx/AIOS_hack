@@ -208,6 +208,13 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 continuous_iterations=int(payload["optimizer"].get("continuous_iterations", 0)),
                 total_evaluation_budget=int(payload["optimizer"].get("total_evaluation_budget", 256)),
                 seed=int(payload["optimizer"].get("seed", 42)),
+                search_profile=str(payload["optimizer"].get("search_profile", "normal")),
+                producer_delta_candidates=tuple(
+                    float(item) for item in payload["optimizer"].get("producer_delta_candidates", [])
+                ),
+                injector_delta_candidates=tuple(
+                    float(item) for item in payload["optimizer"].get("injector_delta_candidates", [])
+                ),
             ),
             risk=RiskConfig(
                 uncertainty_penalty=float(payload.get("risk", {}).get("uncertainty_penalty", 0.0)),

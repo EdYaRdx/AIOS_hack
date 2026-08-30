@@ -12,6 +12,12 @@ from aios_track2.domain import Candidate, ControlSchedule, FieldState, ScheduleS
 from .differential_evolution import DifferentialEvolution
 from .evaluator import CandidateEvaluator
 from .models import CandidateEvaluation, EvaluationStatus
+from .priors import (
+    DEFAULT_HISTORICAL_SEARCH_PRIORS,
+    SearchProfile,
+    SearchProfileConfig,
+    resolve_search_profile,
+)
 from .search import (
     SearchBudget,
     SearchDiagnostics,
@@ -39,6 +45,9 @@ class BeamSearchConfig:
     continuous_iterations: int = 0
     total_evaluation_budget: int = 256
     seed: int = 42
+    search_profile: SearchProfile | str = SearchProfile.NORMAL
+    producer_delta_candidates: tuple[float, ...] = ()
+    injector_delta_candidates: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         if self.beam_width < 1 or self.iterations < 1 or self.rate_step <= 0:
@@ -52,6 +61,39 @@ class BeamSearchConfig:
             total_evaluation_budget=self.total_evaluation_budget,
             seed=self.seed,
         )
+        object.__setattr__(self, "search_profile", resolve_search_profile(self.search_profile))
+        for name, values in (
+            ("producer_delta_candidates", self.producer_delta_candidates),
+            ("injector_delta_candidates", self.injector_delta_candidates),
+        ):
+            if any(float(value) <= 0 for value in values):
+                raise ValueError(f"{name} must contain positive deltas")
+            if tuple(sorted(set(float(value) for value in values))) != tuple(float(value) for value in values):
+                raise ValueError(f"{name} must be sorted and deduplicated")
+
+    @property
+    def profile_config(self) -> SearchProfileConfig:
+        from .priors import SEARCH_PROFILES
+
+        return SEARCH_PROFILES[self.search_profile]
+
+    def resolved_delta_candidates(self, mode: WellMode) -> tuple[float, ...]:
+        configured = (
+            self.producer_delta_candidates
+            if mode is WellMode.PRODUCER
+            else self.injector_delta_candidates
+        )
+        if configured:
+            return configured
+        profile = self.profile_config
+        return (
+            profile.producer_delta_candidates
+            if mode is WellMode.PRODUCER
+            else profile.injector_delta_candidates
+        )
+
+    def proposal_delta_candidates(self, mode: WellMode) -> tuple[float, ...]:
+        return self.resolved_delta_candidates(mode)
 
     def to_search_budget(self) -> SearchBudget:
         return SearchBudget(
@@ -89,6 +131,11 @@ class HierarchicalCandidateGenerator:
                 allowed_events=tuple(default_events),
                 producer_regional_factors=self.config.producer_regional_factors,
                 injector_regional_factors=self.config.injector_regional_factors,
+                search_profile=self.config.search_profile.value,
+                producer_delta_candidates=self.config.proposal_delta_candidates(WellMode.PRODUCER),
+                injector_delta_candidates=self.config.proposal_delta_candidates(WellMode.INJECTOR),
+                historical_priors_version=DEFAULT_HISTORICAL_SEARCH_PRIORS.version,
+                historical_priors_source=DEFAULT_HISTORICAL_SEARCH_PRIORS.source_path,
                 budget=self.config.to_search_budget(),
             )
         else:
@@ -188,7 +235,7 @@ class HierarchicalCandidateGenerator:
             for control in selected:
                 if control.mode is WellMode.SHUT or not self._role_allows(SearchEventType.RATE_PLATEAU_CHANGE, control.mode):
                     continue
-                for delta in (-self.config.rate_step, self.config.rate_step):
+                for delta in self._rate_deltas(control.mode):
                     target = max(0.0, control.target_rate + delta)
                     mode = WellMode.SHUT if target == 0.0 else control.mode
                     event = SparseSearchEvent(
@@ -231,6 +278,8 @@ class HierarchicalCandidateGenerator:
                         "generator": "evidence_based_sparse_hierarchical",
                         "search_plan_provenance": self.search_plan.provenance,
                         "events": [event.to_metadata() for event in events],
+                        "search_profile": self.search_plan.search_profile,
+                        "proposal_delta_policy": "historical_prior_ordering_only;technical_constraints_separate",
                         "research_priors_are_constraints": False,
                     },
                 )
@@ -266,6 +315,29 @@ class HierarchicalCandidateGenerator:
             )
         )
         return tuple(controls[: self.search_plan.budget.max_selected_wells])
+
+    def _rate_deltas(self, mode: WellMode) -> tuple[float, ...]:
+        configured = (
+            self.search_plan.producer_delta_candidates
+            if mode is WellMode.PRODUCER
+            else self.search_plan.injector_delta_candidates
+        )
+        magnitudes = configured or self.config.proposal_delta_candidates(mode)
+        trust_region = (
+            self.search_plan.producer_trust_region
+            if mode is WellMode.PRODUCER
+            else self.search_plan.injector_trust_region
+        )
+        magnitudes = tuple(
+            sorted(magnitudes, key=lambda value: (float(value) > trust_region, float(value)))
+        )
+        if any(float(value) == self.config.rate_step for value in magnitudes):
+            ordered = (float(self.config.rate_step),) + tuple(
+                float(value) for value in magnitudes if float(value) != self.config.rate_step
+            )
+            magnitudes = ordered
+        # Keep the legacy negative-first ordering while exposing both directions.
+        return tuple(-float(value) for value in reversed(magnitudes)) + tuple(float(value) for value in magnitudes)
 
     def _target_regions(self, schedule: ControlSchedule) -> tuple[str, ...]:
         configured = tuple(self.search_plan.target_regions)
@@ -444,6 +516,10 @@ class BeamSearchOptimizer:
             selected_well_refinements=selected_refinements,
             continuous_refinements=self._continuous_refinements,
             budget_exhausted=self._budget_exhausted,
+            generated_candidates_by_family=dict(sorted(event_counts.items())),
+            search_profile=self.generator.search_plan.search_profile,
+            historical_priors_version=self.generator.search_plan.historical_priors_version,
+            historical_priors_source=self.generator.search_plan.historical_priors_source,
         )
         return best, tuple(history)
 
@@ -489,7 +565,11 @@ class BeamSearchOptimizer:
 
         bounds = []
         for control in controls:
-            delta = self.generator.search_plan.trust_region.max_delta
+            delta = (
+                self.generator.search_plan.producer_trust_region
+                if control.mode is WellMode.PRODUCER
+                else self.generator.search_plan.injector_trust_region
+            )
             bounds.append((max(0.0, control.target_rate - delta), control.target_rate + delta))
 
         best: CandidateEvaluation | None = None

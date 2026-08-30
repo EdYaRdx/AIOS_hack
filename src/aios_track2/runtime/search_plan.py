@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from calendar import monthrange
+from dataclasses import dataclass, replace
 from datetime import date
-from typing import Iterable
+from typing import Any
 
 from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent
-from aios_track2.optimization import SearchEventType, SearchPlan
+from aios_track2.domain import WellMode
+from aios_track2.optimization import DEFAULT_HISTORICAL_SEARCH_PRIORS, SearchEventType, SearchPlan
 
 from .regions import RegionMap, resolve_region_map
 from .scenario import OptimizationScenario
@@ -16,6 +18,219 @@ def add_months(value: date, months: int) -> date:
     year, month_zero = divmod(month_index, 12)
     month = month_zero + 1
     return date(year, month, min(value.day, monthrange(year, month)[1]))
+
+
+@dataclass(frozen=True, slots=True)
+class SearchPlanExecutabilityResult:
+    """Typed result for the distinction between valid and runnable plans."""
+
+    executable: bool
+    executable_families: tuple[str, ...]
+    non_executable_families: tuple[str, ...]
+    reasons: tuple[str, ...]
+    effective_candidate_wells: tuple[str, ...]
+    producer_wells: tuple[str, ...]
+    injector_wells: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "executable": self.executable,
+            "executable_families": list(self.executable_families),
+            "non_executable_families": list(self.non_executable_families),
+            "reasons": list(self.reasons),
+            "effective_candidate_wells": list(self.effective_candidate_wells),
+            "producer_wells": list(self.producer_wells),
+            "injector_wells": list(self.injector_wells),
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class SearchPlanResolution:
+    original_plan: SearchPlan
+    effective_plan: SearchPlan
+    initial: SearchPlanExecutabilityResult
+    effective: SearchPlanExecutabilityResult
+    fallback_used: bool
+    fallback_reason: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "fallback_used": self.fallback_used,
+            "fallback_reason": self.fallback_reason,
+            "initial": self.initial.to_dict(),
+            "effective": self.effective.to_dict(),
+            "original_allowed_events": [item.value for item in self.original_plan.allowed_events],
+            "effective_allowed_events": [item.value for item in self.effective_plan.allowed_events],
+            "original_candidate_wells": list(self.original_plan.candidate_wells),
+            "effective_candidate_wells": list(self.effective_plan.candidate_wells),
+            "original_producer_allowed_events": [
+                item.value for item in self.original_plan.producer_allowed_events or ()
+            ],
+            "effective_producer_allowed_events": [
+                item.value for item in self.effective_plan.producer_allowed_events or ()
+            ],
+            "original_injector_allowed_events": [
+                item.value for item in self.original_plan.injector_allowed_events or ()
+            ],
+            "effective_injector_allowed_events": [
+                item.value for item in self.effective_plan.injector_allowed_events or ()
+            ],
+        }
+
+
+def assess_search_plan_executability(
+    scenario: OptimizationScenario,
+    plan: SearchPlan,
+) -> SearchPlanExecutabilityResult:
+    """Check whether a plan can generate a supported candidate locally."""
+    controls = _controls_at_search_start(scenario, plan)
+    requested_wells = set(plan.candidate_wells)
+    selected = tuple(
+        control
+        for control in controls
+        if not requested_wells or control.well_id in requested_wells
+    )
+    producer_wells = tuple(sorted(control.well_id for control in selected if control.mode is WellMode.PRODUCER))
+    injector_wells = tuple(sorted(control.well_id for control in selected if control.mode is WellMode.INJECTOR))
+    mutable_wells = tuple(sorted(set(producer_wells) | set(injector_wells)))
+    executable: list[str] = []
+    non_executable: list[str] = []
+    reasons: list[str] = []
+    allowed = set(plan.allowed_events)
+
+    def role_events(mode: WellMode) -> set[SearchEventType]:
+        scoped = plan.producer_allowed_events if mode is WellMode.PRODUCER else plan.injector_allowed_events
+        return set(allowed if scoped is None else scoped)
+
+    def mark(event: SearchEventType, can_run: bool, reason: str) -> None:
+        if can_run:
+            executable.append(event.value)
+        else:
+            non_executable.append(event.value)
+            reasons.append(f"{event.value}:{reason}")
+
+    if SearchEventType.STOP in allowed:
+        mark(
+            SearchEventType.STOP,
+            any(
+                control.mode is not WellMode.SHUT
+                and SearchEventType.STOP in role_events(control.mode)
+                for control in selected
+            ),
+            "no_mutable_role_wells",
+        )
+    if SearchEventType.RATE_PLATEAU_CHANGE in allowed:
+        producer_deltas = plan.producer_delta_candidates or scenario.optimizer.proposal_delta_candidates(WellMode.PRODUCER)
+        injector_deltas = plan.injector_delta_candidates or scenario.optimizer.proposal_delta_candidates(WellMode.INJECTOR)
+        can_rate = bool(
+            (producer_wells and SearchEventType.RATE_PLATEAU_CHANGE in role_events(WellMode.PRODUCER) and producer_deltas)
+            or (injector_wells and SearchEventType.RATE_PLATEAU_CHANGE in role_events(WellMode.INJECTOR) and injector_deltas)
+        )
+        mark(SearchEventType.RATE_PLATEAU_CHANGE, can_rate, "no_mutable_candidate_wells_or_deltas")
+    if SearchEventType.REGIONAL_SCALE in allowed:
+        mark(
+            SearchEventType.REGIONAL_SCALE,
+            bool(scenario.optimizer.regional_factors)
+            and bool(mutable_wells)
+            and any(SearchEventType.REGIONAL_SCALE in role_events(control.mode) for control in selected),
+            "global_factors_or_mutable_role_wells_missing",
+        )
+    if SearchEventType.PRODUCER_REGIONAL_SCALE in allowed:
+        mark(
+            SearchEventType.PRODUCER_REGIONAL_SCALE,
+            bool(producer_wells)
+            and SearchEventType.PRODUCER_REGIONAL_SCALE in role_events(WellMode.PRODUCER)
+            and bool(plan.producer_regional_factors or scenario.optimizer.producer_regional_factors),
+            "producer_role_wells_or_factors_missing",
+        )
+    if SearchEventType.INJECTOR_REGIONAL_SCALE in allowed:
+        mark(
+            SearchEventType.INJECTOR_REGIONAL_SCALE,
+            bool(injector_wells)
+            and SearchEventType.INJECTOR_REGIONAL_SCALE in role_events(WellMode.INJECTOR)
+            and bool(plan.injector_regional_factors or scenario.optimizer.injector_regional_factors),
+            "injector_role_wells_or_factors_missing",
+        )
+    if SearchEventType.PRODUCER_TO_INJECTOR in allowed:
+        mark(
+            SearchEventType.PRODUCER_TO_INJECTOR,
+            bool(producer_wells) and scenario.optimizer.allow_conversion,
+            "conversion_disabled_or_no_producer_wells",
+        )
+    unsupported = allowed - {
+        SearchEventType.STOP,
+        SearchEventType.RATE_PLATEAU_CHANGE,
+        SearchEventType.REGIONAL_SCALE,
+        SearchEventType.PRODUCER_REGIONAL_SCALE,
+        SearchEventType.INJECTOR_REGIONAL_SCALE,
+        SearchEventType.PRODUCER_TO_INJECTOR,
+    }
+    for event in sorted(unsupported, key=lambda item: item.value):
+        non_executable.append(event.value)
+        reasons.append(f"{event.value}:unsupported_by_hierarchical_generator")
+    if not mutable_wells:
+        reasons.append("plan:no_mutable_wells_at_search_start")
+    if plan.budget.total_evaluation_budget < 1:
+        reasons.append("plan:non_positive_evaluation_budget")
+    return SearchPlanExecutabilityResult(
+        executable=bool(executable) and plan.budget.total_evaluation_budget > 0,
+        executable_families=tuple(sorted(set(executable))),
+        non_executable_families=tuple(sorted(set(non_executable))),
+        reasons=tuple(dict.fromkeys(reasons)),
+        effective_candidate_wells=mutable_wells,
+        producer_wells=producer_wells,
+        injector_wells=injector_wells,
+    )
+
+
+def ensure_executable_search_plan(
+    scenario: OptimizationScenario,
+    plan: SearchPlan,
+) -> SearchPlanResolution:
+    """Apply one deterministic rate fallback without another MAS call."""
+    initial = assess_search_plan_executability(scenario, plan)
+    if initial.executable:
+        return SearchPlanResolution(plan, plan, initial, initial, False)
+    fallback_wells = initial.effective_candidate_wells
+    if plan.candidate_wells and fallback_wells:
+        available = set(initial.effective_candidate_wells)
+        fallback_wells = tuple(well_id for well_id in plan.candidate_wells if well_id in available)
+        if not fallback_wells:
+            fallback_wells = initial.effective_candidate_wells
+    allowed = list(plan.allowed_events)
+    if SearchEventType.RATE_PLATEAU_CHANGE not in allowed:
+        allowed.append(SearchEventType.RATE_PLATEAU_CHANGE)
+
+    def add_role_rate(mode: WellMode, configured: tuple[SearchEventType, ...] | None) -> tuple[SearchEventType, ...] | None:
+        if configured is None:
+            return None
+        role_wells = initial.producer_wells if mode is WellMode.PRODUCER else initial.injector_wells
+        if not role_wells:
+            return configured
+        values = list(configured)
+        if SearchEventType.RATE_PLATEAU_CHANGE not in values:
+            values.append(SearchEventType.RATE_PLATEAU_CHANGE)
+        return tuple(sorted(set(values), key=lambda item: item.value))
+
+    effective = replace(
+        plan,
+        candidate_wells=tuple(fallback_wells),
+        allowed_events=tuple(sorted(set(allowed), key=lambda item: item.value)),
+        producer_allowed_events=add_role_rate(WellMode.PRODUCER, plan.producer_allowed_events),
+        injector_allowed_events=add_role_rate(WellMode.INJECTOR, plan.injector_allowed_events),
+        provenance=f"{plan.provenance};deterministic_fallback=rate_plateau_change",
+    )
+    final = assess_search_plan_executability(scenario, effective)
+    reason = ";".join(initial.reasons) or "plan_has_no_supported_executable_family"
+    return SearchPlanResolution(plan, effective, initial, final, True, reason)
+
+
+def _controls_at_search_start(scenario: OptimizationScenario, plan: SearchPlan) -> tuple[Any, ...]:
+    if not scenario.baseline_schedule.steps:
+        return ()
+    start = plan.start_date or scenario.optimization_horizon.start
+    step = next((item for item in scenario.baseline_schedule.steps if item.date >= start), None)
+    return step.controls if step is not None else ()
 
 
 class SearchPlanCompiler:
@@ -79,6 +294,13 @@ class SearchPlanCompiler:
             injector_regional_factors=tuple(injector_factors),
             producer_allowed_events=producer_events,
             injector_allowed_events=injector_events,
+            search_profile=scenario.optimizer.search_profile.value,
+            producer_delta_candidates=scenario.optimizer.proposal_delta_candidates(WellMode.PRODUCER),
+            injector_delta_candidates=scenario.optimizer.proposal_delta_candidates(WellMode.INJECTOR),
+            producer_trust_region=DEFAULT_HISTORICAL_SEARCH_PRIORS.producer_trust_region,
+            injector_trust_region=DEFAULT_HISTORICAL_SEARCH_PRIORS.injector_trust_region,
+            historical_priors_version="model-z-control-history.v1",
+            historical_priors_source=DEFAULT_HISTORICAL_SEARCH_PRIORS.source_path,
             provenance=(
                 "search_plan_compiler:v1;"
                 f"scenario={scenario.scenario_id};regions={resolved.provenance};sources={intent_sources}"

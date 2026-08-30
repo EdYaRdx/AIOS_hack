@@ -54,3 +54,12 @@ MARL, новый optimizer и новая reservoir physics остаются defe
 `git diff --check` пройдены. Контролируемый A/B показал uplift в MAS OFF и
 нулевой delta в MAS ON из-за planner/SearchPlan с пустыми regional factors.
 Этот quality issue сохранён как P1 backlog и не исправлялся в freeze pass.
+
+# Phase 4D complete / next gate
+
+SearchPlan executability, deterministic fallback, historical control-history
+priors, and conservative/normal/wide proposal profiles are implemented and
+covered by offline regression tests. This work does not add physics or a
+surrogate. Stop feature development here until the team surrogate is available
+for the first real experiment matrix documented in
+`docs/first_surrogate_experiments.md`.

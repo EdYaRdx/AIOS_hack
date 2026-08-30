@@ -1,10 +1,16 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Mapping
 
 from aios_track2.domain import WellMode
-from aios_track2.optimization import CandidateEvaluation, DEFAULT_INJECTOR_PRIOR, DEFAULT_PRODUCER_PRIOR, DEFAULT_RATE_TRUST_REGION
+from aios_track2.optimization import (
+    CandidateEvaluation,
+    DEFAULT_HISTORICAL_SEARCH_PRIORS,
+    DEFAULT_INJECTOR_PRIOR,
+    DEFAULT_PRODUCER_PRIOR,
+    DEFAULT_RATE_TRUST_REGION,
+)
 from aios_track2.simulator import SimulatorStatus
 
 from .intents import to_jsonable
@@ -75,6 +81,10 @@ class SearchPriorsSummary:
     injector: Mapping[str, Any]
     trust_region: Mapping[str, Any]
     evidence_policy: str = "search priors and trust regions are not hard constraints"
+    search_profile: str = "normal"
+    producer_delta_candidates: tuple[float, ...] = ()
+    injector_delta_candidates: tuple[float, ...] = ()
+    historical: Mapping[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)
@@ -251,6 +261,10 @@ class ScenarioAnalytics:
             _prior_summary(DEFAULT_PRODUCER_PRIOR),
             _prior_summary(DEFAULT_INJECTOR_PRIOR),
             {"max_delta": DEFAULT_RATE_TRUST_REGION.max_delta, "source": DEFAULT_RATE_TRUST_REGION.source, "policy": DEFAULT_RATE_TRUST_REGION.kind.value},
+            search_profile=self.scenario.optimizer.search_profile.value,
+            producer_delta_candidates=self.scenario.optimizer.resolved_delta_candidates(WellMode.PRODUCER),
+            injector_delta_candidates=self.scenario.optimizer.resolved_delta_candidates(WellMode.INJECTOR),
+            historical=DEFAULT_HISTORICAL_SEARCH_PRIORS.summary(),
         )
 
     def get_constraint_summary(self) -> ConstraintSummary:
