@@ -8,6 +8,7 @@ from typing import Any, Mapping
 
 from aios_track2.config import get_polza_settings, load_json_config
 from aios_track2.constraints import ConstraintConfig
+from aios_track2.data import ModelZScheduleParser
 from aios_track2.domain import (
     ControlSchedule,
     FieldState,
@@ -171,11 +172,12 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
         evaluation_horizon_payload = payload.get("evaluation_horizon", optimization_horizon_payload)
         if not isinstance(optimization_horizon_payload, Mapping) or not isinstance(evaluation_horizon_payload, Mapping):
             raise ValueError("optimization_horizon and evaluation_horizon must be objects")
+        baseline_schedule = _parse_schedule(payload["baseline_schedule"], source_path.parent)
         scenario = OptimizationScenario(
             scenario_id=str(payload["scenario_id"]),
             run_id=payload.get("run_id"),
-            baseline_schedule=_parse_schedule(payload["baseline_schedule"]),
-            initial_state=_parse_field_state(payload["initial_state"]),
+            baseline_schedule=baseline_schedule,
+            initial_state=_parse_field_state(payload["initial_state"], baseline_schedule),
             horizon=HorizonConfig(
                 date.fromisoformat(str(optimization_horizon_payload["start"])),
                 int(optimization_horizon_payload["months"]),
@@ -187,7 +189,7 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
             constraints=ConstraintConfig(**payload["constraints"]),
             provider=ProviderConfig(
                 str(payload["provider"]["type"]),
-                payload["provider"].get("settings", {}),
+                _parse_provider_settings(payload["provider"], source_path.parent),
             ),
             optimizer=BeamSearchConfig(
                 beam_width=int(payload["optimizer"].get("beam_width", 4)),
@@ -255,7 +257,23 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
     return scenario
 
 
-def _parse_schedule(payload: Mapping[str, Any]) -> ControlSchedule:
+def _parse_schedule(payload: Mapping[str, Any], base_dir: Path | None = None) -> ControlSchedule:
+    if payload.get("source") == "model_z_schedule":
+        source_path = Path(str(payload["path"]))
+        if not source_path.is_absolute():
+            source_path = (base_dir or Path.cwd()) / source_path
+        parsed = ModelZScheduleParser().parse(source_path)
+        start = date.fromisoformat(str(payload["start"]))
+        months = int(payload["months"])
+        missing_well_mode = str(payload.get("missing_well_mode", "error"))
+        return _materialize_schedule_window(
+            parsed.schedule,
+            tuple(item.well_id for item in parsed.locations),
+            start,
+            months,
+            str(payload.get("name", "model-z-demo-baseline")),
+            missing_well_mode=missing_well_mode,
+        )
     steps = tuple(
         ScheduleStep(
             date.fromisoformat(str(step["date"])),
@@ -280,7 +298,18 @@ def _parse_control(payload: Mapping[str, Any]) -> WellControl:
     )
 
 
-def _parse_field_state(payload: Mapping[str, Any]) -> FieldState:
+def _parse_field_state(payload: Mapping[str, Any], baseline_schedule: ControlSchedule | None = None) -> FieldState:
+    if payload.get("source") == "schedule_modes":
+        if baseline_schedule is None or not baseline_schedule.steps:
+            raise ValueError("schedule_modes initial state requires a non-empty baseline schedule")
+        requested_date = date.fromisoformat(str(payload.get("date", baseline_schedule.steps[0].date)))
+        controls = {item.well_id: item for item in baseline_schedule.steps[0].controls}
+        if requested_date != baseline_schedule.steps[0].date:
+            raise ValueError("schedule_modes initial state date must equal baseline schedule start")
+        return FieldState(
+            requested_date,
+            tuple(WellState(well_id, control.mode) for well_id, control in sorted(controls.items())),
+        )
     return FieldState(
         date.fromisoformat(str(payload["date"])),
         tuple(
@@ -296,6 +325,53 @@ def _parse_field_state(payload: Mapping[str, Any]) -> FieldState:
             for well in payload.get("wells", [])
         ),
     )
+
+
+def _parse_provider_settings(payload: Mapping[str, Any], base_dir: Path) -> dict[str, Any]:
+    settings = payload.get("settings", {})
+    if not isinstance(settings, Mapping):
+        raise ValueError("provider.settings must be an object")
+    result = dict(settings)
+    if str(payload.get("type")) in {"team_surrogate", "surrogate"}:
+        artifact_path = result.get("artifact_path")
+        if artifact_path is not None:
+            path = Path(str(artifact_path))
+            result["artifact_path"] = str((base_dir / path).resolve() if not path.is_absolute() else path.resolve())
+    return result
+
+
+def _materialize_schedule_window(
+    source: ControlSchedule,
+    source_well_ids: tuple[str, ...],
+    start: date,
+    months: int,
+    name: str,
+    *,
+    missing_well_mode: str = "error",
+) -> ControlSchedule:
+    if months < 1:
+        raise ValueError("baseline source months must be positive")
+    well_ids = tuple(sorted(set(source_well_ids) or set(source.well_ids)))
+    if not well_ids:
+        raise ValueError("baseline source contains no wells")
+    if missing_well_mode not in {"error", "shut"}:
+        raise ValueError("baseline source missing_well_mode must be error or shut")
+    latest: dict[str, WellControl] = {}
+    source_index = 0
+    ordered_steps = tuple(sorted(source.steps, key=lambda item: item.date))
+    result: list[ScheduleStep] = []
+    for offset in range(months):
+        target_date = _add_months(start, offset)
+        while source_index < len(ordered_steps) and ordered_steps[source_index].date <= target_date:
+            latest.update({control.well_id: control for control in ordered_steps[source_index].controls})
+            source_index += 1
+        missing = set(well_ids) - set(latest)
+        if missing:
+            if missing_well_mode != "shut":
+                raise ValueError(f"baseline source has no control history for wells: {sorted(missing)}")
+            latest.update({well_id: WellControl(well_id, WellMode.SHUT) for well_id in sorted(missing)})
+        result.append(ScheduleStep(target_date, tuple(latest[well_id] for well_id in well_ids)))
+    return ControlSchedule(tuple(result), name=name, provenance=source.provenance)
 
 
 def _parse_regions(

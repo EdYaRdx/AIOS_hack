@@ -1,17 +1,24 @@
-# Repository guidance
+# Правила работы с репозиторием
 
-## ADR governance
+## Управление ADR
 
-Before changing any of the following, inspect all Accepted Architecture Decision Records in `docs/decisions/`:
+Перед изменением любого из следующих аспектов нужно прочитать все Accepted
+Architecture Decision Records в `docs/decisions/`:
 
-- system architecture;
-- simulator source of truth;
-- CHDD behavior;
-- optimization strategy;
-- action-space design;
-- surrogate interfaces;
-- MAS responsibility boundaries.
+- системная архитектура;
+- источник истины simulator;
+- поведение CHDD;
+- стратегия оптимизации;
+- action space;
+- интерфейсы surrogate;
+- границы ответственности MAS.
 
-Accepted ADRs are historical records. Do not silently rewrite an Accepted decision to introduce a new architecture. Create a new ADR that explicitly supersedes the earlier ADR. Factual typo and path corrections may be made in place when they do not change the decision.
+Accepted ADR — это исторические записи. Нельзя молча переписывать принятое
+решение ради новой архитектуры. Для изменения решения создай новый ADR,
+который явно supersede прежний. Фактические исправления опечаток и путей
+можно вносить в существующий файл, если они не меняют решение.
 
-Organizer-provided materials and authoritative external originals remain higher-priority sources of truth than project architectural assumptions. If an ADR conflicts with organizer requirements or newly verified evidence, document the conflict and propose a superseding ADR before changing implementation behavior.
+Материалы организаторов и authoritative external originals имеют приоритет над
+архитектурными предположениями проекта. Если ADR расходится с требованиями
+организаторов или новым verified evidence, сначала зафиксируй конфликт и
+предложи superseding ADR, а затем меняй поведение implementation.

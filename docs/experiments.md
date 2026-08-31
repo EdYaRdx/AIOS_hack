@@ -1,24 +1,33 @@
-# Эксперименты
+# Эксперименты и evidence
 
-В журнал попадают только воспроизводимые запуски. Synthetic/mock данные не
-доказывают физику Model Z и не являются подтверждённым Model Z NPV.
+В журнал попадают только воспроизводимые запуски. Synthetic/mock и predicted
+trajectories не доказывают Model Z physics и не являются organizer-verified NPV.
 
-| ID | Статус | Данные | Вопрос | Результат | Артефакт |
-|---|---|---|---|---|---|
-| EXP-001 | COMPLETED | SYNTHETIC/MOCK | Работают ли compact/graph ridge interfaces и candidate pipeline? | Интерфейсы работают; graph улучшил искусственные targets, но это не Model Z evidence. | `experiments/configs/exp_001.json`, `experiments/results/EXP-001/result.json` |
-| EXP-002 | BLOCKED | VERIFIED MODEL Z | Улучшает ли graph conditioning leakage-safe Model Z forecast? | Нет verified labels. | Нет |
-| EXP-003 | BLOCKED | VERIFIED MODEL Z | Запускается ли unchanged Model Z в authoritative simulator? | Заблокировано `BLK-001`. | Нет |
-| CHDD-REG-001 | COMPLETED WITH LIMITATIONS | organizer package | Проходят ли тесты поставленного CHDD core? | 9 passed, 2 cross-language tests skipped; input-selection ограничен filename mismatch. | История в `docs/progress.md` |
+| ID | Статус | Данные | Вопрос | Результат |
+|---|---|---|---|---|
+| EXP-001 | COMPLETED | SYNTHETIC/MOCK | Работают ли compact/graph ridge interfaces и candidate pipeline? | Интерфейсы работают; graph улучшил искусственные targets |
+| EXP-002 | BLOCKED | VERIFIED MODEL Z | Улучшает ли graph conditioning Model Z forecast? | Нет verified labels |
+| EXP-003 | BLOCKED | VERIFIED MODEL Z | Запускается ли unchanged Model Z в authoritative simulator? | Заблокировано `BLK-001` |
+| CHDD-REG-001 | COMPLETED WITH LIMITATIONS | organizer package | Проходит ли CHDD core? | 9 passed, 2 cross-language tests skipped |
+| EXP-004 | COMPLETED / PROVISIONAL | WellST artifact | Проходит ли surrogate product contour? | Direct inference, validation, CHDD, schedule и parse-back проходят |
 
 ## EXP-001
 
-- Seed: `20260823`; 240 synthetic rows; chronological split 168/36/36.
-- Compact test RMSE: WLPR 3.2939, WOMR 0.9407.
-- Graph test RMSE: WLPR 0.3343, WOMR 0.2881.
-- Улучшение ожидаемо, потому что synthetic target был построен с neighbor
-  signal; перенос на Model Z не доказан.
-- OOD на тестовых сегментах показывает distribution shift, а не quality claim.
-- Experiment script оценил 41 candidate и получил synthetic/mock CHDD value.
+Seed `20260823`; 240 synthetic rows; chronological split 168/36/36. Compact
+test RMSE: WLPR 3.2939, WOMR 0.9407. Graph test RMSE: WLPR 0.3343, WOMR
+0.2881. Улучшение ожидаемо для synthetic neighbor signal и не переносится
+автоматически на Model Z.
 
-Все результаты выше являются evidence интерфейсов и воспроизводимости, а не
-подтверждением reservoir physics, Model Z или submission NPV.
+## EXP-004
+
+Artifact `wellst-v1-48c39a794613`, seed `42`, 103 wells, 4 monthly steps.
+MAS-OFF run: baseline `26.27111324503103`, optimized
+`26.793632537225776`, delta `+0.5225192921947439`. Это provisional signal;
+economic authority — только official CHDD, high-fidelity claim отсутствует.
+
+## Правила следующих экспериментов
+
+Сначала фиксируются artifact, scenario, horizon, CHDD config, seed и budget.
+Затем сравниваются MAS OFF/ON и профили `conservative`/`normal`/`wide`.
+Сохраняются candidate counts, rejects, repairs, validation, provenance и
+runtime. Большой tuning начинается только после verified Model Z labels.

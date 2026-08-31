@@ -1,27 +1,27 @@
-# ADR 0007: Availability-oriented LLM routing with provenance
+# ADR 0007: Availability-oriented LLM routing с provenance
 
 ## Статус
 
-Accepted
+Accepted.
 
 ## Контекст
 
 Phase 4C показала, что provider preference и фактический inference route в
-Polza могут различаться. Для production/demo path требуется рабочий live LLM,
-но benchmark reproducibility и provider verification нельзя терять.
+Polza могут различаться. Рабочий live LLM нужен production/demo path, но
+benchmark reproducibility и provider verification нельзя терять.
 
 ## Решение
 
-Основной production/demo режим использует:
+Основной production/demo режим:
 
 ```text
 routing_mode=auto
 allow_fallbacks=true
 ```
 
-В этом режиме configured provider является preference, а actual model/provider
-route сохраняется в sanitized provenance. Acceptance не делает вывод о route
-только по `/models` metadata.
+Configured provider является preference, а actual model/provider route
+сохраняется в sanitized provenance. Acceptance не делает вывод о route только
+по `/models` metadata.
 
 Для benchmark/debug доступен strict режим:
 
@@ -32,26 +32,15 @@ provider.only=[configured provider]
 ```
 
 Если Polza подтверждает другой route, strict call завершается fail-closed.
-Автоматический routing не является заменой model/provider provenance.
+Automatic routing не заменяет model/provider provenance.
 
-## Последствия
+## Последствия и пересмотр
 
-Live MAS может использовать доступный route без изменения numerical core, при
-этом report сохраняет фактический route и fallback status. Strict acceptance
-остаётся воспроизводимой policy для случаев, когда provider pinning необходимо.
-Ни один режим не передаёт LLM authority над rates, trajectory, constraints или
-official CHDD.
+Live MAS может использовать доступный route без изменения numerical core,
+сохраняя фактический route и fallback status. Strict acceptance остаётся
+воспроизводимой policy при необходимости provider pinning. Ни один режим не
+передаёт LLM authority над rates, trajectory, constraints или CHDD.
 
-## Evidence
-
-- `docs/llm_runtime.md`;
-- Phase 4C live acceptance: configured preference `fireworks`, successful
-  calls reported `openrouter`;
-- `src/aios_track2/mas/llm.py` project-owned provider boundary.
-
-## Условия пересмотра
-
-Пересмотр требуется при изменении Polza routing contract, необходимости
-обязательного fixed provider для submission или появлении другого verified
-LLM transport. Изменение должно сохранить sanitized provenance и authority
-boundaries.
+Evidence: `docs/llm_runtime.md`, Phase 4C acceptance и
+`src/aios_track2/mas/llm.py`. Пересмотр нужен при изменении Polza contract,
+обязательном fixed provider для submission или появлении verified transport.

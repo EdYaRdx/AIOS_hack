@@ -1,0 +1,717 @@
+from __future__ import annotations
+
+from contextlib import nullcontext
+from dataclasses import dataclass
+import hashlib
+import json
+import math
+from pathlib import Path
+from typing import Any, Mapping
+
+import numpy as np
+
+from aios_track2.domain import (
+    ControlSchedule,
+    FieldState,
+    Provenance,
+    Trajectory,
+    TrajectoryPoint,
+    WellMode,
+)
+from aios_track2.simulator import (
+    ProviderPredictionError,
+    ProviderSchemaError,
+    SimulatorStatus,
+    SurrogateArtifactSchemaError,
+    SurrogateArtifactUnavailableError,
+    SurrogateRuntimeUnavailableError,
+    TRAJECTORY_UNITS,
+)
+
+from .contract import REQUIRED_TARGETS
+
+
+_ARTIFACT_SCHEMA = "aios.track2.wellst-artifact.v1"
+_RUNTIME_CONTEXT_SCHEMA = "aios.track2.wellst-runtime-context.v1"
+_NORMALIZER_SCHEMA = "aios.track2.target-normalizer.v1"
+_LOG1P_TARGETS = frozenset(
+    {"wlpr", "womr", "wwir", "monthly_liquid", "monthly_oil", "monthly_injection"}
+)
+_PRODUCER_TARGETS = frozenset({"wlpr", "womr", "monthly_liquid", "monthly_oil"})
+_INJECTOR_TARGETS = frozenset({"wwir", "monthly_injection"})
+_INITIAL_FEATURES = frozenset({"is_producer", "is_injector", "is_shut", "wlpr", "womr", "wwir", "bhp", "thp"})
+_CONTROL_FEATURES = frozenset(
+    {
+        "target_rate",
+        "is_producer",
+        "is_injector",
+        "is_shut",
+        "delta_target_rate",
+        "mode_changed",
+        "time_since_change_months",
+    }
+)
+_SCENARIO_FEATURES = frozenset(
+    {
+        "month_index",
+        "sin_month",
+        "cos_month",
+        "total_producer_target",
+        "total_injector_target",
+        "active_producers",
+        "active_injectors",
+        "time_fraction",
+        "mean_producer_target",
+        "mean_injector_target",
+        "active_producer_fraction",
+        "active_injector_fraction",
+    }
+)
+_REQUIRED_FILES = (
+    "manifest.json",
+    "metrics.json",
+    "model_config.json",
+    "model_state_dict.pt",
+    "normalization.json",
+    "runtime_context.json",
+    "runtime_context.npz",
+)
+
+
+@dataclass(frozen=True, slots=True)
+class WellSTConfig:
+    num_wells: int
+    static_features: int
+    initial_features: int
+    control_features: int
+    scenario_features: int
+    target_features: int
+    well_embedding_dim: int = 24
+    static_hidden_dim: int = 48
+    control_hidden_dim: int = 48
+    hidden_dim: int = 128
+    gru1_layers: int = 1
+    gru2_layers: int = 1
+    dropout: float = 0.05
+    mixer: str = "set"
+    positive_log1p_outputs: bool = False
+    positive_log1p_parameterization: str = "clip"
+    output_lower_bounds: tuple[float, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "output_lower_bounds", tuple(float(item) for item in self.output_lower_bounds))
+        dimensions = (
+            self.num_wells,
+            self.static_features,
+            self.initial_features,
+            self.control_features,
+            self.target_features,
+            self.well_embedding_dim,
+            self.static_hidden_dim,
+            self.control_hidden_dim,
+            self.hidden_dim,
+            self.gru1_layers,
+            self.gru2_layers,
+        )
+        if any(value < 1 for value in dimensions):
+            raise SurrogateArtifactSchemaError("WellST model dimensions must be positive")
+        if self.scenario_features < 0 or not 0 <= self.dropout < 1:
+            raise SurrogateArtifactSchemaError("WellST scenario features or dropout are invalid")
+        if self.mixer != "set":
+            raise SurrogateArtifactSchemaError("only WellST mixer='set' is supported")
+        if self.positive_log1p_parameterization not in {"clip", "softplus"}:
+            raise SurrogateArtifactSchemaError("unsupported WellST positive output parameterization")
+        if self.output_lower_bounds and len(self.output_lower_bounds) != self.target_features:
+            raise SurrogateArtifactSchemaError("WellST output bounds do not match target count")
+
+
+@dataclass(frozen=True, slots=True)
+class TargetNormalizer:
+    target_names: tuple[str, ...]
+    modes: tuple[str, ...]
+    mean: tuple[float, ...]
+    scale: tuple[float, ...]
+
+    @classmethod
+    def from_dict(cls, value: Mapping[str, Any]) -> "TargetNormalizer":
+        if value.get("schema_version") != _NORMALIZER_SCHEMA:
+            raise SurrogateArtifactSchemaError("unsupported target normalizer schema")
+        try:
+            normalizer = cls(
+                tuple(str(item) for item in value["target_names"]),
+                tuple(str(item) for item in value["modes"]),
+                tuple(float(item) for item in value["mean"]),
+                tuple(float(item) for item in value["scale"]),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise SurrogateArtifactSchemaError("invalid target normalizer payload") from exc
+        if normalizer.target_names != REQUIRED_TARGETS:
+            raise SurrogateArtifactSchemaError("artifact target ordering does not match product contract")
+        expected_modes = tuple("log1p" if name in _LOG1P_TARGETS else "standard" for name in REQUIRED_TARGETS)
+        if normalizer.modes != expected_modes:
+            raise SurrogateArtifactSchemaError("artifact target transforms do not match product contract")
+        if not np.isfinite(np.asarray(normalizer.mean)).all() or not np.isfinite(np.asarray(normalizer.scale)).all():
+            raise SurrogateArtifactSchemaError("artifact normalizer contains non-finite values")
+        if any(value <= 0 for value in normalizer.scale):
+            raise SurrogateArtifactSchemaError("artifact normalizer scales must be positive")
+        return normalizer
+
+    def decode_numpy(self, values: np.ndarray) -> np.ndarray:
+        array = np.asarray(values, dtype=np.float64)
+        if array.shape[-1] != len(self.target_names) or not np.isfinite(array).all():
+            raise ProviderPredictionError("surrogate output has invalid shape or non-finite values")
+        output = array.copy()
+        for index, mode in enumerate(self.modes):
+            output[..., index] = output[..., index] * self.scale[index] + self.mean[index]
+            if mode == "log1p":
+                output[..., index] = np.expm1(output[..., index])
+        return output
+
+
+@dataclass(frozen=True, slots=True)
+class WellSTArtifactInfo:
+    artifact_id: str
+    architecture_id: str
+    dataset_version: str
+    fidelity: str
+    feature_schema_version: str
+    target_schema_version: str
+    checkpoint_sha256: str
+    dataset_manifest_hash: str
+    split_manifest_hash: str
+    training_git_commit: str | None
+    source_product_git_commit: str | None
+    seed: int | None
+    device: str
+    metrics: Mapping[str, Any]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "artifact_id": self.artifact_id,
+            "architecture_id": self.architecture_id,
+            "dataset_version": self.dataset_version,
+            "fidelity": self.fidelity,
+            "feature_schema_version": self.feature_schema_version,
+            "target_schema_version": self.target_schema_version,
+            "checkpoint_sha256": self.checkpoint_sha256,
+            "dataset_manifest_hash": self.dataset_manifest_hash,
+            "split_manifest_hash": self.split_manifest_hash,
+            "training_git_commit": self.training_git_commit,
+            "source_product_git_commit": self.source_product_git_commit,
+            "seed": self.seed,
+            "device": self.device,
+            "scenario_count": self.metrics.get("scenario_count"),
+            "metrics_available": bool(self.metrics),
+        }
+
+
+class WellSTBackend:
+    """Private WellST runtime loaded from a state-dict artifact.
+
+    This backend owns framework-specific model code. The public provider only
+    exposes product domain objects and ``Trajectory`` metadata.
+    """
+
+    def __init__(self, artifact_dir: str | Path, *, device: str = "auto") -> None:
+        self.artifact_dir = Path(artifact_dir).resolve()
+        self.manifest, self.metrics, self.config, self.normalizer, self.context = self._load_artifact()
+        self._torch = _import_torch()
+        self._model_class = _build_model_class(self._torch)
+        well_ids = self.context.get("well_ids")
+        if not isinstance(well_ids, list):
+            raise SurrogateArtifactSchemaError("runtime context well_ids must be a list")
+        self.well_ids = tuple(str(item) for item in well_ids)
+        feature_names = self.context.get("feature_names")
+        if not isinstance(feature_names, Mapping):
+            raise SurrogateArtifactSchemaError("runtime context feature_names must be an object")
+        self.feature_names = {
+            str(key): tuple(str(item) for item in value)
+            for key, value in feature_names.items()
+            if isinstance(value, (list, tuple))
+        }
+        self._validate_context()
+        arrays_path = self.artifact_dir / "runtime_context.npz"
+        with np.load(arrays_path, allow_pickle=False) as arrays:
+            self.static_well_features = np.asarray(arrays["static_well_features"], dtype=np.float32)
+        if self.static_well_features.shape != (len(self.well_ids), self.config.static_features):
+            raise SurrogateArtifactSchemaError("runtime static features do not match WellST config")
+        if not np.isfinite(self.static_well_features).all():
+            raise SurrogateArtifactSchemaError("runtime static features contain non-finite values")
+        self.device = _resolve_device(self._torch, device)
+        try:
+            model = self._model_class(self.config)
+            state_dict = _torch_load(self._torch, self.artifact_dir / "model_state_dict.pt")
+            if not isinstance(state_dict, dict):
+                raise SurrogateArtifactSchemaError("checkpoint is not a state dictionary")
+            model.load_state_dict(state_dict)
+            self.model = model.to(self.device).eval()
+        except SurrogateArtifactSchemaError:
+            raise
+        except Exception as exc:
+            raise SurrogateArtifactSchemaError("WellST checkpoint is incompatible with model config") from exc
+        metadata = self.manifest.get("metadata", {})
+        if not isinstance(metadata, Mapping):
+            raise SurrogateArtifactSchemaError("manifest metadata must be an object")
+        self.info = WellSTArtifactInfo(
+            artifact_id=str(self.manifest["artifact_id"]),
+            architecture_id=str(self.manifest["architecture_id"]),
+            dataset_version=str(metadata["dataset_version"]),
+            fidelity=str(metadata["fidelity"]),
+            feature_schema_version=str(self.manifest["feature_schema_version"]),
+            target_schema_version=str(self.manifest["target_schema_version"]),
+            checkpoint_sha256=str(self.manifest["checkpoint_sha256"]),
+            dataset_manifest_hash=str(self.manifest["dataset_manifest_hash"]),
+            split_manifest_hash=str(self.manifest["split_manifest_hash"]),
+            training_git_commit=str(metadata.get("training_git_commit")) if metadata.get("training_git_commit") else None,
+            source_product_git_commit=str(metadata.get("product_git_commit")) if metadata.get("product_git_commit") else None,
+            seed=int(self.manifest["seed"]) if self.manifest.get("seed") is not None else None,
+            device=str(self.device),
+            metrics=self.metrics,
+        )
+
+    def status(self) -> SimulatorStatus:
+        return SimulatorStatus(
+            available=True,
+            authoritative=False,
+            provenance=Provenance.PREDICTED,
+            detail=(
+                f"Loaded provisional {self.info.architecture_id} artifact "
+                f"{self.info.artifact_id} on {self.info.device}."
+            ),
+        )
+
+    def predict(self, state: FieldState, schedule: ControlSchedule, *, provider_name: str) -> Trajectory:
+        static, initial, controls, scenario, valid, modes = self._prepare_inputs(state, schedule)
+        try:
+            precision = str(self.manifest.get("training", {}).get("precision", "fp32"))
+            autocast = (
+                self._torch.autocast(device_type="cuda", dtype=self._torch.bfloat16)
+                if self.device.type == "cuda" and precision == "bf16" and self._torch.cuda.is_bf16_supported()
+                else nullcontext()
+            )
+            with self._torch.inference_mode(), autocast:
+                normalized = self.model(static, initial, controls, scenario, valid)
+            decoded = self.normalizer.decode_numpy(normalized.detach().float().cpu().numpy()[0])
+        except Exception as exc:
+            if isinstance(exc, ProviderPredictionError):
+                raise
+            raise ProviderPredictionError("WellST artifact inference failed") from exc
+        if not np.isfinite(decoded).all():
+            raise ProviderPredictionError("WellST artifact produced non-finite trajectory values")
+        return self._trajectory_from_decoded(decoded, schedule, modes, provider_name)
+
+    def _load_artifact(self) -> tuple[dict[str, Any], dict[str, Any], WellSTConfig, TargetNormalizer, dict[str, Any]]:
+        missing = [name for name in _REQUIRED_FILES if not (self.artifact_dir / name).is_file()]
+        if missing:
+            raise SurrogateArtifactUnavailableError(
+                f"surrogate artifact is missing required files: {', '.join(missing)}"
+            )
+        try:
+            manifest = _read_json(self.artifact_dir / "manifest.json")
+            metrics = _read_json(self.artifact_dir / "metrics.json")
+            config_payload = _read_json(self.artifact_dir / "model_config.json")
+            normalization_payload = _read_json(self.artifact_dir / "normalization.json")
+            context = _read_json(self.artifact_dir / "runtime_context.json")
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            raise SurrogateArtifactSchemaError("surrogate artifact contains invalid JSON") from exc
+        if manifest.get("schema_version") != _ARTIFACT_SCHEMA:
+            raise SurrogateArtifactSchemaError("unsupported WellST artifact schema")
+        required_manifest = (
+            "artifact_id",
+            "architecture_id",
+            "feature_schema_version",
+            "target_schema_version",
+            "checkpoint_sha256",
+            "model_config_hash",
+            "normalization_hash",
+            "dataset_manifest_hash",
+            "split_manifest_hash",
+            "seed",
+        )
+        if any(not manifest.get(key) and key != "seed" for key in required_manifest):
+            raise SurrogateArtifactSchemaError("artifact manifest is missing required identity fields")
+        if _sha256_file(self.artifact_dir / "model_state_dict.pt") != manifest.get("checkpoint_sha256"):
+            raise SurrogateArtifactSchemaError("artifact checkpoint sha256 mismatch")
+        if _sha256_bytes(_canonical_json(config_payload)) != manifest.get("model_config_hash"):
+            raise SurrogateArtifactSchemaError("artifact model config sha256 mismatch")
+        if _sha256_bytes(_canonical_json(normalization_payload)) != manifest.get("normalization_hash"):
+            raise SurrogateArtifactSchemaError("artifact normalization sha256 mismatch")
+        runtime_hashes = manifest.get("runtime_context")
+        if not isinstance(runtime_hashes, Mapping):
+            raise SurrogateArtifactSchemaError("artifact runtime context hashes are missing")
+        if _sha256_file(self.artifact_dir / "runtime_context.json") != runtime_hashes.get("json_sha256"):
+            raise SurrogateArtifactSchemaError("artifact runtime context JSON hash mismatch")
+        if _sha256_file(self.artifact_dir / "runtime_context.npz") != runtime_hashes.get("arrays_sha256"):
+            raise SurrogateArtifactSchemaError("artifact runtime context arrays hash mismatch")
+        if manifest.get("architecture_id") != "WellST-v1" or manifest.get("target_schema_version") != "aios.track2.trajectory-targets.v1":
+            raise SurrogateArtifactSchemaError("artifact architecture or target schema is unsupported")
+        metadata = manifest.get("metadata")
+        if not isinstance(metadata, Mapping) or not metadata.get("dataset_version") or not metadata.get("fidelity"):
+            raise SurrogateArtifactSchemaError("artifact provenance metadata is incomplete")
+        if context.get("schema_version") != _RUNTIME_CONTEXT_SCHEMA:
+            raise SurrogateArtifactSchemaError("unsupported WellST runtime context schema")
+        try:
+            config = WellSTConfig(**config_payload)
+            normalizer = TargetNormalizer.from_dict(normalization_payload)
+        except (TypeError, ValueError) as exc:
+            raise SurrogateArtifactSchemaError("artifact model config or normalizer is invalid") from exc
+        if config.target_features != len(REQUIRED_TARGETS) or normalizer.target_names != REQUIRED_TARGETS:
+            raise SurrogateArtifactSchemaError("artifact target dimensions do not match product contract")
+        return dict(manifest), dict(metrics), config, normalizer, dict(context)
+
+    def _validate_context(self) -> None:
+        if len(self.well_ids) != self.config.num_wells or len(set(self.well_ids)) != len(self.well_ids):
+            raise SurrogateArtifactSchemaError("artifact well inventory is invalid")
+        if set(self.feature_names) != {"static_well", "initial_state", "controls", "scenario"}:
+            raise SurrogateArtifactSchemaError("artifact feature groups do not match runtime contract")
+        unknown_initial = set(self.feature_names["initial_state"]) - _INITIAL_FEATURES
+        unknown_controls = set(self.feature_names["controls"]) - _CONTROL_FEATURES
+        unknown_scenario = set(self.feature_names["scenario"]) - _SCENARIO_FEATURES
+        if unknown_initial or unknown_controls or unknown_scenario:
+            raise SurrogateArtifactSchemaError("artifact uses unavailable runtime features")
+        if len(self.feature_names["initial_state"]) != self.config.initial_features or len(self.feature_names["controls"]) != self.config.control_features or len(self.feature_names["scenario"]) != self.config.scenario_features:
+            raise SurrogateArtifactSchemaError("artifact feature schema does not match model dimensions")
+        if self.context.get("target_names") != list(REQUIRED_TARGETS):
+            raise SurrogateArtifactSchemaError("runtime context target ordering is invalid")
+        if not isinstance(self.context.get("units"), Mapping):
+            raise SurrogateArtifactSchemaError("runtime context units are missing")
+
+    def _prepare_inputs(self, state: FieldState, schedule: ControlSchedule):
+        if not schedule.steps:
+            raise ProviderSchemaError("surrogate schedule must contain at least one step")
+        expected = set(self.well_ids)
+        state_map = {well.well_id: well for well in state.wells}
+        if set(state_map) != expected:
+            raise ProviderSchemaError(
+                "initial FieldState well inventory does not match surrogate artifact"
+            )
+        controls, modes = self._control_tensor(schedule)
+        initial = np.asarray(
+            [[_initial_feature(state_map[well_id], name) for name in self.feature_names["initial_state"]] for well_id in self.well_ids],
+            dtype=np.float32,
+        )
+        scenario = self._scenario_tensor(schedule, modes)
+        static_tensor = self._torch.from_numpy(self.static_well_features).unsqueeze(0).to(self.device)
+        initial_tensor = self._torch.from_numpy(initial).unsqueeze(0).to(self.device)
+        control_tensor = self._torch.from_numpy(controls).unsqueeze(0).to(self.device)
+        scenario_tensor = None if scenario is None else self._torch.from_numpy(scenario).unsqueeze(0).to(self.device)
+        valid = self._torch.ones((1, len(schedule.steps), len(self.well_ids)), dtype=self._torch.bool, device=self.device)
+        return static_tensor, initial_tensor, control_tensor, scenario_tensor, valid, modes
+
+    def _control_tensor(self, schedule: ControlSchedule) -> tuple[np.ndarray, list[list[WellMode]]]:
+        expected = set(self.well_ids)
+        result = np.zeros((len(schedule.steps), len(self.well_ids), len(self.feature_names["controls"])), dtype=np.float32)
+        modes: list[list[WellMode]] = []
+        previous_rate = {well_id: 0.0 for well_id in self.well_ids}
+        previous_mode: dict[str, WellMode | None] = {well_id: None for well_id in self.well_ids}
+        since_change = {well_id: 0 for well_id in self.well_ids}
+        for t, step in enumerate(schedule.steps):
+            by_id = {control.well_id: control for control in step.controls}
+            if set(by_id) != expected:
+                raise ProviderSchemaError("schedule well inventory does not match surrogate artifact")
+            row_modes: list[WellMode] = []
+            for well_index, well_id in enumerate(self.well_ids):
+                control = by_id[well_id]
+                changed = previous_mode[well_id] is not None and control.mode is not previous_mode[well_id]
+                rate_changed = t > 0 and control.target_rate != previous_rate[well_id]
+                if changed or rate_changed:
+                    since_change[well_id] = 0
+                elif t > 0:
+                    since_change[well_id] += 1
+                for feature_index, name in enumerate(self.feature_names["controls"]):
+                    result[t, well_index, feature_index] = _control_feature(
+                        control.mode, control.target_rate, previous_rate[well_id], changed, since_change[well_id], name
+                    )
+                previous_rate[well_id] = control.target_rate
+                previous_mode[well_id] = control.mode
+                row_modes.append(control.mode)
+            modes.append(row_modes)
+        return result, modes
+
+    def _scenario_tensor(self, schedule: ControlSchedule, modes: list[list[WellMode]]) -> np.ndarray | None:
+        names = self.feature_names["scenario"]
+        if not names:
+            return None
+        result = np.zeros((len(schedule.steps), len(names)), dtype=np.float32)
+        for time_index, step in enumerate(schedule.steps):
+            by_id = {control.well_id: control for control in step.controls}
+            for feature_index, name in enumerate(names):
+                result[time_index, feature_index] = _scenario_feature(
+                    step.date.month, time_index, len(schedule.steps), by_id, modes[time_index], name
+                )
+        return result
+
+    def _trajectory_from_decoded(
+        self, decoded: np.ndarray, schedule: ControlSchedule, modes: list[list[WellMode]], provider_name: str
+    ) -> Trajectory:
+        if decoded.shape != (len(schedule.steps), len(self.well_ids), len(REQUIRED_TARGETS)):
+            raise ProviderPredictionError("surrogate output shape does not match schedule")
+        negative_count = int(np.count_nonzero(decoded < 0.0))
+        projected = np.maximum(decoded, 0.0)
+        positions = {name: index for index, name in enumerate(REQUIRED_TARGETS)}
+        points: list[TrajectoryPoint] = []
+        for time_index, step in enumerate(schedule.steps):
+            for well_index, well_id in enumerate(self.well_ids):
+                mode = modes[time_index][well_index]
+                values = projected[time_index, well_index]
+                producer_values = {name: float(values[positions[name]]) for name in _PRODUCER_TARGETS}
+                injector_values = {name: float(values[positions[name]]) for name in _INJECTOR_TARGETS}
+                if mode is WellMode.PRODUCER:
+                    wwir = monthly_injection = 0.0
+                    wlpr, womr = producer_values["wlpr"], producer_values["womr"]
+                    monthly_liquid, monthly_oil = producer_values["monthly_liquid"], producer_values["monthly_oil"]
+                    weff = 1.0
+                elif mode is WellMode.INJECTOR:
+                    wlpr = womr = monthly_liquid = monthly_oil = 0.0
+                    wwir, monthly_injection = injector_values["wwir"], injector_values["monthly_injection"]
+                    weff = 1.0
+                else:
+                    wlpr = womr = wwir = monthly_liquid = monthly_oil = monthly_injection = 0.0
+                    weff = 0.0
+                points.append(
+                    TrajectoryPoint(
+                        step.date,
+                        well_id,
+                        mode,
+                        wlpr=wlpr,
+                        womr=womr,
+                        wwir=wwir,
+                        bhp=float(values[positions["bhp"]]),
+                        thp=float(values[positions["thp"]]),
+                        monthly_liquid=monthly_liquid,
+                        monthly_oil=monthly_oil,
+                        monthly_injection=monthly_injection,
+                        weff=weff,
+                    )
+                )
+        return Trajectory(
+            tuple(sorted(points, key=lambda item: (item.date, item.well_id))),
+            provider=provider_name,
+            provenance=Provenance.PREDICTED,
+            metadata={
+                "provider_version": "team-surrogate-wellst-v1",
+                "model_version": self.info.artifact_id,
+                "dataset_version": self.info.dataset_version,
+                "feature_schema_version": self.info.feature_schema_version,
+                "target_schema_version": self.info.target_schema_version,
+                "artifact_id": self.info.artifact_id,
+                "architecture_id": self.info.architecture_id,
+                "checkpoint_sha256": self.info.checkpoint_sha256,
+                "dataset_manifest_hash": self.info.dataset_manifest_hash,
+                "split_manifest_hash": self.info.split_manifest_hash,
+                "training_git_commit": self.info.training_git_commit,
+                "source_product_git_commit": self.info.source_product_git_commit,
+                "seed": self.info.seed,
+                "fidelity": self.info.fidelity,
+                "device": self.info.device,
+                "units": dict(TRAJECTORY_UNITS),
+                "source_units": dict(self.context["units"]),
+                "uncertainty_available": False,
+                "ood_status": "not_available_in_single_artifact",
+                "warning": "Predicted provisional WellST trajectory; not organizer high-fidelity verified.",
+                "negative_output_count_before_projection": negative_count,
+                "monthly_totals_policy": "explicit_artifact_targets_not_rederived",
+            },
+        )
+
+
+def _import_torch():
+    try:
+        import torch
+    except ImportError as exc:
+        raise SurrogateRuntimeUnavailableError(
+            "team surrogate requires the optional torch runtime"
+        ) from exc
+    return torch
+
+
+def _resolve_device(torch, requested: str):
+    value = requested.strip().lower()
+    if value not in {"auto", "cpu", "cuda"}:
+        raise SurrogateArtifactSchemaError("surrogate device must be auto, cpu, or cuda")
+    if value == "cuda" and not torch.cuda.is_available():
+        raise SurrogateRuntimeUnavailableError("requested CUDA device is unavailable")
+    return torch.device("cuda" if value == "cuda" or (value == "auto" and torch.cuda.is_available()) else "cpu")
+
+
+def _build_model_class(torch):
+    nn = torch.nn
+    functional = nn.functional
+
+    def mlp(input_features: int, output_features: int, dropout: float):
+        layers: list[Any] = [nn.Linear(input_features, output_features), nn.SiLU()]
+        if dropout:
+            layers.append(nn.Dropout(dropout))
+        return nn.Sequential(*layers)
+
+    class WellSTSurrogate(nn.Module):
+        def __init__(self, config: WellSTConfig) -> None:
+            super().__init__()
+            self.config = config
+            self.well_embedding = nn.Embedding(config.num_wells, config.well_embedding_dim)
+            self.static_encoder = mlp(config.static_features, config.static_hidden_dim, config.dropout)
+            self.initial_encoder = mlp(config.initial_features, config.static_hidden_dim, config.dropout)
+            self.control_encoder = mlp(config.control_features, config.control_hidden_dim, config.dropout)
+            self.scenario_encoder = mlp(config.scenario_features, config.control_hidden_dim, config.dropout) if config.scenario_features else None
+            fused_features = config.well_embedding_dim + config.static_hidden_dim * 2 + config.control_hidden_dim + (config.control_hidden_dim if config.scenario_features else 0)
+            self.fusion = mlp(fused_features, config.hidden_dim, config.dropout)
+            self.gru1 = nn.GRU(config.hidden_dim, config.hidden_dim, num_layers=config.gru1_layers, batch_first=True, dropout=config.dropout if config.gru1_layers > 1 else 0.0)
+            self.context_encoder = mlp(config.hidden_dim, config.hidden_dim, config.dropout)
+            self.context_gate = nn.Linear(config.hidden_dim * 2, config.hidden_dim)
+            self.gru2 = nn.GRU(config.hidden_dim, config.hidden_dim, num_layers=config.gru2_layers, batch_first=True, dropout=config.dropout if config.gru2_layers > 1 else 0.0)
+            self.output_head = nn.Linear(config.hidden_dim, config.target_features)
+
+        def forward(self, static_well, initial_state, controls, scenario=None, valid_mask=None, output_mask=None):
+            batch, timesteps, wells, _ = _check_inputs(self.config, static_well, initial_state, controls, scenario)
+            device = controls.device
+            dtype = next(self.parameters()).dtype
+            static_well = static_well.to(device=device, dtype=dtype)
+            initial_state = initial_state.to(device=device, dtype=dtype)
+            controls = controls.to(device=device, dtype=dtype)
+            if scenario is not None:
+                scenario = scenario.to(device=device, dtype=dtype)
+            mask = _resolve_mask(torch, valid_mask, batch, timesteps, wells, device)
+            mask_float = mask.unsqueeze(-1).to(dtype=controls.dtype)
+            static_encoded = self.static_encoder(static_well)
+            if static_well.ndim == 2:
+                static_encoded = static_encoded.unsqueeze(0).expand(batch, -1, -1)
+            initial_encoded = self.initial_encoder(initial_state)
+            identity = self.well_embedding(torch.arange(wells, device=device)).unsqueeze(0).expand(batch, -1, -1)
+            local_parts = [
+                static_encoded.unsqueeze(1).expand(-1, timesteps, -1, -1),
+                initial_encoded.unsqueeze(1).expand(-1, timesteps, -1, -1),
+                identity.unsqueeze(1).expand(-1, timesteps, -1, -1),
+                self.control_encoder(controls),
+            ]
+            if scenario is not None:
+                scenario_encoded = self.scenario_encoder(scenario)
+                local_parts.append(scenario_encoded.unsqueeze(2).expand(-1, -1, wells, -1))
+            fused = self.fusion(torch.cat(local_parts, dim=-1))
+            local_sequence = fused.permute(0, 2, 1, 3).reshape(batch * wells, timesteps, self.config.hidden_dim)
+            first_temporal, _ = self.gru1(local_sequence)
+            first_temporal = first_temporal.reshape(batch, wells, timesteps, self.config.hidden_dim).permute(0, 2, 1, 3)
+            denominator = mask_float.sum(dim=2, keepdim=True).clamp_min(1.0)
+            pooled = (first_temporal * mask_float).sum(dim=2, keepdim=True) / denominator
+            context = self.context_encoder(pooled.squeeze(2)).unsqueeze(2).expand(-1, -1, wells, -1)
+            gate = torch.sigmoid(self.context_gate(torch.cat((first_temporal, context), dim=-1)))
+            mixed = (first_temporal + gate * context) * mask_float
+            mixed_sequence = mixed.permute(0, 2, 1, 3).reshape(batch * wells, timesteps, self.config.hidden_dim)
+            second_temporal, _ = self.gru2(mixed_sequence)
+            second_temporal = second_temporal.reshape(batch, wells, timesteps, self.config.hidden_dim).permute(0, 2, 1, 3)
+            outputs = self.output_head(second_temporal) * mask_float
+            if output_mask is not None:
+                if output_mask.shape != (batch, timesteps, wells, self.config.target_features) or output_mask.dtype is not torch.bool:
+                    raise ValueError("output_mask must be boolean [batch,time,well,target]")
+                outputs = outputs * output_mask.to(device=device, dtype=outputs.dtype)
+            return outputs
+
+    return WellSTSurrogate
+
+
+def _check_inputs(config, static_well, initial_state, controls, scenario):
+    if controls.ndim != 4 or controls.shape[2] != config.num_wells or controls.shape[3] != config.control_features:
+        raise ValueError("controls shape does not match WellST config")
+    batch, timesteps, wells, _ = controls.shape
+    if initial_state.shape != (batch, wells, config.initial_features):
+        raise ValueError("initial state shape does not match WellST config")
+    if static_well.shape not in {(wells, config.static_features), (batch, wells, config.static_features)}:
+        raise ValueError("static feature shape does not match WellST config")
+    if config.scenario_features and (scenario is None or scenario.shape != (batch, timesteps, config.scenario_features)):
+        raise ValueError("scenario feature shape does not match WellST config")
+    if not config.scenario_features and scenario is not None:
+        raise ValueError("scenario features are not expected by WellST config")
+    return batch, timesteps, wells, config.target_features
+
+
+def _resolve_mask(torch, mask, batch: int, timesteps: int, wells: int, device):
+    if mask is None:
+        return torch.ones((batch, timesteps, wells), dtype=torch.bool, device=device)
+    if mask.shape != (batch, timesteps, wells) or mask.dtype is not torch.bool:
+        raise ValueError("valid mask does not match WellST shape")
+    return mask.to(device=device)
+
+
+def _torch_load(torch, path: Path):
+    try:
+        return torch.load(path, map_location="cpu", weights_only=True)
+    except TypeError:
+        return torch.load(path, map_location="cpu")
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise TypeError(f"{path.name} must contain an object")
+    return value
+
+
+def _canonical_json(value: Any) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _sha256_bytes(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _initial_feature(well, name: str) -> float:
+    if name == "is_producer":
+        return float(well.mode is WellMode.PRODUCER)
+    if name == "is_injector":
+        return float(well.mode is WellMode.INJECTOR)
+    if name == "is_shut":
+        return float(well.mode is WellMode.SHUT)
+    return float(getattr(well, name))
+
+
+def _control_feature(mode: WellMode, rate: float, previous_rate: float, changed: bool, since_change: int, name: str) -> float:
+    if name == "target_rate":
+        return float(rate)
+    if name == "is_producer":
+        return float(mode is WellMode.PRODUCER)
+    if name == "is_injector":
+        return float(mode is WellMode.INJECTOR)
+    if name == "is_shut":
+        return float(mode is WellMode.SHUT)
+    if name == "delta_target_rate":
+        return float(rate - previous_rate)
+    if name == "mode_changed":
+        return float(changed)
+    if name == "time_since_change_months":
+        return float(since_change)
+    raise ProviderSchemaError(f"unsupported control feature: {name}")
+
+
+def _scenario_feature(month: int, index: int, total_steps: int, controls: Mapping[str, Any], modes: list[WellMode], name: str) -> float:
+    if name == "month_index":
+        return float(index)
+    if name == "sin_month":
+        return float(np.sin(2.0 * np.pi * (month - 1) / 12.0))
+    if name == "cos_month":
+        return float(np.cos(2.0 * np.pi * (month - 1) / 12.0))
+    if name == "total_producer_target":
+        return float(sum(item.target_rate for item in controls.values() if item.mode is WellMode.PRODUCER))
+    if name == "total_injector_target":
+        return float(sum(item.target_rate for item in controls.values() if item.mode is WellMode.INJECTOR))
+    if name == "active_producers":
+        return float(sum(mode is WellMode.PRODUCER for mode in modes))
+    if name == "active_injectors":
+        return float(sum(mode is WellMode.INJECTOR for mode in modes))
+    if name == "time_fraction":
+        return float(index / max(1, total_steps - 1))
+    if name == "mean_producer_target":
+        return float(sum(item.target_rate for item in controls.values() if item.mode is WellMode.PRODUCER) / max(1, len(controls)))
+    if name == "mean_injector_target":
+        return float(sum(item.target_rate for item in controls.values() if item.mode is WellMode.INJECTOR) / max(1, len(controls)))
+    if name == "active_producer_fraction":
+        return float(sum(mode is WellMode.PRODUCER for mode in modes) / max(1, len(modes)))
+    if name == "active_injector_fraction":
+        return float(sum(mode is WellMode.INJECTOR for mode in modes) / max(1, len(modes)))
+    raise ProviderSchemaError(f"unsupported scenario feature: {name}")

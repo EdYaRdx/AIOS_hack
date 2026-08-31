@@ -1,13 +1,13 @@
 # LLM runtime
 
-Дата актуального описания: 2026-08-30. Это verified Phase 4C behavior,
-зафиксированный для pre-surrogate snapshot.
+Дата актуального описания: 2026-09-01. Это документация текущей project-owned
+границы Polza и live MAS; live acceptance зависит от доступности внешней сети.
 
-## Boundary и roles
+## Граница и роли
 
 `LlmProvider` — project-owned protocol. `PolzaLlmProvider` использует один
-OpenAI-compatible transport boundary без ML framework types и SDK dependency.
-Он обращается к `/api/v1/chat/completions`; `/models` используется для проверки
+OpenAI-compatible transport без ML framework types и SDK dependency. Запросы
+идут в `/api/v1/chat/completions`, а `/models` используется только для проверки
 доступности модели.
 
 Live MAS состоит из трёх bounded ролей:
@@ -16,91 +16,77 @@ Live MAS состоит из трёх bounded ролей:
 - `Injection Planner` возвращает `InjectionSearchIntent`;
 - `Coordinator` возвращает `CoordinatorDecision`.
 
-Typed output проходит общий structured-output helper и локальную Pydantic
-validation. Затем `SearchPlanCompiler` передаёт ограниченный intent в тот же
-deterministic optimizer/evaluator/CHDD path. LLM не задаёт rates, Candidate,
-trajectory, NPV или constraint truth.
+Output проходит общий structured-output helper и локальную Pydantic validation.
+Затем `SearchPlanCompiler` передаёт intent в тот же deterministic
+optimizer/evaluator/CHDD path. LLM не задаёт rates, Candidate, trajectory, NPV
+или constraint truth.
 
-## Model и routing
-
-Текущая модель:
-`deepseek/deepseek-v4-flash-0731`.
-
-Production/demo policy:
+## Модель и routing
 
 ```text
-routing_mode=auto
-allow_fallbacks=true
-configured provider preference=fireworks
+model = deepseek/deepseek-v4-flash-0731
+routing_mode = auto
+allow_fallbacks = true
+configured provider preference = fireworks
 ```
 
-При `auto` provider не pin-ится через `provider.only`; фактический route
-сохраняется как provenance. В последней acceptance-серии успешные вызовы
-сообщали `openrouter`. Это не следует выводить только из top-provider metadata.
+В `auto` configured provider является предпочтением, а actual route сохраняется
+в sanitized provenance. Предыдущая Phase 4 acceptance сообщала actual route
+`openrouter`; это не выводится только из top-provider metadata.
 
-Strict policy для benchmark/debug:
+Для benchmark/debug доступен строгий режим:
 
 ```text
-routing_mode=strict
-allow_fallbacks=false
-provider.only=[configured provider]
+routing_mode = strict
+allow_fallbacks = false
+provider.only = [configured provider]
 ```
 
-При подтверждённом расхождении strict request завершается typed provider
-failure. Автоматический fallback не включается.
+Подтверждённый provider mismatch в strict режиме даёт typed failure. Policy не
+ослабляется ради зелёного smoke.
 
-## Надёжность structured output
+## Структурированный output
 
-Используется один общий helper для smoke и live MAS:
+Для smoke и live MAS используется один helper:
 
-- безопасная нормализация whitespace и одной документированной markdown fence;
+- нормализация whitespace и одной документированной markdown fence;
 - JSON parsing и Pydantic validation с `extra="forbid"`;
-- schema запрещает numerical controls и framework-specific types;
+- schemas не разрешают numerical controls и framework-specific types;
 - максимум один semantic-preserving repair call;
-- повторная ошибка завершается `LLM_OUTPUT_INVALID`;
-- неизвестные tools запрещены, число tool/LLM calls ограничено.
+- повторная ошибка даёт `LLM_OUTPUT_INVALID`;
+- unknown tools запрещены, число calls ограничено.
 
-Все три текущие MAS роли используют `reasoning=none`. Acceptance показала
-лучшую стабильность typed schema без reasoning и без скрытого chain-of-thought.
+Текущие planners используют `reasoning=none` в live acceptance policy.
 
 ## Retries и typed failures
 
-Сетевые retry bounded: максимум два повтора для HTTP 429/500/502/503/504,
-timeout и connection failures с коротким backoff. Ошибки 400/401/402/403,
-ошибки configuration и invalid request не повторяются.
+Сетевые retries ограничены двумя повторами для 429/500/502/503/504, timeout и
+connection failures. Ошибки 400/401/402/403, configuration и invalid request
+не повторяются. Основные typed failures: `LLM_CONFIGURATION_ERROR`,
+`LLM_PROVIDER_UNAVAILABLE`, `LLM_OUTPUT_INVALID` и ошибки tool/call loop.
 
-Основные typed failures: `LLM_CONFIGURATION_ERROR`,
-`LLM_PROVIDER_UNAVAILABLE`, `LLM_OUTPUT_INVALID`, а также ограничения tool/call
-loop. MAS OFF не создаёт LLM provider и работает без сети. MAS ON без ключа
-завершается configuration error.
+MAS OFF не создаёт LLM provider и работает без сети. MAS ON без ключа даёт
+configuration error.
 
-## Provenance
+## Provenance и безопасность
 
-Каждый live call может сохранять только sanitized metadata:
+В report могут сохраняться только sanitized поля:
 
-- requested и actual model;
-- configured/requested и reported provider;
-- routing mode и `fallback_used`;
-- network retry и structured repair counts;
-- latency;
-- prompt, cached prompt, completion и reasoning token counts;
-- cost, если API её возвращает;
-- tool calls, schema validation status и bounded trace summary.
+- requested/actual model и requested/reported provider;
+- routing mode, `fallback_used` и retry count;
+- latency, prompt/cached prompt/completion/reasoning tokens;
+- cost, если её вернул API;
+- tool calls, schema validation, repair count и bounded trace summary.
 
-`POLZA_API_KEY` не сериализуется в scenario, RunResult, provenance, trace,
-frontend, logs, documentation или exception message. Диагностика показывает
-только configured yes/no.
+`POLZA_API_KEY` не попадает в scenario, RunResult, provenance, trace, frontend,
+logs, documentation или exception message. Диагностика сообщает только
+`configured: yes/no`.
 
-## Verified acceptance
+## Acceptance evidence
 
-- Production Planner: 20/20 valid typed outputs;
-- Injection Planner: 20/20 valid typed outputs;
-- Coordinator: 9/10 valid outputs;
-- final `llm-smoke`: PASS;
-- known-stub MAS ON E2E: 3/3 PASS;
-- synthetic MAS ON E2E: 3/3 PASS;
-- API full MAS POST: 3/3 HTTP 200;
-- regression suite: 88 passed.
-
-Эти результаты подтверждают integration reliability, но не high-fidelity Model Z
-physics и не submission NPV.
+Предыдущая Phase 4 acceptance зафиксировала Production Planner 20/20,
+Injection Planner 20/20, Coordinator 9/10, `llm-smoke` PASS, MAS ON E2E для
+known-stub и synthetic, а также API POST 3/3 HTTP 200. В текущем Phase 5
+повторе запрос к Polza завершился внешней HTTPS ошибкой Windows
+`FileNotFoundError` и `llm-smoke` вернул `LLM_PROVIDER_UNAVAILABLE`; это не
+изменяет numerical core и не даёт оснований объявлять новый live pass.

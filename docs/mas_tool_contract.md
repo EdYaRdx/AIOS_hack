@@ -2,8 +2,8 @@
 
 ## Статус
 
-Phase 3A фиксирует transport-neutral Python boundary для будущего external
-harness. Это не MCP server, не LLM client и не DeepSeek Harness.
+Phase 3A зафиксировала transport-neutral Python boundary для внешнего harness.
+Это не MCP server, не LLM client и не DeepSeek Harness.
 
 ## Точка входа
 
@@ -26,51 +26,50 @@ harness. Это не MCP server, не LLM client и не DeepSeek Harness.
 Фасад не передаёт наружу tensors, framework classes, provider internals или
 непроверенные arbitrary objects.
 
-## Intent vocabulary
+## Словарь intent
 
 `ProductionSearchIntent` и `InjectionSearchIntent` могут содержать
 `target_regions`, `candidate_wells`, `priority`, `allowed_events`, `start_date`
-и `window_months`. Они описывают направление поиска. Поле `target_rate` в
-этих intents отсутствует намеренно.
+и `window_months`. Они описывают направление поиска. Поля `target_rate` в
+этих intents намеренно нет.
 
 `ConstraintReview` ограничивает доступные events. `SearchPlanCompiler` не
-принимает финальные численные controls от MAS.
+принимает финальные numerical controls от MAS.
 
 ## Правила compiler
 
 Compiler проверяет:
 
 - wells и regions существуют в scenario;
-- окна лежат внутри `OptimizationScenario.horizon`;
-- intent event пересекается с разрешёнными capability;
+- окна находятся внутри `OptimizationScenario.horizon`;
+- intent event пересекается с разрешёнными capabilities;
 - producer и injector regional actions не смешиваются молча;
 - priority не конфликтует;
 - review разрешает запуск.
 
-После проверки получается deterministic `SearchPlan` с provenance. Поля
+После проверки получается deterministic `SearchPlan` с provenance.
 `producer_regional_factors` и `injector_regional_factors` позволяют управлять
 этими направлениями независимо.
 
-## Region boundary
+## Граница regions
 
 Разрешены explicit map, deterministic spatial grouping и field fallback.
-Spatial grouping служит группировкой поиска и не заявляет hydrodynamic
-connectivity.
+Spatial grouping служит только группировкой поиска и не утверждает
+hydrodynamic connectivity.
 
-## Stable run result
+## Стабильный RunResult
 
-`RunResult` / `OptimizationRunReport` имеет schema
-`aios.track2.run-report.v1`. Он содержит baseline, optimized, top candidates,
+`RunResult` / `OptimizationRunReport` используют schema
+`aios.track2.run-report.v1`. В JSON есть baseline, optimized, top candidates,
 official CHDD authority, `baseline_chdd_m`, `optimized_chdd_m`,
 `delta_chdd_m`, `delta_chdd_percent`, provider provenance, repairs, violations,
 traces, optimizer diagnostics, artifact paths и parse-back status.
 
-Тот же schema экспортируется в JSON для будущего UI. `high_fidelity_verified`
-остаётся `false` для synthetic/mock runs.
+Для synthetic/mock и predicted runs `high_fidelity_verified` остаётся `false`.
 
-## Будущий минимальный MCP surface
+## Будущая MCP surface
 
-После отдельного решения и реализации MCP достаточно выставить наружу
-read-only analytics, `compile_search_plan`, `evaluate_candidate`,
-`run_optimization` и `get_run_result`. MCP должен быть transport adapter, а не
-местом для бизнес-логики, optimizer, constraint authority или CHDD formulas.
+Если MCP будет принят отдельным решением, наружу достаточно выставить read-only
+analytics, `compile_search_plan`, `evaluate_candidate`, `run_optimization` и
+`get_run_result`. MCP должен быть transport adapter, а не местом для business
+logic, optimizer, constraint authority или CHDD formulas.

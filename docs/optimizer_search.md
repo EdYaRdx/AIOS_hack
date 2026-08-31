@@ -1,54 +1,47 @@
-# Optimizer Search Contract
+# Контракт optimizer и SearchPlan
 
-Phase 4D adds a small, typed control layer around the existing sparse
-hierarchical optimizer.
+## Исполнимость SearchPlan
 
-## SearchPlan executability
+Обычная validation проверяет JSON и identifiers. Дополнительная
+`assess_search_plan_executability` отвечает, есть ли у плана хотя бы одна
+поддерживаемая local candidate family для mutable well. Например,
+producer-regional event без `producer_regional_factors` может быть валидным
+intent, но неисполняемым планом.
 
-`SearchPlan` validation answers whether the JSON and identifiers are valid.
-`assess_search_plan_executability` answers a second question: whether the
-plan has at least one supported local candidate family for a mutable well.
-For example, a producer regional event with no producer regional factors is a
-valid intent but is not executable.
+`optimize_scenario` сохраняет исходный compiled plan и MAS provenance. Для
+неисполняемого плана применяется один deterministic `rate_plateau_change`
+fallback с сохранением selected wells, если это возможно. Второй LLM-call не
+делается. Оба плана, причина и typed diagnostic записываются в report и trace.
 
-`optimize_scenario` keeps the original compiled plan and MAS provenance. If it
-is not executable, it applies one deterministic `rate_plateau_change`
-fallback, preserving selected wells when possible and otherwise selecting
-mutable baseline wells. There is no second LLM call. Both plans, the reason,
-and the final typed diagnostic are written to the run report and trace.
+## Исторические priors
 
-## Historical priors
+`HistoricalSearchPriors` строится по поддерживаемому виду
+`Model_Z_sch.inc`:
 
-`HistoricalSearchPriors` is based on the supported `ModelZScheduleParser`
-view of `Model_Z_sch.inc`. The reproducible calculation is:
-
-```text
+```powershell
 python experiments/analyze_model_z_control_history.py
 ```
 
-The source period starts at `2007-01-01` and currently ends at `2025-08-01`:
-224 monthly steps, 103 declared wells, producer changes of `5/10/15`, and
-injector changes of `5/10/15/20/25` in the period-specific changed samples.
-The complete same-mode audit contains 31,197 pairs, of which 30,788 are
-unchanged and 409 changed. The utility reports both scopes explicitly.
+Период начинается `2007-01-01` и заканчивается `2025-08-01`: 224 monthly
+steps, 103 wells, producer changes `5/10/15`, injector changes `5/10/15/20/25`.
+В полном same-mode audit 31 197 пар: 30 788 unchanged и 409 changed.
 
-These observations are search evidence only. They do not constrain rates,
-well modes, physics, or CHDD validation.
+Это search evidence only. Наблюдения не ограничивают rates, well modes,
+physics или CHDD validation и не превращаются в hard constraints.
 
-## Profiles
+## Профили
 
-The default profile is `normal`. Deltas are magnitudes; the generator proposes
-both signs when the resulting rate is valid.
+По умолчанию используется `normal`. Deltas — magnitudes; generator предлагает
+оба знака, если итоговый rate допустим.
 
-| Profile | Producer deltas | Injector deltas |
+| Профиль | Producer deltas | Injector deltas |
 |---|---|---|
 | `conservative` | `+/-5` | `+/-5, +/-10` |
 | `normal` | `+/-5, +/-10` | `+/-5, +/-10, +/-15, +/-20` |
 | `wide` | `+/-5, +/-10` | `+/-5, +/-10, +/-15, +/-20, +/-25` |
 
-Profiles and optional custom delta lists are scenario configuration. The
-legacy `rate_step` remains accepted and is preferred in ordering when it is
-already part of the selected profile.
+Профили и custom delta lists задаются scenario. Legacy `rate_step` сохраняется
+и учитывается в ordering, если входит в выбранный профиль.
 
-Technical feasibility remains owned by `ConstraintEngine`; official economic
- scoring remains owned by `OfficialChddAdapter`.
+Technical feasibility владеет `ConstraintEngine`; official economic scoring
+владеет `OfficialChddAdapter`.

@@ -58,8 +58,20 @@ class ProviderUnavailableError(TrajectoryProviderError):
     pass
 
 
+class SurrogateArtifactUnavailableError(ProviderUnavailableError):
+    code = "SURROGATE_ARTIFACT_UNAVAILABLE"
+
+
+class SurrogateRuntimeUnavailableError(ProviderUnavailableError):
+    code = "SURROGATE_RUNTIME_UNAVAILABLE"
+
+
 class ProviderSchemaError(TrajectoryProviderError):
     pass
+
+
+class SurrogateArtifactSchemaError(ProviderSchemaError):
+    code = "SURROGATE_ARTIFACT_SCHEMA_INVALID"
 
 
 class ProviderUnsupportedHorizonError(TrajectoryProviderError):

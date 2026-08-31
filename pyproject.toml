@@ -21,6 +21,9 @@ dev = [
     "pytest>=8.3,<9",
     "httpx>=0.27,<1",
 ]
+surrogate = [
+    "torch>=2.9,<3",
+]
 
 [project.scripts]
 aios-track2 = "aios_track2.cli:main"

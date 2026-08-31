@@ -175,6 +175,9 @@ def optimize_scenario(
         "detail": status.detail,
         "blocker_id": status.blocker_id,
     }
+    provider_metadata = getattr(provider, "provider_metadata", None)
+    if callable(provider_metadata):
+        provider_status["artifact"] = to_jsonable(provider_metadata())
     from aios_track2.mas.analytics import ScenarioAnalytics
 
     analytics = ScenarioAnalytics(
@@ -285,9 +288,12 @@ def optimize_scenario(
             "mas_ready": live_mas is not None,
             "live_llm_provider_ready": live_mas is not None,
             "real_llm_mas_ready": live_mas is not None,
-            "experiment_api_ready": False,
-            "experiment_ui_ready": False,
+            "experiment_api_ready": True,
+            "experiment_ui_ready": True,
             "team_surrogate_slot_ready": True,
+            "team_surrogate_provider_ready": provider.name == "team_surrogate" and status.available,
+            "real_surrogate_inference_ready": provider.name == "team_surrogate" and status.available,
+            "real_surrogate_e2e_ready": provider.name == "team_surrogate" and selected_evaluation.trajectory_validated and decision.accepted,
             "polza_live_smoke_passed": False,
         },
         limitations=(

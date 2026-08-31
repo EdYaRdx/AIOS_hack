@@ -2,47 +2,39 @@
 
 ## Статус
 
-Accepted
+Accepted.
 
 ## Контекст
 
-В проекте есть deterministic offline optimizer и тонкий MAS coordinator.
-Будущему external harness нужны стабильные runtime inputs, read-only analytics,
-bounded search intents и serializable run result. External agents не должны
-становиться источником final rates, constraint truth, provider internals или
-economic authority.
+В проекте есть deterministic offline optimizer и typed MAS coordinator.
+Будущему external harness нужны стабильные runtime inputs, read-only
+analytics, bounded search intents и serializable run result. External agents не
+должны становиться источником final rates, constraint truth, provider internals
+или economic authority.
 
 ## Решение
 
-Расширить hierarchical action boundary из ADR 0003 transport-neutral domain
-слоем:
+Transport-neutral domain boundary состоит из:
 
 - `OptimizationScenario` — canonical runtime input;
 - `ScenarioAnalytics` — project-owned typed summaries;
-- production/injection intents задают scope и semantic search intent без final
-  target rates;
-- `SearchPlanCompiler` проверяет identity, horizon, capability intersection и
-  provenance до запуска существующего generator;
-- producer/injector regional scale — разные events, rates принадлежат optimizer;
-- `AiosAgentTools` не передаёт LLM, MCP, Node или framework types;
-- `RunResult` / `OptimizationRunReport` сохраняет baseline и optimized через
-  тот же CandidateEvaluator и official CHDD authority.
+- production/injection intents без final target rates;
+- `SearchPlanCompiler` — identity, horizon, capability intersection и
+  provenance до existing generator;
+- раздельных producer/injector regional events;
+- `AiosAgentTools` без LLM, MCP, Node или framework types;
+- `RunResult` / `OptimizationRunReport` с baseline/top-K, repairs, traces и
+  official CHDD authority.
 
-Допустимы explicit region maps, deterministic spatial grouping и field fallback.
-Spatial grouping не является hydrodynamic connectivity claim.
-
-Решение сохраняет ADR 0001–0005 и не заменяет их authority.
+Допустимы explicit region maps, deterministic spatial grouping и field
+fallback. Spatial grouping не является hydrodynamic connectivity claim.
 
 ## Последствия
 
-Будущий harness сможет читать и запрашивать bounded work по stable JSON
-contracts. В отчёте доступны baseline/top-K, repairs, provenance, traces и
-hard rejection до provider invocation. Planning traces пока deterministic
-placeholders; live agent behavior не реализован.
+Boundary позволяет внешнему harness читать и запрашивать bounded work по
+stable JSON contracts. На момент принятия ADR planning traces были
+детерминированными placeholders; текущий live MAS реализован поверх той же
+границы и не меняет её authority.
 
-Никакого high-fidelity Model Z claim из этого boundary не следует.
-
-## Не входит в решение
-
-DeepSeek Harness, MCP, Node/TypeScript, Polza.ai, live prompts, surrogate
-training, risk calibration, optimizer redesign и new reservoir physics.
+DeepSeek Harness и MCP не являются частью текущей реализации и могут быть
+добавлены только как transport details.

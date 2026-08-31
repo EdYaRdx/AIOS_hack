@@ -1,92 +1,50 @@
-# Текущий статус проекта
+# Прогресс проекта
 
-## Phase 4D pre-surrogate hardening
+Дата обновления: 2026-09-01.
 
-Phase 4D implemented: SearchPlan executability diagnostics, one deterministic
-rate fallback for schema-valid non-executable MAS plans, role-specific delta
-profiles, and reproducible historical Model Z control priors. The fallback
-preserves the original intent and provenance and is visible in run reports and
-traces. Historical observations remain proposal priors, not hard constraints.
+## Phase 5 — KT2 integration
 
-Readiness: `CORE_READY=true`, `OPTIMIZER_READY=true`,
-`HISTORICAL_PRIORS_READY=true`, `SEARCHPLAN_EXECUTABILITY_READY=true`,
-`LIVE_LLM_READY=true`, `MAS_READY=true`, `API_READY=true`, `UI_READY=true`,
-`TEAM_SURROGATE_SLOT_READY=true`, `REAL_SURROGATE_READY=false`,
-`HIGH_FIDELITY_MODEL_Z_VERIFIED=false`, `SUBMISSION_READY=false`.
+- Проверены текущий product и Accepted ADR boundaries.
+- Проверен upstream WellST source на commit
+  `9ce494522ea4c1b325d4f5ff0f5abdb40f9d905b`.
+- Проверен локальный artifact `wellst-v1-48c39a794613`.
+- Зарегистрирован `TeamSurrogateTrajectoryProvider` с typed fail-closed
+  missing/incompatible artifact errors.
+- Добавлены provider conformance tests, direct inference tests и API/UI
+  metadata для artifact.
+- Добавлен canonical `configs/kt2_surrogate_demo.json`.
+- Проверен путь provider -> validator -> CandidateEvaluator -> official CHDD ->
+  schedule -> parser parse-back.
+- Подготовлена русская KT2 documentation surface.
+- `100 passed`, compileall и pip check проходят.
+- MAS-OFF provisional E2E проходит.
+- MAS-ON повтор заблокирован локальным Polza HTTPS `FileNotFoundError`.
+- Docker заблокирован отсутствующим Docker Desktop Linux engine.
 
-The implementation stops before real surrogate experiments. See
-`docs/optimizer_search.md` and `docs/first_surrogate_experiments.md`.
-
-Phase 4D verification: `93 passed`, `compileall` passed, `pip check` reported
-no broken requirements, and `git diff --check` passed.
-
-Дата snapshot: 2026-08-30. Документ описывает актуальный pre-surrogate state;
-исторические research/review материалы находятся в `docs/internal/`.
-
-## Что работает
-
-| Область | Состояние |
-|---|---|
-| Source tree | `src/aios_track2/` — единственный редактируемый Python source |
-| Domain | Typed state, schedule, trajectory, candidate и reports |
-| Model Z I/O | Supported subset parser/writer и ordered same-date command audit |
-| Constraints | Hard reject, visible repair, warning и unknown status |
-| Provider | Frozen contract, known stub и deterministic synthetic mock |
-| Economics | Неизменённый organizer CHDD через `OfficialChddAdapter` |
-| Optimizer | Sparse hierarchical search, regions, plateau, cache, dedup, budget, seed |
-| Runtime | JSON `OptimizationScenario` и `optimize --scenario` |
-| MAS | Live Polza provider boundary, three typed roles, tools и bounded traces |
-| Artifacts | Report, manifest, schedule и parser parse-back в `outputs/runs/<run_id>/` |
-| Experiment API/UI | FastAPI run/history/report/download API и vanilla console |
-
-## Verified acceptance
-
-Текущая live policy: model `deepseek/deepseek-v4-flash-0731`,
-`routing_mode=auto`, `allow_fallbacks=true`; configured preference `fireworks`,
-успешные calls сообщали `openrouter`. Production Planner: 20/20, Injection
-Planner: 20/20, Coordinator: 9/10, final `llm-smoke`: PASS. Known-stub MAS ON
-E2E: 3/3, synthetic MAS ON E2E: 3/3, full MAS API POST: 3/3 HTTP 200.
-
-## Quality signal
-
-Controlled A/B показал development-provider uplift в MAS OFF и
-`baseline == optimized` в MAS ON. Причина: MAS SearchPlan может выбрать
-`producer_regional_scale` при пустых `producer_regional_factors`, и тогда
-alternative candidate не генерируется. Это planner tuning backlog, не дефект
-numerical core, CHDD или trajectory provider; в freeze pass не исправлялось.
-
-## Не подтверждено
-
-- real team surrogate и Model Z trajectory labels;
-- unchanged high-fidelity Model Z execution;
-- полный machine-readable organizer validation profile;
-- final submission NPV;
-- публичная публикация organizer assets без решения о правах;
-- DeepSeek Harness и MCP transport.
-
-## Readiness flags
+## Текущая матрица
 
 ```text
-NUMERICAL_RUNTIME_HARDENED = true
-CORE_INTEGRATION_READY = true
-SPARSE_HIERARCHICAL_OPTIMIZER_READY = true
-LIVE_LLM_PROVIDER_READY = true
-POLZA_LIVE_SMOKE_PASSED = true
-REAL_LLM_MAS_READY = true
-EXPERIMENT_API_READY = true
-EXPERIMENT_UI_READY = true
-TEAM_SURROGATE_SLOT_READY = true
-REAL_SURROGATE_READY = false
-HIGH_FIDELITY_MODEL_Z_VERIFIED = false
-SUBMISSION_READY = false
+CORE / OPTIMIZER / OFFICIAL CHDD = READY
+AIOS / API / UI = READY FOR OFFLINE USE
+TEAM SURROGATE CODE / INFERENCE = READY
+PROVISIONAL SURROGATE E2E = READY FOR MAS-OFF
+LIVE MAS = PRIOR EVIDENCE READY; CURRENT RETEST BLOCKED
+DOCKER = BLOCKED BY LOCAL DAEMON
+HIGH-FIDELITY MODEL Z = BLOCKED
+SUBMISSION = NOT READY
 ```
 
-## Проверки
+## Исторические фазы
 
-Последний полный прогон: **88 passed**. Также пройдены `compileall`, `pip
-check` и `git diff --check`. `aios-track2 status` завершается с кодом 0 и
-показывает локальную конфигурацию Polza и внешние Model Z blockers; acceptance
-flags выше являются release evidence и не выводятся из одного лишь наличия
-API key.
+Phase 1 закрыла core integration hardening, Phase 3A — runtime wiring и stable
+RunResult, Phase 4A — numerical hardening, Phase 4B — live MAS/Polza/UI,
+Phase 4C — LLM reliability, Phase 4D — SearchPlan executability и historical
+priors. Старые evidence сохраняются в `docs/internal/**` и не являются
+источником текущих flags.
 
-Следующая development phase не начинается автоматически.
+## Следующий шаг
+
+После восстановления Polza transport повторить live smoke и MAS ON surrogate
+E2E. После получения verified Model Z labels выполнить фиксированную matrix
+MAS OFF/ON и profiles. Большой tuning, MARL, новый optimizer и новую physics
+до этих evidence не начинать.

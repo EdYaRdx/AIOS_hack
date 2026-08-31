@@ -30,6 +30,10 @@ __MACOSX/
 outputs/
 checkpoints/
 data/generated/
+artifacts/
+*.pt
+*.pth
+*.safetensors
 *.log
 
 # Extracted organizer workbooks and generated CHDD output.

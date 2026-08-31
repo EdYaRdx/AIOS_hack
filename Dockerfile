@@ -12,7 +12,7 @@ COPY external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py ./exte
 COPY external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py ./external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py
 COPY external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc ./external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc
 
-RUN python -m pip install --no-cache-dir .
+RUN python -m pip install --no-cache-dir ".[surrogate]"
 
 EXPOSE 8000
 CMD ["aios-track2", "serve", "--host", "0.0.0.0", "--port", "8000"]

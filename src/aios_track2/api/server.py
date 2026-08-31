@@ -26,13 +26,14 @@ from aios_track2.mas.llm import (
     LlmOutputInvalid,
     LlmProviderUnavailable,
 )
-from aios_track2.simulator import UnavailableModelZTruthEngine
+from aios_track2.simulator import ProviderUnavailableError, UnavailableModelZTruthEngine
 
 
 def build_status_payload() -> dict[str, Any]:
     simulator = UnavailableModelZTruthEngine().status()
     chdd = OfficialChddAdapter()
     polza = get_polza_settings()
+    surrogate = next(item for item in trajectory_provider_catalog() if item["type"] == "team_surrogate")
     return {
         "project": "AIOS Hackathon Track 2",
         "implementation_status": "COMPLETE_WITH_EXTERNAL_BLOCKERS",
@@ -44,6 +45,7 @@ def build_status_payload() -> dict[str, Any]:
             "detail": simulator.detail,
         },
         "demo": "SYNTHETIC/MOCK only",
+        "kt2_demo": "provisional surrogate available when the local artifact is installed; not Model Z verified",
         "live_llm": {
             "provider": "polza",
             "configured": polza.api_key_configured,
@@ -52,12 +54,16 @@ def build_status_payload() -> dict[str, Any]:
             "routing_mode": polza.routing_mode,
             "allow_fallbacks": polza.allow_fallbacks,
         },
+        "team_surrogate": surrogate,
         "flags": {
             "live_llm_provider_ready": polza.api_key_configured,
             "real_llm_mas_ready": False,
             "experiment_api_ready": True,
             "experiment_ui_ready": True,
             "team_surrogate_slot_ready": True,
+            "team_surrogate_provider_ready": bool(surrogate["available"]),
+            "real_surrogate_inference_ready": bool(surrogate["available"]),
+            "real_surrogate_e2e_ready": False,
             "polza_live_smoke_passed": False,
         },
     }
@@ -70,7 +76,7 @@ def _html() -> bytes:
 :root{font-family:Inter,system-ui,sans-serif;color:#18222b;background:#f5f7f8}body{margin:0}main{max-width:1280px;margin:0 auto;padding:28px 20px 56px}h1{margin:0 0 8px;font-size:28px}h2{font-size:18px;margin:0 0 16px}section{margin-top:22px}.warning{padding:14px 16px;border-left:4px solid #c43d28;background:#fff0ec;font-weight:650}.controls{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;align-items:end}label{display:grid;gap:6px;font-size:13px;font-weight:650}select,input,button{font:inherit;min-height:38px;border:1px solid #bdc7cd;border-radius:5px;background:#fff;padding:8px 10px}button{background:#176b63;color:white;border-color:#176b63;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.status{margin-top:14px;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px}.metric{background:white;border:1px solid #dce3e7;padding:14px}.metric strong{display:block;font-size:22px;margin-top:5px}.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.badge{padding:6px 9px;border-radius:12px;background:#e5ecee;font-size:12px}.badge.ok{background:#d9f0e5;color:#12583f}.badge.no{background:#ffe1db;color:#82271b}table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{text-align:left;border-bottom:1px solid #e3e8ea;padding:9px 8px;vertical-align:top}th{background:#edf2f3;font-weight:700}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}pre{margin:0;background:#162127;color:#e6eff0;padding:14px;overflow:auto;max-height:360px;font-size:12px}.muted{color:#5e6d74}@media(max-width:800px){.controls,.metrics,.split{grid-template-columns:1fr 1fr}}@media(max-width:520px){main{padding:20px 12px}.controls,.metrics,.split{grid-template-columns:1fr}}
 </style></head><body><main>
 <h1>AIOS Track 2 experiment console</h1>
-<div class='warning'>DEVELOPMENT / SYNTHETIC RUN: known_stub and synthetic are NOT MODEL Z VERIFIED and NOT SUBMISSION NPV.</div>
+<div class='warning'>DEVELOPMENT / PROVISIONAL RUN: known_stub, synthetic and the provisional surrogate are NOT MODEL Z VERIFIED and NOT SUBMISSION NPV.</div>
 <section><h2>Run controls</h2><div class='controls'>
 <label>Scenario<select id='scenario'></select></label><label>Trajectory provider<select id='provider'></select></label>
 <label>MAS<select id='mas'><option value='false'>OFF</option><option value='true'>ON</option></select></label>
@@ -78,7 +84,7 @@ def _html() -> bytes:
 <label>LLM provider<input id='llm-provider' value='fireworks' readonly></label><label>Seed<input id='seed' type='number' value='42'></label>
 <label>Optimization budget<input id='budget' type='number' min='1' value='256'></label><label>Search profile<select id='search-profile'><option value='normal' selected>Normal</option><option value='conservative'>Conservative</option><option value='wide'>Wide</option></select></label><button id='run'>Run experiment</button>
 </div><div class='status' id='status'>Ready</div></section>
-<section id='result' hidden><h2>Result summary</h2><div class='metrics'><div class='metric'>Baseline NPV<strong id='baseline'>-</strong></div><div class='metric'>Optimized NPV<strong id='optimized'>-</strong></div><div class='metric'>Delta NPV<strong id='delta'>-</strong></div><div class='metric'>Uplift %<strong id='uplift'>-</strong></div><div class='metric'>Runtime<strong id='runtime'>-</strong></div></div><div class='badges' id='badges'></div><p class='muted' id='warning'></p><p><a id='download' href='#'>Download wells_schedule.inc</a></p></section>
+<section id='result' hidden><h2>Result summary</h2><div class='metrics'><div class='metric'>Baseline NPV<strong id='baseline'>-</strong></div><div class='metric'>Optimized NPV<strong id='optimized'>-</strong></div><div class='metric'>Delta NPV<strong id='delta'>-</strong></div><div class='metric'>Uplift %<strong id='uplift'>-</strong></div><div class='metric'>Runtime<strong id='runtime'>-</strong></div></div><div class='badges' id='badges'></div><p class='muted' id='provider-status'></p><p class='muted' id='warning'></p><p><a id='download' href='#'>Download wells_schedule.inc</a></p></section>
 <section id='candidates' hidden><h2>Top candidates</h2><table><thead><tr><th>Rank</th><th>Candidate</th><th>CHDD</th><th>Delta</th><th>Search</th><th>Validation</th><th>Trajectory</th><th>Changes</th></tr></thead><tbody id='candidate-body'></tbody></table></section>
 <section id='trace' hidden><h2>MAS trace</h2><div class='split'><pre id='trace-data'></pre><pre id='diagnostics'></pre></div></section>
 <section><h2>Run history</h2><table><thead><tr><th>Run</th><th>Time</th><th>Scenario</th><th>Provider</th><th>MAS</th><th>LLM</th><th>Profile</th><th>Seed</th><th>Budget</th><th>Baseline</th><th>Best</th><th>Delta</th><th>Runtime</th><th>Validation</th></tr></thead><tbody id='history-body'></tbody></table></section>
@@ -87,7 +93,7 @@ const $=id=>document.getElementById(id); const fmt=v=>v===null||v===undefined?'-
 async function get(url,options){const r=await fetch(url,options);const p=await r.json();if(!r.ok)throw new Error(p.detail?.message||p.detail||'Request failed');return p}
 async function load(){const [scenarios,providers]=await Promise.all([get('/api/scenarios'),get('/api/providers')]);$('scenario').innerHTML=scenarios.map(x=>`<option value='${x.id}'>${x.id}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${x.type}' ${x.available?'':'disabled'}>${x.type}${x.available?'':' (unavailable)'}</option>`).join('');await history()}
 function badge(name,value){return `<span class='badge ${value?'ok':'no'}'>${name}: ${value?'YES':'NO'}</span>`}
-function render(p){$('result').hidden=false;$('candidates').hidden=false;$('trace').hidden=false;$('baseline').textContent=fmt(p.baseline_npv_m);$('optimized').textContent=fmt(p.optimized_npv_m);$('delta').textContent=fmt(p.delta_npv_m);$('uplift').textContent=fmt(p.uplift_percent);$('runtime').textContent=fmt(p.runtime_ms)+' ms';$('badges').innerHTML=[badge('Trajectory Validated',p.trajectory_validated),badge('Search Feasible',p.search_feasible),badge('Validation Ready',p.validation_ready),badge('High Fidelity Verified',p.high_fidelity_verified)].join('');$('warning').textContent=(p.warnings||[]).join(' ');$('download').href='/api/runs/'+encodeURIComponent(p.run_id)+'/schedule';$('candidate-body').innerHTML=(p.top_candidates||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${x.candidate_id}</td><td>${fmt(x.predicted_chdd_m)}</td><td>${fmt(x.delta_chdd_m)}</td><td>${x.search_feasible?'YES':'NO'}</td><td>${x.validation_ready?'YES':'NO'}</td><td>${x.trajectory_provider||'-'}</td><td>${(x.schedule_changes||[]).length}</td></tr>`).join('');$('trace-data').textContent=JSON.stringify(p.agent_trace||p.traces||[],null,2);$('diagnostics').textContent=JSON.stringify(p.optimizer_diagnostics||p.llm_diagnostics||{},null,2)}
+function render(p){$('result').hidden=false;$('candidates').hidden=false;$('trace').hidden=false;$('baseline').textContent=fmt(p.baseline_npv_m);$('optimized').textContent=fmt(p.optimized_npv_m);$('delta').textContent=fmt(p.delta_npv_m);$('uplift').textContent=fmt(p.uplift_percent);$('runtime').textContent=fmt(p.runtime_ms)+' ms';const artifact=p.provider_status?.artifact||{};$('badges').innerHTML=[badge('Trajectory Validated',p.trajectory_validated),badge('Search Feasible',p.search_feasible),badge('Validation Ready',p.validation_ready),badge('Surrogate Loaded',p.team_surrogate_provider_ready),badge('High Fidelity Verified',p.high_fidelity_verified)].join('');$('provider-status').textContent=[p.trajectory_provider||'-',artifact.artifact_id,artifact.dataset_version,artifact.fidelity,artifact.device].filter(Boolean).join(' | ');$('warning').textContent=(p.warnings||[]).join(' ');$('download').href='/api/runs/'+encodeURIComponent(p.run_id)+'/schedule';$('candidate-body').innerHTML=(p.top_candidates||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${x.candidate_id}</td><td>${fmt(x.predicted_chdd_m)}</td><td>${fmt(x.delta_chdd_m)}</td><td>${x.search_feasible?'YES':'NO'}</td><td>${x.validation_ready?'YES':'NO'}</td><td>${x.trajectory_provider||'-'}</td><td>${(x.schedule_changes||[]).length}</td></tr>`).join('');$('trace-data').textContent=JSON.stringify(p.agent_trace||p.traces||[],null,2);$('diagnostics').textContent=JSON.stringify(p.optimizer_diagnostics||p.llm_diagnostics||{},null,2)}
 async function history(){const rows=await get('/api/runs');$('history-body').innerHTML=rows.map(x=>`<tr><td><a href='/api/runs/${x.run_id}'>${x.run_id}</a></td><td>${x.timestamp||'-'}</td><td>${x.scenario_id}</td><td>${x.trajectory_provider||'-'}</td><td>${x.mas_enabled?'ON':'OFF'}</td><td>${x.llm_model||'-'}</td><td>${x.search_profile||'normal'}</td><td>${x.seed??'-'}</td><td>${x.budget??'-'}</td><td>${fmt(x.baseline_npv_m)}</td><td>${fmt(x.optimized_npv_m)}</td><td>${fmt(x.delta_npv_m)}</td><td>${fmt(x.runtime_ms)} ms</td><td>${x.validation_status}</td></tr>`).join('')}
 $('run').onclick=async()=>{ $('run').disabled=true;$('status').textContent='Running...';try{const p=await get('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:$('scenario').value,trajectory_provider:$('provider').value,mas_enabled:$('mas').value==='true',seed:Number($('seed').value),optimization_budget:Number($('budget').value),search_profile:$('search-profile').value,llm_model:$('model').value,llm_provider:$('llm-provider').value})});render(p);$('status').textContent='Completed';await history()}catch(e){$('status').textContent=e.message}finally{$('run').disabled=false}};load().catch(e=>$('status').textContent=e.message);
  </script></main></body></html>""".replace("deepseek/deepseek-v4-flash-0731", polza.model).replace("fireworks", polza.provider).encode("utf-8")
@@ -115,7 +121,7 @@ class ExperimentService:
         return result
 
     def providers(self) -> list[dict[str, Any]]:
-        return [dict(item) for item in trajectory_provider_catalog()]
+        return [dict(item) for item in trajectory_provider_catalog(self.repo_root)]
 
     def resolve_scenario(self, spec: str):
         if not spec or Path(spec).name != spec or Path(spec).suffix.lower() != ".json":
@@ -152,7 +158,8 @@ class ExperimentService:
         if search_profile is not None:
             optimizer = replace(optimizer, search_profile=search_profile)
         provider_type = trajectory_provider or scenario.provider.type
-        if provider_type not in {item["type"] for item in self.providers()}:
+        provider_catalog = self.providers()
+        if provider_type not in {item["type"] for item in provider_catalog}:
             raise ValueError(f"unsupported trajectory_provider: {provider_type}")
         effective_routing_mode = routing_mode or ("auto" if mas_enabled else scenario.mas.routing_mode)
         mas = MasConfig(
@@ -169,10 +176,15 @@ class ExperimentService:
             timeout_seconds=scenario.mas.timeout_seconds,
             max_retries=scenario.mas.max_retries,
         )
+        provider_settings = scenario.provider.settings if provider_type == scenario.provider.type else {}
+        if provider_type == "team_surrogate" and not provider_settings:
+            catalog_item = next(item for item in provider_catalog if item["type"] == provider_type)
+            if catalog_item.get("artifact_path"):
+                provider_settings = {"artifact_path": catalog_item["artifact_path"]}
         scenario = replace(
             scenario,
             run_id=run_id,
-            provider=ProviderConfig(provider_type, scenario.provider.settings if provider_type == scenario.provider.type else {}),
+            provider=ProviderConfig(provider_type, provider_settings),
             optimizer=optimizer,
             mas=mas,
             artifacts=artifacts,
@@ -376,6 +388,8 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
             raise HTTPException(status_code=503, detail={"code": exc.code, "message": str(exc)}) from exc
         except LlmError as exc:
             raise HTTPException(status_code=422, detail={"code": exc.code, "message": str(exc)}) from exc
+        except ProviderUnavailableError as exc:
+            raise HTTPException(status_code=503, detail={"code": getattr(exc, "code", "PROVIDER_UNAVAILABLE"), "message": str(exc)}) from exc
         except Exception as exc:
             raise HTTPException(status_code=400, detail={"code": type(exc).__name__, "message": str(exc)}) from exc
 

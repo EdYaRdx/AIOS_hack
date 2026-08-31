@@ -197,6 +197,8 @@ class OptimizationRunReport:
         payload["phase"] = "NUMERICAL_RUNTIME_HARDENING_PHASE_4A"
         if self.mas_enabled:
             payload["phase"] = "LIVE_MAS_POLZA_EXPERIMENT_UI_PHASE_4B"
+        if self.provider_status.get("name") == "team_surrogate":
+            payload["phase"] = "KT2_PROVISIONAL_SURROGATE_INTEGRATION_PHASE_5"
         payload["core_integration_ready"] = True
         payload["sparse_hierarchical_optimizer_ready"] = True
         payload["core_ready"] = self.flags.get("core_ready", True)
@@ -220,6 +222,9 @@ class OptimizationRunReport:
         payload["live_llm_provider_ready"] = self.mas_enabled and bool(self.llm_provenance)
         payload["real_llm_mas_ready"] = self.mas_enabled and bool(self.agent_trace)
         payload["team_surrogate_slot_ready"] = True
+        payload["team_surrogate_provider_ready"] = self.flags.get("team_surrogate_provider_ready", False)
+        payload["real_surrogate_inference_ready"] = self.flags.get("real_surrogate_inference_ready", False)
+        payload["real_surrogate_e2e_ready"] = self.flags.get("real_surrogate_e2e_ready", False)
         return payload
 
 

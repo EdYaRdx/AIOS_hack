@@ -1,11 +1,10 @@
-# Граница MAS
+# Архитектура MAS
 
-## Что есть сейчас
+## Что реализовано
 
-Текущая стадия — минимальная live MAS поверх подготовленного доменного и
-инструментального boundary. В коде есть deterministic offline coordinator,
-three-role Polza path, typed roles, bounded tool loop, traces, intents и facade.
-MCP и DeepSeek Harness не подключены.
+Текущий MAS — project-owned typed Python runtime с deterministic offline
+coordinator и live Polza path из трёх bounded ролей. MCP и DeepSeek Harness не
+подключены.
 
 ```text
 внешний harness (будущее, не подключён)
@@ -28,57 +27,42 @@ MCP и DeepSeek Harness не подключены.
 
 ## Ответственность
 
-- `OptimizationScenario` владеет baseline schedule, state, horizon, constraints,
-  provider, optimizer, risk, MAS mode, objective, artifacts и regions.
-- `ScenarioAnalytics` читает факты и выдаёт typed summaries. Он не выбирает
-  rates и не мутирует schedule.
-- `ProductionSearchIntent` и `InjectionSearchIntent` задают scope и semantic
-  search intent, но не final target rates.
-- `SearchPlanCompiler` проверяет identity, horizon, event capabilities,
-  priorities и provenance перед optimizer.
-- Optimizer создаёт concrete numerical controls.
-- `ConstraintEngine` и `OfficialChddAdapter` сохраняют свои authority.
-- Traces отражают вызовы tools; наличие trace не означает автономного агента.
+- `OptimizationScenario` содержит baseline, state, horizon, constraints,
+  provider, optimizer, risk, MAS mode, objective, artifacts и regions;
+- `ScenarioAnalytics` читает факты и выдаёт typed summaries, не выбирая rates;
+- Production/Injection intents задают scope и semantic intent без final rates;
+- `SearchPlanCompiler` проверяет identity, horizon, capabilities и provenance;
+- Optimizer создаёт concrete numerical controls;
+- `ConstraintEngine` и `OfficialChddAdapter` сохраняют свою authority;
+- traces показывают вызовы tools, но сами по себе не доказывают автономность.
 
 ## Роли
 
-`AgentRole` содержит Field Coordinator, Production Planning, Injection/PPD
-Planning, Constraint/Safety и Economics/Verification. В offline runtime
-planning traces остаются deterministic. В live runtime Coordinator, Production
-Planner и Injection Planner делают отдельные structured LLM calls. Constraint и
-Economics остаются реальными numerical tools. Это не пять независимых LLM
-agents и не agent-per-well communication.
+В коде есть `Coordinator`, `Production Planner` и `Injection Planner`. В live
+режиме каждый возвращает отдельный structured output; в offline режиме
+planning traces deterministic. Constraint и economics остаются numerical tools.
+Это не communication между 103 агентами и не пять независимых LLM.
 
 ## LLM boundary
 
-`LlmProvider` — project-owned provider-neutral contract. `PolzaLlmProvider`
-использует OpenAI-compatible HTTP API и model
-`deepseek/deepseek-v4-flash-0731`. Production policy использует
-`routing_mode=auto` и `allow_fallbacks=true`; configured provider остаётся
-preference, а фактический route сохраняется в provenance. Strict provider
-pinning с `routing_mode=strict` и `allow_fallbacks=false` предназначена для
-benchmark/debug policy и fail-closed при подтверждённом mismatch.
-`LiveMasRunner` валидирует final JSON локально через Pydantic, разрешает один
-repair retry и вызывает только allowlisted `AiosAgentTools`.
+LLM интерпретирует scenario, выбирает bounded scope и координирует search.
+Он не считает NPV, не заменяет surrogate, optimizer, constraints или CHDD, не
+создаёт Candidate и не владеет final rates. `SearchPlanCompiler` всегда остаётся
+между intent и optimizer.
 
-## Provider и economics
+## Provider, economics и failure policy
 
-MAS не видит ML framework types и не заменяет `TrajectoryProvider`. Trajectory
-имеет provenance и version metadata. Экономическое значение считается только
-через organizer `OfficialChddAdapter`; synthetic/mock или predicted input не
-становится high-fidelity Model Z result.
+MAS не видит ML framework types и не заменяет `TrajectoryProvider`.
+`OfficialChddAdapter` — единственный economic authority. Predicted и synthetic
+trajectories не становятся high-fidelity Model Z result.
 
-## Security and failure policy
+`POLZA_API_KEY` читается из environment через единую config boundary и не
+сериализуется в report, frontend, trace или error body. MAS OFF offline. MAS ON
+без ключа даёт `LLM_CONFIGURATION_ERROR`, недоступный backend —
+`LLM_PROVIDER_UNAVAILABLE`, invalid structured output — `LLM_OUTPUT_INVALID`.
 
-`POLZA_API_KEY` читается только из environment. Ключ не сериализуется в
-provenance, frontend, logs или error body. MAS OFF полностью offline. MAS ON без
-ключа даёт `LLM_CONFIGURATION_ERROR`, недоступный backend —
-`LLM_PROVIDER_UNAVAILABLE`, повторно invalid output — `LLM_OUTPUT_INVALID`.
-Silent deterministic fallback не используется.
+## Будущие transport layers
 
-## Не входит в Phase 4B
-
-В Phase 4B не входят DeepSeek Harness, MCP transport, Node/TypeScript bridge,
-surrogate training, risk calibration и optimizer redesign. Polza.ai остаётся
-заменяемой provider option, а live MAS использует её текущую реализацию только
-при наличии environment key.
+DeepSeek Harness и MCP могут появиться только как transport/orchestration
+details после отдельного решения. Они не должны содержать business logic,
+optimizer, constraints или CHDD formulas.

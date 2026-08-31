@@ -1,0 +1,64 @@
+{
+  "scenario_id": "kt2-surrogate-demo",
+  "run_id": "kt2-surrogate-demo-run",
+  "objective": "maximize_official_chdd_subject_to_constraints",
+  "horizon": {
+    "start": "2007-01-01",
+    "months": 4
+  },
+  "baseline_schedule": {
+    "source": "model_z_schedule",
+    "path": "../external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+    "start": "2007-01-01",
+    "months": 4,
+    "name": "kt2-model-z-baseline-window",
+    "missing_well_mode": "shut"
+  },
+  "initial_state": {
+    "source": "schedule_modes",
+    "date": "2007-01-01",
+    "note": "Demo-only initial dynamic values are zero because the attached artifact carries no initial observation snapshot."
+  },
+  "constraints": {
+    "max_producer_liquid_rate": 1000000.0,
+    "max_injection_rate": 1000000.0,
+    "max_rate_change": null,
+    "allow_producer_to_injector_conversion": false
+  },
+  "provider": {
+    "type": "team_surrogate",
+    "settings": {
+      "artifact_path": "../artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact",
+      "device": "auto"
+    }
+  },
+  "optimizer": {
+    "beam_width": 2,
+    "iterations": 1,
+    "rate_step": 5.0,
+    "regional_factors": [],
+    "allow_conversion": false,
+    "max_discrete_candidates": 8,
+    "max_regions": 2,
+    "max_selected_wells": 2,
+    "continuous_population": 0,
+    "continuous_iterations": 0,
+    "total_evaluation_budget": 8,
+    "seed": 42,
+    "search_profile": "conservative"
+  },
+  "risk": {
+    "uncertainty_penalty": 0.0,
+    "ood_penalty": 0.0,
+    "trust_region_penalty": 0.0
+  },
+  "mas": {
+    "mode": "offline_deterministic",
+    "routing_mode": "strict",
+    "allow_fallbacks": false
+  },
+  "artifacts": {
+    "output_root": "outputs/runs",
+    "top_k": 5
+  }
+}
