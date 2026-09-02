@@ -1,36 +1,51 @@
 {
   "schema_version": "aios.track2.incumbent-registry.v1",
   "strict_opm_incumbent": {
-    "artifact_id": null,
+    "artifact_hash": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
     "baseline_chdd_m": null,
+    "budget": null,
     "candidate_id": "BASELINE_REAL_INITIAL_STATE_V1",
-    "confirmed_improvement": false,
-    "constraint_result": {
-      "official_chdd_diagnostics": {
-        "duplicateWellMonths": 0,
-        "excludedNegativeDates": [],
-        "excludedNegativeRows": 0,
-        "ignoredBlankWells": 0,
-        "invalidDates": 0,
-        "negativeDiffRows": 0,
-        "negativeNonOilDiffRows": 0,
-        "negativeOilRows": 0,
-        "outOfRangeRates": 0,
-        "sourceMaxDate": "2025-08-01",
-        "technicalResetDates": [],
-        "technicalResetRows": 0,
-        "warnings": []
-      },
-      "reason": "strict OPM replay score is authoritative for economics; runtime constraints are not re-derived here",
-      "status": "unknown"
+    "candidates_per_second": null,
+    "change_summary": {
+      "replay_record_path": "experiments\\campaign\\replays\\baseline_local_strict_opm.json",
+      "source": "strict_opm_replay"
     },
+    "confirmed_improvement": false,
+    "constraint_rejects": null,
+    "cycle": 0,
     "delta_chdd_m": null,
+    "evaluated_candidates": null,
     "evidence_level": "local_strict_opm",
     "evidence_source": "local_strict_opm",
-    "failure_code": null,
+    "experiment_id": "STRICT_OPM_INCUMBENT_V0",
     "fidelity": "provisional_strict_opm",
-    "initial_state_hash": null,
-    "input_identity": {
+    "generated_candidates": null,
+    "hypothesis_id": "BASELINE",
+    "incumbent_id": "STRICT_OPM_INCUMBENT_V0",
+    "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+    "mas": null,
+    "notes": null,
+    "official_chdd_m": 11773.948156824054,
+    "opm_delta": null,
+    "opm_npv": 11773.948156824054,
+    "opm_replayed": true,
+    "opm_uplift_percent": null,
+    "parameters": {
+      "simulator_name": "strict-opm-flow",
+      "simulator_version": "2026.04"
+    },
+    "parent_incumbent": null,
+    "product_commit": "dbbaeda68beee43df0dd17967f04da299cf40910",
+    "profile": null,
+    "promotion": {
+      "constraint_status": "unknown",
+      "reason": "no_baseline_comparison",
+      "verdict": "KEEP"
+    },
+    "replay_id": "BASELINE_STRICT_OPM_PHASE86",
+    "runtime": 863.3946731999749,
+    "scenario": {
       "base_schedule": "C:\\Projects\\GitHub\\AIOS_hack\\external\\organizer\\model_z\\original\\extracted\\Model_Z\\Model_Z_sch.inc",
       "compatibility_manifest": {
         "created_at_utc": "2026-09-02T18:06:32.103775+00:00",
@@ -479,34 +494,19 @@
       },
       "upstream_repository": "https://github.com/alexeikrivilev-cyber/AIOSHack"
     },
-    "official_chdd_m": 11773.948156824054,
-    "opm_replayed": true,
-    "runtime_s": 863.3946731999749,
     "schedule_hash": "013A37DEB58409E7D1EEF09DEE90E16FF2242702D212DE40148A9FBB7A34AAC7",
-    "schema_version": "aios.track2.opm-replay-record.v1",
-    "simulator_name": "strict-opm-flow",
-    "simulator_version": "2026.04",
-    "success": true,
-    "timestamp": "2026-09-02T18:20:50.880626+00:00",
-    "trajectory_output_identity": {
-      "files_sha256": {
-        "controls.npy": "46269bb89f976e83d53350b8219ea9c1d185b7fe5cdb63e0bdfb2abe74beb1cc",
-        "initial_dynamic_state.npy": "cd9938525ce688b29e1726f5da4359b853d5dc4ea89aca03c6fc1a7ced58aa03",
-        "native_completion_summary.csv": "6ed704e57bf22c244405278758c5579fed9665a35069e133cf513b9f80412a01",
-        "native_summary.csv": "158d13da8a0d13a1b49854b34afeca1eaf54b0d10c3bf377e08c8afccf92f0d5",
-        "native_summary_full.csv": "e86cfa1af516a4fc526146873a8e06d75308d08083a69ec094b8c04fc51500c9",
-        "pre_start_cumulative.npz": "30e4ca518cdf331f111daa100b8e1e556453763022ec7b031dc5b352ae89bc2f",
-        "raw.csv": "7658c6fcf6d2a0d1303fe0fbde4c4ec39cc6179a7e02674b70e50b65819cb0c0",
-        "scenario.json": "9f0371e88d94cffd7c51bc0e8bddb5f0b043c3c771e55907c0ee442d60ed7e94",
-        "static_well_features.npy": "3d0ea2eb6972ac900317b6506fb3f0bfaedeb8152bfdb5e408dab98db60fc1bc"
-      },
-      "path": "C:\\Projects\\GitHub\\AIOS_hack\\outputs\\runs\\phase86_local_baseline\\baseline.opm_case\\labels",
-      "provenance": "provisional_strict_opm",
-      "scenario_id": "opm-provisional-baseline.opm_case",
-      "scenario_sha256": "9f0371e88d94cffd7c51bc0e8bddb5f0b043c3c771e55907c0ee442d60ed7e94",
-      "womt_source": "well_volume"
-    },
-    "uplift_percent": null
+    "schema_version": "aios.track2.campaign-ledger.v1",
+    "seed": null,
+    "surrogate_baseline_npv": null,
+    "surrogate_best_npv": null,
+    "surrogate_delta": null,
+    "surrogate_record_path": null,
+    "surrogate_schedule_hash": null,
+    "surrogate_uplift_percent": null,
+    "timestamp": "2026-09-02T19:06:03.524730+00:00",
+    "trajectory_rejects": null,
+    "uplift_percent": null,
+    "verdict": "KEEP"
   },
   "surrogate_incumbent": {
     "artifact_hash": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",

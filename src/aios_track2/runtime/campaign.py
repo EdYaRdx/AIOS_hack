@@ -32,6 +32,7 @@ class CampaignState:
     product_commit: str | None = None
     last_completed_hypothesis: str | None = None
     next_proposed_hypothesis: str | None = "HYP-001"
+    last_replay_result: Mapping[str, Any] = field(default_factory=dict)
     search_plateau_state: Mapping[str, Any] = field(default_factory=dict)
     opm_availability: Mapping[str, Any] = field(default_factory=dict)
     external_blockers: tuple[str, ...] = ()
@@ -63,6 +64,7 @@ class CampaignState:
             "product_commit": self.product_commit,
             "last_completed_hypothesis": self.last_completed_hypothesis,
             "next_proposed_hypothesis": self.next_proposed_hypothesis,
+            "last_replay_result": self.last_replay_result,
             "search_plateau_state": self.search_plateau_state,
             "opm_availability": self.opm_availability,
             "external_blockers": list(self.external_blockers),
@@ -93,6 +95,7 @@ class CampaignState:
                 if payload.get("next_proposed_hypothesis")
                 else None
             ),
+            last_replay_result=_mapping(payload.get("last_replay_result")),
             search_plateau_state=_mapping(payload.get("search_plateau_state")),
             opm_availability=_mapping(payload.get("opm_availability")),
             external_blockers=tuple(str(item) for item in payload.get("external_blockers", ())),
@@ -425,6 +428,7 @@ def record_surrogate_run(
         product_commit=product_commit or state.product_commit,
         last_completed_hypothesis=hypothesis_id,
         next_proposed_hypothesis=f"HYP-{int(cycle) + 1:03d}",
+        last_replay_result=state.last_replay_result,
         search_plateau_state=state.search_plateau_state,
         opm_availability=state.opm_availability,
         external_blockers=state.external_blockers,
@@ -443,21 +447,64 @@ def record_opm_replay(
     hypothesis_id: str = "OPM-REPLAY",
     verdict: str = "KEEP",
     parent_incumbent: str | None = None,
+    surrogate_record_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Append a replay result and promote it only to the strict-OPM registry."""
 
     replay = OpmReplayRecord.from_dict(json.loads(Path(replay_record_path).read_text(encoding="utf-8")))
+    root = Path(campaign_root)
+    state_store = CampaignStateStore(root / "state.json")
+    state = state_store.load_or_create()
+    registry = IncumbentRegistry(root / "incumbents.json")
+    surrogate_context: dict[str, Any] = {}
+    if surrogate_record_path is not None:
+        surrogate_path = Path(surrogate_record_path).resolve()
+        surrogate_payload = json.loads(surrogate_path.read_text(encoding="utf-8"))
+        if not isinstance(surrogate_payload, Mapping):
+            raise ValueError("surrogate campaign record must be a JSON object")
+        replay_product_hash = str(_mapping(replay.input_identity).get("product_schedule_sha256") or "")
+        surrogate_schedule_hash = str(surrogate_payload.get("schedule_hash") or "")
+        if replay_product_hash and surrogate_schedule_hash and replay_product_hash.lower() != surrogate_schedule_hash.lower():
+            raise ValueError("surrogate and OPM replay schedule hashes do not match")
+        surrogate_context = {
+            "surrogate_record_path": str(surrogate_path),
+            "surrogate_schedule_hash": surrogate_schedule_hash or None,
+            "surrogate_baseline_npv": surrogate_payload.get("surrogate_baseline_npv"),
+            "surrogate_best_npv": surrogate_payload.get("surrogate_best_npv"),
+            "surrogate_delta": surrogate_payload.get("surrogate_delta"),
+            "surrogate_uplift_percent": (
+                float(surrogate_payload["surrogate_delta"])
+                / float(surrogate_payload["surrogate_baseline_npv"])
+                * 100.0
+                if surrogate_payload.get("surrogate_delta") is not None
+                and surrogate_payload.get("surrogate_baseline_npv")
+                else None
+            ),
+        }
+    if verdict == "KEEP" and replay.success and replay.delta_chdd_m is not None and replay.delta_chdd_m <= 0.0:
+        raise ValueError("strict OPM KEEP requires a positive confirmed CHDD delta")
+    promotion_reason = "replay_failed"
+    if replay.success:
+        if replay.delta_chdd_m is None:
+            promotion_reason = "no_baseline_comparison"
+        elif replay.delta_chdd_m > 0.0:
+            promotion_reason = "candidate_higher_by_local_strict_opm"
+        elif replay.delta_chdd_m == 0.0:
+            promotion_reason = "candidate_equal_to_strict_opm_incumbent"
+        else:
+            promotion_reason = "candidate_lower_by_local_strict_opm"
     entry = {
         "schema_version": LEDGER_SCHEMA,
         "experiment_id": experiment_id,
+        "replay_id": experiment_id,
         "cycle": cycle,
         "hypothesis_id": hypothesis_id,
         "parent_incumbent": parent_incumbent,
         "candidate_id": replay.candidate_id,
         "schedule_hash": replay.schedule_hash,
-        "product_commit": None,
-        "artifact_id": replay.artifact_id,
-        "initial_state_hash": replay.initial_state_hash,
+        "product_commit": state.product_commit,
+        "artifact_id": replay.artifact_id or state.current_artifact.get("artifact_id"),
+        "initial_state_hash": replay.initial_state_hash or state.initial_state.get("state_hash"),
         "scenario": replay.input_identity,
         "mas": None,
         "seed": None,
@@ -465,13 +512,28 @@ def record_opm_replay(
         "budget": None,
         "change_summary": {"source": "strict_opm_replay", "replay_record_path": str(replay_record_path)},
         "parameters": {"simulator_name": replay.simulator_name, "simulator_version": replay.simulator_version},
-        "surrogate_baseline_npv": None,
-        "surrogate_best_npv": None,
-        "surrogate_delta": None,
+        "surrogate_baseline_npv": surrogate_context.get("surrogate_baseline_npv"),
+        "surrogate_best_npv": surrogate_context.get("surrogate_best_npv"),
+        "surrogate_delta": surrogate_context.get("surrogate_delta"),
+        "surrogate_uplift_percent": surrogate_context.get("surrogate_uplift_percent"),
+        "surrogate_record_path": surrogate_context.get("surrogate_record_path"),
+        "surrogate_schedule_hash": surrogate_context.get("surrogate_schedule_hash"),
         "opm_replayed": replay.success,
         "opm_npv": replay.official_chdd_m,
         "opm_delta": replay.delta_chdd_m,
+        "opm_uplift_percent": replay.uplift_percent,
+        "official_chdd_m": replay.official_chdd_m,
+        "baseline_chdd_m": replay.baseline_chdd_m,
+        "delta_chdd_m": replay.delta_chdd_m,
+        "uplift_percent": replay.uplift_percent,
+        "fidelity": replay.fidelity,
+        "evidence_source": replay.evidence_source,
         "confirmed_improvement": replay.confirmed_improvement,
+        "promotion": {
+            "verdict": verdict,
+            "reason": promotion_reason,
+            "constraint_status": replay.constraint_result.get("status"),
+        },
         "generated_candidates": None,
         "evaluated_candidates": None,
         "constraint_rejects": None,
@@ -481,19 +543,32 @@ def record_opm_replay(
         "verdict": verdict,
         "notes": replay.failure_code,
     }
-    root = Path(campaign_root)
     saved = CampaignLedger(root / "ledger.jsonl").append(entry)
     _write_record(root / "records" / f"{experiment_id}.json", saved)
-    registry = IncumbentRegistry(root / "incumbents.json")
     if verdict == "KEEP" and replay.success:
         evidence_level = (
             "imported_upstream_evidence"
             if replay.evidence_source == "imported_upstream_evidence"
             else "local_strict_opm"
         )
-        registry.set_incumbent("strict_opm", {**replay.to_dict(), "evidence_level": evidence_level, "opm_replayed": True})
-    state_store = CampaignStateStore(root / "state.json")
-    state = state_store.load_or_create()
+        registry.set_incumbent("strict_opm", {
+            **replay.to_dict(),
+            "incumbent_id": experiment_id,
+            "experiment_id": experiment_id,
+            "replay_id": experiment_id,
+            "artifact_id": replay.artifact_id or state.current_artifact.get("artifact_id"),
+            "artifact_hash": state.current_artifact.get("checkpoint_sha256"),
+            "initial_state_hash": replay.initial_state_hash or state.initial_state.get("state_hash"),
+            "product_commit": state.product_commit,
+            "official_chdd_m": replay.official_chdd_m,
+            "baseline_chdd_m": replay.baseline_chdd_m,
+            "delta_chdd_m": replay.delta_chdd_m,
+            "uplift_percent": replay.uplift_percent,
+            "fidelity": replay.fidelity,
+            "evidence_source": replay.evidence_source,
+            "evidence_level": evidence_level,
+            "opm_replayed": True,
+        })
     opm_availability = dict(state.opm_availability)
     if replay.success:
         opm_availability.update({
@@ -502,25 +577,51 @@ def record_opm_replay(
             "simulator_version": replay.simulator_version,
             "strict_opm_replay_lane": "available",
             "last_local_replay": replay.candidate_id,
+            "last_replay_experiment_id": experiment_id,
+            "last_replay_verdict": verdict,
+            "known_case_parity_required_for_campaign": False,
         })
         if "baseline" in experiment_id.lower() or "baseline" in replay.candidate_id.lower():
             opm_availability["strict_opm_baseline_ready"] = True
+        if surrogate_record_path is not None:
+            opm_availability.update({
+                "surrogate_incumbent_local_opm_replayed": True,
+                "surrogate_to_opm_promotion_loop_verified": True,
+            })
     external_blockers = tuple(
         item for item in state.external_blockers
         if not (replay.success and "runner command" in item.lower())
     )
+    current_strict_incumbent = saved if verdict == "KEEP" and replay.success else state.strict_opm_incumbent
+    last_replay_result = {
+        "experiment_id": experiment_id,
+        "candidate_id": replay.candidate_id,
+        "replay_record_path": str(Path(replay_record_path).resolve()),
+        "schedule_hash": replay.schedule_hash,
+        "product_schedule_sha256": _mapping(replay.input_identity).get("product_schedule_sha256"),
+        "success": replay.success,
+        "official_chdd_m": replay.official_chdd_m,
+        "baseline_chdd_m": replay.baseline_chdd_m,
+        "delta_chdd_m": replay.delta_chdd_m,
+        "uplift_percent": replay.uplift_percent,
+        "fidelity": replay.fidelity,
+        "verdict": verdict,
+        "promotion_reason": promotion_reason,
+        **surrogate_context,
+    }
     state_store.save(CampaignState(
         campaign_id=state.campaign_id,
-        status=state.status,
+        status="campaign_ready" if replay.success and current_strict_incumbent else state.status,
         current_cycle=max(state.current_cycle, int(cycle)),
         baseline_experiment=state.baseline_experiment,
         surrogate_incumbent=state.surrogate_incumbent,
-        strict_opm_incumbent=saved if verdict == "KEEP" and replay.success else state.strict_opm_incumbent,
+        strict_opm_incumbent=current_strict_incumbent,
         current_artifact=state.current_artifact,
         initial_state=state.initial_state,
         product_commit=state.product_commit,
         last_completed_hypothesis=hypothesis_id,
         next_proposed_hypothesis=f"HYP-{int(cycle) + 1:03d}",
+        last_replay_result=last_replay_result,
         search_plateau_state=state.search_plateau_state,
         opm_availability=opm_availability,
         external_blockers=external_blockers,

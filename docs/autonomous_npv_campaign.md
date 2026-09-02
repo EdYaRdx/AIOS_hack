@@ -173,3 +173,56 @@ label hashes сохранены в record. Exact schedule для imported `n0015
 не найден, поэтому parity и high-fidelity readiness остаются `false`.
 
 Подробный pipeline contract: [strict_opm_replay.md](strict_opm_replay.md).
+## GOAL MODE START HERE
+
+Этот раздел является handoff для будущего автономного запуска. Сначала прочитайте
+`experiments/campaign/state.json`, затем проверьте `incumbents.json` и последний
+replay в `ledger.jsonl`. Текущий строгий incumbent — `STRICT_OPM_INCUMBENT_V0`;
+импортированный `n0015` не является локальной истиной.
+
+1. Проверьте текущий strict-OPM incumbent, его schedule hash, initial-state hash,
+   fidelity и unresolved constraints.
+2. Начинайте с MAS OFF и формулируйте одну контролируемую гипотезу за цикл.
+3. Используйте surrogate только для широкого поиска и отбора diversified Top-K.
+4. Выбирайте ограниченное число кандидатов для `replay-opm`.
+5. Сравнивайте только локальный Official CHDD strict-OPM с incumbent.
+6. При положительном результате и отсутствии новых нарушений известных hard
+   constraints выполняйте `KEEP`; иначе `REJECT` или `INCONCLUSIVE`.
+7. Для каждого цикла append-те CONTROL, CHANGE, surrogate result, OPM result и
+   verdict в campaign ledger.
+8. После каждого цикла сохраняйте state и локальный checkpoint, затем продолжайте
+   только при наличии evidence-based улучшения; plateau фиксируйте явно.
+
+`LONG_RUN_CAMPAIGN_READY` означает готовность feedback loop, а не verified HF,
+organizer parity или submission readiness. `max_injection_rate` остаётся
+`UNKNOWN` и не превращается в guessed hard constraint.
+
+## Phase 8.7: campaign gates unlocked
+
+Локальный strict-OPM replay зарегистрирован как `STRICT_OPM_INCUMBENT_V0`:
+Official CHDD `11773.948156824054`, replay schedule SHA256
+`013A37DEB58409E7D1EEF09DEE90E16FF2242702D212DE40148A9FBB7A34AAC7`, fidelity
+`provisional_strict_opm`. Surrogate incumbent `BASELINE_REAL_INITIAL_STATE_V1`
+имел прогноз `5185.243089 -> 5233.225588`, delta `+47.982499` и materialized
+product schedule SHA256 `c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16`.
+
+Этот exact schedule повторно прошёл локальный strict-OPM replay как
+`SURROGATE_INCUMBENT_OPM_PHASE87`: CHDD `11773.948156824054`, delta `0.0`,
+uplift `0.0%`, runtime `864.423 s`. Кандидат отклонён как равный incumbent;
+surrogate-to-OPM promotion/rejection loop зафиксирован в ledger и state.
+Known-case parity остаётся optional reproducibility evidence: exact local `n0015`
+schedule отсутствует, поэтому `STRICT_OPM_KNOWN_CASE_PARITY=false`.
+
+```text
+STRICT_OPM_EXECUTABLE = true
+STRICT_OPM_BASELINE_READY = true
+STRICT_OPM_INCUMBENT_READY = true
+SURROGATE_INCUMBENT_LOCAL_OPM_REPLAYED = true
+SURROGATE_TO_OPM_PROMOTION_LOOP_VERIFIED = true
+STRICT_OPM_KNOWN_CASE_PARITY = false
+KNOWN_CASE_PARITY_REQUIRED_FOR_CAMPAIGN = false
+LONG_RUN_CAMPAIGN_READY = true
+HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+ORGANIZER_PARITY_VERIFIED = false
+SUBMISSION_READY = false
+```

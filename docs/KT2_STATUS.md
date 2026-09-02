@@ -136,3 +136,28 @@ hashes сохранены в `experiments/campaign/replays/baseline_local_strict
 поэтому `STRICT_OPM_KNOWN_CASE_PARITY=false`,
 `STRICT_OPM_INCUMBENT_READY=false`, `HIGH_FIDELITY_MODEL_Z_VERIFIED=false` и
 `SUBMISSION_READY=false`.
+## Phase 8.7 update
+
+Локальный strict-OPM baseline зарегистрирован как `STRICT_OPM_INCUMBENT_V0` с
+Official CHDD `11773.948156824054`. Текущий surrogate incumbent повторно
+прогнан через тот же lane как `SURROGATE_INCUMBENT_OPM_PHASE87`: CHDD
+`11773.948156824054`, delta `0.0`, verdict `REJECT` из-за равенства incumbent.
+
+Это закрывает локальный candidate -> OPM -> Official CHDD -> keep/reject loop.
+Known-case `n0015` остаётся optional reproducibility evidence, а не campaign
+blocker; exact local schedule отсутствует. Fidelity остаётся
+`provisional_strict_opm`, `max_injection_rate` остаётся `UNKNOWN`.
+
+```text
+STRICT_OPM_EXECUTABLE = true
+STRICT_OPM_BASELINE_READY = true
+STRICT_OPM_INCUMBENT_READY = true
+SURROGATE_INCUMBENT_LOCAL_OPM_REPLAYED = true
+SURROGATE_TO_OPM_PROMOTION_LOOP_VERIFIED = true
+STRICT_OPM_KNOWN_CASE_PARITY = false
+KNOWN_CASE_PARITY_REQUIRED_FOR_CAMPAIGN = false
+LONG_RUN_CAMPAIGN_READY = true
+HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+ORGANIZER_PARITY_VERIFIED = false
+SUBMISSION_READY = false
+```

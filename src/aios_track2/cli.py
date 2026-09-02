@@ -126,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     replay_parser.add_argument("--hypothesis-id", default="OPM-REPLAY")
     replay_parser.add_argument("--verdict", choices=("KEEP", "REJECT", "INCONCLUSIVE", "BLOCKED"), default="KEEP")
     replay_parser.add_argument("--parent-incumbent", default=None)
+    replay_parser.add_argument("--surrogate-record", type=Path, default=None)
     campaign_record_parser = subparsers.add_parser("campaign-record", help="Record a secret-free surrogate run in the campaign ledger")
     campaign_record_parser.add_argument("--run-report", type=Path, required=True)
     campaign_record_parser.add_argument("--experiment-id", required=True)
@@ -142,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     campaign_replay_parser.add_argument("--hypothesis-id", default="OPM-REPLAY")
     campaign_replay_parser.add_argument("--verdict", choices=("KEEP", "REJECT", "INCONCLUSIVE", "BLOCKED"), default="KEEP")
     campaign_replay_parser.add_argument("--parent-incumbent", default=None)
+    campaign_replay_parser.add_argument("--surrogate-record", type=Path, default=None)
     campaign_replay_parser.add_argument("--campaign-root", type=Path, default=_repo_root() / "experiments" / "campaign")
     args = parser.parse_args(argv)
 
@@ -219,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
                 hypothesis_id=args.hypothesis_id,
                 verdict=args.verdict,
                 parent_incumbent=args.parent_incumbent,
+                surrogate_record_path=args.surrogate_record,
             )
         print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
         return 0 if result.success else 2 if result.failure_code and result.failure_code.startswith(("OPM_", "STRICT_OPM", "RUNNER", "SCHEDULE")) else 1
@@ -242,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
             hypothesis_id=args.hypothesis_id,
             verdict=args.verdict,
             parent_incumbent=args.parent_incumbent,
+            surrogate_record_path=args.surrogate_record,
         )
     else:
         serve(host=args.host, port=args.port, output_root=args.output_root)

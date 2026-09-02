@@ -15,6 +15,7 @@ from aios_track2.runtime import (
     OpmReplayRecord,
     TopKPromotionRecord,
     load_initial_state_csv,
+    record_opm_replay,
     record_surrogate_run,
     run_strict_opm_replay,
 )
@@ -199,3 +200,84 @@ def test_campaign_record_uses_materialized_schedule_hash(tmp_path: Path) -> None
     assert entry["chdd_version"] == "7.0.2-negative-row-filter"
     assert entry["validation_state"] == "NOT_VALIDATION_READY"
     assert (tmp_path / "campaign" / "state.json").is_file()
+
+
+def test_campaign_replay_persists_surrogate_comparison_and_last_result(tmp_path: Path) -> None:
+    campaign_root = tmp_path / "campaign"
+    surrogate_record = campaign_root / "records" / "SURROGATE.json"
+    surrogate_record.parent.mkdir(parents=True)
+    surrogate_record.write_text(json.dumps({
+        "schedule_hash": "product-hash",
+        "surrogate_baseline_npv": 100.0,
+        "surrogate_best_npv": 110.0,
+        "surrogate_delta": 10.0,
+    }), encoding="utf-8")
+    replay = OpmReplayRecord(
+        candidate_id="candidate-1",
+        schedule_hash="replay-hash",
+        simulator_name="strict-opm-flow",
+        simulator_version="2026.04",
+        input_identity={"product_schedule_sha256": "product-hash"},
+        runtime_s=1.0,
+        success=True,
+        trajectory_output_identity={"path": "labels"},
+        official_chdd_m=1000.0,
+        baseline_chdd_m=1000.0,
+        delta_chdd_m=0.0,
+        uplift_percent=0.0,
+        constraint_result={"status": "unknown"},
+        fidelity="provisional_strict_opm",
+        evidence_source="local_strict_opm",
+        confirmed_improvement=False,
+    )
+    replay_path = tmp_path / "replay.json"
+    replay_path.write_text(json.dumps(replay.to_dict()), encoding="utf-8")
+
+    entry = record_opm_replay(
+        replay_path,
+        campaign_root=campaign_root,
+        experiment_id="HYP-001-OPM",
+        cycle=1,
+        verdict="REJECT",
+        parent_incumbent="STRICT_OPM_INCUMBENT_V0",
+        surrogate_record_path=surrogate_record,
+    )
+
+    assert entry["surrogate_delta"] == 10.0
+    assert entry["opm_delta"] == 0.0
+    assert entry["promotion"]["reason"] == "candidate_equal_to_strict_opm_incumbent"
+    state = CampaignStateStore(campaign_root / "state.json").load()
+    assert state.last_replay_result["experiment_id"] == "HYP-001-OPM"
+    assert state.last_replay_result["surrogate_best_npv"] == 110.0
+
+
+def test_campaign_replay_cannot_keep_equal_strict_candidate(tmp_path: Path) -> None:
+    replay = OpmReplayRecord(
+        candidate_id="candidate-1",
+        schedule_hash="replay-hash",
+        simulator_name="strict-opm-flow",
+        simulator_version="2026.04",
+        input_identity={},
+        runtime_s=1.0,
+        success=True,
+        trajectory_output_identity={"path": "labels"},
+        official_chdd_m=1000.0,
+        baseline_chdd_m=1000.0,
+        delta_chdd_m=0.0,
+        uplift_percent=0.0,
+        constraint_result={"status": "unknown"},
+        fidelity="provisional_strict_opm",
+        evidence_source="local_strict_opm",
+        confirmed_improvement=False,
+    )
+    replay_path = tmp_path / "replay.json"
+    replay_path.write_text(json.dumps(replay.to_dict()), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="positive confirmed CHDD delta"):
+        record_opm_replay(
+            replay_path,
+            campaign_root=tmp_path / "campaign",
+            experiment_id="BAD-KEEP",
+            cycle=1,
+            verdict="KEEP",
+        )

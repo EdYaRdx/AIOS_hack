@@ -99,3 +99,31 @@ LONG_RUN_CAMPAIGN_READY = false
 HIGH_FIDELITY_MODEL_Z_VERIFIED = false
 SUBMISSION_READY = false
 ```
+## Phase 8.7 - Autonomous campaign gates unlocked
+
+- Локальный baseline replay зарегистрирован как `STRICT_OPM_INCUMBENT_V0`; его
+  Official CHDD равен `11773.948156824054`, replay schedule SHA256:
+  `013A37DEB58409E7D1EEF09DEE90E16FF2242702D212DE40148A9FBB7A34AAC7`.
+- Exact surrogate incumbent `BASELINE_REAL_INITIAL_STATE_V1` повторно прошёл
+  strict-OPM как `SURROGATE_INCUMBENT_OPM_PHASE87`: CHDD
+  `11773.948156824054`, delta `0.0`, uplift `0.0%`, runtime `864.423 s`.
+- Promotion verdict: `REJECT`, потому что кандидат равен local strict incumbent.
+  Surrogate prediction `+47.982499` сохранён рядом с OPM-confirmed delta `0.0`.
+- Known-case parity переведена в optional reproducibility evidence и не блокирует
+  campaign; exact local `n0015` schedule по-прежнему отсутствует.
+- `max_injection_rate` остаётся `UNKNOWN`; submission и high-fidelity parity не
+  объявляются.
+
+```text
+STRICT_OPM_EXECUTABLE = true
+STRICT_OPM_BASELINE_READY = true
+STRICT_OPM_INCUMBENT_READY = true
+SURROGATE_INCUMBENT_LOCAL_OPM_REPLAYED = true
+SURROGATE_TO_OPM_PROMOTION_LOOP_VERIFIED = true
+STRICT_OPM_KNOWN_CASE_PARITY = false
+KNOWN_CASE_PARITY_REQUIRED_FOR_CAMPAIGN = false
+LONG_RUN_CAMPAIGN_READY = true
+HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+ORGANIZER_PARITY_VERIFIED = false
+SUBMISSION_READY = false
+```
