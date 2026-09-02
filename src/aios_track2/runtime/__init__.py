@@ -28,7 +28,15 @@ from .campaign import (
     record_opm_replay,
     record_surrogate_run,
 )
-from .opm import StrictOpmReplayUnavailable, run_strict_opm_replay
+from .opm import (
+    OPM_IMAGE,
+    OPM_IMAGE_DIGEST,
+    OPM_VERSION,
+    StrictOpmPipelineError,
+    StrictOpmReplayUnavailable,
+    run_strict_opm_replay,
+    run_upstream_strict_opm_replay,
+)
 from .search_plan import (
     SearchPlanCompiler,
     SearchPlanExecutabilityResult,
@@ -85,5 +93,10 @@ __all__ = [
     "record_opm_replay",
     "record_surrogate_run",
     "StrictOpmReplayUnavailable",
+    "StrictOpmPipelineError",
+    "OPM_IMAGE",
+    "OPM_IMAGE_DIGEST",
+    "OPM_VERSION",
     "run_strict_opm_replay",
+    "run_upstream_strict_opm_replay",
 ]

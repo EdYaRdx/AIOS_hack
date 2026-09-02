@@ -494,6 +494,21 @@ def record_opm_replay(
         registry.set_incumbent("strict_opm", {**replay.to_dict(), "evidence_level": evidence_level, "opm_replayed": True})
     state_store = CampaignStateStore(root / "state.json")
     state = state_store.load_or_create()
+    opm_availability = dict(state.opm_availability)
+    if replay.success:
+        opm_availability.update({
+            "runner_configured": True,
+            "simulator_name": replay.simulator_name,
+            "simulator_version": replay.simulator_version,
+            "strict_opm_replay_lane": "available",
+            "last_local_replay": replay.candidate_id,
+        })
+        if "baseline" in experiment_id.lower() or "baseline" in replay.candidate_id.lower():
+            opm_availability["strict_opm_baseline_ready"] = True
+    external_blockers = tuple(
+        item for item in state.external_blockers
+        if not (replay.success and "runner command" in item.lower())
+    )
     state_store.save(CampaignState(
         campaign_id=state.campaign_id,
         status=state.status,
@@ -507,8 +522,8 @@ def record_opm_replay(
         last_completed_hypothesis=hypothesis_id,
         next_proposed_hypothesis=f"HYP-{int(cycle) + 1:03d}",
         search_plateau_state=state.search_plateau_state,
-        opm_availability=state.opm_availability,
-        external_blockers=state.external_blockers,
+        opm_availability=opm_availability,
+        external_blockers=external_blockers,
         protected_blind=True,
     ))
     return saved

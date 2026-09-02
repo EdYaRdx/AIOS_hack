@@ -120,7 +120,7 @@ Get-Content experiments/campaign/state.json
 Get-Content experiments/campaign/incumbents.json
 Get-Content experiments/campaign/ledger.jsonl
 
-# проверить strict OPM lane; без runner команда создаёт BLOCKED record и не считает CHDD
+# запустить встроенный pinned upstream strict-OPM pipeline
 aios-track2 replay-opm --schedule outputs/campaign/baseline_real_initial_state_v1/<run_id>/wells_schedule.inc --output experiments/campaign/replays/<candidate>.json
 
 # записать фактический replay в append-only ledger
@@ -133,10 +133,11 @@ python -m pip check
 aios-track2 package --output outputs/submission.zip
 ```
 
-`replay-opm` принимает внешний шаблон через `--runner-command` или
-`AIOS_STRICT_OPM_COMMAND`; шаблон обязан содержать `{schedule}` и `{result}`.
-Runner должен сам вернуть JSON replay record. Проект не реализует simulator
-physics и не извлекает CHDD из stdout.
+`replay-opm` по умолчанию использует встроенный pinned upstream pipeline. Legacy
+external runner доступен только через `--pipeline external` и принимает шаблон
+через `--runner-command` или `AIOS_STRICT_OPM_COMMAND`; шаблон обязан содержать
+`{schedule}` и `{result}`. Проект не реализует simulator physics и не извлекает
+CHDD из stdout.
 
 ## Resource tiers
 
@@ -157,3 +158,18 @@ exploration, confirmation и large-final. Это budget tiers с фактиче�
 
 Все эти форматы запрещают секретные поля и значения `POLZA_API_KEY`/
 `Authorization`. Blind остаётся `PROTECTED`.
+
+## Phase 8.6: local strict-OPM baseline
+
+Интеграция `aios-track2 replay-opm` теперь использует pinned upstream
+compatibility/export/score modules и digest-pinned OPM Flow. Полный local
+baseline `BASELINE_REAL_INITIAL_STATE_V1` успешно выполнен на 103 wells и 224
+месячных интервалах: Official CHDD `11773.948156824054`, Flow runtime
+`832.503 s`, end-to-end runtime `863.395 s`.
+
+Replay record: `experiments/campaign/replays/baseline_local_strict_opm.json`.
+Upstream commit, source/deck/replay hashes, transform metadata, image digest и
+label hashes сохранены в record. Exact schedule для imported `n0015` в checkout
+не найден, поэтому parity и high-fidelity readiness остаются `false`.
+
+Подробный pipeline contract: [strict_opm_replay.md](strict_opm_replay.md).

@@ -123,3 +123,16 @@ Campaign ledger/state/incumbent/Top-K/replay infrastructure готова. Strict
 project boundary подготовлена, но runner не настроен; поэтому strict baseline
 не объявлен. `NOT_VALIDATION_READY`, `HIGH_FIDELITY_MODEL_Z_VERIFIED=false` и
 `SUBMISSION_READY=false` остаются фактическими.
+
+## Phase 8.6 update
+
+Strict OPM replay boundary теперь исполняем локально через pinned upstream
+pipeline и image digest `sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff`.
+Полный baseline успешно пересчитан через OPM Flow и `OfficialChddAdapter`:
+103 wells, 224 monthly intervals, CHDD `11773.948156824054`. Provenance и
+hashes сохранены в `experiments/campaign/replays/baseline_local_strict_opm.json`.
+
+Это остаётся `provisional_strict_opm`: exact local `n0015` schedule не найден,
+поэтому `STRICT_OPM_KNOWN_CASE_PARITY=false`,
+`STRICT_OPM_INCUMBENT_READY=false`, `HIGH_FIDELITY_MODEL_Z_VERIFIED=false` и
+`SUBMISSION_READY=false`.

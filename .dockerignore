@@ -32,9 +32,8 @@ data/generated/
 .env.*
 !.env.example
 
-# Organizer material not needed by the local web image
+# Organizer material needed by the pinned strict-OPM replay boundary
 docs/organizer/
-external/**/archive/
 external/**/__MACOSX/
 external/organizer/chdd/original/extracted/CHDD_PYTHON/input/
 external/organizer/chdd/original/extracted/CHDD_PYTHON/output/

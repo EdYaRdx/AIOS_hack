@@ -76,8 +76,26 @@ limits, MARL, новая physics или новый optimizer; NPV остаётс
 - Канонический `BASELINE_REAL_INITIAL_STATE_V1` выполнен один раз на `team_surrogate`, MAS OFF, seed 42, profile `normal`, budget 2: baseline `5185.243089`, best `5233.225588`, delta `+47.982499`, runtime `15062.82 ms`.
 - Full horizon прошёл `23072/23072` trajectory points и `23072/23072` schedule controls parse-back; fidelity остаётся provisional, validation status `NOT_VALIDATION_READY` из-за unknown injection limit.
 - Добавлены append-only ledger, atomic campaign state, раздельные incumbent registry, Top-K promotion и OPM replay schemas/records. Imported `n0015` evidence не выдано за локальный replay.
-- Проектная команда `aios-track2 replay-opm` fail-closed: текущий checkout не содержит настроенного strict OPM runner, CHDD без него не вычисляется.
+- `aios-track2 replay-opm` теперь использует pinned upstream strict-OPM pipeline; legacy external runner доступен только через явный `--pipeline external`.
 - Дополнительный малый MAS ON acceptance остановился на `production_planner`: structured output не прошёл локальную validation после repair; численный campaign baseline остаётся MAS OFF.
 - Blind split не открывался и не использовался; long-run search и tuning не запускались.
 
 Файлы и resume-протокол: [autonomous_npv_campaign.md](autonomous_npv_campaign.md).
+
+## Phase 8.6 - Strict OPM replay integration - complete
+
+- Встроен pipeline из upstream commit `1221e3cdfc40e02d3d8e601e22ce8a9ecb5e4eab`: compatibility preparation, product schedule replay, OPM Flow, trajectory export и Official CHDD score.
+- `aios-track2 replay-opm` прошёл полный local baseline: 103 wells, 224 scored monthly intervals, Flow `2026.04`, digest `sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff`.
+- Local strict baseline `BASELINE_REAL_INITIAL_STATE_V1` записан в `experiments/campaign/replays/baseline_local_strict_opm.json`; Official CHDD `11773.948156824054`, Flow `832.503 s`, end-to-end `863.395 s`.
+- Record содержит source/archive/deck hashes, compatibility transform и hash, product/replay schedule hash, upstream provenance, image digest и exported label hashes. Organizer originals не изменялись.
+- Fidelity остаётся `provisional_strict_opm`. Exact local `n0015` schedule отсутствует, поэтому known-case parity, `verified_high_fidelity` и submission parity не объявлены.
+
+```text
+STRICT_OPM_EXECUTABLE = true
+STRICT_OPM_KNOWN_CASE_PARITY = false
+STRICT_OPM_BASELINE_READY = true
+STRICT_OPM_INCUMBENT_READY = false
+LONG_RUN_CAMPAIGN_READY = false
+HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+SUBMISSION_READY = false
+```

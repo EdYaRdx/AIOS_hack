@@ -26,7 +26,9 @@ from aios_track2.runtime import (
     record_surrogate_run,
     run_experiment,
     run_full_horizon_acceptance,
+    OPM_IMAGE,
     run_strict_opm_replay,
+    run_upstream_strict_opm_replay,
 )
 
 
@@ -100,8 +102,30 @@ def main(argv: list[str] | None = None) -> int:
     replay_parser.add_argument("--schedule", type=Path, required=True)
     replay_parser.add_argument("--output", type=Path, default=_repo_root() / "experiments" / "campaign" / "replays" / "latest.json")
     replay_parser.add_argument("--runner-command", default=None, help="Command template containing {schedule} and {result}")
+    replay_parser.add_argument(
+        "--pipeline",
+        choices=("upstream", "external"),
+        default="upstream",
+        help="Pinned upstream pipeline by default; use external only for the legacy runner boundary",
+    )
+    replay_parser.add_argument("--source-root", type=Path, default=None)
+    replay_parser.add_argument("--base-schedule", type=Path, default=None)
+    replay_parser.add_argument("--working-root", type=Path, default=None)
+    replay_parser.add_argument("--baseline-record", type=Path, default=None)
+    replay_parser.add_argument("--baseline-labels", type=Path, default=None)
+    replay_parser.add_argument("--candidate-id", default=None)
+    replay_parser.add_argument("--womt-source", choices=("well_volume", "completion_volume"), default="well_volume")
+    replay_parser.add_argument("--months", type=int, default=12)
+    replay_parser.add_argument("--docker-image", default=OPM_IMAGE)
+    replay_parser.add_argument("--timeout-seconds", type=int, default=3 * 60 * 60)
     replay_parser.add_argument("--simulator-name", default="strict-opm-flow")
     replay_parser.add_argument("--simulator-version", default="2026.04")
+    replay_parser.add_argument("--campaign-root", type=Path, default=_repo_root() / "experiments" / "campaign")
+    replay_parser.add_argument("--experiment-id", default=None)
+    replay_parser.add_argument("--cycle", type=int, default=None)
+    replay_parser.add_argument("--hypothesis-id", default="OPM-REPLAY")
+    replay_parser.add_argument("--verdict", choices=("KEEP", "REJECT", "INCONCLUSIVE", "BLOCKED"), default="KEEP")
+    replay_parser.add_argument("--parent-incumbent", default=None)
     campaign_record_parser = subparsers.add_parser("campaign-record", help="Record a secret-free surrogate run in the campaign ledger")
     campaign_record_parser.add_argument("--run-report", type=Path, required=True)
     campaign_record_parser.add_argument("--experiment-id", required=True)
@@ -155,16 +179,49 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
     elif args.command == "replay-opm":
-        result = run_strict_opm_replay(
-            args.schedule,
-            args.output,
-            runner_command=args.runner_command,
-            simulator_name=args.simulator_name,
-            simulator_version=args.simulator_version,
-        )
+        if args.pipeline == "external":
+            result = run_strict_opm_replay(
+                args.schedule,
+                args.output,
+                runner_command=args.runner_command,
+                simulator_name=args.simulator_name,
+                simulator_version=args.simulator_version,
+            )
+        else:
+            if args.runner_command:
+                parser.error("--runner-command requires --pipeline external")
+            result = run_upstream_strict_opm_replay(
+                args.schedule,
+                args.output,
+                source_root=args.source_root,
+                base_schedule=args.base_schedule,
+                working_root=args.working_root,
+                baseline_record_path=args.baseline_record,
+                baseline_labels_path=args.baseline_labels,
+                candidate_id=args.candidate_id,
+                womt_source=args.womt_source,
+                months=args.months,
+                docker_image=args.docker_image,
+                simulator_name=args.simulator_name,
+                simulator_version=args.simulator_version,
+                timeout_seconds=args.timeout_seconds,
+            )
         payload = result.to_dict()
+        campaign_args = (args.experiment_id, args.cycle)
+        if any(value is not None for value in campaign_args):
+            if not all(value is not None for value in campaign_args):
+                parser.error("--experiment-id and --cycle must be supplied together")
+            payload["campaign_record"] = record_opm_replay(
+                args.output,
+                campaign_root=args.campaign_root,
+                experiment_id=args.experiment_id,
+                cycle=args.cycle,
+                hypothesis_id=args.hypothesis_id,
+                verdict=args.verdict,
+                parent_incumbent=args.parent_incumbent,
+            )
         print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
-        return 0 if result.success else 2 if result.failure_code and result.failure_code.startswith(("STRICT_OPM", "RUNNER", "SCHEDULE")) else 1
+        return 0 if result.success else 2 if result.failure_code and result.failure_code.startswith(("OPM_", "STRICT_OPM", "RUNNER", "SCHEDULE")) else 1
     elif args.command == "campaign-record":
         payload = record_surrogate_run(
             args.run_report,

@@ -10,7 +10,8 @@ COPY src ./src
 COPY configs ./configs
 COPY external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py ./external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py
 COPY external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py ./external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py
-COPY external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc ./external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc
+COPY external/organizer/model_z/original/archive/Model_Z_final_OPM.zip ./external/organizer/model_z/original/archive/Model_Z_final_OPM.zip
+COPY external/organizer/model_z/original/extracted/Model_Z ./external/organizer/model_z/original/extracted/Model_Z
 
 RUN python -m pip install --no-cache-dir ".[surrogate]"
 

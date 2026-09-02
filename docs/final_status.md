@@ -178,3 +178,33 @@ PRODUCT_CORE_PRESERVED = true
 ```
 
 Details and exact resume commands: [autonomous_npv_campaign.md](autonomous_npv_campaign.md).
+
+## Phase 8.6 - Strict OPM replay integration
+
+`aios-track2 replay-opm` по умолчанию использует pinned upstream pipeline из
+commit `1221e3cdfc40e02d3d8e601e22ce8a9ecb5e4eab`. Он создаёт fresh
+compatibility working copy, запускает OPM Flow в digest-pinned image, экспортирует
+provisional trajectory и считает экономику через `OfficialChddAdapter`. Legacy
+external runner сохранён только при явном `--pipeline external`.
+
+Первый полный local baseline выполнен успешно: 103 wells, 224 scored months,
+Official CHDD `11773.948156824054`, Flow `832.503 s`, wrapper `863.395 s`.
+Запись находится в `experiments/campaign/replays/baseline_local_strict_opm.json`.
+Source/deck/replay/trajectory hashes и image digest сохранены в record; исходные
+organizer files остались неизменными.
+
+Exact `n0015` product schedule в текущем checkout не найден. Поэтому imported
+upstream value `1646.526837` не считается локальной parity-проверкой и не
+включает final readiness.
+
+```text
+STRICT_OPM_EXECUTABLE = true
+STRICT_OPM_KNOWN_CASE_PARITY = false
+STRICT_OPM_BASELINE_READY = true
+STRICT_OPM_INCUMBENT_READY = false
+LONG_RUN_CAMPAIGN_READY = false
+HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+SUBMISSION_READY = false
+```
+
+Подробный контракт и команда запуска: [strict_opm_replay.md](strict_opm_replay.md).
