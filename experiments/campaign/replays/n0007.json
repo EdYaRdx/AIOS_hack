@@ -1,0 +1,23 @@
+{
+  "schema_version": "aios.track2.opm-replay-record.v1",
+  "candidate_id": "n0007",
+  "schedule_hash": "1AE5B9A4D3AA598FED49C3A857AE9A4006CF739DB6E13272A3BEE64F7CE175A6",
+  "simulator_name": "strict-opm-flow",
+  "simulator_version": "2026.04",
+  "input_identity": {"source": "companion_package/replay/n0007/scenario.json"},
+  "runtime_s": null,
+  "success": true,
+  "trajectory_output_identity": {"source": "companion_package", "status": "complete"},
+  "official_chdd_m": 1639.265076,
+  "baseline_chdd_m": 1640.425997,
+  "delta_chdd_m": -1.160921,
+  "uplift_percent": -0.070769,
+  "constraint_result": {"status": "satisfied", "violations": 0, "repairs": 0},
+  "fidelity": "provisional_strict_opm",
+  "evidence_source": "imported_upstream_evidence",
+  "confirmed_improvement": false,
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+  "failure_code": null,
+  "timestamp": "2026-08-31"
+}

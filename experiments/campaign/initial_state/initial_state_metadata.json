@@ -1,0 +1,73 @@
+{
+  "schema_version": "aios.track2.champion-companion.initial-state.v1",
+  "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "artifact_checkpoint_sha256": "EC95DF7F7C9564F1B72623D45F2F15F58A8200428140355E7E1D168DCC05D444",
+  "dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+  "date": "2007-01-01",
+  "row_count": 103,
+  "csv_file": "initial_state_2007-01-01.csv",
+  "csv_sha256": "7416BDFEDDD37631BFC18BE8CFA6F510D3B694007622F856A8F7E02AA6126E61",
+  "columns": [
+    "date",
+    "well_id",
+    "is_producer",
+    "is_injector",
+    "is_shut",
+    "wlpr",
+    "womr",
+    "wwir",
+    "bhp",
+    "thp"
+  ],
+  "model_initial_feature_order": [
+    "is_producer",
+    "is_injector",
+    "is_shut",
+    "wlpr",
+    "womr",
+    "wwir",
+    "bhp",
+    "thp"
+  ],
+  "units": {
+    "date": "ISO-8601 date",
+    "well_id": "string identifier",
+    "is_producer": "dimensionless flag (0/1)",
+    "is_injector": "dimensionless flag (0/1)",
+    "is_shut": "dimensionless flag (0/1)",
+    "wlpr": "SM3/DAY",
+    "womr": "t/day",
+    "wwir": "SM3/DAY",
+    "bhp": "BARSA",
+    "thp": "BARSA"
+  },
+  "well_ids_order": [
+    "1", "10", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "11", "110", "111", "12", "13", "14", "15", "16", "17", "18", "19", "2", "20", "21", "22", "23", "24", "25", "26", "27", "28", "3", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "4", "42", "43", "44", "46", "47", "48", "49", "51", "52", "53", "54", "55", "56", "57", "58", "59", "6", "60", "61", "62", "63", "64", "65", "66", "67", "68", "7", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "8", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99"
+  ],
+  "source": {
+    "source_type": "strict OPM output package",
+    "provenance": "provisional_strict_opm",
+    "simulator_name": "strict-opm-flow",
+    "simulator_version": "2026.04",
+    "initial_state_source": "full-history-through-pre-start-snapshot",
+    "management_start_date": "2007-01-01",
+    "pre_start_anchor_date": "2006-12-01",
+    "source_package_manifest_sha256": "3F1A2904DC7978CA14F14D8D65BA44546C27881923F162F06F9DEC74D0A05B10",
+    "source_package_arrays_sha256": "E99FC8FEECFB703A7DC34DE9554AE5776BCA183E7642BCB79580C5C683F401BD",
+    "source_initial_dynamic_state_sha256": "C782FDC54015BB10B68909E34BEDDB7ACEE03D36D04096BCF8D151CDE9386FEF",
+    "source_native_summary_full_sha256": "9CF1253E848B2C090E83D78CA2D6F6C7B5DC6CCC012B17C1B9ECED9BF60BC619",
+    "dataset_manifest_sha256": "244407D846CC90B5430FEB57EAEABC7369D0B4031B55B9BC95A6921B81B7FFA",
+    "model_z_hash": "4AF3B60F8C053B858D52882BC514F2CDF434573C3919574E532E620D06C45AAA"
+  },
+  "mapping_notes": {
+    "wlpr": "native WLPR",
+    "womr": "OPM WOPR converted with flow-weighted Model Z PVT density; not organizer-native mass output",
+    "wwir": "native WWIR",
+    "bhp": "native WBHP",
+    "thp": "native WBP9",
+    "flags": "runtime initial-state flags from the reconciled package"
+  },
+  "blind_touched": false,
+  "high_fidelity_verified": false
+}

@@ -33,7 +33,7 @@ metrics. Объяснить, что weights находятся в ignored local 
 .\.venv\Scripts\aios-track2.exe optimize --scenario configs\kt2_surrogate_demo.json
 ```
 
-Показать в `outputs/runs/kt2-surrogate-demo-run/`:
+Показать в `outputs/runs/<run_id>/`:
 
 - `run_report.json`;
 - baseline/optimized/delta NPV;

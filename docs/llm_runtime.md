@@ -1,6 +1,6 @@
 # LLM runtime
 
-Дата актуального описания: 2026-09-01. Это документация текущей project-owned
+Дата актуального описания: 2026-09-02. Это документация текущей project-owned
 границы Polza и live MAS; live acceptance зависит от доступности внешней сети.
 
 ## Граница и роли
@@ -84,9 +84,14 @@ logs, documentation или exception message. Диагностика сообщ�
 
 ## Acceptance evidence
 
-Предыдущая Phase 4 acceptance зафиксировала Production Planner 20/20,
-Injection Planner 20/20, Coordinator 9/10, `llm-smoke` PASS, MAS ON E2E для
-known-stub и synthetic, а также API POST 3/3 HTTP 200. В текущем Phase 5
-повторе запрос к Polza завершился внешней HTTPS ошибкой Windows
-`FileNotFoundError` и `llm-smoke` вернул `LLM_PROVIDER_UNAVAILABLE`; это не
-изменяет numerical core и не даёт оснований объявлять новый live pass.
+В live acceptance зафиксированы Production Planner 20/20, Injection Planner
+20/20, Coordinator 9/10, `llm-smoke` PASS, MAS ON E2E для known-stub и
+synthetic, а также API POST 3/3 HTTP 200. Успешные calls сообщали actual route
+`openrouter` при configured provider preference `fireworks` и
+`routing_mode=auto`, поэтому provenance сохранён как fallback evidence.
+
+В Phase 7 MAS ON run с current provisional surrogate прошёл после одной
+transient structured-output failure Injection Planner. Эта ошибка не привела к
+изменению numerical core или authority boundaries. Новый live acceptance нужно
+запускать отдельно, если требуется проверить доступность внешнего Polza
+transport в текущем окружении.

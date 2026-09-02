@@ -2,54 +2,75 @@
 
 Дата проверки: 2026-09-02.
 
-## Вердикт
+## Краткий вердикт
 
-Product core Phase 6 hardening завершён. Runtime принимает canonical
-`OptimizationScenario`, выполняет constrained sparse search, пропускает trajectory
-через structural validation и отдельный post-trajectory constraint gate, считает
-экономику через `OfficialChddAdapter` и сохраняет воспроизводимый `RunResult`.
+Product core Phase 6 hardening и Phase 7 integration pass завершены. Runtime
+принимает canonical `OptimizationScenario`, выполняет constrained sparse search,
+проверяет trajectory и post-trajectory constraints, считает baseline и
+candidates через `OfficialChddAdapter`, а затем сохраняет `RunResult`, schedule
+и provenance.
 
-Известные ограничения отделены от неизвестных organizer parameters. Текущий
-surrogate и synthetic providers пригодны для development/integration evidence, но
-не являются high-fidelity Model Z или submission NPV.
+Текущий `team_surrogate` технически интегрирован как provisional WellST
+provider. Это не unchanged high-fidelity Model Z simulator: real dynamic initial
+state, organizer baseline parity и final submission evidence ещё не подтверждены.
 
-## Готовые контуры
+## Матрица готовности
 
 | Контур | Статус | Фактическое подтверждение |
 |---|---|---|
-| Source/runtime boundary | READY | Product code находится в `src/aios_track2`; `build/` не входит в package |
+| Source/runtime boundary | READY | Единственный editable Python source - `src/aios_track2`; `build/` не входит в package |
+| Scenario / RunResult | READY | JSON scenario, stable report, manifest, top candidates и diagnostics |
+| SearchPlan / MAS boundary | READY | Typed intents, deterministic compiler, bounded review/replan |
 | Constraint knowledge | READY | `known` / `unknown` / `not_applicable`, audited repairs |
 | Post-trajectory gate | READY | Известная violation отклоняется до CHDD |
 | START contract | READY | START возможен только после известного active control |
 | Official CHDD | READY | Baseline и candidates используют один `OfficialChddAdapter` |
+| Current provisional surrogate | READY FOR INTEGRATION | Artifact `wellst-v1-ec95df7f7c95`, manifest/schema/hash checks и inference |
 | Full-horizon product path | READY | 103 wells, 224 monthly steps, 23 072 trajectory points |
-| Performance diagnostics | READY | Preparation, provider, validation, constraint, CHDD и runtime timings |
-| Deterministic package | READY | 96 allowlisted files + manifest/checksums, no secrets or weights |
-| Scenario Inspector / explanation | READY | API и UI fields derived from scenario and run evidence |
-| Bounded MAS review | READY | Максимум 2 planning/search iterations, no direct rate authority |
-| Experiment record/export | READY | `record.json` и `records.csv` |
-| Dockerfile | READY BY DESIGN | Build/runtime требуют доступного Docker daemon |
+| API/UI | READY FOR OFFLINE | Inspector, run, history, traces, diagnostics и schedule download |
+| Docker runtime | VERIFIED | Build и container с read-only artifact mount проверены |
 | High-fidelity Model Z | BLOCKED | Unchanged OPM Flow/PINCHREG path не verified |
-| Organizer baseline parity | BLOCKED | Reference NPV не предоставлен/не подтверждён |
-| Final submission | BLOCKED | Provisional surrogate и внешние verification blockers |
+| Organizer baseline parity | BLOCKED | Reference NPV и полный validation profile не подтверждены |
+| Final submission | BLOCKED | Provisional artifact и внешние verification blockers |
 
-## Full-horizon acceptance
+## Acceptance evidence
 
-Команда:
+| Проверка | Результат |
+|---|---|
+| Regression suite | `111 passed in 12.37s` |
+| Direct provider inference | `412/412` points, finite output, validator pass |
+| Full horizon, `synthetic_mock` | `PASSED`, 103 × 224, `23 072/23 072` parse-back |
+| Full horizon, current `team_surrogate` | `PASSED`, 103 × 224, `23 072/23 072` parse-back |
+| MAS OFF, current surrogate | `PASSED`, baseline `8.642815`, optimized `9.246284`, delta `+0.603469` |
+| MAS ON, current surrogate | `PASSED` after one transient planner schema retry; trace and provenance сохранены |
+| API/UI | Offline run, inspector, history, trace and schedule download passed |
+| Docker | Image/runtime passed with artifact mounted read-only |
+| Package and security checks | Allowlist, manifest/checksums, secret scan and `.env` protection passed |
 
-```powershell
-aios-track2 full-horizon --provider synthetic_mock --output-root outputs/runs
+Значения NPV выше являются integration evidence для provisional/development
+providers. Они не являются organizer-verified Model Z economics.
+
+## Current artifact
+
+```text
+artifact_id          = wellst-v1-ec95df7f7c95
+architecture         = WellST-v1
+dataset_version      = model-z-opm-reconciled-plus-pilot-20260902-unique01-04
+fidelity              = provisional_pretrain
+feature_schema       = model-z-runtime-features-with-physical-v1
+checkpoint_sha256     = ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444
 ```
 
-дала `PASSED`: baseline `5477.327798170112`, optimized
-`5497.298760893199`, delta `19.970962723086814`. Через локальный
-`team_surrogate` также получен `PASSED`: baseline `1740.2149044941857`, optimized
-`1763.3912409521165`, delta `23.1763364579308`. Оба запуска validated trajectory,
-выполнили CHDD и supported-subset parse-back. Это development/provisional signal;
-начальное состояние имеет `source=schedule_modes`, `fidelity=demo_default`,
-`dynamic_values_available=false`.
+Артефакт локально находится в ignored path
+`artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/`.
+Weights не добавляются в Git. Предыдущий artifact сохранён отдельно для
+rollback; подробности находятся в [статусе surrogate](KT2_SURROGATE_STATUS.md).
 
 ## Readiness flags
+
+Ниже - acceptance snapshot Phase 7. Команда `aios-track2 status` дополнительно
+показывает текущую доступность локальных файлов, сети и optional dependencies;
+она не превращает прошлый acceptance run в постоянное runtime-состояние.
 
 ```text
 ARCHITECTURE_PRESERVED = true
@@ -65,19 +86,40 @@ PERFORMANCE_INSTRUMENTATION_READY = true
 DETERMINISTIC_PACKAGING_READY = true
 PACKAGE_SECRET_SAFE = true
 DOCKERFILE_READY = true
-DOCKER_BUILD_VERIFIED = false
-DOCKER_RUNTIME_VERIFIED = false
+DOCKER_BUILD_VERIFIED = true
+DOCKER_RUNTIME_VERIFIED = true
 DECISION_EXPLANATION_READY = true
 SCENARIO_INSPECTOR_READY = true
 MAS_BOUNDED_REPLAN_READY = true
 EXPERIMENT_RUNNER_READY = true
 INITIAL_STATE_CONTRACT_READY = true
-REAL_INITIAL_STATE_AVAILABLE = false
-FINAL_SURROGATE_AVAILABLE = false
+REAL_INITIAL_STATE_AVAILABLE = true (campaign lane; provisional strict-OPM source)
+CURRENT_PROVISIONAL_SURROGATE = wellst-v1-ec95df7f7c95
 ORGANIZER_BASELINE_PARITY_VERIFIED = false
 HIGH_FIDELITY_MODEL_Z_VERIFIED = false
 PRODUCT_CORE_FROZEN = true
-PRODUCT_SIDE_WORK_REMAINING = true
-WAIT_FOR_NEXT_SURROGATE = true
 SUBMISSION_READY = false
 ```
+
+## Что осталось до submission
+
+1. Получить real dynamic initial-state evidence.
+2. Воспроизвести unchanged Model Z replay и parity criteria.
+3. Получить split-labelled development/test evidence без открытия blind set.
+4. Подтвердить organizer validation profile и финальную submission procedure.
+
+MARL, новая reservoir physics, новый optimizer и крупный tuning остаются вне
+этого integration pass. Organizer originals и официальный CHDD в Phase 7 не
+изменялись.
+## Phase 8 campaign preparation
+
+Реальный/provisional initial state подключён только в отдельный
+`experiments/campaign/configs/baseline_real_initial_state_v1.json`; demo
+сценарии и их acceptance semantics не изменены. Один baseline на 103 wells ×
+224 months прошёл trajectory validation и supported-subset parse-back:
+`5185.243089 -> 5233.225588`, delta `+47.982499`, runtime `15062.82 ms`.
+
+Campaign ledger/state/incumbent/Top-K/replay infrastructure готова. Strict OPM
+project boundary подготовлена, но runner не настроен; поэтому strict baseline
+не объявлен. `NOT_VALIDATION_READY`, `HIGH_FIDELITY_MODEL_Z_VERIFIED=false` и
+`SUBMISSION_READY=false` остаются фактическими.

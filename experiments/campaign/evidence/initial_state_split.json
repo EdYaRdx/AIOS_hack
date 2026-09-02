@@ -1,0 +1,12 @@
+{
+  "schema_version": "aios.track2.scenario-split.v1",
+  "source": "companion_package_split.json",
+  "dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+  "train_scenarios": 136,
+  "development_scenarios": 2,
+  "acquired_evaluation_scenarios": 4,
+  "test_scenarios": 0,
+  "blind_scenarios": 1,
+  "blind_touched": false,
+  "blind_policy": "protected; do not use for tuning, prompt selection, budget selection or surrogate selection"
+}

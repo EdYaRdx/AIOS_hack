@@ -16,6 +16,19 @@ from .readiness import EvidenceStatus, ReadinessSnapshot, build_readiness_snapsh
 from .acceptance import build_full_horizon_scenario, run_full_horizon_acceptance
 from .experiments import ExperimentSpec, export_experiment_csv, run_experiment
 from .packaging import PackageResult, build_submission
+from .initial_state import INITIAL_FEATURE_ORDER, INITIAL_STATE_COLUMNS, InitialStateValidationError, load_initial_state_csv
+from .campaign import (
+    CAMPAIGN_ID,
+    CampaignLedger,
+    CampaignState,
+    CampaignStateStore,
+    IncumbentRegistry,
+    OpmReplayRecord,
+    TopKPromotionRecord,
+    record_opm_replay,
+    record_surrogate_run,
+)
+from .opm import StrictOpmReplayUnavailable, run_strict_opm_replay
 from .search_plan import (
     SearchPlanCompiler,
     SearchPlanExecutabilityResult,
@@ -58,4 +71,19 @@ __all__ = [
     "run_experiment",
     "PackageResult",
     "build_submission",
+    "INITIAL_FEATURE_ORDER",
+    "INITIAL_STATE_COLUMNS",
+    "InitialStateValidationError",
+    "load_initial_state_csv",
+    "CAMPAIGN_ID",
+    "CampaignLedger",
+    "CampaignState",
+    "CampaignStateStore",
+    "IncumbentRegistry",
+    "OpmReplayRecord",
+    "TopKPromotionRecord",
+    "record_opm_replay",
+    "record_surrogate_run",
+    "StrictOpmReplayUnavailable",
+    "run_strict_opm_replay",
 ]

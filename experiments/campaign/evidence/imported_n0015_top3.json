@@ -1,0 +1,52 @@
+{
+  "schema_version": "aios.track2.imported-strict-opm-evidence.v1",
+  "evidence_level": "imported_upstream_evidence",
+  "source_document": "companion_package/replay_evidence_n0015_top3.md",
+  "source_package_manifest_sha256": "3F1A2904DC7978CA14F14D8D65BA44546C27881923F162F06F9DEC74D0A05B10",
+  "simulator_name": "strict-opm-flow",
+  "simulator_version": "2026.04",
+  "simulator_image_digest": "sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+  "official_chdd_provenance": "official-organizer-python",
+  "fidelity": "provisional_strict_opm",
+  "baseline_chdd_m": 1640.425997,
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+  "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+  "candidates": [
+    {
+      "rank": 1,
+      "candidate_id": "n0015",
+      "predicted_npv_m": 1584.803362,
+      "predicted_delta_npv_m": 6.799701,
+      "official_chdd_m": 1646.526837,
+      "delta_chdd_m": 6.10084,
+      "uplift_percent": 0.371906,
+      "schedule_hash": "770D9141BB3D12000C443EDD8ED40DA1CC25B6DB134D2C7E188729FFB0C15EE0",
+      "confirmed_improvement": true
+    },
+    {
+      "rank": 2,
+      "candidate_id": "n0007",
+      "predicted_npv_m": 1581.774745,
+      "predicted_delta_npv_m": 3.771084,
+      "official_chdd_m": 1639.265076,
+      "delta_chdd_m": -1.160921,
+      "uplift_percent": -0.070769,
+      "schedule_hash": "1AE5B9A4D3AA598FED49C3A857AE9A4006CF739DB6E13272A3BEE64F7CE175A6",
+      "confirmed_improvement": false
+    },
+    {
+      "rank": 3,
+      "candidate_id": "n0017",
+      "predicted_npv_m": 1580.509947,
+      "predicted_delta_npv_m": 2.506286,
+      "official_chdd_m": 1638.935416,
+      "delta_chdd_m": -1.490581,
+      "uplift_percent": -0.090865,
+      "schedule_hash": "6767D11F47398B717691BF4ADD4D20298583B564725ADDA9F89675A8D2BFA5E0",
+      "confirmed_improvement": false
+    }
+  ],
+  "blind_touched": false,
+  "note": "Imported evidence is retained as evidence, not represented as a local replay."
+}

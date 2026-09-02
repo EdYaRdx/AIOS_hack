@@ -2,7 +2,7 @@
 
 Дата обновления: 2026-09-02.
 
-## Phase 7 - New surrogate artifact integration
+## Phase 7 - New surrogate artifact integration - complete
 
 - Новый `WellST-v1` artifact `wellst-v1-ec95df7f7c95` принят через существующий
   `TeamSurrogateTrajectoryProvider`.
@@ -38,7 +38,7 @@
 ## Фактическая проверка
 
 ```text
-pytest: Phase 6 baseline 110 passed in 12.79s; Phase 7 targeted tests passed
+pytest: `111 passed in 12.37s`
 compileall: passed
 pip check: No broken requirements found
 git diff --check: passed
@@ -58,7 +58,7 @@ CONSTRAINT KNOWLEDGE / POST GATE / START = READY
 FULL-HORIZON PRODUCT RUNTIME = READY
 PACKAGING / SECRET SCAN / EXPERIMENT RECORD = READY
 SCENARIO INSPECTOR / EXPLANATION / BOUNDED MAS REVIEW = READY
-INITIAL STATE CONTRACT = READY; REAL DYNAMIC STATE = BLOCKED
+INITIAL STATE CONTRACT = READY; REAL DYNAMIC STATE = INTEGRATED IN CAMPAIGN LANE
 TEAM SURROGATE = PROVISIONAL; FINAL SURROGATE = BLOCKED
 HIGH-FIDELITY MODEL Z / ORGANIZER PARITY = BLOCKED
 DOCKER BUILD/RUNTIME = VERIFIED WITH READ-ONLY ARTIFACT MOUNT
@@ -70,3 +70,14 @@ SUBMISSION = NOT READY
 Получить real dynamic initial-state evidence, unchanged Model Z parity,
 split-labelled evaluation и HF validation. До этих данных не добавляются guessed
 limits, MARL, новая physics или новый optimizer; NPV остаётся integration evidence.
+## Phase 8 - Campaign preparation - complete
+
+- Реальный/provisional initial state из companion package добавлен отдельным campaign-сценарием: 103 wells, дата `2007-01-01`, state hash `3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba`.
+- Канонический `BASELINE_REAL_INITIAL_STATE_V1` выполнен один раз на `team_surrogate`, MAS OFF, seed 42, profile `normal`, budget 2: baseline `5185.243089`, best `5233.225588`, delta `+47.982499`, runtime `15062.82 ms`.
+- Full horizon прошёл `23072/23072` trajectory points и `23072/23072` schedule controls parse-back; fidelity остаётся provisional, validation status `NOT_VALIDATION_READY` из-за unknown injection limit.
+- Добавлены append-only ledger, atomic campaign state, раздельные incumbent registry, Top-K promotion и OPM replay schemas/records. Imported `n0015` evidence не выдано за локальный replay.
+- Проектная команда `aios-track2 replay-opm` fail-closed: текущий checkout не содержит настроенного strict OPM runner, CHDD без него не вычисляется.
+- Дополнительный малый MAS ON acceptance остановился на `production_planner`: structured output не прошёл локальную validation после repair; численный campaign baseline остаётся MAS OFF.
+- Blind split не открывался и не использовался; long-run search и tuning не запускались.
+
+Файлы и resume-протокол: [autonomous_npv_campaign.md](autonomous_npv_campaign.md).

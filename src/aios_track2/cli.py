@@ -22,8 +22,11 @@ from aios_track2.runtime import (
     build_submission,
     load_optimization_scenario,
     optimize_scenario,
+    record_opm_replay,
+    record_surrogate_run,
     run_experiment,
     run_full_horizon_acceptance,
+    run_strict_opm_replay,
 )
 
 
@@ -72,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     demo_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs")
     optimize_parser = subparsers.add_parser("optimize", help="Run a scenario-driven Phase 1 optimization")
     optimize_parser.add_argument("--scenario", type=Path, required=True)
+    optimize_parser.add_argument("--collect-performance", action="store_true")
     serve_parser = subparsers.add_parser("serve", help="Start the local status and synthetic demo UI")
     serve_parser.add_argument("--host", default="127.0.0.1")
     serve_parser.add_argument("--port", type=int, default=8000)
@@ -92,6 +96,29 @@ def main(argv: list[str] | None = None) -> int:
     experiment_parser.add_argument("--profile", default=None)
     experiment_parser.add_argument("--mas", action="store_true")
     experiment_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs" / "experiments")
+    replay_parser = subparsers.add_parser("replay-opm", help="Run an explicitly configured strict OPM replay lane")
+    replay_parser.add_argument("--schedule", type=Path, required=True)
+    replay_parser.add_argument("--output", type=Path, default=_repo_root() / "experiments" / "campaign" / "replays" / "latest.json")
+    replay_parser.add_argument("--runner-command", default=None, help="Command template containing {schedule} and {result}")
+    replay_parser.add_argument("--simulator-name", default="strict-opm-flow")
+    replay_parser.add_argument("--simulator-version", default="2026.04")
+    campaign_record_parser = subparsers.add_parser("campaign-record", help="Record a secret-free surrogate run in the campaign ledger")
+    campaign_record_parser.add_argument("--run-report", type=Path, required=True)
+    campaign_record_parser.add_argument("--experiment-id", required=True)
+    campaign_record_parser.add_argument("--cycle", type=int, required=True)
+    campaign_record_parser.add_argument("--hypothesis-id", default="CONTROL")
+    campaign_record_parser.add_argument("--verdict", choices=("KEEP", "REJECT", "INCONCLUSIVE", "BLOCKED"), default="KEEP")
+    campaign_record_parser.add_argument("--parent-incumbent", default=None)
+    campaign_record_parser.add_argument("--set-baseline", action="store_true")
+    campaign_record_parser.add_argument("--campaign-root", type=Path, default=_repo_root() / "experiments" / "campaign")
+    campaign_replay_parser = subparsers.add_parser("campaign-record-replay", help="Record a strict OPM replay in the campaign ledger")
+    campaign_replay_parser.add_argument("--replay-record", type=Path, required=True)
+    campaign_replay_parser.add_argument("--experiment-id", required=True)
+    campaign_replay_parser.add_argument("--cycle", type=int, required=True)
+    campaign_replay_parser.add_argument("--hypothesis-id", default="OPM-REPLAY")
+    campaign_replay_parser.add_argument("--verdict", choices=("KEEP", "REJECT", "INCONCLUSIVE", "BLOCKED"), default="KEEP")
+    campaign_replay_parser.add_argument("--parent-incumbent", default=None)
+    campaign_replay_parser.add_argument("--campaign-root", type=Path, default=_repo_root() / "experiments" / "campaign")
     args = parser.parse_args(argv)
 
     if args.command == "status":
@@ -101,7 +128,10 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "demo":
         payload = run_synthetic_demo(args.output_root)
     elif args.command == "optimize":
-        result = optimize_scenario(load_optimization_scenario(args.scenario))
+        result = optimize_scenario(
+            load_optimization_scenario(args.scenario),
+            collect_performance=args.collect_performance,
+        )
         payload = result.payload
     elif args.command == "llm-smoke":
         payload, code = _llm_smoke()
@@ -123,6 +153,38 @@ def main(argv: list[str] | None = None) -> int:
                 mas_enabled=args.mas,
                 output_root=args.output_root,
             )
+        )
+    elif args.command == "replay-opm":
+        result = run_strict_opm_replay(
+            args.schedule,
+            args.output,
+            runner_command=args.runner_command,
+            simulator_name=args.simulator_name,
+            simulator_version=args.simulator_version,
+        )
+        payload = result.to_dict()
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        return 0 if result.success else 2 if result.failure_code and result.failure_code.startswith(("STRICT_OPM", "RUNNER", "SCHEDULE")) else 1
+    elif args.command == "campaign-record":
+        payload = record_surrogate_run(
+            args.run_report,
+            campaign_root=args.campaign_root,
+            experiment_id=args.experiment_id,
+            cycle=args.cycle,
+            hypothesis_id=args.hypothesis_id,
+            verdict=args.verdict,
+            parent_incumbent=args.parent_incumbent,
+            set_baseline=args.set_baseline,
+        )
+    elif args.command == "campaign-record-replay":
+        payload = record_opm_replay(
+            args.replay_record,
+            campaign_root=args.campaign_root,
+            experiment_id=args.experiment_id,
+            cycle=args.cycle,
+            hypothesis_id=args.hypothesis_id,
+            verdict=args.verdict,
+            parent_incumbent=args.parent_incumbent,
         )
     else:
         serve(host=args.host, port=args.port, output_root=args.output_root)

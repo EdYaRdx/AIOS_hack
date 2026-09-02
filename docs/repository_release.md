@@ -1,61 +1,99 @@
-# Подготовка repository к release
+# Release hygiene и delivery
 
-Документ описывает release hygiene. Он не выполняет commit, tag, push,
-изменение remote или history rewrite.
+Документ описывает текущее устройство репозитория и проверяемую процедуру
+подготовки delivery package. Он не выполняет commit, tag, push или изменение
+истории Git.
 
-## Классификация содержимого
+## Границы содержимого
 
 | Класс | Пути | Правило |
 |---|---|---|
-| Project-owned | `src/`, `tests/`, `configs/`, `experiments/`, корневые `docs/` | Можно review и version control |
-| Accepted decisions | `docs/decisions/` | Не менять смысл; архитектурные изменения через superseding ADR |
-| Internal archive | `docs/internal/**` | Research/review/prompts, исторические evidence |
+| Project-owned | `src/`, `tests/`, `configs/`, `experiments/`, `docs/` | Основной код, тесты, сценарии и документация |
+| Accepted decisions | `docs/decisions/` | Смысл не переписывается; изменения архитектуры через superseding ADR |
+| Internal archive | `docs/internal/**` | Исторические research, review и prompts |
 | Generated/local | `build/`, `dist/`, `*.egg-info/`, `.venv/`, caches, `outputs/`, `artifacts/` | Не staging и не commit |
-| Organizer originals | `external/organizer/` | Не редактировать и не публиковать без отдельной policy |
+| Organizer originals | `external/organizer/` | Не редактировать и не подменять project-owned кодом |
 
-Единственный редактируемый Python source — `src/aios_track2/`. Tracked
-`build/lib/aios_track2` отсутствует.
+Единственный editable Python source tree - `src/aios_track2/`. Tracked
+`build/lib/aios_track2` отсутствует. Установочный пакет собирается из `src/`.
 
 ## Security
 
 `.env` и `.env.*` игнорируются, кроме trackable `.env.example`. Реальный
 `POLZA_API_KEY` не должен попадать в tracked files, docs, tests, logs, reports,
-frontend или artifacts. Диагностика ключа ограничивается `yes/no`.
+frontend или artifacts. Диагностика ключа ограничивается `configured: yes/no`.
 
-Artifact ZIP, `model_state_dict.pt`, generated runs и temporary upstream clone
-не входят в release.
+Локальные ZIP, `model_state_dict.pt`, generated runs и temporary upstream data
+не входят в Git. Current WellST artifact передаётся в runtime через ignored
+path, а в Docker монтируется read-only.
 
 ## Organizer assets
 
-Organizer files immutable. В repository есть крупные reference assets, включая
-Model Z grid и архив CHDD. Git LFS и publication policy не включались
-автоматически; права и способ хранения требуют отдельного решения.
+Файлы в `external/organizer/` считаются immutable reference material. В
+репозитории сохранены organizer Model Z schedule и официальный CHDD Python
+implementation. Project wrapper может адаптировать их входы, но не изменяет
+формулы CHDD и не редактирует оригиналы.
 
 ## CI и Docker
 
-`.gitlab-ci.yml` выполняет install, pytest, compileall и pip check на Python
-3.11. `Dockerfile` ставит `.[surrogate]`, но не запекает artifact; для runtime
-артефакт должен монтироваться read-only. Локальная Docker verification не
-пройдена: daemon недоступен.
+`.gitlab-ci.yml` запускает на Python 3.11:
+
+```text
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python -m compileall -q src tests experiments
+python -m pip check
+```
+
+`Dockerfile` устанавливает `.[surrogate]`, копирует только project code и
+organizer reference files, но не запекает `.env`, weights или local artifact.
+Проверенный Phase 7 runtime использовал read-only mount:
+
+```powershell
+docker build -t aios-track2 .
+docker run --rm -p 8765:8000 `
+  --env-file .env `
+  -v "${PWD}\artifacts:/app/artifacts:ro" `
+  -v "${PWD}\outputs:/app/outputs" `
+  aios-track2
+```
 
 ## Последняя проверка
 
-- `python -m pytest -q`: `100 passed`;
+На 2026-09-02:
+
+- `python -m pytest -q`: `111 passed in 12.37s`;
 - `python -m compileall -q src tests experiments`: passed;
 - `python -m pip check`: `No broken requirements found`;
 - `git diff --check`: passed;
 - `aios-track2 status`: exit code 0;
-- offline surrogate CLI E2E: passed;
-- API/UI offline smoke: passed;
-- live `llm-smoke`: blocked by Polza HTTPS transport;
-- Docker: blocked by local daemon.
+- offline CLI/API/UI acceptance: passed;
+- current provisional surrogate direct/full-horizon acceptance: passed;
+- Docker image/runtime с read-only artifact mount: passed;
+- package allowlist, SHA-256 manifest и secret scan: passed.
 
-## Перед commit/push
+Live Polza availability зависит от внешнего transport и не является условием
+для offline CI. Исторический live evidence описан отдельно в
+`docs/llm_runtime.md` и `docs/release_snapshot.md`.
 
-1. Проверить `git diff` и staged diff.
-2. Убедиться, что `.env`, secrets, outputs, artifacts, caches и unexpected
+## Delivery checklist
+
+Перед публикацией:
+
+1. Выполнить regression commands выше в чистом окружении.
+2. Проверить `git diff` и staged diff.
+3. Убедиться, что `.env`, secrets, outputs, artifacts, caches и unexpected
    binaries отсутствуют в staging.
-3. Проверить organizer originals и publication policy.
-4. Только после human review выполнить commit и push.
+4. Проверить, что organizer originals не изменены.
+5. Для submission package выполнить:
 
-Предлагаемый commit message: `feat: integrate provisional surrogate and prepare KT2 pipeline`.
+```powershell
+aios-track2 package --output outputs\submission.zip
+```
+
+6. Проверить `package_manifest.json` и `checksums.sha256` внутри package.
+7. Отдельно приложить только разрешённые external artifacts и их provenance.
+
+Текущий package является техническим delivery candidate. `SUBMISSION_READY`
+остаётся `false`, пока не подтверждены high-fidelity Model Z, real initial state,
+organizer parity и финальный validation profile.

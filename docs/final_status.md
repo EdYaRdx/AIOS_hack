@@ -19,7 +19,7 @@ result.
 
 | Проверка | Результат |
 |---|---|
-| Regression suite | Phase 6 baseline: `110 passed`; Phase 7 final result recorded below |
+| Regression suite | `111 passed in 12.37s` |
 | Full horizon `synthetic_mock` | `PASSED`, 103 wells, 224 steps, 23 072 points |
 | Full horizon `team_surrogate` | `PASSED`, new artifact, `23 072/23 072` parse-back |
 | Deterministic package | `96` source files, manifest и checksums |
@@ -95,6 +95,11 @@ The previous artifact remains available for rollback. New recorded target MAE is
 lower than the previous artifact for all eight targets, but metrics are not
 split-labelled and the run still uses demo initial state.
 
+`aios-track2 status` reports current local availability and does not persist a
+previous acceptance run as runtime state. Therefore a fresh process can report
+live or E2E flags as not currently verified even when the Phase 7 acceptance
+evidence above is present.
+
 ## Phase 7 flags
 
 ```text
@@ -128,3 +133,48 @@ SUBMISSION_READY = false
 split-labelled development/test evidence и high-fidelity validation. MARL,
 новая physics, новый optimizer, full experiment matrix и high-fidelity replay
 остаются deferred. Organizer originals и официальный CHDD в Phase 7 не изменялись.
+## Phase 8 - Campaign preparation
+
+`REAL_INITIAL_STATE_AVAILABLE = true`: validated companion initial state is
+stored under `experiments/campaign/initial_state/` with 103 wells, date
+`2007-01-01`, CSV SHA-256 `7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61`
+and state hash `3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba`.
+Its provenance is `provisional_strict_opm`, not organizer-authoritative and not
+`verified_high_fidelity`.
+
+The separate canonical `BASELINE_REAL_INITIAL_STATE_V1` used MAS OFF,
+`team_surrogate`, seed 42, profile `normal` and budget 2. It produced baseline
+`5185.243089`, best `5233.225588`, delta `+47.982499` (`+0.925366%`) in
+`15062.82 ms`; trajectory validation and supported-subset schedule parse-back
+passed for `23072/23072` points/controls. The result remains provisional and
+`NOT_VALIDATION_READY` because `max_injection_rate` is unknown.
+
+Campaign persistence is ready: `ledger.jsonl`, atomic `state.json`, separated
+`incumbents.json`, Top-K promotion records and OPM replay records. The imported
+`n0015` strict-OPM result is explicitly labeled `imported_upstream_evidence`;
+it is not a local replay. `aios-track2 replay-opm` is a stable fail-closed
+boundary, but no local runner is configured, so no strict baseline was claimed.
+The blind split was untouched and no long campaign/search/tuning was run. A
+small optional MAS ON acceptance stopped at the `production_planner` structured
+output validation boundary after repair; the numerical campaign baseline remains
+MAS OFF.
+
+```text
+REAL_INITIAL_STATE_AVAILABLE = true
+REAL_INITIAL_STATE_INTEGRATED = true
+FULL_HORIZON_REAL_INITIAL_STATE_READY = true
+CANONICAL_CAMPAIGN_BASELINE_READY = true
+STRICT_OPM_REPLAY_LANE_READY = true
+STRICT_OPM_BASELINE_READY = false
+CAMPAIGN_LEDGER_READY = true
+CAMPAIGN_STATE_READY = true
+INCUMBENT_REGISTRY_READY = true
+TOP_K_PROMOTION_READY = true
+OPM_REPLAY_RECORD_READY = true
+CAMPAIGN_RESUME_READY = true
+PROTECTED_BLIND_GUARDED = true
+LONG_RUN_CAMPAIGN_READY = false
+PRODUCT_CORE_PRESERVED = true
+```
+
+Details and exact resume commands: [autonomous_npv_campaign.md](autonomous_npv_campaign.md).

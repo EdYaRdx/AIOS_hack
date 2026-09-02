@@ -1,0 +1,53 @@
+{
+  "schema_version": "aios.track2.top-k-promotion.v1",
+  "promotion_kind": "imported_upstream_evidence",
+  "source": "companion_package/replay_evidence_n0015_top3.md",
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+  "initial_state_csv_sha256": "7416BDFEDDD37631BFC18BE8CFA6F510D3B694007622F856A8F7E02AA6126E61",
+  "records": [
+    {
+      "rank": 1,
+      "candidate_id": "n0015",
+      "predicted_npv_m": 1584.803362,
+      "predicted_delta_npv_m": 6.799701,
+      "schedule": "companion_package/replay/n0015/scenario.json",
+      "schedule_hash": "770D9141BB3D12000C443EDD8ED40DA1CC25B6DB134D2C7E188729FFB0C15EE0",
+      "change_summary": {"source": "imported_companion_top3", "official_chdd_m": 1646.526837},
+      "diversity": null,
+      "constraint_state": "satisfied",
+      "reason_selected_for_replay": "rank-1 candidate in existing product top-K evidence",
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba"
+    },
+    {
+      "rank": 2,
+      "candidate_id": "n0007",
+      "predicted_npv_m": 1581.774745,
+      "predicted_delta_npv_m": 3.771084,
+      "schedule": "companion_package/replay/n0007/scenario.json",
+      "schedule_hash": "1AE5B9A4D3AA598FED49C3A857AE9A4006CF739DB6E13272A3BEE64F7CE175A6",
+      "change_summary": {"source": "imported_companion_top3", "official_chdd_m": 1639.265076},
+      "diversity": null,
+      "constraint_state": "satisfied",
+      "reason_selected_for_replay": "rank-2 diversified top-K evidence",
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba"
+    },
+    {
+      "rank": 3,
+      "candidate_id": "n0017",
+      "predicted_npv_m": 1580.509947,
+      "predicted_delta_npv_m": 2.506286,
+      "schedule": "companion_package/replay/n0017/scenario.json",
+      "schedule_hash": "6767D11F47398B717691BF4ADD4D20298583B564725ADDA9F89675A8D2BFA5E0",
+      "change_summary": {"source": "imported_companion_top3", "official_chdd_m": 1638.935416},
+      "diversity": null,
+      "constraint_state": "satisfied",
+      "reason_selected_for_replay": "rank-3 diversified top-K evidence",
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba"
+    }
+  ],
+  "blind_touched": false
+}

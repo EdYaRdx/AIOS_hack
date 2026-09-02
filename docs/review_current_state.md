@@ -1,50 +1,68 @@
 # Ревью текущего состояния
 
-Дата: 2026-09-01.
+Дата: 2026-09-02.
 
 ## Итог
 
-AIOS Track 2 — воспроизводимый constrained optimization runtime с bounded
-MAS control plane, заменяемым trajectory provider и official CHDD authority.
-Текущий `team_surrogate` подключён как predicted/provisional provider. Он не
-является high-fidelity Model Z simulator.
+AIOS Track 2 - воспроизводимый constrained optimization runtime с bounded MAS
+control plane, заменяемым `TrajectoryProvider` и official CHDD authority.
+Phase 7 подключила новый WellST artifact через существующую provider boundary;
+численный core, optimizer, MAS authority и CHDD не переписывались.
 
-## Готово
+## Матрица
 
 | Область | Статус | Evidence |
 |---|---|---|
-| Core и optimizer | READY | `100 passed`, deterministic scenarios |
-| CHDD | READY | `OfficialChddAdapter` и organizer implementation |
+| Core и optimizer | READY | `111 passed`, deterministic scenario/full-horizon checks |
+| CHDD | READY | `OfficialChddAdapter` использует organizer implementation |
 | Scenario/RunResult | READY | JSON scenario, report, manifest, top candidates |
-| MAS boundary | READY | typed planners, coordinator, compiler |
-| Team surrogate | READY | artifact validation, inference, conformance tests |
-| Provisional E2E | READY | MAS-OFF candidate -> CHDD -> schedule -> parse-back |
-| API/UI | READY FOR OFFLINE | status, catalog, run, history, download |
-| Live MAS repeat | BLOCKED | текущий Polza HTTPS transport error |
-| Docker | BLOCKED | daemon не запущен |
+| MAS boundary | READY | Typed planners, coordinator, compiler, bounded replan |
+| Current team surrogate | READY FOR INTEGRATION | `wellst-v1-ec95df7f7c95`, artifact validation и CPU inference |
+| Provisional E2E | READY | Direct, MAS OFF/ON, CHDD, schedule, parse-back |
+| API/UI | READY FOR OFFLINE | Status, catalog, run, history, trace, diagnostics, download |
+| Docker | VERIFIED | Build и runtime с read-only artifact mount |
+| High-fidelity Model Z | BLOCKED | Unchanged OPM Flow/PINCHREG path не verified |
+| Organizer parity | BLOCKED | Reference NPV и полный validation profile не подтверждены |
 
-## Economic authority
+## Экономическая authority
 
-Baseline и optimized проходят через один `CandidateEvaluator` и один
+Baseline и optimized candidates проходят через один `CandidateEvaluator` и один
 `OfficialChddAdapter`. Predicted trajectory не становится Model Z truth и не
 считает NPV самостоятельно.
 
 ## Quality signal
 
-Предыдущий controlled A/B показал uplift на MAS OFF development providers и
-`baseline == optimized` на MAS ON. Причина — planner/SearchPlan мог выбрать
-неисполняемый региональный event при пустых factors. Это tuning backlog и не
-меняет provider, constraints, optimizer authority или CHDD.
+На текущем provisional artifact MAS OFF и MAS ON проходят pipeline и создают
+валидированный integration result. MAS ON может дать меньший uplift, поскольку
+его SearchPlan ограничивает область численного поиска. Это planner/SearchPlan
+tuning backlog, а не основание менять numerical core, provider boundary или
+CHDD authority.
+
+## Current artifact
+
+```text
+artifact_id     = wellst-v1-ec95df7f7c95
+architecture    = WellST-v1
+dataset_version = model-z-opm-reconciled-plus-pilot-20260902-unique01-04
+fidelity        = provisional_pretrain
+```
+
+Артефакт технически совместим с runtime, но не подтверждает real dynamic initial
+state, split-labelled generalization, unchanged Model Z replay или organizer
+baseline parity. Старый artifact сохранён как rollback reference.
 
 ## Главные риски
 
 1. Нет verified unchanged Model Z simulator path.
-2. Нет однозначно labelled train/development metrics для supplied artifact.
-3. Current MAS ON live recheck зависит от внешнего Polza transport.
-4. Docker runtime не проверен на текущей машине.
+2. Нет однозначно labelled train/development/test metrics для current artifact.
+3. Organizer limits и часть semantics остаются `unknown` до machine-readable
+   validation profile.
+4. Live LLM path зависит от внешнего Polza transport; offline path от него не
+   зависит.
 
 ## Документационная граница
 
 Текущие claims находятся в `README.md` и `docs/KT2_*.md`. Материалы
-`docs/internal/**` — архив research/review/prompts и могут описывать более
-раннее состояние. Organizer originals не редактируются.
+`docs/internal/**` - архив research/review/prompts и могут описывать более раннее
+состояние. `docs/release_snapshot.md` также исторический документ. Organizer
+originals в `external/organizer/` не редактируются.

@@ -14,7 +14,7 @@ runtime применяет один deterministic fallback `rate_plateau_change`
 `ConstraintEngine` остаётся техническим authority, а
 `OfficialChddAdapter` — экономическим authority.
 
-Дата актуального описания: 2026-09-01.
+Дата актуального описания: 2026-09-02.
 
 ## Канонический flow
 

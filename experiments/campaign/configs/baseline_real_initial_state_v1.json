@@ -1,0 +1,75 @@
+{
+  "scenario_id": "baseline-real-initial-state-v1",
+  "run_id": "BASELINE_REAL_INITIAL_STATE_V1",
+  "objective": "maximize_official_chdd_subject_to_constraints",
+  "horizon": {
+    "start": "2007-01-01",
+    "months": 224
+  },
+  "evaluation_horizon": {
+    "start": "2007-01-01",
+    "months": 224
+  },
+  "baseline_schedule": {
+    "source": "model_z_schedule",
+    "path": "../../../external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+    "start": "2007-01-01",
+    "months": 224,
+    "name": "baseline-real-initial-state-v1-model-z-window",
+    "missing_well_mode": "shut"
+  },
+  "initial_state": {
+    "source": "csv",
+    "path": "../initial_state/initial_state_2007-01-01.csv",
+    "metadata_path": "../initial_state/initial_state_metadata.json"
+  },
+  "constraints": {
+    "max_producer_liquid_rate": 500.0,
+    "max_injection_rate": null,
+    "max_rate_change": null,
+    "allow_producer_to_injector_conversion": true
+  },
+  "provider": {
+    "type": "team_surrogate",
+    "settings": {
+      "artifact_path": "../../../artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+      "device": "cpu"
+    }
+  },
+  "optimizer": {
+    "beam_width": 1,
+    "iterations": 1,
+    "rate_step": 5.0,
+    "regional_factors": [],
+    "producer_regional_factors": [],
+    "injector_regional_factors": [],
+    "producer_delta_candidates": [],
+    "injector_delta_candidates": [],
+    "allow_conversion": false,
+    "max_discrete_candidates": 2,
+    "max_regions": 1,
+    "max_selected_wells": 1,
+    "continuous_population": 0,
+    "continuous_iterations": 0,
+    "total_evaluation_budget": 2,
+    "seed": 42,
+    "search_profile": "normal"
+  },
+  "risk": {
+    "uncertainty_penalty": 0.0,
+    "ood_penalty": 0.0,
+    "trust_region_penalty": 0.0
+  },
+  "mas": {
+    "mode": "offline_deterministic",
+    "routing_mode": "strict",
+    "allow_fallbacks": false
+  },
+  "artifacts": {
+    "output_root": "outputs/campaign/baseline_real_initial_state_v1",
+    "schedule_filename": "wells_schedule.inc",
+    "report_filename": "run_report.json",
+    "manifest_filename": "manifest.json",
+    "top_k": 3
+  }
+}

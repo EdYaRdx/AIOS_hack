@@ -45,7 +45,7 @@ provenance поля и не участвует в numerical input; для fixed 
 | CHDD-REG-001 | COMPLETED WITH LIMITATIONS | Official CHDD adapter tests |
 | EXP-004 | PROVISIONAL | WellST adapter, trajectory validation, CHDD, schedule и parse-back |
 | PHASE6-SMOKE | COMPLETED | Deterministic known_stub experiment record/export |
-| PHASE6-FULL-HORIZON | COMPLETED | 103 wells × 224 months на synthetic и team surrogate |
+| PHASE6-FULL-HORIZON | COMPLETED | 103 wells × 224 months на synthetic и current team surrogate |
 | EXP-002/003 | BLOCKED | Нет verified labels и unchanged high-fidelity simulator |
 
 ## Workflow следующего artifact
@@ -59,5 +59,6 @@ provenance поля и не участвует в numerical input; для fixed 
 7. Только затем принимать решения о profile, budget и optimizer tuning.
 
 Полная команда package и требования к clean delivery описаны в
-[reproducibility.md](reproducibility.md). Полный experiment matrix и tuning в
-Phase 6 не запускались.
+[reproducibility.md](reproducibility.md). Полный experiment matrix и крупный
+optimizer tuning не запускались: сначала нужны real initial state,
+split-labelled metrics и high-fidelity evidence.

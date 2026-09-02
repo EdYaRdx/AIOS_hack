@@ -1,0 +1,358 @@
+{
+    "baseline_experiment":  {
+                                "artifact_hash":  "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+                                "artifact_id":  "wellst-v1-ec95df7f7c95",
+                                "budget":  2,
+                                "candidates_per_second":  1.30079078542084,
+                                "change_summary":  {
+                                                       "report_path":  "outputs\\campaign\\baseline_real_initial_state_v1\\BASELINE_REAL_INITIAL_STATE_V1\\run_report.json",
+                                                       "source":  "product_run"
+                                                   },
+                                "confirmed_improvement":  false,
+                                "constraint_rejects":  0,
+                                "cycle":  0,
+                                "evaluated_candidates":  2,
+                                "experiment_id":  "BASELINE_REAL_INITIAL_STATE_V1",
+                                "generated_candidates":  9,
+                                "hypothesis_id":  "CONTROL",
+                                "initial_state_hash":  "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+                                "initial_state_id":  "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+                                "logical_schedule_hash":  "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+                                "mas":  "off",
+                                "notes":  "Surrogate result is not strict-OPM confirmation.",
+                                "opm_delta":  null,
+                                "opm_npv":  null,
+                                "opm_replayed":  false,
+                                "parameters":  {
+                                                   "provider":  "team_surrogate"
+                                               },
+                                "parent_incumbent":  null,
+                                "product_commit":  "dbbaeda68beee43df0dd17967f04da299cf40910",
+                                "profile":  "normal",
+                                "runtime":  15062.818100093864,
+                                "scenario":  {
+                                                 "artifact_id":  "wellst-v1-ec95df7f7c95",
+                                                 "budget":  2,
+                                                 "constraints":  {
+                                                                     "known":  {
+                                                                                   "max_producer_liquid_rate":  500.0
+                                                                               },
+                                                                     "not_applicable":  [
+                                                                                            "bhp_range",
+                                                                                            "thp_range",
+                                                                                            "field_production_cap",
+                                                                                            "field_injection_cap"
+                                                                                        ],
+                                                                     "unknown":  [
+                                                                                     "max_injection_rate"
+                                                                                 ]
+                                                                 },
+                                                 "evaluation_horizon":  {
+                                                                            "end":  "2025-09-01",
+                                                                            "months":  224,
+                                                                            "start":  "2007-01-01"
+                                                                        },
+                                                 "initial_state":  {
+                                                                       "artifact_checkpoint_sha256":  "EC95DF7F7C9564F1B72623D45F2F15F58A8200428140355E7E1D168DCC05D444",
+                                                                       "artifact_id":  "wellst-v1-ec95df7f7c95",
+                                                                       "blind_touched":  false,
+                                                                       "csv_sha256":  "7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61",
+                                                                       "dataset_manifest_sha256":  "244407D846CC90B5430FEB57EAEABC7369D0B4031B55B9BC95A6921B81B7FFA",
+                                                                       "dataset_version":  "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+                                                                       "date":  "2007-01-01",
+                                                                       "dynamic_values_available":  true,
+                                                                       "feature_schema_version":  "model-z-runtime-features-with-physical-v1",
+                                                                       "fidelity":  "provisional_strict_opm",
+                                                                       "high_fidelity_verified":  false,
+                                                                       "initial_feature_order":  [
+                                                                                                     "is_producer",
+                                                                                                     "is_injector",
+                                                                                                     "is_shut",
+                                                                                                     "wlpr",
+                                                                                                     "womr",
+                                                                                                     "wwir",
+                                                                                                     "bhp",
+                                                                                                     "thp"
+                                                                                                 ],
+                                                                       "initial_state_id":  "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+                                                                       "management_start_date":  "2007-01-01",
+                                                                       "model_z_hash":  "4AF3B60F8C053B858D52882BC514F2CDF434573C3919574E532E620D06C45AAA",
+                                                                       "pre_start_anchor_date":  "2006-12-01",
+                                                                       "provenance":  "provisional_strict_opm",
+                                                                       "row_count":  103,
+                                                                       "simulator_name":  "strict-opm-flow",
+                                                                       "simulator_version":  "2026.04",
+                                                                       "source":  "strict-opm-full-history-pre-start-snapshot",
+                                                                       "source_initial_dynamic_state_sha256":  "C782FDC54015BB10B68909E34BEDDB7ACEE03D36D04096BCF8D151CDE9386FEF",
+                                                                       "source_native_summary_full_sha256":  "9CF1253E848B2C090E83D78CA2D6F6C7B5DC6CCC012B17C1B9ECED9BF60BC619",
+                                                                       "source_package_arrays_sha256":  "E99FC8FEECFB703A7DC34DE9554AE5776BCA183E7642BCB79580C5C683F401BD",
+                                                                       "source_package_manifest_sha256":  "3F1A2904DC7978CA14F14D8D65BA44546C27881923F162F06F9DEC74D0A05B10",
+                                                                       "state_contract_version":  "aios.track2.initial-state.v1",
+                                                                       "state_hash":  "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+                                                                       "units":  {
+                                                                                     "bhp":  "BARSA",
+                                                                                     "date":  "ISO-8601 date",
+                                                                                     "is_injector":  "dimensionless flag (0/1)",
+                                                                                     "is_producer":  "dimensionless flag (0/1)",
+                                                                                     "is_shut":  "dimensionless flag (0/1)",
+                                                                                     "thp":  "BARSA",
+                                                                                     "well_id":  "string identifier",
+                                                                                     "wlpr":  "SM3/DAY",
+                                                                                     "womr":  "t/day",
+                                                                                     "wwir":  "SM3/DAY"
+                                                                                 },
+                                                                       "well_ordering":  "source_csv_order",
+                                                                       "well_ordering_hash":  "a2866114396e778bed2166a6afba5349172083ca3d97c694e11d8eeaec5ceefe"
+                                                                   },
+                                                 "mas_mode":  "offline_deterministic",
+                                                 "optimization_horizon":  {
+                                                                              "end":  "2025-09-01",
+                                                                              "months":  224,
+                                                                              "start":  "2007-01-01"
+                                                                          },
+                                                 "provider":  "team_surrogate",
+                                                 "provider_fidelity":  "provisional_pretrain",
+                                                 "scenario_id":  "baseline-real-initial-state-v1",
+                                                 "schema_version":  "aios.track2.scenario-inspector.v1",
+                                                 "search_profile":  "normal",
+                                                 "seed":  42,
+                                                 "source":  "baseline_real_initial_state_v1.json",
+                                                 "well_count":  103
+                                             },
+                                "schedule_hash":  "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+                                "schema_version":  "aios.track2.campaign-ledger.v1",
+                                "seed":  42,
+                                "surrogate_baseline_npv":  5185.243088568884,
+                                "surrogate_best_npv":  5233.225587624789,
+                                "surrogate_delta":  47.982499055905464,
+                                "timestamp":  "2026-09-02T17:07:08.863494+00:00",
+                                "trajectory_rejects":  0,
+                                "verdict":  "KEEP",
+                                "initial_state_source":  "strict-opm-full-history-pre-start-snapshot",
+                                "initial_state_fidelity":  "provisional_strict_opm",
+                                "scenario_config_hash":  "fe9c2cd334337ed87a6a281345cbc8bd9390ca2138d41706a4971b4c9a63af93",
+                                "chdd_version":  "7.0.2-negative-row-filter",
+                                "validation_state":  "NOT_VALIDATION_READY"
+                            },
+    "campaign_id":  "aios-track2-autonomous-npv-v1",
+    "current_artifact":  {
+                             "artifact_id":  "wellst-v1-ec95df7f7c95",
+                             "checkpoint_sha256":  "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444"
+                         },
+    "current_cycle":  0,
+    "external_blockers":  [
+                              "No project-local strict OPM runner command is configured.",
+                              "Organizer WOMR/WOMT parity remains provisional and unverified_high_fidelity is false."
+                          ],
+    "initial_state":  {
+                          "artifact_checkpoint_sha256":  "EC95DF7F7C9564F1B72623D45F2F15F58A8200428140355E7E1D168DCC05D444",
+                          "artifact_id":  "wellst-v1-ec95df7f7c95",
+                          "blind_touched":  false,
+                          "csv_sha256":  "7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61",
+                          "dataset_manifest_sha256":  "244407D846CC90B5430FEB57EAEABC7369D0B4031B55B9BC95A6921B81B7FFA",
+                          "dataset_version":  "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+                          "date":  "2007-01-01",
+                          "dynamic_values_available":  true,
+                          "feature_schema_version":  "model-z-runtime-features-with-physical-v1",
+                          "fidelity":  "provisional_strict_opm",
+                          "high_fidelity_verified":  false,
+                          "initial_feature_order":  [
+                                                        "is_producer",
+                                                        "is_injector",
+                                                        "is_shut",
+                                                        "wlpr",
+                                                        "womr",
+                                                        "wwir",
+                                                        "bhp",
+                                                        "thp"
+                                                    ],
+                          "initial_state_id":  "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+                          "management_start_date":  "2007-01-01",
+                          "model_z_hash":  "4AF3B60F8C053B858D52882BC514F2CDF434573C3919574E532E620D06C45AAA",
+                          "pre_start_anchor_date":  "2006-12-01",
+                          "provenance":  "provisional_strict_opm",
+                          "row_count":  103,
+                          "simulator_name":  "strict-opm-flow",
+                          "simulator_version":  "2026.04",
+                          "source":  "strict-opm-full-history-pre-start-snapshot",
+                          "source_initial_dynamic_state_sha256":  "C782FDC54015BB10B68909E34BEDDB7ACEE03D36D04096BCF8D151CDE9386FEF",
+                          "source_native_summary_full_sha256":  "9CF1253E848B2C090E83D78CA2D6F6C7B5DC6CCC012B17C1B9ECED9BF60BC619",
+                          "source_package_arrays_sha256":  "E99FC8FEECFB703A7DC34DE9554AE5776BCA183E7642BCB79580C5C683F401BD",
+                          "source_package_manifest_sha256":  "3F1A2904DC7978CA14F14D8D65BA44546C27881923F162F06F9DEC74D0A05B10",
+                          "state_contract_version":  "aios.track2.initial-state.v1",
+                          "state_hash":  "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+                          "units":  {
+                                        "bhp":  "BARSA",
+                                        "date":  "ISO-8601 date",
+                                        "is_injector":  "dimensionless flag (0/1)",
+                                        "is_producer":  "dimensionless flag (0/1)",
+                                        "is_shut":  "dimensionless flag (0/1)",
+                                        "thp":  "BARSA",
+                                        "well_id":  "string identifier",
+                                        "wlpr":  "SM3/DAY",
+                                        "womr":  "t/day",
+                                        "wwir":  "SM3/DAY"
+                                    },
+                          "well_ordering":  "source_csv_order",
+                          "well_ordering_hash":  "a2866114396e778bed2166a6afba5349172083ca3d97c694e11d8eeaec5ceefe"
+                      },
+    "last_completed_hypothesis":  "CONTROL",
+    "next_proposed_hypothesis":  "HYP-001",
+    "opm_availability":  {
+                             "runner_configured":  false,
+                             "simulator_name":  "strict-opm-flow",
+                             "simulator_version":  "2026.04",
+                             "strict_opm_baseline_ready":  false,
+                             "strict_opm_replay_lane":  "prepared_fail_closed"
+                         },
+    "product_commit":  "dbbaeda68beee43df0dd17967f04da299cf40910",
+    "protected_blind":  true,
+    "schema_version":  "aios.track2.campaign-state.v1",
+    "search_plateau_state":  {
+                                 "do_not_tune_in_phase_8":  true,
+                                 "status":  "not_started"
+                             },
+    "status":  "baseline_recorded",
+    "strict_opm_incumbent":  {
+                                 "candidate_id":  "n0015",
+                                 "confirmed_improvement":  true,
+                                 "evidence_level":  "imported_upstream_evidence",
+                                 "note":  "Imported companion evidence; not a local replay.",
+                                 "replay_record":  "experiments/campaign/replays/n0015.json"
+                             },
+    "surrogate_incumbent":  {
+                                "artifact_hash":  "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+                                "artifact_id":  "wellst-v1-ec95df7f7c95",
+                                "budget":  2,
+                                "candidates_per_second":  1.30079078542084,
+                                "change_summary":  {
+                                                       "report_path":  "outputs\\campaign\\baseline_real_initial_state_v1\\BASELINE_REAL_INITIAL_STATE_V1\\run_report.json",
+                                                       "source":  "product_run"
+                                                   },
+                                "confirmed_improvement":  false,
+                                "constraint_rejects":  0,
+                                "cycle":  0,
+                                "evaluated_candidates":  2,
+                                "experiment_id":  "BASELINE_REAL_INITIAL_STATE_V1",
+                                "generated_candidates":  9,
+                                "hypothesis_id":  "CONTROL",
+                                "initial_state_hash":  "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+                                "initial_state_id":  "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+                                "logical_schedule_hash":  "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+                                "mas":  "off",
+                                "notes":  "Surrogate result is not strict-OPM confirmation.",
+                                "opm_delta":  null,
+                                "opm_npv":  null,
+                                "opm_replayed":  false,
+                                "parameters":  {
+                                                   "provider":  "team_surrogate"
+                                               },
+                                "parent_incumbent":  null,
+                                "product_commit":  "dbbaeda68beee43df0dd17967f04da299cf40910",
+                                "profile":  "normal",
+                                "runtime":  15062.818100093864,
+                                "scenario":  {
+                                                 "artifact_id":  "wellst-v1-ec95df7f7c95",
+                                                 "budget":  2,
+                                                 "constraints":  {
+                                                                     "known":  {
+                                                                                   "max_producer_liquid_rate":  500.0
+                                                                               },
+                                                                     "not_applicable":  [
+                                                                                            "bhp_range",
+                                                                                            "thp_range",
+                                                                                            "field_production_cap",
+                                                                                            "field_injection_cap"
+                                                                                        ],
+                                                                     "unknown":  [
+                                                                                     "max_injection_rate"
+                                                                                 ]
+                                                                 },
+                                                 "evaluation_horizon":  {
+                                                                            "end":  "2025-09-01",
+                                                                            "months":  224,
+                                                                            "start":  "2007-01-01"
+                                                                        },
+                                                 "initial_state":  {
+                                                                       "artifact_checkpoint_sha256":  "EC95DF7F7C9564F1B72623D45F2F15F58A8200428140355E7E1D168DCC05D444",
+                                                                       "artifact_id":  "wellst-v1-ec95df7f7c95",
+                                                                       "blind_touched":  false,
+                                                                       "csv_sha256":  "7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61",
+                                                                       "dataset_manifest_sha256":  "244407D846CC90B5430FEB57EAEABC7369D0B4031B55B9BC95A6921B81B7FFA",
+                                                                       "dataset_version":  "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+                                                                       "date":  "2007-01-01",
+                                                                       "dynamic_values_available":  true,
+                                                                       "feature_schema_version":  "model-z-runtime-features-with-physical-v1",
+                                                                       "fidelity":  "provisional_strict_opm",
+                                                                       "high_fidelity_verified":  false,
+                                                                       "initial_feature_order":  [
+                                                                                                     "is_producer",
+                                                                                                     "is_injector",
+                                                                                                     "is_shut",
+                                                                                                     "wlpr",
+                                                                                                     "womr",
+                                                                                                     "wwir",
+                                                                                                     "bhp",
+                                                                                                     "thp"
+                                                                                                 ],
+                                                                       "initial_state_id":  "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+                                                                       "management_start_date":  "2007-01-01",
+                                                                       "model_z_hash":  "4AF3B60F8C053B858D52882BC514F2CDF434573C3919574E532E620D06C45AAA",
+                                                                       "pre_start_anchor_date":  "2006-12-01",
+                                                                       "provenance":  "provisional_strict_opm",
+                                                                       "row_count":  103,
+                                                                       "simulator_name":  "strict-opm-flow",
+                                                                       "simulator_version":  "2026.04",
+                                                                       "source":  "strict-opm-full-history-pre-start-snapshot",
+                                                                       "source_initial_dynamic_state_sha256":  "C782FDC54015BB10B68909E34BEDDB7ACEE03D36D04096BCF8D151CDE9386FEF",
+                                                                       "source_native_summary_full_sha256":  "9CF1253E848B2C090E83D78CA2D6F6C7B5DC6CCC012B17C1B9ECED9BF60BC619",
+                                                                       "source_package_arrays_sha256":  "E99FC8FEECFB703A7DC34DE9554AE5776BCA183E7642BCB79580C5C683F401BD",
+                                                                       "source_package_manifest_sha256":  "3F1A2904DC7978CA14F14D8D65BA44546C27881923F162F06F9DEC74D0A05B10",
+                                                                       "state_contract_version":  "aios.track2.initial-state.v1",
+                                                                       "state_hash":  "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+                                                                       "units":  {
+                                                                                     "bhp":  "BARSA",
+                                                                                     "date":  "ISO-8601 date",
+                                                                                     "is_injector":  "dimensionless flag (0/1)",
+                                                                                     "is_producer":  "dimensionless flag (0/1)",
+                                                                                     "is_shut":  "dimensionless flag (0/1)",
+                                                                                     "thp":  "BARSA",
+                                                                                     "well_id":  "string identifier",
+                                                                                     "wlpr":  "SM3/DAY",
+                                                                                     "womr":  "t/day",
+                                                                                     "wwir":  "SM3/DAY"
+                                                                                 },
+                                                                       "well_ordering":  "source_csv_order",
+                                                                       "well_ordering_hash":  "a2866114396e778bed2166a6afba5349172083ca3d97c694e11d8eeaec5ceefe"
+                                                                   },
+                                                 "mas_mode":  "offline_deterministic",
+                                                 "optimization_horizon":  {
+                                                                              "end":  "2025-09-01",
+                                                                              "months":  224,
+                                                                              "start":  "2007-01-01"
+                                                                          },
+                                                 "provider":  "team_surrogate",
+                                                 "provider_fidelity":  "provisional_pretrain",
+                                                 "scenario_id":  "baseline-real-initial-state-v1",
+                                                 "schema_version":  "aios.track2.scenario-inspector.v1",
+                                                 "search_profile":  "normal",
+                                                 "seed":  42,
+                                                 "source":  "baseline_real_initial_state_v1.json",
+                                                 "well_count":  103
+                                             },
+                                "schedule_hash":  "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+                                "schema_version":  "aios.track2.campaign-ledger.v1",
+                                "seed":  42,
+                                "surrogate_baseline_npv":  5185.243088568884,
+                                "surrogate_best_npv":  5233.225587624789,
+                                "surrogate_delta":  47.982499055905464,
+                                "timestamp":  "2026-09-02T17:07:08.863494+00:00",
+                                "trajectory_rejects":  0,
+                                "verdict":  "KEEP",
+                                "initial_state_source":  "strict-opm-full-history-pre-start-snapshot",
+                                "initial_state_fidelity":  "provisional_strict_opm",
+                                "scenario_config_hash":  "fe9c2cd334337ed87a6a281345cbc8bd9390ca2138d41706a4971b4c9a63af93",
+                                "chdd_version":  "7.0.2-negative-row-filter",
+                                "validation_state":  "NOT_VALIDATION_READY"
+                            }
+}

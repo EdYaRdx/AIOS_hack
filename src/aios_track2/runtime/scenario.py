@@ -23,6 +23,8 @@ from aios_track2.domain import (
 from aios_track2.economics import ChddRuntimeConfig
 from aios_track2.optimization import BeamSearchConfig, RiskConfig
 
+from .initial_state import load_initial_state_csv
+
 
 @dataclass(frozen=True, slots=True)
 class HorizonConfig:
@@ -180,7 +182,7 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
             scenario_id=str(payload["scenario_id"]),
             run_id=payload.get("run_id"),
             baseline_schedule=baseline_schedule,
-            initial_state=_parse_field_state(payload["initial_state"], baseline_schedule),
+            initial_state=_parse_field_state(payload["initial_state"], baseline_schedule, source_path.parent),
             horizon=HorizonConfig(
                 date.fromisoformat(str(optimization_horizon_payload["start"])),
                 int(optimization_horizon_payload["months"]),
@@ -302,7 +304,26 @@ def _parse_control(payload: Mapping[str, Any]) -> WellControl:
     )
 
 
-def _parse_field_state(payload: Mapping[str, Any], baseline_schedule: ControlSchedule | None = None) -> FieldState:
+def _parse_field_state(
+    payload: Mapping[str, Any],
+    baseline_schedule: ControlSchedule | None = None,
+    base_dir: Path | None = None,
+) -> FieldState:
+    if payload.get("source") == "csv":
+        csv_path = Path(str(payload["path"]))
+        metadata_path = payload.get("metadata_path")
+        if not csv_path.is_absolute():
+            csv_path = (base_dir or Path.cwd()) / csv_path
+        if metadata_path is not None:
+            metadata_path = Path(str(metadata_path))
+            if not metadata_path.is_absolute():
+                metadata_path = (base_dir or Path.cwd()) / metadata_path
+        expected_well_ids = baseline_schedule.well_ids if baseline_schedule is not None else None
+        return load_initial_state_csv(
+            csv_path,
+            metadata_path=metadata_path,
+            expected_well_ids=expected_well_ids,
+        )
     if payload.get("source") == "schedule_modes":
         if baseline_schedule is None or not baseline_schedule.steps:
             raise ValueError("schedule_modes initial state requires a non-empty baseline schedule")

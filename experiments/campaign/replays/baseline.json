@@ -1,0 +1,28 @@
+{
+  "artifact_id": null,
+  "baseline_chdd_m": null,
+  "candidate_id": "wells_schedule",
+  "confirmed_improvement": false,
+  "constraint_result": {
+    "status": "unknown"
+  },
+  "delta_chdd_m": null,
+  "evidence_source": "project_strict_opm_boundary",
+  "failure_code": "STRICT_OPM_RUNNER_NOT_CONFIGURED",
+  "fidelity": "unverified",
+  "initial_state_hash": null,
+  "input_identity": {
+    "schedule_path": "outputs\\campaign\\baseline_real_initial_state_v1\\BASELINE_REAL_INITIAL_STATE_V1\\wells_schedule.inc",
+    "schedule_sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16"
+  },
+  "official_chdd_m": null,
+  "runtime_s": null,
+  "schedule_hash": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+  "schema_version": "aios.track2.opm-replay-record.v1",
+  "simulator_name": "strict-opm-flow",
+  "simulator_version": "2026.04",
+  "success": false,
+  "timestamp": "2026-09-02T17:04:52.316643+00:00",
+  "trajectory_output_identity": null,
+  "uplift_percent": null
+}

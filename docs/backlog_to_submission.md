@@ -11,7 +11,7 @@
 | Verified Model Z trajectory labels | Versioned dataset, schema, split и reproducible provenance |
 | Unchanged high-fidelity Model Z run | Simulator version, config, outputs и acceptance evidence |
 | Organizer validation profile | Все limits и semantics известны или явно отмечены unknown |
-| Повторить MAS ON acceptance | Polza smoke, typed planners, coordinator, tools и surrogate E2E проходят |
+| Повторяемая live MAS acceptance | Повторный Polza smoke, typed planners, coordinator, tools и surrogate E2E в целевом окружении |
 
 ## P1 — стабилизация
 
@@ -45,3 +45,4 @@ MARL, новый optimizer, новая reservoir physics и large-scale tuning �
 - Phase 4C reliability hardening;
 - Phase 4D SearchPlan executability и historical priors;
 - Phase 5 provisional surrogate integration и KT2 documentation.
+- Phase 7 new provisional artifact integration, Docker/API/UI acceptance и release documentation.

@@ -1,0 +1,42 @@
+{
+  "schema_version": "aios.track2.campaign-resource-tiers.v1",
+  "note": "Resource tiers are reproducible campaign budgets, not tuned or ranked configurations.",
+  "tiers": {
+    "smoke": {
+      "search_profile": "normal",
+      "beam_width": 1,
+      "iterations": 1,
+      "max_discrete_candidates": 2,
+      "max_regions": 1,
+      "max_selected_wells": 1,
+      "total_evaluation_budget": 2
+    },
+    "exploration": {
+      "search_profile": "normal",
+      "beam_width": 2,
+      "iterations": 1,
+      "max_discrete_candidates": 8,
+      "max_regions": 2,
+      "max_selected_wells": 2,
+      "total_evaluation_budget": 16
+    },
+    "confirmation": {
+      "search_profile": "normal",
+      "beam_width": 2,
+      "iterations": 2,
+      "max_discrete_candidates": 16,
+      "max_regions": 4,
+      "max_selected_wells": 4,
+      "total_evaluation_budget": 32
+    },
+    "large-final": {
+      "search_profile": "normal",
+      "beam_width": 4,
+      "iterations": 3,
+      "max_discrete_candidates": 64,
+      "max_regions": 8,
+      "max_selected_wells": 8,
+      "total_evaluation_budget": 128
+    }
+  }
+}

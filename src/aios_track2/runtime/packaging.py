@@ -49,6 +49,8 @@ _ALLOWLIST = (
     "docs/constraints.md",
     "docs/experiments.md",
     "docs/reproducibility.md",
+    "docs/autonomous_npv_campaign.md",
+    "experiments/campaign",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py",
     "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
