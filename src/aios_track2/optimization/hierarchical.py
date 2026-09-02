@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from itertools import count
 from math import inf
+from time import perf_counter
 from typing import Mapping, Sequence
 
 import numpy as np
@@ -169,6 +170,28 @@ class HierarchicalCandidateGenerator:
                         target_mode=WellMode.SHUT,
                     )
                     generated.append((self._apply_control(candidate.schedule, indices, control.well_id, WellMode.SHUT, 0.0), (event,)))
+
+        if SearchEventType.START in self.search_plan.allowed_events:
+            for control in selected:
+                if control.mode is not WellMode.SHUT:
+                    continue
+                previous = self._previous_active_control(candidate.schedule, control.well_id, indices[0])
+                if previous is None or not self._role_allows(SearchEventType.START, previous.mode):
+                    continue
+                event = SparseSearchEvent(
+                    SearchEventType.START,
+                    control.well_id,
+                    effective_date,
+                    self.search_plan.window_months,
+                    target_rate=previous.target_rate,
+                    target_mode=previous.mode,
+                )
+                generated.append(
+                    (
+                        self._apply_control(candidate.schedule, indices, control.well_id, previous.mode, previous.target_rate),
+                        (event,),
+                    )
+                )
 
         if (
             self.config.allow_conversion
@@ -405,6 +428,15 @@ class HierarchicalCandidateGenerator:
             return False
         return event_type in (self.search_plan.allowed_events if scoped is None else scoped)
 
+    @staticmethod
+    def _previous_active_control(schedule: ControlSchedule, well_id: str, step_index: int) -> WellControl | None:
+        for index in range(step_index - 1, -1, -1):
+            for control in schedule.steps[index].controls:
+                if control.well_id == well_id and control.mode is not WellMode.SHUT:
+                    return control
+        return None
+
+
     def _regional_event_applies_to_any_role(self, event_type: SearchEventType) -> bool:
         return self._role_allows(event_type, WellMode.PRODUCER) or self._role_allows(event_type, WellMode.INJECTOR)
 
@@ -421,6 +453,10 @@ class BeamSearchOptimizer:
         self._scored = 0
         self._budget_exhausted = False
         self._continuous_refinements = 0
+        self._control_rejected = 0
+        self._trajectory_rejected = 0
+        self._chdd_evaluated = 0
+        self._phase_timings: dict[str, float] = {}
 
     def optimize(
         self,
@@ -430,6 +466,7 @@ class BeamSearchOptimizer:
         *,
         initial_evaluation: CandidateEvaluation | None = None,
     ) -> tuple[CandidateEvaluation, tuple[CandidateEvaluation, ...]]:
+        optimizer_started = perf_counter()
         self._cache = {}
         self._budget_used = 0
         self._cache_hits = 0
@@ -438,6 +475,10 @@ class BeamSearchOptimizer:
         self._scored = 0
         self._budget_exhausted = False
         self._continuous_refinements = 0
+        self._control_rejected = 0
+        self._trajectory_rejected = 0
+        self._chdd_evaluated = 0
+        self._phase_timings = {}
 
         generated = 0
         deduplicated = 0
@@ -453,6 +494,7 @@ class BeamSearchOptimizer:
             self._cache[evaluator_context_fingerprint(initial, evaluator)] = first
             self._cache[evaluator_context_fingerprint(first.candidate, evaluator)] = first
             self._budget_used = 1
+            self._record_evaluation(first)
             if first.status is EvaluationStatus.REJECTED:
                 self._rejected = 1
             elif first.status is EvaluationStatus.SCORED:
@@ -520,6 +562,18 @@ class BeamSearchOptimizer:
             search_profile=self.generator.search_plan.search_profile,
             historical_priors_version=self.generator.search_plan.historical_priors_version,
             historical_priors_source=self.generator.search_plan.historical_priors_source,
+            control_rejected=self._control_rejected,
+            trajectory_rejected=self._trajectory_rejected,
+            chdd_evaluated=self._chdd_evaluated,
+            phase_timings={
+                **self._phase_timings,
+                "optimizer_total_ms": (perf_counter() - optimizer_started) * 1000.0,
+            },
+            candidates_per_second=(
+                generated / max((perf_counter() - optimizer_started), 1e-9)
+                if generated
+                else 0.0
+            ),
         )
         return best, tuple(history)
 
@@ -532,6 +586,7 @@ class BeamSearchOptimizer:
         self._budget_used += 1
         result = evaluator.evaluate(candidate, state)
         self._cache[key] = result
+        self._record_evaluation(result)
         if result.status is EvaluationStatus.REJECTED:
             self._rejected += 1
         elif result.status is EvaluationStatus.SCORED:
@@ -540,6 +595,17 @@ class BeamSearchOptimizer:
         elif result.status is EvaluationStatus.FAILED:
             self._sent_to_provider += 1
         return result
+
+    def _record_evaluation(self, result: CandidateEvaluation) -> None:
+        for name, duration in result.timings.items():
+            self._phase_timings[name] = self._phase_timings.get(name, 0.0) + float(duration)
+        if result.status is EvaluationStatus.REJECTED:
+            if result.failure_type == "TRAJECTORY_CONSTRAINT_FAILED":
+                self._trajectory_rejected += 1
+            else:
+                self._control_rejected += 1
+        elif result.status is EvaluationStatus.SCORED:
+            self._chdd_evaluated += 1
 
     def _continuous_enabled(self) -> bool:
         budget = self.generator.search_plan.budget

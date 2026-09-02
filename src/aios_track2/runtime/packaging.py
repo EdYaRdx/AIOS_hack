@@ -1,0 +1,232 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import tomllib
+import zipfile
+from typing import Iterable
+
+
+@dataclass(frozen=True, slots=True)
+class PackageResult:
+    output: Path
+    file_count: int
+    package_sha256: str
+    manifest: dict[str, object]
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "output": str(self.output),
+            "file_count": self.file_count,
+            "package_sha256": self.package_sha256,
+            "manifest": self.manifest,
+        }
+
+
+_ALLOWLIST = (
+    "README.md",
+    "AGENTS.md",
+    ".env.example",
+    ".dockerignore",
+    "Dockerfile",
+    "pyproject.toml",
+    ".gitlab-ci.yml",
+    "src",
+    "configs",
+    "docs/README.md",
+    "docs/KT2_STATUS.md",
+    "docs/KT2_SURROGATE_STATUS.md",
+    "docs/KT2_DEMO.md",
+    "docs/KT2_CHECKLIST.md",
+    "docs/aios_architecture.md",
+    "docs/architecture.md",
+    "docs/data_contracts.md",
+    "docs/domain.md",
+    "docs/constraints.md",
+    "docs/experiments.md",
+    "docs/reproducibility.md",
+    "external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py",
+    "external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py",
+    "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+)
+_API_KEY_NAME = "POLZA_API" + "_KEY"
+_SECRET_VALUE = re.compile(
+    rf"(?i)(?:{re.escape(_API_KEY_NAME)}[ \t]*=[ \t]*\S+|Bearer[ \t]+[A-Za-z0-9._~+/=-]{{12,}})"
+)
+_CONFIGURED_KEY = re.compile(rf"{re.escape(_API_KEY_NAME)}[ \t]*=[ \t]*\S+")
+
+
+def build_submission(
+    *,
+    repo_root: str | Path | None = None,
+    output: str | Path = "outputs/submission.zip",
+    include_artifact: str | Path | None = None,
+) -> PackageResult:
+    root = Path(repo_root or Path.cwd()).resolve()
+    target = Path(output)
+    if not target.is_absolute():
+        target = (root / target).resolve()
+    files = _collect_allowlist(root)
+    if include_artifact:
+        artifact = Path(include_artifact)
+        if not artifact.is_absolute():
+            artifact = (root / artifact).resolve()
+        files.extend((path, Path("artifact") / path.relative_to(artifact)) for path in sorted(artifact.rglob("*")) if path.is_file())
+    files = sorted(files, key=lambda item: item[1].as_posix())
+    for source, name in files:
+        _scan_file(source, name, allow_example=name.as_posix() == ".env.example")
+    commit = _git_value(root, "rev-parse", "HEAD")
+    manifest = {
+        "schema_version": "aios.track2.submission-manifest.v1",
+        "product_commit": commit,
+        "artifact_included": bool(include_artifact),
+        "files": [
+            {"path": name.as_posix(), "sha256": _sha256(source), "size": source.stat().st_size}
+            for source, name in files
+        ],
+        "source_tree": "src/aios_track2",
+        "organizer_originals_modified": False,
+        "official_chdd_modified": False,
+    }
+    manifest.update(_repository_metadata(root, files, include_artifact))
+    manifest_bytes = json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+    checksums = "\n".join(f"{item['sha256']}  {item['path']}" for item in manifest["files"]) + "\n"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for source, name in files:
+            _write_zip_entry(archive, name.as_posix(), source.read_bytes())
+        _write_zip_entry(archive, "package_manifest.json", manifest_bytes)
+        _write_zip_entry(archive, "checksums.sha256", checksums.encode("utf-8"))
+    return PackageResult(target, len(files), _sha256(target), manifest)
+
+
+def _collect_allowlist(root: Path) -> list[tuple[Path, Path]]:
+    result: list[tuple[Path, Path]] = []
+    for entry in _ALLOWLIST:
+        source = root / entry
+        if source.is_dir():
+            result.extend(
+                (path, path.relative_to(root))
+                for path in source.rglob("*")
+                if path.is_file()
+                and "__pycache__" not in path.parts
+                and ".pyc" not in path.suffix
+                and not any(part.endswith(".egg-info") for part in path.parts)
+            )
+        elif source.is_file():
+            result.append((source, Path(entry)))
+    return result
+
+
+def _scan_file(path: Path, name: Path, *, allow_example: bool = False) -> None:
+    if name.name == ".env" or ".venv" in name.parts or ".git" in name.parts:
+        raise ValueError(f"forbidden package path: {name}")
+    if path.suffix.lower() in {".pt", ".pth", ".safetensors", ".zip"} and not name.parts[:1] == ("artifact",):
+        raise ValueError(f"binary artifact is not allowed by default: {name}")
+    if path.suffix.lower() not in {".pyc", ".pt", ".pth", ".safetensors"}:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if not allow_example and _SECRET_VALUE.search(text):
+            raise ValueError(f"secret-like value detected in package file: {name}")
+        if _API_KEY_NAME + "=" in text and allow_example and _CONFIGURED_KEY.search(text):
+            raise ValueError(f"configured API key detected in {name}")
+
+
+def _write_zip_entry(archive: zipfile.ZipFile, name: str, data: bytes) -> None:
+    info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.create_system = 0
+    archive.writestr(info, data)
+
+
+def _repository_metadata(
+    root: Path,
+    files: Iterable[tuple[Path, Path]],
+    include_artifact: str | Path | None,
+) -> dict[str, object]:
+    config_hashes: dict[str, str] = {}
+    scenario_ids: list[str] = []
+    provider_types: list[str] = []
+    for source, name in files:
+        if name.parts[:1] != ("configs",) or source.suffix.lower() != ".json":
+            continue
+        config_hashes[name.as_posix()] = _sha256(source)
+        try:
+            payload = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(payload, dict):
+            if payload.get("scenario_id") is not None:
+                scenario_ids.append(str(payload["scenario_id"]))
+            provider = payload.get("provider")
+            if isinstance(provider, dict) and provider.get("type") is not None:
+                provider_types.append(str(provider["type"]))
+
+    metadata: dict[str, object] = {
+        "package_version": _project_version(root),
+        "official_chdd_version": _literal_value(
+            root / "external" / "organizer" / "chdd" / "original" / "extracted" / "CHDD_PYTHON" / "chdd_model.py",
+            "VERSION",
+        ),
+        "config_hashes": dict(sorted(config_hashes.items())),
+        "scenario_ids": sorted(set(scenario_ids)),
+        "provider_types": sorted(set(provider_types)),
+    }
+    schedule = root / "external" / "organizer" / "model_z" / "original" / "extracted" / "Model_Z" / "Model_Z_sch.inc"
+    if schedule.is_file():
+        metadata["baseline_schedule_sha256"] = _sha256(schedule)
+
+    if include_artifact:
+        artifact_root = Path(include_artifact)
+        if not artifact_root.is_absolute():
+            artifact_root = (root / artifact_root).resolve()
+        artifact_manifest = artifact_root / "manifest.json"
+        if artifact_manifest.is_file():
+            try:
+                payload = json.loads(artifact_manifest.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                payload = {}
+            if isinstance(payload, dict):
+                for source_key, target_key in (
+                    ("artifact_id", "artifact_id"),
+                    ("checkpoint_sha256", "artifact_hash_reference"),
+                ):
+                    if payload.get(source_key) is not None:
+                        metadata[target_key] = str(payload[source_key])
+    return metadata
+
+
+def _project_version(root: Path) -> str | None:
+    try:
+        payload = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    version = payload.get("project", {}).get("version") if isinstance(payload.get("project"), dict) else None
+    return str(version) if version is not None else None
+
+
+def _literal_value(path: Path, name: str) -> str | None:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    match = re.search(rf"(?m)^{re.escape(name)}\s*=\s*[\"']([^\"']+)[\"']", text)
+    return match.group(1) if match else None
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _git_value(root: Path, *args: str) -> str | None:
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None

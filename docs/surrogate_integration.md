@@ -1,19 +1,20 @@
 # Контракт интеграции surrogate
 
-## Граница
+## Runtime boundary
 
-`TeamSurrogateTrajectoryProvider` — единственная product boundary для Phase 5
-team artifact. На вход он получает существующие `FieldState` и
-`ControlSchedule`, на выходе возвращает доменный `Trajectory`. Tensors,
-checkpoint objects, framework types и model-specific classes наружу не выходят.
+`TeamSurrogateTrajectoryProvider` принимает project-owned `FieldState` и
+`ControlSchedule`, а возвращает project-owned `Trajectory`. Tensors, checkpoint
+objects, framework types и model-specific classes наружу не выходят.
 
-Surrogate предсказывает trajectory. Optimizer создаёт candidates,
-`ConstraintEngine` владеет feasibility и repairs, `CandidateEvaluator` задаёт
-evaluation flow, `OfficialChddAdapter` остаётся экономическим authority.
+Surrogate предсказывает trajectory, но не NPV и не финальный schedule. Optimizer
+создаёт candidates, `ConstraintEngine` владеет control feasibility,
+`TrajectoryValidator` проверяет структуру/provenance, отдельный
+`TrajectoryConstraintEngine` проверяет известные ограничения trajectory, а
+`OfficialChddAdapter` считает экономику.
 
-## Контракт artifact
+## Artifact contract
 
-В directory должны быть:
+В artifact directory ожидаются:
 
 ```text
 manifest.json
@@ -25,10 +26,9 @@ runtime_context.json
 runtime_context.npz
 ```
 
-Adapter проверяет schema, canonical JSON hashes, checkpoint hash,
-runtime-context hashes, dimensions, target order и 103-well inventory.
-Отсутствующий или несовместимый artifact даёт typed fail-closed error; silent
-fallback на stub или synthetic запрещён.
+Adapter проверяет manifest, canonical JSON hashes, checkpoint hash, runtime
+context, dimensions, target order и 103-well inventory. Missing/incompatible
+artifact даёт typed fail-closed error; silent fallback на stub/synthetic запрещён.
 
 Обязательные targets:
 
@@ -37,18 +37,33 @@ wlpr, womr, wwir, bhp, thp,
 monthly_liquid, monthly_oil, monthly_injection
 ```
 
-В runtime rates имеют `m3/day`, pressures — объявленные provider units, а
-monthly fields передаются как explicit totals. Structural mode masks и
-finite-value checks являются частью адаптера. Это supported subset, а не
-заявление о полной Eclipse semantics.
+Runtime rates имеют `m3/day`, pressure fields - provider-declared units,
+monthly fields - explicit totals. Это поддержанный subset contract, а не заявление
+о полной Eclipse semantics.
 
-## Provenance
+## Provenance и initial state
 
-Trajectory и RunReport сохраняют artifact id, architecture, dataset version,
-fidelity, feature/target schemas, checkpoint/dataset/split hashes, commits,
-seed, device, units, uncertainty/OOD availability и warnings. Текущий artifact
-имеет fidelity `provisional_pretrain`; его metrics не доказывают organizer
-validation.
+Trajectory и RunReport сохраняют artifact id, architecture, dataset/model version,
+fidelity, feature/target schema, hashes, commit, seed, device, units и optional
+uncertainty/OOD metadata. `provisional_pretrain` не означает organizer validation.
+
+`FieldState.metadata` содержит `aios.track2.initial-state.v1`, date, source,
+fidelity, feature schema, units, well ordering/hash, state hash и
+`dynamic_values_available`. `schedule_modes` с `demo_default` - только demo
+initial state; он не выдаётся за verified dynamic Model Z observation. Provider
+должен fail-closed, если новый artifact требует отсутствующие признаки.
+
+## Full-horizon smoke
+
+```powershell
+aios-track2 full-horizon --provider team_surrogate --output-root outputs/runs
+```
+
+Acceptance path проверяет 103 wells, 224 monthly steps, 23 072 expected points,
+trajectory validation, known post-provider constraints, Official CHDD, artifact
+creation и schedule parse-back. Локальный artifact остаётся provisional, пока не
+появятся verified high-fidelity labels, reference NPV и реальное dynamic initial
+state.
 
 ## Конфигурация
 
@@ -64,6 +79,6 @@ validation.
 }
 ```
 
-Optional runtime dependency устанавливается командой
-`python -m pip install -e ".[surrogate]"`. Artifact не tracked, не копируется
-в Docker image и должен монтироваться туда read-only.
+Установка optional runtime: `python -m pip install -e ".[surrogate]"`. Artifact
+не tracked и не копируется в Docker image; для контейнера используется отдельный
+read-only mount.

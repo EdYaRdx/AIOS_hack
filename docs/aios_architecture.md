@@ -1,16 +1,16 @@
-# Граница AIOS
+# Границы AIOS
 
 ## Слои системы
 
-| Слой | Назначение | Владелец истины |
+| Слой | Ответственность | Канонический контракт |
 |---|---|---|
-| L0. Вход | `OptimizationScenario`, baseline schedule, horizon и config | Валидатор сценария |
-| L1. Домен | Состояния, controls, schedules, trajectories и constraints | Типизированные доменные контракты |
-| L2. Physical response | `TrajectoryProvider`, включая `team_surrogate` | Только прогноз trajectory |
-| L3. Численный поиск | SearchPlan, генерация candidates, evaluator и CHDD | Controls, feasibility и economics |
-| L4. MAS planning | Coordinator, Production Planner, Injection Planner | Ограниченный typed intent |
-| L5. Runtime | CLI/API, отчёты, traces и artifacts | Provenance и жизненный цикл запуска |
-| L6. Интерфейс | FastAPI/UI и CLI-команды | Взаимодействие пользователя |
+| L0 Input | Scenario, baseline schedule, state, horizons и config | `OptimizationScenario` |
+| L1 Domain | Controls, schedules, trajectories и constraints | project-owned domain types |
+| L2 Physical response | Provider и surrogate inference | `TrajectoryProvider` |
+| L3 Numerical search | SearchPlan, candidates, feasibility, economics | `SearchPlanCompiler`, `CandidateEvaluator` |
+| L4 MAS planning | Production/Injection planners и Coordinator | typed intents |
+| L5 Runtime | CLI/API, reports, traces и artifacts | `RunResult` |
+| L6 UI | Scenario Inspector и result console | FastAPI endpoints |
 
 ## Канонический поток
 
@@ -18,30 +18,45 @@
 OptimizationScenario
   -> MAS ON/OFF
   -> typed intents / SearchPlanCompiler
-  -> sparse optimizer
+  -> sparse hierarchical optimizer
   -> ConstraintEngine
-  -> TrajectoryProvider
+  -> replaceable TrajectoryProvider
   -> TrajectoryValidator
+  -> TrajectoryConstraintEngine
   -> CandidateEvaluator / OfficialChddAdapter
-  -> лучший candidate
-  -> wells_schedule.inc и RunResult
+  -> candidate ranking
+  -> RunResult / wells_schedule.inc
 ```
 
-MAS определяет, где и как искать. Optimizer создаёт конкретные controls.
-Surrogate прогнозирует physical response. `ConstraintEngine` владеет hard
-feasibility и repairs. `OfficialChddAdapter` является единственным authority
-для экономики.
+MAS выбирает scope поиска. Optimizer создаёт конкретные controls. Provider
+предсказывает trajectory. `ConstraintEngine` проверяет controls и сохраняет
+repairs, а `TrajectoryConstraintEngine` отдельно проверяет известные ограничения
+результата. `OfficialChddAdapter` является единственным authority экономики и
+используется одинаково для baseline и optimized candidate.
 
-## Границы authority
+## Authority boundaries
 
-Ни LLM, ни neural model не могут:
+LLM и neural model не могут:
 
 - назначать authoritative final rates;
-- создавать финальный `Candidate`;
+- создавать финальный `Candidate` напрямую;
 - генерировать trajectory вне `TrajectoryProvider`;
 - вызывать CHDD напрямую;
-- выбирать финальный schedule.
+- выбирать финальный schedule вне численного ranking path.
 
-Текущий MAS — project-owned typed Python runtime поверх Polza. DeepSeek
-Harness и MCP не являются текущими зависимостями. Будущий transport должен
-оставаться за той же domain boundary и не забирать business logic.
+`SearchPlanCompiler` остаётся обязательной границей между MAS и optimizer.
+Bounded MAS review может запросить одну typed scope refinement; суммарно разрешены
+не более двух численных итераций. При недоступном LLM runtime сохраняет
+deterministic offline path.
+
+## Evidence и ограничения
+
+Knowledge state ограничений - `known`, `unknown`, `not_applicable`. Unknown
+organizer data не заменяется guessed constants. `START` создаётся только для well
+с известным active control до search window. Исторические Model Z ranges и
+monthly statistics остаются search priors, а не hard constraints.
+
+Readiness и explanation строятся из наблюдаемого runtime evidence. Они не
+показывают chain-of-thought и не выдают provisional surrogate за high-fidelity
+Model Z. DeepSeek Harness, MCP и Polza transport могут изменяться за этой
+границей, не забирая domain или numerical authority.

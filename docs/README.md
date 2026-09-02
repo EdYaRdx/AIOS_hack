@@ -39,6 +39,8 @@ project-owned runtime, кроме явно обозначенных архиво
 - [Backlog до submission](backlog_to_submission.md)
 - [План первых surrogate experiments](first_surrogate_experiments.md)
 - [Журнал экспериментов](experiments.md)
+- [Контракт ограничений](constraints.md)
+- [Воспроизводимость и delivery](reproducibility.md)
 
 ## Release и evidence
 

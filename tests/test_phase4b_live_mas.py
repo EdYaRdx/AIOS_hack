@@ -88,11 +88,35 @@ class FakeLlmProvider:
         return LlmResponse(content=json.dumps(payload), model=request.model, provider_route=request.provider_route)
 
 
+class RepeatedToolLlmProvider(FakeLlmProvider):
+    def complete(self, request: LlmRequest) -> LlmResponse:
+        self.calls.append(request)
+        call_number = len(self.calls)
+        if call_number == 1:
+            return LlmResponse(
+                content=None,
+                tool_calls=(LlmToolCall("call-1", "get_scenario_brief", {}),),
+                model=request.model,
+                provider_route=request.provider_route,
+            )
+        if call_number == 2:
+            return LlmResponse(
+                content=None,
+                tool_calls=(LlmToolCall("call-2", "get_well_summary", {}),),
+                model=request.model,
+                provider_route=request.provider_route,
+            )
+        self.calls.pop()
+        return super().complete(request)
+
+
 def test_live_mas_uses_three_typed_roles_and_same_numerical_path(tmp_path: Path) -> None:
     fake = FakeLlmProvider(tool_first=True)
     result = optimize_scenario(_scenario(tmp_path), llm_provider=fake)
 
     assert len(fake.calls) == 4
+    assert fake.calls[0].tools
+    assert not fake.calls[1].tools
     assert result.report.mas_enabled
     assert result.report.mode == "live_mas"
     assert result.report.flags["real_llm_mas_ready"]
@@ -100,6 +124,15 @@ def test_live_mas_uses_three_typed_roles_and_same_numerical_path(tmp_path: Path)
     assert result.report.mas_decision["selected_wells"] == ["P1"]
     assert len(result.report.agent_trace) == 8
     assert result.report.economic_authority == "official-organizer-python"
+
+
+def test_live_mas_finalizes_after_unexpected_repeated_tool_call(tmp_path: Path) -> None:
+    fake = RepeatedToolLlmProvider()
+    result = optimize_scenario(_scenario(tmp_path), llm_provider=fake)
+
+    assert result.report.mas_enabled
+    assert len(fake.calls) == 5
+    assert not fake.calls[2].tools
 
 
 def test_mas_off_stays_offline_even_when_llm_key_exists(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -249,6 +282,56 @@ def test_polza_provider_auto_route_allows_reported_provider(monkeypatch: pytest.
     assert response.reported_provider_route == "openrouter"
     assert response.provider_match_status == "fallback"
     assert response.fallback_used is True
+
+
+def test_polza_provider_parses_observed_dsml_tool_calls(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("POLZA_API_KEY", "secret-value")
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            marker = "\N{FULLWIDTH VERTICAL LINE}"
+            content = (
+                "Inspect the selected wells.\n"
+                f"<{marker}DSML{marker}tool_calls>"
+                f'<{marker}DSML{marker}invoke name="get_well_summary">'
+                f'<{marker}DSML{marker}parameter name="well_id" string="true">1'
+                f'</{marker}DSML{marker}parameter>'
+                f"</{marker}DSML{marker}invoke>"
+                f"</{marker}DSML{marker}tool_calls>"
+            )
+            return json.dumps(
+                {
+                    "model": "deepseek/deepseek-v4-flash-0731",
+                    "provider": "openrouter",
+                    "choices": [{"finish_reason": "length", "message": {"content": content}}],
+                }
+            ).encode()
+
+    monkeypatch.setattr("aios_track2.mas.llm.urlopen", lambda request, timeout: Response())
+    response = PolzaLlmProvider().complete(
+        LlmRequest(
+            messages=({"role": "user", "content": "Use the tool."},),
+            model="deepseek/deepseek-v4-flash-0731",
+            provider_route="fireworks",
+            allow_fallbacks=True,
+            temperature=0.0,
+            reasoning="none",
+            max_output_tokens=128,
+            timeout_seconds=5.0,
+            tools=({"type": "function"},),
+            routing_mode="auto",
+        )
+    )
+    assert response.content == "Inspect the selected wells."
+    assert response.tool_calls[0].name == "get_well_summary"
+    assert response.tool_calls[0].arguments == {"well_id": "1"}
+    assert response.finish_reason == "length"
 
 
 def test_polza_provider_fails_closed_on_unexpected_route(monkeypatch: pytest.MonkeyPatch) -> None:

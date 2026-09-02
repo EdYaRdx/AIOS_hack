@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 from calendar import monthrange
+import hashlib
+import json
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -112,6 +114,7 @@ class OptimizationScenario:
     well_locations: Mapping[str, tuple[int, int]] = field(default_factory=dict)
     region_size: int = 20
     region_provenance: str = "field_wide_fallback"
+    source_path: str | None = None
 
     def __post_init__(self) -> None:
         if self.evaluation_horizon is None:
@@ -251,6 +254,7 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
             well_locations=well_locations,
             region_size=region_size,
             region_provenance=region_provenance,
+            source_path=source_path.name,
         )
     except KeyError as exc:
         raise ValueError(f"missing scenario field: {exc}") from exc
@@ -306,13 +310,20 @@ def _parse_field_state(payload: Mapping[str, Any], baseline_schedule: ControlSch
         controls = {item.well_id: item for item in baseline_schedule.steps[0].controls}
         if requested_date != baseline_schedule.steps[0].date:
             raise ValueError("schedule_modes initial state date must equal baseline schedule start")
+        wells = tuple(WellState(well_id, control.mode) for well_id, control in sorted(controls.items()))
         return FieldState(
             requested_date,
-            tuple(WellState(well_id, control.mode) for well_id, control in sorted(controls.items())),
+            wells,
+            _state_metadata(
+                requested_date,
+                wells,
+                source="schedule_modes",
+                fidelity="demo_default",
+                dynamic_values_available=False,
+            ),
         )
-    return FieldState(
-        date.fromisoformat(str(payload["date"])),
-        tuple(
+    state_date = date.fromisoformat(str(payload["date"]))
+    wells = tuple(
             WellState(
                 str(well["well_id"]),
                 WellMode(str(well["mode"])),
@@ -323,8 +334,61 @@ def _parse_field_state(payload: Mapping[str, Any], baseline_schedule: ControlSch
                 thp=float(well.get("thp", 0.0)),
             )
             for well in payload.get("wells", [])
+        )
+    return FieldState(
+        state_date,
+        wells,
+        _state_metadata(
+            state_date,
+            wells,
+            source=str(payload.get("source", "scenario_inline")),
+            fidelity=str(payload.get("fidelity", "provided")),
+            dynamic_values_available=bool(payload.get("dynamic_values_available", bool(wells))),
+            feature_schema_version=str(payload.get("feature_schema_version", "domain.well-state.v1")),
         ),
     )
+
+
+def _state_metadata(
+    state_date: date,
+    wells: tuple[WellState, ...],
+    *,
+    source: str,
+    fidelity: str,
+    dynamic_values_available: bool,
+    feature_schema_version: str = "domain.well-state.v1",
+) -> dict[str, Any]:
+    values = [
+        {
+            "well_id": well.well_id,
+            "mode": well.mode.value,
+            "wlpr": well.wlpr,
+            "womr": well.womr,
+            "wwir": well.wwir,
+            "bhp": well.bhp,
+            "thp": well.thp,
+        }
+        for well in wells
+    ]
+    canonical = json.dumps(values, sort_keys=True, separators=(",", ":"))
+    return {
+        "state_contract_version": "aios.track2.initial-state.v1",
+        "date": state_date.isoformat(),
+        "source": source,
+        "fidelity": fidelity,
+        "dynamic_values_available": dynamic_values_available,
+        "feature_schema_version": feature_schema_version,
+        "well_ordering": "well_id_ascending",
+        "well_ordering_hash": hashlib.sha256(",".join(well.well_id for well in wells).encode()).hexdigest(),
+        "state_hash": hashlib.sha256(canonical.encode()).hexdigest(),
+        "units": {
+            "wlpr": "m3/day",
+            "womr": "organizer-compatible oil-rate unit",
+            "wwir": "m3/day",
+            "bhp": "provider-declared pressure unit",
+            "thp": "provider-declared pressure unit",
+        },
+    }
 
 
 def _parse_provider_settings(payload: Mapping[str, Any], base_dir: Path) -> dict[str, Any]:

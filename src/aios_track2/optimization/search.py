@@ -272,6 +272,11 @@ class SearchDiagnostics:
     search_profile: str = "normal"
     historical_priors_version: str = "model-z-control-history.v1"
     historical_priors_source: str = "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc"
+    control_rejected: int = 0
+    trajectory_rejected: int = 0
+    chdd_evaluated: int = 0
+    phase_timings: Mapping[str, float] = field(default_factory=dict)
+    candidates_per_second: float = 0.0
 
 
 def schedule_fingerprint(schedule: ControlSchedule) -> str:

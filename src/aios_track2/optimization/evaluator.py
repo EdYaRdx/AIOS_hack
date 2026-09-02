@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from datetime import date
 from math import inf
+from time import perf_counter
 
-from aios_track2.constraints import ConstraintEngine
+from aios_track2.constraints import ConstraintEngine, TrajectoryConstraintEngine
 from aios_track2.domain import Candidate, ControlSchedule, FieldState, Provenance
 from aios_track2.economics import OfficialChddAdapter
 from aios_track2.simulator import (
@@ -25,6 +26,7 @@ class CandidateEvaluator:
         evaluation_start: date | None = None,
         evaluation_end: date | None = None,
         trajectory_validator: TrajectoryValidator | None = None,
+        trajectory_constraint_engine: TrajectoryConstraintEngine | None = None,
     ) -> None:
         self.trajectory_provider = trajectory_provider
         self.constraint_engine = constraint_engine
@@ -35,6 +37,9 @@ class CandidateEvaluator:
         self.evaluation_start = evaluation_start
         self.evaluation_end = evaluation_end
         self.trajectory_validator = trajectory_validator or TrajectoryValidator()
+        self.trajectory_constraint_engine = trajectory_constraint_engine or TrajectoryConstraintEngine(
+            constraint_engine.config
+        )
 
     def evaluate(
         self,
@@ -43,11 +48,15 @@ class CandidateEvaluator:
         *,
         risk: RiskDiagnostics | None = None,
     ) -> CandidateEvaluation:
+        started = perf_counter()
         supplied_risk = risk
         risk = risk or RiskDiagnostics()
+        timings: dict[str, float] = {}
+        stage_started = perf_counter()
         report = self.constraint_engine.evaluate_and_repair(candidate.schedule)
+        timings["constraint_precheck_ms"] = (perf_counter() - stage_started) * 1000.0
         if not report.feasible:
-            return CandidateEvaluation(candidate, EvaluationStatus.REJECTED, report, risk=risk)
+            return CandidateEvaluation(candidate, EvaluationStatus.REJECTED, report, risk=risk, timings=timings)
 
         repaired_candidate = Candidate(
             candidate.candidate_id,
@@ -64,10 +73,14 @@ class CandidateEvaluator:
                 risk=risk,
                 error="TRAJECTORY_HORIZON_MISMATCH: schedule has no evaluation points",
                 failure_type="TRAJECTORY_HORIZON_MISMATCH",
+                timings={**timings, "candidate_total_ms": (perf_counter() - started) * 1000.0},
             )
         trajectory = None
         try:
+            stage_started = perf_counter()
             trajectory = self.trajectory_provider.predict(state, evaluation_schedule)
+            timings["provider_prediction_ms"] = (perf_counter() - stage_started) * 1000.0
+            stage_started = perf_counter()
             self.trajectory_validator.validate(
                 trajectory,
                 expected_points=(
@@ -79,6 +92,23 @@ class CandidateEvaluator:
                 expected_provenance=self.trajectory_provider.provenance,
                 expected_units=getattr(self.trajectory_provider, "trajectory_units", None),
             )
+            timings["trajectory_validation_ms"] = (perf_counter() - stage_started) * 1000.0
+            stage_started = perf_counter()
+            trajectory_report = self.trajectory_constraint_engine.evaluate(trajectory)
+            timings["trajectory_constraint_ms"] = (perf_counter() - stage_started) * 1000.0
+            report = report.merge_trajectory(trajectory_report)
+            if not trajectory_report.feasible:
+                return CandidateEvaluation(
+                    repaired_candidate,
+                    EvaluationStatus.REJECTED,
+                    report,
+                    trajectory=trajectory,
+                    risk=risk,
+                    error="TRAJECTORY_CONSTRAINT_FAILED: predicted result violates a known constraint",
+                    failure_type="TRAJECTORY_CONSTRAINT_FAILED",
+                    trajectory_validated=True,
+                    timings={**timings, "candidate_total_ms": (perf_counter() - started) * 1000.0},
+                )
             if supplied_risk is None:
                 risk = RiskDiagnostics(
                     ensemble_disagreement=float(trajectory.metadata.get("ensemble_disagreement", 0.0)),
@@ -86,8 +116,10 @@ class CandidateEvaluator:
                     ood_threshold=trajectory.metadata.get("ood_threshold"),
                     trust_region_distance=float(trajectory.metadata.get("trust_region_distance", 0.0)),
                 )
+            stage_started = perf_counter()
             records = self.chdd.records_from_trajectory(trajectory)
             chdd_result = self.chdd.evaluate(records, name=candidate.candidate_id)
+            timings["chdd_ms"] = (perf_counter() - stage_started) * 1000.0
         except Exception as exc:  # boundary converts provider/evaluator failures into evidence
             failure_type = getattr(exc, "code", type(exc).__name__)
             return CandidateEvaluation(
@@ -98,6 +130,7 @@ class CandidateEvaluator:
                 risk=risk,
                 error=f"{type(exc).__name__}: {exc}",
                 failure_type=failure_type,
+                timings={**timings, "candidate_total_ms": (perf_counter() - started) * 1000.0},
             )
 
         ood_excess = (
@@ -127,6 +160,7 @@ class CandidateEvaluator:
             risk_adjusted_score=score,
             economic_value_status=value_status,
             trajectory_validated=True,
+            timings={**timings, "candidate_total_ms": (perf_counter() - started) * 1000.0},
         )
 
     def _evaluation_schedule(self, schedule: ControlSchedule) -> ControlSchedule:

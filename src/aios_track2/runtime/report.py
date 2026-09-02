@@ -165,6 +165,9 @@ class OptimizationRunReport:
     llm_diagnostics: Mapping[str, Any] = field(default_factory=dict)
     mas_decision: Mapping[str, Any] = field(default_factory=dict)
     agent_trace: tuple[Mapping[str, Any], ...] = ()
+    explanation_details: Mapping[str, Any] = field(default_factory=dict)
+    candidate_change_summary: tuple[Mapping[str, Any], ...] = ()
+    scenario_inspector: Mapping[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         payload = to_jsonable(self)
@@ -214,6 +217,9 @@ class OptimizationRunReport:
         payload["llm_diagnostics"] = to_jsonable(self.llm_diagnostics)
         payload["mas_decision"] = to_jsonable(self.mas_decision)
         payload["agent_trace"] = to_jsonable(self.agent_trace)
+        payload["decision_explanation"] = to_jsonable(self.explanation_details)
+        payload["candidate_change_summary"] = to_jsonable(self.candidate_change_summary)
+        payload["scenario_inspector"] = to_jsonable(self.scenario_inspector)
         payload["timestamp"] = self.timestamp
         payload["scenario_config_hash"] = self.scenario_config_hash
         payload["seed"] = self.seed

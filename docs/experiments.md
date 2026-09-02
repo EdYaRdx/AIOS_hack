@@ -1,33 +1,63 @@
 # Эксперименты и evidence
 
-В журнал попадают только воспроизводимые запуски. Synthetic/mock и predicted
+Экспериментальная инфраструктура фиксирует scenario, provider, seed, profile,
+budget, MAS mode, provenance и выходы одного запуска. Synthetic/mock и predicted
 trajectories не доказывают Model Z physics и не являются organizer-verified NPV.
 
-| ID | Статус | Данные | Вопрос | Результат |
-|---|---|---|---|---|
-| EXP-001 | COMPLETED | SYNTHETIC/MOCK | Работают ли compact/graph ridge interfaces и candidate pipeline? | Интерфейсы работают; graph улучшил искусственные targets |
-| EXP-002 | BLOCKED | VERIFIED MODEL Z | Улучшает ли graph conditioning Model Z forecast? | Нет verified labels |
-| EXP-003 | BLOCKED | VERIFIED MODEL Z | Запускается ли unchanged Model Z в authoritative simulator? | Заблокировано `BLK-001` |
-| CHDD-REG-001 | COMPLETED WITH LIMITATIONS | organizer package | Проходит ли CHDD core? | 9 passed, 2 cross-language tests skipped |
-| EXP-004 | COMPLETED / PROVISIONAL | WellST artifact | Проходит ли surrogate product contour? | Direct inference, validation, CHDD, schedule и parse-back проходят |
+## Lightweight runner
 
-## EXP-001
+```powershell
+aios-track2 experiment `
+  --scenario configs/phase1.known_stub.json `
+  --experiment-id smoke `
+  --provider known_stub `
+  --seed 42 `
+  --budget 4 `
+  --output-root outputs/experiments
+```
 
-Seed `20260823`; 240 synthetic rows; chronological split 168/36/36. Compact
-test RMSE: WLPR 3.2939, WOMR 0.9407. Graph test RMSE: WLPR 0.3343, WOMR
-0.2881. Улучшение ожидаемо для synthetic neighbor signal и не переносится
-автоматически на Model Z.
+Runner сохраняет:
 
-## EXP-004
+```text
+outputs/experiments/smoke/record.json
+outputs/experiments/smoke/records.csv
+```
 
-Artifact `wellst-v1-48c39a794613`, seed `42`, 103 wells, 4 monthly steps.
-MAS-OFF run: baseline `26.27111324503103`, optimized
-`26.793632537225776`, delta `+0.5225192921947439`. Это provisional signal;
-economic authority — только official CHDD, high-fidelity claim отсутствует.
+`record.json` имеет схему `aios.track2.experiment-record.v1` и содержит:
 
-## Правила следующих экспериментов
+- `experiment_id`, timestamp, product commit;
+- artifact id/hash reference, scenario identity и config hash;
+- provider, seed, profile, budget и MAS mode;
+- baseline/optimized NPV, delta и uplift;
+- generated/deduplicated candidates, control/trajectory rejects,
+  unknown constraints, evaluated candidates и CHDD evaluations;
+- runtime, candidate throughput, fidelity, validation state и schedule hash.
 
-Сначала фиксируются artifact, scenario, horizon, CHDD config, seed и budget.
-Затем сравниваются MAS OFF/ON и профили `conservative`/`normal`/`wide`.
-Сохраняются candidate counts, rejects, repairs, validation, provenance и
-runtime. Большой tuning начинается только после verified Model Z labels.
+CSV экспортирует тот же record в машинно-читаемой форме. Timestamp является
+provenance поля и не участвует в numerical input; для fixed seed/config должны
+совпадать scenario/provider/NPV/count/hash fields.
+
+## Текущие evidence
+
+| ID | Статус | Evidence |
+|---|---|---|
+| EXP-001 | COMPLETED | Synthetic/graph research experiment; не Model Z evidence |
+| CHDD-REG-001 | COMPLETED WITH LIMITATIONS | Official CHDD adapter tests |
+| EXP-004 | PROVISIONAL | WellST adapter, trajectory validation, CHDD, schedule и parse-back |
+| PHASE6-SMOKE | COMPLETED | Deterministic known_stub experiment record/export |
+| PHASE6-FULL-HORIZON | COMPLETED | 103 wells × 224 months на synthetic и team surrogate |
+| EXP-002/003 | BLOCKED | Нет verified labels и unchanged high-fidelity simulator |
+
+## Workflow следующего artifact
+
+1. Положить artifact в ignored directory.
+2. Проверить manifest, schema, hashes и initial-state contract.
+3. Выполнить direct inference smoke и provider conformance tests.
+4. Выполнить full-horizon smoke.
+5. Сохранить fidelity, validation и provenance; отдельно replay top-K.
+6. После надёжного evidence запустить MAS OFF/ON comparison и batch inference.
+7. Только затем принимать решения о profile, budget и optimizer tuning.
+
+Полная команда package и требования к clean delivery описаны в
+[reproducibility.md](reproducibility.md). Полный experiment matrix и tuning в
+Phase 6 не запускались.

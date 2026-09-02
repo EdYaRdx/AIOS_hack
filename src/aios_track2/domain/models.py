@@ -91,6 +91,7 @@ class WellState:
 class FieldState:
     date: date
     wells: tuple[WellState, ...]
+    metadata: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         ids = [well.well_id for well in self.wells]

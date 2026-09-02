@@ -97,6 +97,9 @@ class ConstraintSummary:
     max_rate_change: float | None
     allow_producer_to_injector_conversion: bool
     unknowns: tuple[str, ...]
+    known: tuple[str, ...] = ()
+    not_applicable: tuple[str, ...] = ()
+    statuses: Mapping[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)
@@ -269,13 +272,49 @@ class ScenarioAnalytics:
 
     def get_constraint_summary(self) -> ConstraintSummary:
         config = self.scenario.constraints
-        unknowns = ("max_injection_rate",) if config.max_injection_rate is None else ()
+        unknowns = tuple(
+            name
+            for name in config.required_unknown_constraints
+            if (
+                name == "max_producer_liquid_rate" and config.max_producer_liquid_rate is None
+            )
+            or (name == "max_injection_rate" and config.max_injection_rate is None)
+        )
+        known = tuple(
+            name
+            for name, value in (
+                ("max_producer_liquid_rate", config.max_producer_liquid_rate),
+                ("max_injection_rate", config.max_injection_rate),
+                ("max_rate_change", config.max_rate_change),
+                ("bhp_range", config.bhp_min or config.bhp_max),
+                ("thp_range", config.thp_min or config.thp_max),
+                ("field_production_cap", config.field_production_cap),
+                ("field_injection_cap", config.field_injection_cap),
+            )
+            if value is not None
+        )
+        not_applicable = tuple(
+            name
+            for name in (
+                "max_producer_liquid_rate",
+                "max_injection_rate",
+                "max_rate_change",
+                "bhp_range",
+                "thp_range",
+                "field_production_cap",
+                "field_injection_cap",
+            )
+            if name not in known and name not in unknowns
+        )
         return ConstraintSummary(
             config.max_producer_liquid_rate,
             config.max_injection_rate,
             config.max_rate_change,
             config.allow_producer_to_injector_conversion,
             unknowns,
+            known,
+            not_applicable,
+            {name: "known" for name in known} | {name: "unknown" for name in unknowns} | {name: "not_applicable" for name in not_applicable},
         )
 
     def get_provider_status(self) -> ProviderStatusSummary:

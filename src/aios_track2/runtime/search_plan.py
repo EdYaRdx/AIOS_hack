@@ -93,6 +93,13 @@ def assess_search_plan_executability(
     producer_wells = tuple(sorted(control.well_id for control in selected if control.mode is WellMode.PRODUCER))
     injector_wells = tuple(sorted(control.well_id for control in selected if control.mode is WellMode.INJECTOR))
     mutable_wells = tuple(sorted(set(producer_wells) | set(injector_wells)))
+    startable_wells = tuple(
+        sorted(
+            control.well_id
+            for control in selected
+            if control.mode is WellMode.SHUT and _previous_active_control(scenario.baseline_schedule, control.well_id, controls)
+        )
+    )
     executable: list[str] = []
     non_executable: list[str] = []
     reasons: list[str] = []
@@ -127,6 +134,13 @@ def assess_search_plan_executability(
             or (injector_wells and SearchEventType.RATE_PLATEAU_CHANGE in role_events(WellMode.INJECTOR) and injector_deltas)
         )
         mark(SearchEventType.RATE_PLATEAU_CHANGE, can_rate, "no_mutable_candidate_wells_or_deltas")
+    if SearchEventType.START in allowed:
+        mark(
+            SearchEventType.START,
+            bool(startable_wells)
+            and any(SearchEventType.START in role_events(WellMode.PRODUCER) or SearchEventType.START in role_events(WellMode.INJECTOR) for _ in startable_wells),
+            "no_shut_well_with_known_previous_active_mode",
+        )
     if SearchEventType.REGIONAL_SCALE in allowed:
         mark(
             SearchEventType.REGIONAL_SCALE,
@@ -164,6 +178,7 @@ def assess_search_plan_executability(
         SearchEventType.PRODUCER_REGIONAL_SCALE,
         SearchEventType.INJECTOR_REGIONAL_SCALE,
         SearchEventType.PRODUCER_TO_INJECTOR,
+        SearchEventType.START,
     }
     for event in sorted(unsupported, key=lambda item: item.value):
         non_executable.append(event.value)
@@ -231,6 +246,21 @@ def _controls_at_search_start(scenario: OptimizationScenario, plan: SearchPlan) 
     start = plan.start_date or scenario.optimization_horizon.start
     step = next((item for item in scenario.baseline_schedule.steps if item.date >= start), None)
     return step.controls if step is not None else ()
+
+
+def _previous_active_control(schedule: Any, well_id: str, controls: tuple[Any, ...]) -> Any | None:
+    """Return a known active control immediately before the search-start step."""
+    start_date = next((step.date for step in schedule.steps if step.controls == controls), None)
+    if start_date is None:
+        return None
+    previous = None
+    for step in schedule.steps:
+        if step.date >= start_date:
+            break
+        for control in step.controls:
+            if control.well_id == well_id and control.mode is not WellMode.SHUT:
+                previous = control
+    return previous
 
 
 class SearchPlanCompiler:
@@ -332,6 +362,7 @@ class SearchPlanCompiler:
                     set(production.allowed_events)
                     & {
                         SearchEventType.STOP,
+                        SearchEventType.START,
                         SearchEventType.RATE_PLATEAU_CHANGE,
                         SearchEventType.PRODUCER_REGIONAL_SCALE,
                         SearchEventType.PRODUCER_TO_INJECTOR,
@@ -342,6 +373,7 @@ class SearchPlanCompiler:
                     set(injection.allowed_events)
                     & {
                         SearchEventType.STOP,
+                        SearchEventType.START,
                         SearchEventType.RATE_PLATEAU_CHANGE,
                         SearchEventType.INJECTOR_REGIONAL_SCALE,
                     }

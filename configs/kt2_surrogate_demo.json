@@ -20,8 +20,8 @@
     "note": "Demo-only initial dynamic values are zero because the attached artifact carries no initial observation snapshot."
   },
   "constraints": {
-    "max_producer_liquid_rate": 1000000.0,
-    "max_injection_rate": 1000000.0,
+    "max_producer_liquid_rate": 500.0,
+    "max_injection_rate": null,
     "max_rate_change": null,
     "allow_producer_to_injector_conversion": false
   },

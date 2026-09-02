@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from html import unescape
 import json
 import os
 import random
+import re
 from time import sleep
 from time import perf_counter
 from enum import StrEnum
@@ -15,6 +17,24 @@ from aios_track2.config import get_polza_settings
 
 from .coordinator import OfflineFieldCoordinator
 from .schemas import AgentRole, CoordinationDecision, CoordinationRequest, ToolTrace
+
+
+_DSML_MARKER = "\N{FULLWIDTH VERTICAL LINE}"
+_DSML_TOOL_CALLS_RE = re.compile(
+    rf"<{_DSML_MARKER}DSML{_DSML_MARKER}tool_calls>(?P<body>.*?)</{_DSML_MARKER}DSML{_DSML_MARKER}tool_calls>",
+    re.DOTALL,
+)
+_DSML_INVOKE_RE = re.compile(
+    rf'<{_DSML_MARKER}DSML{_DSML_MARKER}invoke\s+name="(?P<name>[^"]+)">'
+    rf"(?P<body>.*?)</{_DSML_MARKER}DSML{_DSML_MARKER}invoke>",
+    re.DOTALL,
+)
+_DSML_PARAMETER_RE = re.compile(
+    rf'<{_DSML_MARKER}DSML{_DSML_MARKER}parameter\s+name="(?P<name>[^"]+)"'
+    rf'(?:\s+string="(?P<string>true|false)")?>(?P<value>.*?)'
+    rf'</{_DSML_MARKER}DSML{_DSML_MARKER}parameter>',
+    re.DOTALL,
+)
 
 
 class CoordinatorAction(StrEnum):
@@ -288,8 +308,12 @@ class PolzaLlmProvider:
         message = choices[0].get("message", {})
         if not isinstance(message, Mapping):
             raise LlmProviderUnavailable("Polza response contains an invalid message")
-        tool_calls = tuple(self._parse_tool_call(item) for item in message.get("tool_calls", ()) if isinstance(item, Mapping))
         message_content = _extract_message_content(message)
+        tool_calls = tuple(
+            self._parse_tool_call(item) for item in message.get("tool_calls", ()) if isinstance(item, Mapping)
+        )
+        if not tool_calls:
+            tool_calls, message_content = _parse_dsml_tool_calls(message_content)
         actual_provider = result.get("provider")
         if isinstance(actual_provider, Mapping):
             actual_provider = actual_provider.get("name") or actual_provider.get("id")
@@ -429,3 +453,28 @@ def _extract_message_content(message: Mapping[str, Any]) -> str | None:
         if isinstance(structured, Mapping):
             return json.dumps(structured, ensure_ascii=False, separators=(",", ":"))
     return None
+
+
+def _parse_dsml_tool_calls(content: str | None) -> tuple[tuple[LlmToolCall, ...], str | None]:
+    """Parse the observed DeepSeek DSML tool-call envelope from text content."""
+    if not isinstance(content, str):
+        return (), content
+    envelope = _DSML_TOOL_CALLS_RE.search(content)
+    if envelope is None:
+        return (), content
+    calls: list[LlmToolCall] = []
+    for index, invocation in enumerate(_DSML_INVOKE_RE.finditer(envelope.group("body")), start=1):
+        arguments: dict[str, Any] = {}
+        for parameter in _DSML_PARAMETER_RE.finditer(invocation.group("body")):
+            value = unescape(parameter.group("value")).strip()
+            if parameter.group("string") != "true":
+                try:
+                    value = json.loads(value)
+                except json.JSONDecodeError:
+                    pass
+            arguments[parameter.group("name")] = value
+        calls.append(LlmToolCall(f"dsml-tool-call-{index}", invocation.group("name"), arguments))
+    if not calls:
+        return (), content
+    cleaned = (content[: envelope.start()] + content[envelope.end() :]).strip() or None
+    return tuple(calls), cleaned

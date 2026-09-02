@@ -17,7 +17,14 @@ from aios_track2.mas.llm import LlmConfigurationError, LlmError, LlmOutputInvali
 from aios_track2.mas.live import _tool
 from aios_track2.mas.structured import StructuredOutputFailure, parse_structured_output, parse_with_repair
 from aios_track2.paths import discover_repo_root
-from aios_track2.runtime import load_optimization_scenario, optimize_scenario
+from aios_track2.runtime import (
+    ExperimentSpec,
+    build_submission,
+    load_optimization_scenario,
+    optimize_scenario,
+    run_experiment,
+    run_full_horizon_acceptance,
+)
 
 
 def _repo_root() -> Path:
@@ -70,6 +77,21 @@ def main(argv: list[str] | None = None) -> int:
     serve_parser.add_argument("--port", type=int, default=8000)
     serve_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs")
     subparsers.add_parser("llm-smoke", help="Run an optional Polza live integration diagnostic")
+    full_horizon_parser = subparsers.add_parser("full-horizon", help="Run the deterministic full Model Z scale acceptance")
+    full_horizon_parser.add_argument("--provider", default="synthetic_mock", choices=("synthetic_mock", "team_surrogate"))
+    full_horizon_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs" / "runs")
+    package_parser = subparsers.add_parser("package", help="Build a deterministic secret-safe submission package")
+    package_parser.add_argument("--output", type=Path, default=_repo_root() / "outputs" / "submission.zip")
+    package_parser.add_argument("--include-artifact", type=Path, default=None)
+    experiment_parser = subparsers.add_parser("experiment", help="Run one reproducible experiment record")
+    experiment_parser.add_argument("--scenario", type=Path, required=True)
+    experiment_parser.add_argument("--experiment-id", required=True)
+    experiment_parser.add_argument("--provider", default="synthetic_mock")
+    experiment_parser.add_argument("--seed", type=int, default=None)
+    experiment_parser.add_argument("--budget", type=int, default=None)
+    experiment_parser.add_argument("--profile", default=None)
+    experiment_parser.add_argument("--mas", action="store_true")
+    experiment_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs" / "experiments")
     args = parser.parse_args(argv)
 
     if args.command == "status":
@@ -85,6 +107,23 @@ def main(argv: list[str] | None = None) -> int:
         payload, code = _llm_smoke()
         print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
         return code
+    elif args.command == "full-horizon":
+        payload = run_full_horizon_acceptance(output_root=args.output_root, provider_type=args.provider)
+    elif args.command == "package":
+        payload = build_submission(output=args.output, include_artifact=args.include_artifact).to_dict()
+    elif args.command == "experiment":
+        payload = run_experiment(
+            ExperimentSpec(
+                args.experiment_id,
+                args.scenario,
+                provider=args.provider,
+                seed=args.seed,
+                budget=args.budget,
+                profile=args.profile,
+                mas_enabled=args.mas,
+                output_root=args.output_root,
+            )
+        )
     else:
         serve(host=args.host, port=args.port, output_root=args.output_root)
         return 0

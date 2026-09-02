@@ -344,6 +344,26 @@ class LiveMasRunner:
             diagnostics,
         )
 
+    def review(self, result_summary: Mapping[str, Any]) -> tuple[CoordinatorPayload, ToolTrace]:
+        """Run one bounded coordinator review after the numerical result exists."""
+        payload, trace = self._run_agent(
+            AgentRole.FIELD_COORDINATOR,
+            "coordinator_review",
+            CoordinatorPayload,
+            {
+                "role": "coordinator_review",
+                "scenario": _bounded_brief(self.tools.get_scenario_brief().to_dict()),
+                "result_summary": _bounded_json(result_summary),
+                "task": "accept the result or request one typed scope refinement",
+                "iteration_summary": {"iteration": 2, "max_iterations": 2},
+            },
+            reasoning="none",
+            tools_enabled=False,
+            iteration=2,
+        )
+        self._validate_selection(payload)
+        return payload, trace
+
     def _run_agent(
         self,
         role: AgentRole,
@@ -353,6 +373,7 @@ class LiveMasRunner:
         *,
         reasoning: str = "low",
         tools_enabled: bool = True,
+        iteration: int = 1,
     ) -> tuple[Any, ToolTrace]:
         started = perf_counter()
         messages: list[Mapping[str, Any]] = [
@@ -363,6 +384,8 @@ class LiveMasRunner:
         tool_summaries: list[Mapping[str, Any]] = []
         agent_responses: list[LlmResponse] = []
         agent_tool_calls = 0
+        tool_round_used = False
+        finalization_attempted = False
         retries = 0
         schema_status = "valid"
         parsed: Any = None
@@ -371,12 +394,27 @@ class LiveMasRunner:
                 messages,
                 output_type,
                 reasoning=reasoning,
-                tools=TOOL_DEFINITIONS if tools_enabled and retries == 0 else (),
+                tools=TOOL_DEFINITIONS if tools_enabled and retries == 0 and not tool_round_used else (),
             )
             self._responses.append(response)
             agent_responses.append(response)
             self._response_records.append((role_name, response, retries))
             if response.tool_calls:
+                if tool_round_used:
+                    if finalization_attempted:
+                        raise LlmToolLimitExceeded(f"{role_name} returned tools after finalization request")
+                    finalization_attempted = True
+                    messages.append(
+                        {
+                            "role": "user",
+                            "content": (
+                                "The tool results are complete. Return ONLY the requested typed JSON object now. "
+                                "Do not call any tools; all required evidence is already available."
+                            ),
+                        }
+                    )
+                    continue
+                tool_round_used = True
                 for call in response.tool_calls:
                     agent_tool_calls += 1
                     self.total_tool_calls += 1
@@ -411,6 +449,15 @@ class LiveMasRunner:
                             "content": summary,
                         }
                     )
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            "The tool results are complete. Return ONLY the requested typed JSON object now. "
+                            "Do not call any tools; all required evidence is already available."
+                        ),
+                    }
+                )
                 continue
             schema = output_type.model_json_schema() if issubclass(output_type, BaseModel) else _intent_schema(output_type)
 
@@ -454,7 +501,7 @@ class LiveMasRunner:
                 ) from exc
         final_intent = parsed.model_dump(mode="json") if isinstance(parsed, BaseModel) else parsed.to_dict()
         details = {
-            "iteration": 1,
+            "iteration": iteration,
             "agent": role_name,
             "llm_model": self.scenario.mas.llm_model,
             "llm_provider": self.provider.name,

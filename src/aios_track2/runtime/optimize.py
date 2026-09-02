@@ -21,6 +21,7 @@ from aios_track2.simulator import ProviderUnavailableError, TrajectoryProvider
 from .providers import build_trajectory_provider
 from .regions import resolve_region_map
 from .report import OptimizationRunReport, OptimizationRunResult, RunCandidateSummary, RunResult, npv_change_percent
+from .explanation import build_decision_explanation, build_scenario_inspector
 from .scenario import OptimizationScenario
 from .search_plan import SearchPlanCompiler, ensure_executable_search_plan
 
@@ -34,6 +35,7 @@ def optimize_scenario(
     provider: TrajectoryProvider | None = None,
     evaluator: CandidateEvaluator | None = None,
     llm_provider: Any | None = None,
+    collect_performance: bool = False,
 ) -> RunResult:
     started = perf_counter()
     if evaluator is not None:
@@ -68,15 +70,19 @@ def optimize_scenario(
             raise ValueError("injected evaluator evaluation horizon does not match scenario")
 
     live_mas = None
+    live_mas_runner = None
+    mas_tools = None
     if scenario.mas.enabled:
         from aios_track2.mas.facade import AiosAgentTools
         from aios_track2.mas.live import LiveMasRunner
 
-        live_mas = LiveMasRunner(
+        mas_tools = AiosAgentTools(scenario, provider=provider, evaluator=evaluator)
+        live_mas_runner = LiveMasRunner(
             scenario,
-            AiosAgentTools(scenario, provider=provider, evaluator=evaluator),
+            mas_tools,
             reasoner=llm_provider,
-        ).run()
+        )
+        live_mas = live_mas_runner.run()
         production_intent = live_mas.production_intent
         injection_intent = live_mas.injection_intent
 
@@ -109,6 +115,52 @@ def optimize_scenario(
             objective=scenario.objective,
         )
     )
+    mas_review_trace: tuple[ToolTrace, ...] = ()
+    mas_review_payload: dict[str, Any] = {}
+    mas_iterations = 1
+    if live_mas_runner is not None and mas_tools is not None and live_mas is not None and live_mas.coordinator.continue_planning:
+        from aios_track2.mas.live import _apply_coordinator_scope
+
+        review_payload, review_trace = live_mas_runner.review(
+            CandidateSummary.from_evaluation(decision.selected_evaluation).to_dict()
+        )
+        mas_review_trace = (review_trace,)
+        mas_review_payload = review_payload.model_dump(mode="json")
+        if review_payload.continue_planning:
+            production_intent = _apply_coordinator_scope(
+                live_mas.production_intent, review_payload, mas_tools, producer=True
+            )
+            injection_intent = _apply_coordinator_scope(
+                live_mas.injection_intent, review_payload, mas_tools, producer=False
+            )
+            requested_search_plan = SearchPlanCompiler().compile(
+                scenario,
+                production_intent=production_intent,
+                injection_intent=injection_intent,
+                constraint_review=constraint_review,
+                region_map=region_map,
+            )
+            search_plan_resolution = ensure_executable_search_plan(scenario, requested_search_plan)
+            search_plan = search_plan_resolution.effective_plan
+            tools = NumericalPlanningTools(
+                BeamSearchOptimizer(
+                    HierarchicalCandidateGenerator(
+                        scenario.optimizer,
+                        regions=region_map.mapping,
+                        search_plan=search_plan,
+                    )
+                ),
+                evaluator,
+            )
+            decision = OfflineFieldCoordinator(tools).coordinate(
+                CoordinationRequest(
+                    scenario.effective_run_id,
+                    Candidate(f"{scenario.scenario_id}-seed-iteration-2", scenario.baseline_schedule),
+                    scenario.initial_state,
+                    objective=scenario.objective,
+                )
+            )
+            mas_iterations = 2
     optimizer_diagnostics = asdict(tools.optimizer.last_diagnostics)
     optimizer_diagnostics.update(
         {
@@ -134,12 +186,19 @@ def optimize_scenario(
                 if search_plan_resolution.effective.executable
                 else "no_executable_search_family_after_deterministic_fallback"
             ),
+            "mas_iterations": mas_iterations,
+            "mas_review": mas_review_payload,
         }
     )
     optimizer_diagnostics["generated_candidates_by_family"] = dict(
         optimizer_diagnostics.get("generated_candidates_by_family")
         or optimizer_diagnostics.get("event_counts", {})
     )
+    if not collect_performance and not scenario.mas.enabled:
+        # Keep the established deterministic offline report stable. Acceptance
+        # runners opt in when wall-clock measurements are part of the evidence.
+        optimizer_diagnostics.pop("phase_timings", None)
+        optimizer_diagnostics.pop("candidates_per_second", None)
     baseline_evaluation = decision.baseline_evaluation or decision.history[0]
     ranked_evaluations = sorted(
         decision.history,
@@ -196,6 +255,19 @@ def optimize_scenario(
     delta_percent, delta_percent_status, uplift_percent = npv_change_percent(baseline_chdd, optimized_chdd)
     selected_evaluation = decision.selected_evaluation
     high_fidelity_verified = selected_evaluation.economic_value_status == "high_fidelity_verified"
+    constraint_summary = analytics.get_constraint_summary().to_dict()
+    constraint_summary.update(
+        {
+            "constraint_status": {
+                str(key): value.value if hasattr(value, "value") else str(value)
+                for key, value in selected_evaluation.constraint_report.constraint_status.items()
+            },
+            "unknown_constraints": list(selected_evaluation.constraint_report.unknown_constraints),
+            "known_constraint_failures": to_jsonable(selected_evaluation.constraint_report.known_constraint_failures),
+            "submission_feasible": selected_evaluation.constraint_report.submission_feasible,
+            "trajectory_checked": selected_evaluation.constraint_report.trajectory_checked,
+        }
+    )
     verification = {
         "provider_provenance": status.provenance.value,
         "trajectory_validated": selected_evaluation.trajectory_validated,
@@ -206,6 +278,8 @@ def optimize_scenario(
         "not_validation_ready": not (high_fidelity_verified and selected_evaluation.validation_ready),
         "submission_ready": False,
         "economic_value_status": selected_evaluation.economic_value_status,
+        "submission_feasible": selected_evaluation.constraint_report.submission_feasible,
+        "unknown_constraints": list(selected_evaluation.constraint_report.unknown_constraints),
     }
     fallback_trace = ToolTrace(
         AgentRole.FIELD_COORDINATOR,
@@ -222,11 +296,28 @@ def optimize_scenario(
             "research_priors_are_constraints": False,
         },
     )
-    trace_objects = (live_mas.traces if live_mas is not None else ()) + decision.traces
+    trace_objects = (live_mas.traces if live_mas is not None else ()) + mas_review_trace + decision.traces
     if search_plan_resolution.fallback_used:
         trace_objects += (fallback_trace,)
     all_traces = tuple(trace.to_dict() for trace in trace_objects)
-    run_timestamp = datetime.now(timezone.utc).isoformat() if live_mas is not None else ""
+    mas_decision_payload = live_mas.coordinator.to_dict() if live_mas is not None else {}
+    if mas_review_payload:
+        mas_decision_payload["review"] = mas_review_payload
+    decision_explanation = build_decision_explanation(
+        scenario,
+        baseline_evaluation,
+        selected_evaluation,
+        provider_status,
+        search_plan.to_dict(),
+        optimizer_diagnostics,
+        mas_decision=mas_decision_payload,
+    )
+    scenario_inspector = build_scenario_inspector(
+        scenario,
+        provider_status=provider_status,
+        search_profile=scenario.optimizer.search_profile.value,
+    )
+    run_timestamp = datetime.now(timezone.utc).isoformat() if (live_mas is not None or collect_performance) else ""
     report = OptimizationRunReport(
         schema_version="aios.track2.run-report.v1",
         run_id=scenario.effective_run_id,
@@ -260,7 +351,7 @@ def optimize_scenario(
         verification=verification,
         top_candidates=tuple(RunCandidateSummary.from_evaluation(item, baseline_evaluation) for item in top_evaluations),
         diagnostics=optimizer_diagnostics,
-        constraint_summary=analytics.get_constraint_summary().to_dict(),
+        constraint_summary=constraint_summary,
         provider_status=provider_status,
         provider_invocation_count=getattr(provider, "invocation_count", None),
         search_plan=search_plan.to_dict(),
@@ -295,6 +386,7 @@ def optimize_scenario(
             "real_surrogate_inference_ready": provider.name == "team_surrogate" and status.available,
             "real_surrogate_e2e_ready": provider.name == "team_surrogate" and selected_evaluation.trajectory_validated and decision.accepted,
             "polza_live_smoke_passed": False,
+            "submission_feasible": selected_evaluation.constraint_report.submission_feasible,
         },
         limitations=(
             "Run is not high-fidelity verified unless high_fidelity_verified is true.",
@@ -311,7 +403,7 @@ def optimize_scenario(
         timestamp=run_timestamp,
         scenario_config_hash=_scenario_config_hash(scenario),
         seed=scenario.optimizer.seed,
-        runtime_ms=(perf_counter() - started) * 1000.0 if live_mas is not None else None,
+        runtime_ms=(perf_counter() - started) * 1000.0 if (live_mas is not None or collect_performance) else None,
         schedule_hash=hashlib.sha256(
             json.dumps(_schedule_signature(decision.selected_candidate.schedule), separators=(",", ":")).encode("utf-8")
         ).hexdigest(),
@@ -320,6 +412,9 @@ def optimize_scenario(
         llm_diagnostics=live_mas.diagnostics if live_mas is not None else {},
         mas_decision=live_mas.coordinator.to_dict() if live_mas is not None else {},
         agent_trace=all_traces if live_mas is not None else (),
+        explanation_details=decision_explanation.to_dict(),
+        candidate_change_summary=decision_explanation.selected_changes,
+        scenario_inspector=scenario_inspector,
     )
     _write_json(report_path, report.to_dict())
     _write_json(

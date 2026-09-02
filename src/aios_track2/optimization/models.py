@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from math import inf
+from typing import Mapping
 
 from aios_track2.constraints import ConstraintReport
 from aios_track2.domain import Candidate, Trajectory
@@ -51,6 +52,7 @@ class CandidateEvaluation:
     error: str | None = None
     failure_type: str | None = None
     trajectory_validated: bool = False
+    timings: Mapping[str, float] = field(default_factory=dict)
 
     @property
     def predicted_chdd_m(self) -> float | None:

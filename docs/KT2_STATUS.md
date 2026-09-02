@@ -1,108 +1,83 @@
 # Статус KT2
 
-Документ является текущей сводной матрицей Phase 5. Числа и flags ниже
-отделяют проверенный локальный integration path от organizer-authoritative
-high-fidelity evidence.
+Дата проверки: 2026-09-02.
 
-## Матрица готовности
+## Вердикт
 
-| Область | Статус | Фактическое основание |
+Product core Phase 6 hardening завершён. Runtime принимает canonical
+`OptimizationScenario`, выполняет constrained sparse search, пропускает trajectory
+через structural validation и отдельный post-trajectory constraint gate, считает
+экономику через `OfficialChddAdapter` и сохраняет воспроизводимый `RunResult`.
+
+Известные ограничения отделены от неизвестных organizer parameters. Текущий
+surrogate и synthetic providers пригодны для development/integration evidence, но
+не являются high-fidelity Model Z или submission NPV.
+
+## Готовые контуры
+
+| Контур | Статус | Фактическое подтверждение |
 |---|---|---|
-| Текущий Git repository | READY | Единственный редактируемый source — `src/aios_track2/`; organizer originals не менялись |
-| Исходный код и tests | READY | `100 passed`, compileall и pip check проходят |
-| Экспериментальные конфигурации | READY | `configs/kt2_surrogate_demo.json` и существующие development scenarios |
-| Configured pipeline | READY | Scenario -> provider -> validation -> CHDD -> report -> schedule |
-| Команда запуска | READY | `README.md` и `KT2_DEMO.md` содержат воспроизводимый CLI/API launch path |
-| AIOS/MAS domain boundary | READY | Typed intents, `SearchPlanCompiler`, bounded authority |
-| Live LLM agents | READY по Phase 4 evidence | Текущий повтор заблокирован локальным Polza HTTPS transport |
-| README и документация | READY | Русский current documentation surface и отдельный архив evidence |
-| Dockerfile | READY BY DESIGN | `torch` optional extra, artifact не запекается в image |
-| Docker build/runtime | BLOCKED | Docker Desktop Linux engine недоступен на машине проверки |
-| Scenario/config boundary | READY | JSON loader, horizon, provider и artifact path validation |
-| Training source | PARTIAL | Код остаётся в upstream repository; provenance и команды зафиксированы |
-| Current surrogate artifact | READY FOR PROVISIONAL USE | `WellST-v1`, artifact id `wellst-v1-48c39a794613` |
-| Surrogate architecture | READY | WellST encoders, embeddings, GRU/set context и output head соответствуют artifact |
-| Surrogate target function | READY | Provider предсказывает trajectory, не NPV |
-| Train metrics | PARTIAL | В artifact есть aggregate metrics, split label для них отсутствует |
-| Held-out/development metrics | BLOCKED | В локальном artifact нет однозначно labelled development evaluation |
-| Surrogate -> CHDD path | READY FOR PROVISIONAL USE | `TrajectoryValidator`, CandidateEvaluator и official CHDD проходят |
-| Model Z -> simulator -> CHDD | BLOCKED | Unchanged high-fidelity OPM Flow/PINCHREG path не подтверждён |
-| Baseline CHDD | READY | Считается тем же `CandidateEvaluator` и `OfficialChddAdapter` |
-| Organizer CHDD comparison | PARTIAL | Official implementation используется; Model Z parity не доказан |
-| Автономный offline pipeline | READY | MAS-OFF deterministic run генерирует artifact и schedule |
-| `wells_schedule.inc` | READY FOR PROVISIONAL USE | Writer и supported-subset parse-back проходят |
-| API/UI | READY FOR OFFLINE USE | Status, catalog, run, history, report и download проверены |
-| Планируемые функции | PARTIAL | Backlog отделяет MAS tuning, labels, HF replay и submission work |
-| Final submission | BLOCKED | Нет HF Model Z evidence, organizer validation и final submission package |
+| Source/runtime boundary | READY | Product code находится в `src/aios_track2`; `build/` не входит в package |
+| Constraint knowledge | READY | `known` / `unknown` / `not_applicable`, audited repairs |
+| Post-trajectory gate | READY | Известная violation отклоняется до CHDD |
+| START contract | READY | START возможен только после известного active control |
+| Official CHDD | READY | Baseline и candidates используют один `OfficialChddAdapter` |
+| Full-horizon product path | READY | 103 wells, 224 monthly steps, 23 072 trajectory points |
+| Performance diagnostics | READY | Preparation, provider, validation, constraint, CHDD и runtime timings |
+| Deterministic package | READY | 96 allowlisted files + manifest/checksums, no secrets or weights |
+| Scenario Inspector / explanation | READY | API и UI fields derived from scenario and run evidence |
+| Bounded MAS review | READY | Максимум 2 planning/search iterations, no direct rate authority |
+| Experiment record/export | READY | `record.json` и `records.csv` |
+| Dockerfile | READY BY DESIGN | Build/runtime требуют доступного Docker daemon |
+| High-fidelity Model Z | BLOCKED | Unchanged OPM Flow/PINCHREG path не verified |
+| Organizer baseline parity | BLOCKED | Reference NPV не предоставлен/не подтверждён |
+| Final submission | BLOCKED | Provisional surrogate и внешние verification blockers |
 
-## Канонический поток
-
-```text
-OptimizationScenario
-  -> MAS ON/OFF
-  -> typed intents / SearchPlanCompiler
-  -> sparse optimizer
-  -> ConstraintEngine
-  -> TeamSurrogateTrajectoryProvider
-  -> TrajectoryValidator
-  -> CandidateEvaluator
-  -> OfficialChddAdapter
-  -> лучший candidate
-  -> ModelZScheduleWriter / parse-back
-```
-
-Surrogate не назначает rates, не создаёт candidates, не проверяет constraints,
-не считает NPV и не выбирает финальный schedule.
-
-## Проверенный MAS-OFF результат
+## Full-horizon acceptance
 
 Команда:
 
 ```powershell
-.\.venv\Scripts\aios-track2.exe optimize --scenario configs\kt2_surrogate_demo.json
+aios-track2 full-horizon --provider synthetic_mock --output-root outputs/runs
 ```
 
-Последний deterministic run:
-
-```text
-run_id               = kt2-surrogate-demo-run
-provider             = team_surrogate
-artifact_id          = wellst-v1-48c39a794613
-fidelity             = provisional_pretrain
-baseline_npv_m       = 26.27111324503103
-optimized_npv_m      = 26.793632537225776
-delta_npv_m          = 0.5225192921947439
-trajectory_validated = true
-validation_ready     = true
-schedule_parseback   = true
-provider_calls       = 8
-```
-
-Это provisional experiment signal. Он не является verified Model Z NPV.
+дала `PASSED`: baseline `5477.327798170112`, optimized
+`5497.298760893199`, delta `19.970962723086814`. Через локальный
+`team_surrogate` также получен `PASSED`: baseline `1740.2149044941857`, optimized
+`1763.3912409521165`, delta `23.1763364579308`. Оба запуска validated trajectory,
+выполнили CHDD и supported-subset parse-back. Это development/provisional signal;
+начальное состояние имеет `source=schedule_modes`, `fidelity=demo_default`,
+`dynamic_values_available=false`.
 
 ## Readiness flags
 
 ```text
-CURRENT_PRODUCT_PRESERVED = true
-SURROGATE_UPSTREAM_AUDITED = true
-SURROGATE_ARTIFACT_AVAILABLE = true
-SURROGATE_ARTIFACT_VALIDATED = true
-SURROGATE_CODE_READY = true
-TEAM_SURROGATE_PROVIDER_READY = true
-REAL_SURROGATE_INFERENCE_READY = true
-REAL_SURROGATE_E2E_READY = true  # подтверждено для MAS-OFF
-KT2_AIOS_READY = true
-KT2_LLM_READY = true              # предыдущая Phase 4 acceptance; текущий повтор заблокирован сетью
-KT2_SURROGATE_EVIDENCE_READY = true
-KT2_PIPELINE_READY = true         # provisional offline pipeline
-KT2_DOCKER_READY = false
-KT2_CHDD_READY = true
-KT2_ORGANIZER_CHDD_VERIFIED = false
+ARCHITECTURE_PRESERVED = true
+OPTIMIZER_CORE_FROZEN = true
+CHDD_AUTHORITY_PRESERVED = true
+CONSTRAINT_KNOWLEDGE_EXPLICIT = true
+POST_TRAJECTORY_CONSTRAINT_GATE_READY = true
+FAKE_LIMITS_REMOVED = true
+START_ACTION_CONSISTENT = true
+READINESS_CANONICAL = true
+FULL_HORIZON_PRODUCT_RUNTIME_READY = true
+PERFORMANCE_INSTRUMENTATION_READY = true
+DETERMINISTIC_PACKAGING_READY = true
+PACKAGE_SECRET_SAFE = true
+DOCKERFILE_READY = true
+DOCKER_BUILD_VERIFIED = false
+DOCKER_RUNTIME_VERIFIED = false
+DECISION_EXPLANATION_READY = true
+SCENARIO_INSPECTOR_READY = true
+MAS_BOUNDED_REPLAN_READY = true
+EXPERIMENT_RUNNER_READY = true
+INITIAL_STATE_CONTRACT_READY = true
+REAL_INITIAL_STATE_AVAILABLE = false
+FINAL_SURROGATE_AVAILABLE = false
+ORGANIZER_BASELINE_PARITY_VERIFIED = false
 HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+PRODUCT_CORE_FROZEN = true
+PRODUCT_SIDE_WORK_REMAINING = true
+WAIT_FOR_NEXT_SURROGATE = true
 SUBMISSION_READY = false
-KT2_READY_TO_PRESENT = false
 ```
-
-Следующий шаг после устранения инфраструктурных блокеров — отдельная
-acceptance MAS ON и затем controlled experiment matrix. Это не выполняется
-автоматически в рамках документационного pass.

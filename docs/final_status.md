@@ -1,85 +1,85 @@
-# Итоговый статус
+# Финальный статус Phase 6
 
-Дата актуального статуса: 2026-09-01.
+Дата проверки: 2026-09-02.
 
-## Verdict
+## Итог
 
-Текущий product интегрирован с provisional `WellST-v1` через
-`TeamSurrogateTrajectoryProvider`. Offline KT2 contour готов и проверен.
-High-fidelity Model Z и final submission readiness не подтверждены.
+`PRODUCT_CORE_FROZEN = true`. Основные runtime boundaries сохранены: MAS выдаёт
+typed scope, `SearchPlanCompiler` компилирует его в `SearchPlan`, optimizer
+создаёт candidates, provider выдаёт только trajectory, а `OfficialChddAdapter`
+остаётся экономическим authority.
 
-Последний live MAS повтор не завершился: Polza transport получил Windows
-`FileNotFoundError` при HTTPS connection. Это внешний environment blocker;
-fallback и ослабление provider policy не включались. Docker также не проверен,
-потому что Docker Desktop Linux engine недоступен.
+`SUBMISSION_READY = false`: отсутствуют verified high-fidelity Model Z path,
+organizer baseline parity и реальные dynamic initial observations. Локальный
+WellST artifact остаётся `provisional_pretrain`, поэтому его NPV нельзя называть
+submission result.
+
+## Acceptance evidence
+
+| Проверка | Результат |
+|---|---|
+| Regression suite | `107 passed in 11.10s` |
+| Full horizon `synthetic_mock` | `PASSED`, 103 wells, 224 steps, 23 072 points |
+| Full horizon `team_surrogate` | `PASSED`, trajectory validated, CHDD и parse-back |
+| Deterministic package | `96` source files, manifest и checksums |
+| Secret scan | pass; `.env` ignored, package без key/token/weights |
+| API/UI inspector | pass; HTML/API не раскрывают secret |
+| Docker | Dockerfile готов, local daemon недоступен |
+
+Full-horizon values:
+
+```text
+synthetic_mock: baseline=5477.327798170112 optimized=5497.298760893199 delta=19.970962723086814
+team_surrogate: baseline=1740.2149044941857 optimized=1763.3912409521165 delta=23.1763364579308
+```
+
+Оба значения получены через provisional/development provider и официальный
+project adapter CHDD; это не verified Model Z economics.
+
+## Initial state
+
+Контракт `aios.track2.initial-state.v1` готов и содержит date, source, fidelity,
+feature schema, units, ordering hash, state hash и
+`dynamic_values_available`. Текущая demo state явно помечена как
+`schedule_modes` / `demo_default`; реального dynamic state нет.
 
 ## Readiness flags
 
 ```text
-CURRENT_PRODUCT_PRESERVED = true
-SURROGATE_UPSTREAM_AUDITED = true
-SURROGATE_ARTIFACT_AVAILABLE = true
-SURROGATE_ARTIFACT_VALIDATED = true
-SURROGATE_CODE_READY = true
-TEAM_SURROGATE_PROVIDER_READY = true
-REAL_SURROGATE_INFERENCE_READY = true
-REAL_SURROGATE_E2E_READY = true  # MAS-OFF evidence
-KT2_AIOS_READY = true
-KT2_LLM_READY = true              # предыдущая Phase 4 acceptance; текущий повтор network-blocked
-KT2_SURROGATE_EVIDENCE_READY = true
-KT2_PIPELINE_READY = true         # provisional offline pipeline
-KT2_DOCKER_READY = false
-KT2_CHDD_READY = true
-KT2_ORGANIZER_CHDD_VERIFIED = false
+ARCHITECTURE_PRESERVED = true
+OPTIMIZER_CORE_FROZEN = true
+CHDD_AUTHORITY_PRESERVED = true
+CONSTRAINT_KNOWLEDGE_EXPLICIT = true
+POST_TRAJECTORY_CONSTRAINT_GATE_READY = true
+FAKE_LIMITS_REMOVED = true
+START_ACTION_CONSISTENT = true
+READINESS_CANONICAL = true
+FULL_HORIZON_PRODUCT_RUNTIME_READY = true
+PERFORMANCE_INSTRUMENTATION_READY = true
+DETERMINISTIC_PACKAGING_READY = true
+PACKAGE_SECRET_SAFE = true
+DOCKERFILE_READY = true
+DOCKER_BUILD_VERIFIED = false
+DOCKER_RUNTIME_VERIFIED = false
+DECISION_EXPLANATION_READY = true
+SCENARIO_INSPECTOR_READY = true
+MAS_BOUNDED_REPLAN_READY = true
+EXPERIMENT_RUNNER_READY = true
+INITIAL_STATE_CONTRACT_READY = true
+REAL_INITIAL_STATE_AVAILABLE = false
+FINAL_SURROGATE_AVAILABLE = false
+ORGANIZER_BASELINE_PARITY_VERIFIED = false
 HIGH_FIDELITY_MODEL_Z_VERIFIED = false
+PRODUCT_CORE_FROZEN = true
+PRODUCT_SIDE_WORK_REMAINING = true
+WAIT_FOR_NEXT_SURROGATE = true
 SUBMISSION_READY = false
-KT2_READY_TO_PRESENT = false
 ```
 
-## Offline surrogate E2E
+## Deferred and external work
 
-```text
-scenario -> optimizer -> team_surrogate -> TrajectoryValidator
-         -> CandidateEvaluator -> OfficialChddAdapter
-         -> best candidate -> wells_schedule.inc -> parser parse-back
-```
-
-Команда `aios-track2 optimize --scenario configs/kt2_surrogate_demo.json`
-прошла с результатом:
-
-```text
-baseline_npv_m       = 26.27111324503103
-optimized_npv_m      = 26.793632537225776
-delta_npv_m          = 0.5225192921947439
-trajectory_validated = true
-validation_ready     = true
-schedule_parseback   = true
-provider_calls       = 8
-```
-
-Это predicted/provisional CHDD signal, не Model Z verified NPV.
-
-## Архитектурные границы
-
-MAS формирует bounded intent. `SearchPlanCompiler` остаётся между MAS и
-optimizer. Optimizer создаёт concrete controls. Surrogate предсказывает
-trajectory. Constraints, CandidateEvaluator и official CHDD сохраняют свою
-authority. LLM и neural model не назначают final rates и не выбирают schedule.
-
-## Acceptance history
-
-Предыдущая Phase 4 acceptance зафиксировала Production Planner 20/20,
-Injection Planner 20/20, Coordinator 9/10, `llm-smoke` PASS, MAS ON E2E для
-known-stub и synthetic и API POST 3/3 HTTP 200. В текущей Phase 5 попытке
-`llm-smoke` вернул `LLM_PROVIDER_UNAVAILABLE` после двух network retries.
-
-## Ограничения
-
-- unchanged Model Z simulator и OPM Flow/PINCHREG compatibility не проверены;
-- artifact metrics не имеют однозначной train/development split label;
-- Docker build/runtime не подтверждены;
-- artifact и текущий predicted CHDD не являются submission evidence;
-- DeepSeek Harness и MCP не входят в текущий runtime.
-
-Organizer originals не изменялись. Коммит, tag и push в рамках Phase 5 не
-выполнялись.
+Следующий артефакт проходит manifest/schema/hash checks, initial-state contract,
+direct inference, provider conformance и full-horizon smoke. Только после этого
+имеют смысл MAS OFF/ON comparison, batch inference и optimizer tuning. MARL,
+новая physics, новый optimizer, full experiment matrix и high-fidelity replay
+остаются deferred. Organizer originals и официальный CHDD в Phase 6 не изменялись.

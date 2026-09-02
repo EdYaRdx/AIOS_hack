@@ -1,125 +1,108 @@
 # AIOS Track 2 - Multi-Agent Reservoir Optimization
 
 Многоагентная система для поиска управляющих воздействий на скважины с
-использованием surrogate-модели и официального расчёта ЧДД.
+использованием заменяемого `TrajectoryProvider` и официального расчёта ЧДД.
 
-Система получает baseline schedule, начальное состояние, горизонт планирования
-и ограничения. MAS формирует ограниченный typed intent для поиска, optimizer
-перебирает численные controls, а `TrajectoryProvider` прогнозирует физическую
-траекторию. Экономический результат рассчитывается через официальный CHDD и
-возвращается вместе с лучшим расписанием, provenance и диагностикой запуска.
+На вход подаётся `OptimizationScenario`: baseline schedule, начальное состояние,
+горизонты, профиль ограничений, provider, настройки MAS и optimizer. MAS выбирает
+область поиска, численный optimizer создаёт конкретные controls, provider
+возвращает trajectory, а `OfficialChddAdapter` считает экономику. На выходе
+сохраняются лучший schedule, NPV/ЧДД, provenance и диагностический отчёт.
 
 | | Значение |
 |---|---|
 | **Track** | AIOS 2026 - Track 2 |
-| **Цель** | Максимизация NPV / ЧДД при заданных ограничениях |
-| **Вход** | `OptimizationScenario`: baseline schedule, initial state, horizon и config |
+| **Цель** | Максимизация NPV/ЧДД при заданных ограничениях |
+| **Результат** | `wells_schedule.inc`, `run_report.json`, `manifest.json` |
 | **Runtime** | Python 3.11/3.12, FastAPI, Polza API, optional PyTorch |
-| **LLM** | DeepSeek через Polza, если включён live MAS |
-| **Выход** | `wells_schedule.inc`, NPV, provenance, traces и `RunResult` |
-| **Текущий статус** | KT2 integrated prototype, provisional surrogate |
+| **Статус** | KT2 integrated prototype; текущий surrogate - provisional |
 
 ## Идея решения
 
-В системе разделены планирование, численный поиск, моделирование и экономика:
+- **MAS** выбирает направление поиска и typed scope, но не назначает финальные rates.
+- **SearchPlanCompiler** переводит intents в детерминированный `SearchPlan`.
+- **Optimizer** создаёт конкретные candidates и численные управляющие воздействия.
+- **ConstraintEngine** проверяет control feasibility и сохраняет repairs.
+- **TrajectoryProvider** прогнозирует физическую trajectory; `TrajectoryValidator`
+  проверяет её структуру, единицы и provenance.
+- **OfficialChddAdapter** является единственным экономическим authority для baseline
+  и optimized candidate.
+- Лучший candidate записывается в `wells_schedule.inc` и возвращается как `RunResult`.
 
-- **MAS** выбирает направление и область поиска, но не назначает финальные rates.
-- **SearchPlanCompiler** превращает typed intents в исполнимый план поиска.
-- **Optimizer** создаёт конкретные candidates и управляющие воздействия.
-- **ConstraintEngine** проверяет feasibility и фиксирует repairs.
-- **TrajectoryProvider** прогнозирует trajectory для candidate.
-- **TrajectoryValidator** проверяет структуру, единицы, покрытие и provenance.
-- **OfficialChddAdapter** остаётся единственным authority для экономического
-  результата.
-- Лучший candidate превращается в `wells_schedule.inc` и сохраняется в
-  `RunResult`.
-
-LLM не считает NPV, не создаёт `Candidate` напрямую и не генерирует trajectory.
-Surrogate предсказывает только физический response и не выбирает финальное
-расписание.
+LLM не считает NPV, не создаёт `Candidate`, не вызывает CHDD и не генерирует
+trajectory. Surrogate предсказывает только trajectory и не выбирает финальный schedule.
 
 ## Архитектура
 
 ```mermaid
 flowchart TD
-    A[OptimizationScenario] --> B{MAS}
+    A[OptimizationScenario] --> B{MAS ON/OFF}
     B --> C[Coordinator]
     B --> D[Production Planner]
     B --> E[Injection Planner]
-
     C --> F[Typed Search Intent]
     D --> F
     E --> F
-
     F --> G[SearchPlanCompiler]
     G --> H[Sparse Hierarchical Optimizer]
     H --> I[CandidateEvaluator]
     I --> J[ConstraintEngine]
     J --> K[TrajectoryProvider]
-    K --> L[TeamSurrogateTrajectoryProvider]
-    L --> M[TrajectoryValidator]
-    M --> N[OfficialChddAdapter]
-    N --> O[Candidate Ranking]
-    O --> P[RunResult]
-    P --> Q[wells_schedule.inc]
+    K --> L[TrajectoryValidator]
+    L --> M[OfficialChddAdapter]
+    M --> N[Candidate Ranking]
+    N --> O[RunResult]
+    O --> P[wells_schedule.inc]
 ```
 
-Текущий MAS является project-owned typed Python runtime поверх Polza. Граница
-ответственности сохраняется независимо от транспорта: `SearchPlanCompiler`
-остаётся между MAS и optimizer, а `OfficialChddAdapter` остаётся economic
-authority.
+`known_stub` и `synthetic_mock` образуют полностью offline deterministic paths.
+`team_surrogate` подключает локальный WellST artifact через
+`TeamSurrogateTrajectoryProvider`. High-fidelity Model Z simulator и organizer
+baseline parity остаются отдельными внешними проверками.
 
-## Быстрый запуск
-
-### Установка
+## Быстрый старт
 
 ```powershell
 python -m venv .venv
-./.venv/Scripts/python.exe -m pip install -e ".[dev,surrogate]"
-```
-
-Extra `surrogate` нужен для локального inference через PyTorch. Offline paths
-`known_stub` и `synthetic_mock` не требуют `torch`.
-
-### Проверка статуса
-
-```powershell
+./.venv/Scripts/python.exe -m pip install -e ".[dev]"
 aios-track2 status
 ```
 
-Для PowerShell без активированного virtual environment:
-
-```powershell
-./.venv/Scripts/aios-track2.exe status
-```
-
-### Канонический provisional surrogate demo
-
-Локальный artifact должен находиться в ignored-пути:
-
-```text
-artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact/
-```
-
-Либо путь можно задать через `AIOS_TEAM_SURROGATE_ARTIFACT`. После установки
-artifact и extra `surrogate` запустите:
-
-```powershell
-aios-track2 optimize --scenario configs/kt2_surrogate_demo.json
-```
-
-Каждый запуск создаёт каталог `outputs/runs/<run_id>/`.
-
-### Deterministic development paths
+### Offline run
 
 ```powershell
 aios-track2 optimize --scenario configs/phase1.known_stub.json
 aios-track2 demo
 ```
 
-`known_stub` использует заранее заданные trajectories, а `synthetic_mock` делает
-детерминированный development response. Ни один из них не является физикой
-Model Z.
+Полный масштаб Model Z schedule без high-fidelity simulator:
+
+```powershell
+aios-track2 full-horizon --provider synthetic_mock --output-root outputs/runs
+```
+
+Команда проверяет 103 скважины, 224 monthly steps, provider contract, Official
+CHDD, генерацию schedule и supported-subset parse-back. Synthetic result является
+development signal, а не verified Model Z NPV.
+
+### Provisional surrogate
+
+Для локального inference нужен optional extra и artifact, который не входит в Git:
+
+```powershell
+./.venv/Scripts/python.exe -m pip install -e ".[dev,surrogate]"
+aios-track2 optimize --scenario configs/kt2_surrogate_demo.json
+```
+
+Ожидаемый путь artifact:
+
+```text
+artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact/
+```
+
+Альтернативный путь задаётся через `AIOS_TEAM_SURROGATE_ARTIFACT`. Artifact
+проверяется fail-closed по manifest, schema, hashes и inventory; его fidelity
+`provisional_pretrain` не означает high-fidelity Model Z verification.
 
 ### API и UI
 
@@ -127,227 +110,110 @@ Model Z.
 aios-track2 serve --host 127.0.0.1 --port 8765
 ```
 
-Откройте <http://127.0.0.1:8765/>. Команда `serve` по умолчанию использует порт
-`8000`; Dockerfile также запускает приложение на `0.0.0.0:8000`.
+Откройте <http://127.0.0.1:8765/>. Интерфейс показывает scenario inspector,
+provider/fidelity, baseline и optimized NPV, delta, top candidates, constraint
+status, repairs, MAS trace, optimizer diagnostics, history и download
+`wells_schedule.inc`.
 
-UI и API доступны для offline experiment flow: scenario/provider catalog,
-запуски, baseline и optimized NPV, top candidates, traces, optimizer
-diagnostics, run history и скачивание `wells_schedule.inc`.
+Основные endpoints: `GET /api/status`, `GET /api/scenarios`,
+`GET /api/scenarios/{id}`, `GET /api/providers`, `POST /api/runs`,
+`GET /api/runs`, `GET /api/runs/{id}`, `GET /api/runs/{id}/trace` и
+`GET /api/runs/{id}/schedule`.
 
-### Live Polza smoke
+### Live Polza
 
-Конфигурация загружается из process environment и локального игнорируемого
-`.env`, приоритет имеют переменные процесса. Шаблон находится в `.env.example`:
+Секреты читаются единой config boundary из process environment и локального
+игнорируемого `.env`; process environment имеет приоритет. Шаблон:
 
 ```powershell
 Copy-Item .env.example .env
 aios-track2 llm-smoke
 ```
 
-Smoke-проверка использует текущий `PolzaLlmProvider` и проверяет config, model
-availability, completion, structured JSON, tool call, continuation и локальную
-schema validation. Реальный ключ не хранится в scenario, отчёте, trace, HTML или
-API response.
+В `.env` вручную задаются `POLZA_API_KEY`, `POLZA_BASE_URL`, `POLZA_MODEL`,
+`POLZA_PROVIDER`, `POLZA_ROUTING_MODE` и `POLZA_ALLOW_FALLBACKS`. Реальный ключ
+не попадает в scenario, `RunResult`, trace, HTML, API response, package или docs.
 
-## Провайдеры trajectory
+## Контракт ограничений
+
+Каждое ограничение имеет knowledge state: `known`, `unknown` или
+`not_applicable`. Неизвестный organizer limit не считается silently feasible:
+development run может продолжить расчёт, но получает `validation_ready=false` и
+`submission_feasible=false`. После provider inference работает отдельный
+`TrajectoryConstraintEngine`; известная post-trajectory violation отклоняется до
+вызова CHDD.
+
+`START` разрешён только для well с подтверждённым предыдущим active control.
+Исторические control ranges и статистика неизменных monthly controls используются
+только как search priors, а не как hard constraints. Подробности: [контракт
+ограничений](docs/constraints.md).
+
+## TrajectoryProvider
+
+Наружу provider возвращает только project-owned domain types: `Trajectory` и
+`TrajectoryPoint` с обязательными `wlpr`, `womr`, `wwir`, `bhp`, `thp`, monthly
+totals, units, provenance, provider/model/dataset versions и optional
+uncertainty/OOD metadata. ML framework types наружу не выдаются.
 
 | Provider | Назначение | Ограничение |
 |---|---|---|
-| `known_stub` | Предопределённые trajectories для deterministic tests | Не Model Z physics |
-| `synthetic_mock` | Детерминированная synthetic trajectory | Не Model Z physics |
-| `team_surrogate` | WellST-v1 inference adapter команды | `provisional_pretrain`, нужен локальный artifact и `torch` |
-| `model_z` | Интерфейс high-fidelity Model Z | Сейчас fail-closed, verified runtime отсутствует |
+| `known_stub` | Предопределённые trajectories для conformance/E2E tests | Не reservoir physics |
+| `synthetic_mock` | Детерминированный development provider | Не Model Z physics |
+| `team_surrogate` | WellST trajectory inference | Provisional artifact, нужен PyTorch и artifact |
+| `surrogate` | Legacy alias с явным artifact path | Для новых сценариев используйте `team_surrogate` |
+| `model_z` | Зарезервированный high-fidelity provider | Fail-closed, verified runtime отсутствует |
 
-`surrogate` сохраняется как legacy alias для конфигураций с явным artifact path;
-для новых сценариев используйте `team_surrogate`.
+## Run artifacts
 
-### Текущий surrogate artifact
-
-Подключённый `WellST-v1` artifact имеет следующие зафиксированные параметры:
+Каждый запуск сохраняется в `outputs/runs/<run_id>/`:
 
 ```text
-artifact_id      = wellst-v1-48c39a794613
-dataset_version  = model-z-opm-provisional-densityfix
-fidelity         = provisional_pretrain
-seed             = 42
-target_schema    = aios.track2.trajectory-targets.v1
+run_report.json
+manifest.json
+wells_schedule.inc
 ```
 
-Provider возвращает targets `wlpr`, `womr`, `wwir`, `bhp`, `thp`,
-`monthly_liquid`, `monthly_oil`, `monthly_injection`. Артефакт прогнозирует
-trajectory, а не NPV. Его weights не входят в Git и не запекаются в Docker image;
-для контейнера artifact монтируется отдельно read-only.
+`run_report.json` содержит стабильную схему `RunResult`: baseline/optimized NPV,
+delta и uplift, provider provenance, validation/fidelity, top candidates, repairs,
+constraint states, SearchPlan, MAS traces, decision explanation, scenario
+inspector и performance diagnostics. Baseline и optimized candidate проходят через
+один и тот же `OfficialChddAdapter`.
 
-## Конфигурация сценария
-
-JSON-файлы из `configs/` загружаются в canonical `OptimizationScenario`. В нём
-задаются:
-
-- baseline schedule и initial state;
-- evaluation и optimization horizon;
-- constraint profile;
-- trajectory provider и его настройки;
-- optimizer, risk и MAS config;
-- output и artifact configuration.
-
-Основные примеры:
-
-```text
-configs/kt2_surrogate_demo.json
-configs/phase1.known_stub.json
-configs/demo.synthetic.json
-configs/default.json
-```
-
-Для Polza используются project-owned переменные:
-
-```text
-POLZA_API_KEY=
-POLZA_BASE_URL=https://polza.ai/api/v1
-POLZA_MODEL=deepseek/deepseek-v4-flash-0731
-POLZA_PROVIDER=fireworks
-POLZA_ROUTING_MODE=auto
-POLZA_ALLOW_FALLBACKS=true
-```
-
-Секреты должны оставаться только в `.env`; файл игнорируется Git.
-
-## Результат запуска
-
-Для каждого `run_id` runtime сохраняет:
-
-```text
-outputs/runs/<run_id>/
-  run_report.json
-  manifest.json
-  wells_schedule.inc
-```
-
-`run_report.json` содержит стабильные поля `RunResult`, в том числе:
-
-- `baseline_npv_m`, `optimized_npv_m`, `delta_npv_m` и `uplift_percent`;
-- выбранный provider и его provenance;
-- trajectory/validation status;
-- top candidate summaries и optimizer diagnostics;
-- constraint violations и audited repairs;
-- MAS agent traces;
-- путь и parse-back status для schedule artifact.
-
-Официальный CHDD используется и для baseline, и для optimized candidate. Значения
-NPV, полученные через provisional surrogate, являются predicted CHDD signal и не
-являются подтверждённым Model Z submission result.
-
-## API surface
-
-При запуске `serve` доступны:
-
-| Метод | Endpoint | Назначение |
-|---|---|---|
-| `GET` | `/api/status` | Компоненты, провайдеры и блокеры |
-| `GET` | `/api/scenarios` | Каталог JSON-сценариев |
-| `GET` | `/api/providers` | Каталог trajectory providers |
-| `GET` | `/api/llm/models` | Configured model и routing metadata |
-| `POST` | `/api/runs` | Запуск experiment |
-| `GET` | `/api/runs` | Run history |
-| `GET` | `/api/runs/{run_id}` | Полный `RunResult` |
-| `GET` | `/api/runs/{run_id}/trace` | Agent trace |
-| `GET` | `/api/runs/{run_id}/schedule` | Download `wells_schedule.inc` |
-
-## Что проверено
-
-Последний зафиксированный offline MAS-OFF запуск с `team_surrogate`:
-
-```text
-baseline_npv_m       = 26.27111324503103
-optimized_npv_m      = 26.793632537225776
-delta_npv_m          = 0.5225192921947439
-trajectory_validated = true
-validation_ready     = true
-schedule_parseback   = true
-provider_calls       = 8
-```
-
-Это воспроизводимый provisional signal для текущего локального artifact, а не
-утверждение о high-fidelity Model Z или готовности submission.
-
-## Текущие ограничения
-
-- Unchanged high-fidelity Model Z и OPM Flow/PINCHREG replay не подтверждены.
-- Метрики текущего artifact не имеют однозначно обозначенного train/development
-  split; blind set не использовался для model selection.
-- Supported `wells_schedule.inc` subset и parse-back не означают полной Eclipse
-  semantics.
-- Текущий повтор live MAS/Polza был заблокирован локальным HTTPS transport;
-  предыдущая Phase 4 acceptance сохранена как историческое evidence.
-- Docker build/runtime на машине проверки не подтверждены из-за отсутствующего
-  Docker Desktop Linux engine.
-- `HIGH_FIDELITY_MODEL_Z_VERIFIED = false` и `SUBMISSION_READY = false`.
-
-Полная матрица фактов находится в [KT2 status](docs/KT2_STATUS.md), а детали
-artifact и его ограничений в [статусе surrogate](docs/KT2_SURROGATE_STATUS.md).
-
-## Readiness flags
-
-Зафиксированный текущий status snapshot:
-
-```text
-CURRENT_PRODUCT_PRESERVED = true
-SURROGATE_UPSTREAM_AUDITED = true
-SURROGATE_ARTIFACT_AVAILABLE = true
-SURROGATE_ARTIFACT_VALIDATED = true
-SURROGATE_CODE_READY = true
-TEAM_SURROGATE_PROVIDER_READY = true
-REAL_SURROGATE_INFERENCE_READY = true
-REAL_SURROGATE_E2E_READY = true  # MAS-OFF evidence
-KT2_AIOS_READY = true
-KT2_LLM_READY = true              # предыдущая Phase 4 acceptance
-KT2_SURROGATE_EVIDENCE_READY = true
-KT2_PIPELINE_READY = true         # provisional offline pipeline
-KT2_DOCKER_READY = false
-KT2_CHDD_READY = true
-KT2_ORGANIZER_CHDD_VERIFIED = false
-HIGH_FIDELITY_MODEL_Z_VERIFIED = false
-SUBMISSION_READY = false
-KT2_READY_TO_PRESENT = false
-```
-
-`KT2_LLM_READY` отражает предыдущую live acceptance; текущий повтор требует
-восстановления Polza HTTPS transport. Это не меняет offline readiness проекта.
-
-## Проверки
+Для воспроизводимых небольших запусков:
 
 ```powershell
-python -m pytest -q
-python -m compileall -q src tests experiments
-python -m pip check
-git diff --check
+aios-track2 experiment --scenario configs/phase1.known_stub.json --experiment-id smoke --provider known_stub --seed 42 --budget 4
 ```
 
-Последний полный regression result: `100 passed`; compileall, pip check и
-`git diff --check` проходят.
-
-## Docker
+Запись сохраняется как `record.json` и `records.csv`. Полный delivery package:
 
 ```powershell
-docker build -t aios-track2 .
-docker run --rm -p 8000:8000 aios-track2
+aios-track2 package --output outputs/submission.zip
 ```
 
-Image содержит runtime и organizer CHDD/Model Z schedule originals, но не
-содержит локальный surrogate artifact. Для `team_surrogate` artifact нужно
-подключить отдельно в `/app/artifacts/team_surrogate/...`.
+Packaging использует deterministic allowlist, secret scan, SHA-256 manifest и не
+включает `.env`, `.git`, `.venv`, outputs, checkpoints или weights по умолчанию.
+Подробная процедура: [воспроизводимость и delivery](docs/reproducibility.md).
+
+## Текущий статус
+
+Работают и проверяются offline: canonical scenario loading, sparse optimizer,
+explicit constraint knowledge, post-trajectory gate, bounded MAS domain boundary,
+Official CHDD authority, provisional surrogate adapter, full-horizon product path,
+scenario inspector, result explanation, experiment record/export и clean package.
+
+Не следует трактовать текущий provisional surrogate signal как submission result.
+Остаются внешние проверки unchanged Model Z/OPM Flow/PINCHREG, organizer baseline
+parity, real dynamic initial state и final surrogate validation. Dockerfile готов к
+сборке, но Docker build/runtime подтверждаются только при доступном Docker daemon.
 
 ## Документация
 
-- [Навигация по документации](docs/README.md)
-- [Архитектура AIOS](docs/aios_architecture.md)
-- [Сценарий демонстрации KT2](docs/KT2_DEMO.md)
-- [Статус KT2](docs/KT2_STATUS.md)
-- [Статус surrogate](docs/KT2_SURROGATE_STATUS.md)
-- [Контракт интеграции surrogate](docs/surrogate_integration.md)
-- [Текущий финальный статус](docs/final_status.md)
-- [Прогресс проекта](docs/progress.md)
-
-`external/organizer/` содержит authoritative originals и не изменяется. Архив
-исследований и reviews находится в `docs/internal/` и не является источником
-текущих readiness flags.
+- [KT2 status](docs/KT2_STATUS.md)
+- [финальный статус и flags](docs/final_status.md)
+- [архитектурные границы](docs/aios_architecture.md)
+- [контракты данных](docs/data_contracts.md)
+- [интеграция surrogate](docs/surrogate_integration.md)
+- [экспериментальный workflow](docs/experiments.md)
+- [воспроизводимость и package](docs/reproducibility.md)
+- [Accepted ADR](docs/decisions/README.md)
