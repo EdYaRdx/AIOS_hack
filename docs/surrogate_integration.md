@@ -27,8 +27,12 @@ runtime_context.npz
 ```
 
 Adapter проверяет manifest, canonical JSON hashes, checkpoint hash, runtime
-context, dimensions, target order и 103-well inventory. Missing/incompatible
-artifact даёт typed fail-closed error; silent fallback на stub/synthetic запрещён.
+context, feature-schema consistency, dimensions, target order и 103-well
+inventory. New WellST artifact может содержать `prediction_mode=absolute` и
+default `baseline_*` checkpoint metadata; backend принимает их только при
+подтверждённом `absolute` и `baseline_configured=false`. Unknown entries или
+configured baseline дают typed fail-closed error. Silent fallback на
+stub/synthetic запрещён.
 
 Обязательные targets:
 
@@ -72,7 +76,7 @@ state.
   "provider": {
     "type": "team_surrogate",
     "settings": {
-      "artifact_path": "../artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact",
+      "artifact_path": "../artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
       "device": "auto"
     }
   }
@@ -81,4 +85,9 @@ state.
 
 Установка optional runtime: `python -m pip install -e ".[surrogate]"`. Artifact
 не tracked и не копируется в Docker image; для контейнера используется отдельный
-read-only mount.
+read-only mount. Проверенный локальный mount: host `artifacts/` ->
+`/app/artifacts`.
+
+Текущий artifact технически совместим с provider contract и является
+`current provisional`. Реального dynamic initial state, unchanged Model Z
+parity, blind/test evidence и high-fidelity verification нет.

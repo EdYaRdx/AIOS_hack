@@ -20,7 +20,9 @@ from aios_track2.simulator.stub import make_trajectory_point
 from .scenario import ProviderConfig, _parse_control
 
 
-DEFAULT_TEAM_SURROGATE_ARTIFACT = Path("artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact")
+DEFAULT_TEAM_SURROGATE_ARTIFACT = Path(
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42"
+)
 
 
 def trajectory_provider_catalog(repo_root: str | Path | None = None) -> tuple[dict[str, object], ...]:

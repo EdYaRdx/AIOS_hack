@@ -9,13 +9,16 @@
 - [x] Добавлены provider conformance и direct inference tests.
 - [x] Проверены CandidateEvaluator, официальный CHDD, schedule writer и parse-back.
 - [x] Provenance artifact сохраняется в trajectory, report и API/UI metadata.
+- [x] Новый artifact `wellst-v1-ec95df7f7c95` прошёл direct/full-horizon, MAS OFF/ON,
+  experiment runner и Docker read-only mount acceptance.
 - [x] `.env`, artifact weights и generated outputs игнорируются Git.
 - [x] Русский README и текущий KT2 documentation package подготовлены.
 
 ## Частично / заблокировано
 
-- [ ] MAS ON surrogate E2E: текущий live repeat заблокирован Polza HTTPS transport.
-- [ ] Docker build/runtime: Docker Desktop Linux engine недоступен.
+- [x] MAS ON surrogate E2E: bounded live smoke прошёл; одна transient schema failure
+  зафиксирована, numerical core не менялся.
+- [x] Docker build/runtime: image и container с read-only artifact mount проверены.
 - [ ] Train/development metrics: artifact metrics не имеют однозначной split label.
 - [ ] Unchanged high-fidelity Model Z execution: OPM Flow/PINCHREG compatibility не доказана.
 - [ ] Final surrogate и submission evidence: не готовы.

@@ -78,6 +78,7 @@ def run_full_horizon_acceptance(
     result = optimize_scenario(scenario, collect_performance=True)
     payload = result.to_dict()
     diagnostics = payload.get("optimizer_diagnostics", {})
+    artifact = payload.get("provider_status", {}).get("artifact", {})
     elapsed_ms = (perf_counter() - started) * 1000.0
     product_runtime_ready = bool(
         payload.get("accepted_by_pipeline")
@@ -99,7 +100,7 @@ def run_full_horizon_acceptance(
         "optimized_npv_m": payload.get("optimized_npv_m"),
         "delta_npv_m": payload.get("delta_npv_m"),
         "schedule_parseback": payload.get("schedule_parseback", {}),
-        "artifact": payload.get("artifact", {}),
+        "artifact": artifact,
         "performance": {
             "scenario_preparation_ms": scenario_preparation_ms,
             "phase_timings_ms": diagnostics.get("phase_timings", {}),

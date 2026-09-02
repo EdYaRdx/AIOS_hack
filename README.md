@@ -97,7 +97,7 @@ aios-track2 optimize --scenario configs/kt2_surrogate_demo.json
 Ожидаемый путь artifact:
 
 ```text
-artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact/
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/
 ```
 
 Альтернативный путь задаётся через `AIOS_TEAM_SURROGATE_ARTIFACT`. Artifact
@@ -199,13 +199,15 @@ Packaging использует deterministic allowlist, secret scan, SHA-256 man
 
 Работают и проверяются offline: canonical scenario loading, sparse optimizer,
 explicit constraint knowledge, post-trajectory gate, bounded MAS domain boundary,
-Official CHDD authority, provisional surrogate adapter, full-horizon product path,
-scenario inspector, result explanation, experiment record/export и clean package.
+Official CHDD authority, current provisional surrogate adapter, full-horizon
+product path, scenario inspector, result explanation, experiment record/export,
+Docker runtime и clean package. Новый artifact `wellst-v1-ec95df7f7c95` использует
+17 static features и проходит full-horizon parse-back `23,072/23,072`.
 
 Не следует трактовать текущий provisional surrogate signal как submission result.
 Остаются внешние проверки unchanged Model Z/OPM Flow/PINCHREG, organizer baseline
-parity, real dynamic initial state и final surrogate validation. Dockerfile готов к
-сборке, но Docker build/runtime подтверждаются только при доступном Docker daemon.
+parity, real dynamic initial state и final surrogate validation. Текущий artifact
+остаётся provisional и не является submission NPV.
 
 ## Документация
 

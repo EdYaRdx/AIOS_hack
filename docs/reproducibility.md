@@ -20,14 +20,16 @@ subset parse-back. Это не high-fidelity Model Z verification.
 
 ## Provisional artifact
 
-Для `team_surrogate` установите `.[surrogate]` и положите локальный artifact в:
+Для `team_surrogate` установите `.[surrogate]` и положите текущий provisional
+artifact в:
 
 ```text
-artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact/
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/
 ```
 
 Путь можно заменить через `AIOS_TEAM_SURROGATE_ARTIFACT`. Adapter проверяет
-manifest, schema, hashes, runtime context и well inventory. Artifact не должен
+manifest, schema, hashes, runtime context и well inventory. Предыдущий artifact
+`wellst-v1-48c39a794613` сохраняется в ignored rollback directory. Artifact не должен
 попадать в Git или Docker image без явного решения о delivery.
 
 ## Run record

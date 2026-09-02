@@ -2,6 +2,22 @@
 
 Дата обновления: 2026-09-02.
 
+## Phase 7 - New surrogate artifact integration
+
+- Новый `WellST-v1` artifact `wellst-v1-ec95df7f7c95` принят через существующий
+  `TeamSurrogateTrajectoryProvider`.
+- Добавлена adapter-only совместимость с `prediction_mode=absolute` и default
+  `baseline_*` checkpoint metadata; product core, optimizer, MAS, constraints и
+  Official CHDD не менялись.
+- Static feature schema расширен artifact-side с 2 до 17 признаков; runtime
+  context содержит 103 wells, 8 initial, 7 control и 8 target features.
+- Manifest/config/context/checkpoint hashes проверены; старый
+  `wellst-v1-48c39a794613` сохранён для rollback.
+- Direct inference, MAS OFF/ON, 224-month full horizon (`23,072/23,072`),
+  API/UI, experiment runner и Docker read-only mount прошли.
+- Новый artifact промотирован только в `current provisional`; real initial
+  state, organizer parity и high-fidelity Model Z остаются неподтверждёнными.
+
 ## Phase 6 - Final Platform Hardening
 
 - Добавлена явная модель knowledge state для ограничений: `known`, `unknown`,
@@ -22,7 +38,7 @@
 ## Фактическая проверка
 
 ```text
-pytest: 108 passed in 11.28s
+pytest: Phase 6 baseline 110 passed in 12.79s; Phase 7 targeted tests passed
 compileall: passed
 pip check: No broken requirements found
 git diff --check: passed
@@ -32,6 +48,7 @@ Full-horizon product acceptance прошёл на `synthetic_mock` и локал
 `team_surrogate`: по 103 wells, 224 monthly steps и 23 072 expected trajectory
 points. В обоих прогонах trajectory validated, CHDD выполнен, schedule записан и
 supported-subset parse-back совпал.
+Новый artifact дополнительно прошёл Docker runtime и API MAS OFF/MAS ON smoke.
 
 ## Текущая матрица
 
@@ -44,12 +61,12 @@ SCENARIO INSPECTOR / EXPLANATION / BOUNDED MAS REVIEW = READY
 INITIAL STATE CONTRACT = READY; REAL DYNAMIC STATE = BLOCKED
 TEAM SURROGATE = PROVISIONAL; FINAL SURROGATE = BLOCKED
 HIGH-FIDELITY MODEL Z / ORGANIZER PARITY = BLOCKED
-DOCKER BUILD/RUNTIME = NOT VERIFIED; local daemon unavailable
+DOCKER BUILD/RUNTIME = VERIFIED WITH READ-ONLY ARTIFACT MOUNT
 SUBMISSION = NOT READY
 ```
 
 ## Следующий фактический шаг
 
-Получить verified artifact/initial-state evidence и повторить описанный workflow.
-После этого можно запускать controlled MAS OFF/ON comparison и tuning. До этих
-данных не добавляются guessed limits, MARL, новая physics или новый optimizer.
+Получить real dynamic initial-state evidence, unchanged Model Z parity,
+split-labelled evaluation и HF validation. До этих данных не добавляются guessed
+limits, MARL, новая physics или новый optimizer; NPV остаётся integration evidence.

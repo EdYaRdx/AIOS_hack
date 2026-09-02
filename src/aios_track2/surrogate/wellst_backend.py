@@ -76,6 +76,9 @@ _REQUIRED_FILES = (
     "runtime_context.json",
     "runtime_context.npz",
 )
+_OPTIONAL_CHECKPOINT_METADATA = frozenset(
+    {"baseline_mean", "baseline_scale", "baseline_source_indices", "baseline_configured"}
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +97,7 @@ class WellSTConfig:
     gru2_layers: int = 1
     dropout: float = 0.05
     mixer: str = "set"
+    prediction_mode: str = "absolute"
     positive_log1p_outputs: bool = False
     positive_log1p_parameterization: str = "clip"
     output_lower_bounds: tuple[float, ...] = ()
@@ -119,6 +123,8 @@ class WellSTConfig:
             raise SurrogateArtifactSchemaError("WellST scenario features or dropout are invalid")
         if self.mixer != "set":
             raise SurrogateArtifactSchemaError("only WellST mixer='set' is supported")
+        if self.prediction_mode != "absolute":
+            raise SurrogateArtifactSchemaError("only WellST prediction_mode='absolute' is supported")
         if self.positive_log1p_parameterization not in {"clip", "softplus"}:
             raise SurrogateArtifactSchemaError("unsupported WellST positive output parameterization")
         if self.output_lower_bounds and len(self.output_lower_bounds) != self.target_features:
@@ -183,6 +189,10 @@ class WellSTArtifactInfo:
     source_product_git_commit: str | None
     seed: int | None
     device: str
+    static_feature_count: int
+    initial_feature_count: int
+    control_feature_count: int
+    target_count: int
     metrics: Mapping[str, Any]
 
     def to_dict(self) -> dict[str, Any]:
@@ -200,6 +210,10 @@ class WellSTArtifactInfo:
             "source_product_git_commit": self.source_product_git_commit,
             "seed": self.seed,
             "device": self.device,
+            "static_feature_count": self.static_feature_count,
+            "initial_feature_count": self.initial_feature_count,
+            "control_feature_count": self.control_feature_count,
+            "target_count": self.target_count,
             "scenario_count": self.metrics.get("scenario_count"),
             "metrics_available": bool(self.metrics),
         }
@@ -243,6 +257,7 @@ class WellSTBackend:
             state_dict = _torch_load(self._torch, self.artifact_dir / "model_state_dict.pt")
             if not isinstance(state_dict, dict):
                 raise SurrogateArtifactSchemaError("checkpoint is not a state dictionary")
+            state_dict = self._strip_unsupported_checkpoint_metadata(state_dict, set(model.state_dict()))
             model.load_state_dict(state_dict)
             self.model = model.to(self.device).eval()
         except SurrogateArtifactSchemaError:
@@ -266,6 +281,10 @@ class WellSTBackend:
             source_product_git_commit=str(metadata.get("product_git_commit")) if metadata.get("product_git_commit") else None,
             seed=int(self.manifest["seed"]) if self.manifest.get("seed") is not None else None,
             device=str(self.device),
+            static_feature_count=self.config.static_features,
+            initial_feature_count=self.config.initial_features,
+            control_feature_count=self.config.control_features,
+            target_count=self.config.target_features,
             metrics=self.metrics,
         )
 
@@ -350,6 +369,10 @@ class WellSTBackend:
             raise SurrogateArtifactSchemaError("artifact provenance metadata is incomplete")
         if context.get("schema_version") != _RUNTIME_CONTEXT_SCHEMA:
             raise SurrogateArtifactSchemaError("unsupported WellST runtime context schema")
+        if context.get("feature_schema_version") != manifest.get("feature_schema_version"):
+            raise SurrogateArtifactSchemaError("runtime context feature schema does not match artifact manifest")
+        if context.get("dataset_version") != metadata.get("dataset_version"):
+            raise SurrogateArtifactSchemaError("runtime context dataset version does not match artifact manifest")
         try:
             config = WellSTConfig(**config_payload)
             normalizer = TargetNormalizer.from_dict(normalization_payload)
@@ -359,11 +382,47 @@ class WellSTBackend:
             raise SurrogateArtifactSchemaError("artifact target dimensions do not match product contract")
         return dict(manifest), dict(metrics), config, normalizer, dict(context)
 
+    @staticmethod
+    def _strip_unsupported_checkpoint_metadata(
+        state_dict: dict[str, Any], model_keys: set[str]
+    ) -> dict[str, Any]:
+        extra = set(state_dict) - model_keys
+        unknown = extra - _OPTIONAL_CHECKPOINT_METADATA
+        if unknown:
+            raise SurrogateArtifactSchemaError(
+                f"checkpoint contains unsupported state entries: {sorted(unknown)!r}"
+            )
+        if not extra:
+            return state_dict
+        if "baseline_configured" not in state_dict:
+            raise SurrogateArtifactSchemaError("checkpoint baseline metadata is incomplete")
+        configured = bool(state_dict["baseline_configured"].item())
+        if configured:
+            raise SurrogateArtifactSchemaError(
+                "checkpoint baseline calibration is unsupported by the product backend"
+            )
+        for key, expected_shape in (
+            ("baseline_mean", (len(REQUIRED_TARGETS),)),
+            ("baseline_scale", (len(REQUIRED_TARGETS),)),
+            ("baseline_source_indices", (len(REQUIRED_TARGETS),)),
+        ):
+            value = state_dict.get(key)
+            if value is None or tuple(value.shape) != expected_shape:
+                raise SurrogateArtifactSchemaError(f"checkpoint {key} shape is invalid")
+        return {key: value for key, value in state_dict.items() if key not in _OPTIONAL_CHECKPOINT_METADATA}
+
     def _validate_context(self) -> None:
         if len(self.well_ids) != self.config.num_wells or len(set(self.well_ids)) != len(self.well_ids):
             raise SurrogateArtifactSchemaError("artifact well inventory is invalid")
         if set(self.feature_names) != {"static_well", "initial_state", "controls", "scenario"}:
             raise SurrogateArtifactSchemaError("artifact feature groups do not match runtime contract")
+        static_features = self.feature_names["static_well"]
+        if (
+            len(static_features) != self.config.static_features
+            or len(set(static_features)) != len(static_features)
+            or any(not name.strip() for name in static_features)
+        ):
+            raise SurrogateArtifactSchemaError("artifact static feature ordering is invalid")
         unknown_initial = set(self.feature_names["initial_state"]) - _INITIAL_FEATURES
         unknown_controls = set(self.feature_names["controls"]) - _CONTROL_FEATURES
         unknown_scenario = set(self.feature_names["scenario"]) - _SCENARIO_FEATURES

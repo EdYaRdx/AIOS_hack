@@ -24,7 +24,7 @@ response, numerical optimization, MAS planning, runtime и UI. Отдельно
 ## 3. Surrogate и artifact
 
 Показать [статус surrogate](KT2_SURROGATE_STATUS.md): WellST-v1,
-`wellst-v1-48c39a794613`, dataset version, fidelity, targets и ограничения
+`wellst-v1-ec95df7f7c95`, dataset version, fidelity, targets и ограничения
 metrics. Объяснить, что weights находятся в ignored local path.
 
 ## 4. Запуск
@@ -41,8 +41,9 @@ metrics. Объяснить, что weights находятся в ignored local 
 - provider provenance и validation badges;
 - `wells_schedule.inc` и parse-back result.
 
-Ориентир последнего run: baseline `26.27111324503103`, optimized
-`26.793632537225776`, delta `+0.5225192921947439`.
+Ориентир нового provisional run: baseline `8.642815`, optimized `9.246284`,
+delta `+0.603469` на 4-month window. Это integration evidence, не verified
+Model Z NPV.
 
 ## 5. API/UI
 
@@ -56,7 +57,7 @@ provider metadata и download schedule. UI не показывает API key и�
 
 ## 6. Финальная оговорка
 
-Demo подтверждает интеграцию заменяемого trajectory provider с текущим runtime.
-Он не подтверждает Eclipse semantics, high-fidelity Model Z, organizer parity
-или submission readiness. Следующий отдельный шаг — MAS ON acceptance после
-устранения внешнего сетевого blocker, затем experiment matrix.
+Demo подтверждает интеграцию заменяемого trajectory provider с текущим runtime,
+включая MAS ON smoke. Он не подтверждает Eclipse semantics, high-fidelity Model Z,
+organizer parity или submission readiness. Большая experiment matrix и tuning
+остаются отдельным следующим шагом после получения real initial state и HF evidence.

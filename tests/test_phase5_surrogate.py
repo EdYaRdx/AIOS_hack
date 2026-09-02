@@ -20,7 +20,10 @@ from aios_track2.simulator import (
 from aios_track2.runtime.scenario import ProviderConfig
 
 
-ARTIFACT = Path("artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact")
+ARTIFACT = Path(
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42"
+)
+ROLLBACK_ARTIFACT = Path("artifacts/team_surrogate/model_z_opm_densityfix_wellst_seed42_artifact")
 
 
 def _scenario(tmp_path: Path):
@@ -56,8 +59,12 @@ def test_attached_artifact_loads_and_validates_trajectory() -> None:
     assert report.valid
     assert len(trajectory.points) == 103 * 4
     assert trajectory.provenance.value == "predicted"
-    assert trajectory.metadata["artifact_id"] == "wellst-v1-48c39a794613"
-    assert trajectory.metadata["dataset_version"] == "model-z-opm-provisional-densityfix"
+    assert provider.provider_metadata()["static_feature_count"] == 17
+    assert provider.provider_metadata()["initial_feature_count"] == 8
+    assert provider.provider_metadata()["control_feature_count"] == 7
+    assert provider.provider_metadata()["target_count"] == 8
+    assert trajectory.metadata["artifact_id"] == "wellst-v1-ec95df7f7c95"
+    assert trajectory.metadata["dataset_version"] == "model-z-opm-reconciled-plus-pilot-20260902-unique01-04"
     assert trajectory.metadata["fidelity"] == "provisional_pretrain"
     for point in trajectory.points:
         if point.mode is WellMode.PRODUCER:
@@ -75,7 +82,7 @@ def test_surrogate_runs_through_candidate_evaluator_chdd_and_artifacts(tmp_path:
     assert payload["accepted_by_pipeline"] is True
     assert payload["trajectory_provider"] == "team_surrogate"
     assert payload["trajectory_validated"] is True
-    assert payload["provider_status"]["artifact"]["artifact_id"] == "wellst-v1-48c39a794613"
+    assert payload["provider_status"]["artifact"]["artifact_id"] == "wellst-v1-ec95df7f7c95"
     assert payload["official_chdd_authority"] == "official-organizer-python"
     assert payload["baseline_npv_m"] is not None
     assert payload["optimized_npv_m"] is not None
@@ -137,7 +144,15 @@ def test_surrogate_is_visible_and_runnable_through_experiment_api(tmp_path: Path
     )
     assert response.status_code == 200
     payload = response.json()
-    assert payload["provider_status"]["artifact"]["artifact_id"] == "wellst-v1-48c39a794613"
+    assert payload["provider_status"]["artifact"]["artifact_id"] == "wellst-v1-ec95df7f7c95"
     assert payload["real_surrogate_e2e_ready"] is True
     assert client.get(f"/api/runs/{payload['run_id']}/schedule").status_code == 200
     assert "model_state_dict" not in client.get("/").text
+
+
+@pytest.mark.skipif(not ROLLBACK_ARTIFACT.is_dir(), reason="rollback surrogate artifact is local and ignored")
+def test_previous_artifact_remains_available_for_rollback() -> None:
+    provider = build_trajectory_provider(
+        ProviderConfig("team_surrogate", {"artifact_path": str(ROLLBACK_ARTIFACT), "device": "cpu"})
+    )
+    assert provider.provider_metadata()["artifact_id"] == "wellst-v1-48c39a794613"
