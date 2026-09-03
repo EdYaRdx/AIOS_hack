@@ -1,0 +1,72 @@
+{
+  "schema_version": "aios.track2.targeted-opm-data-request.v1",
+  "request_id": "phase9-campaign-01-error-driven-iteration",
+  "priority": "critical_next_step",
+  "baseline_identity": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+    "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+    "horizon": {"start": "2007-01-01", "end": "2025-08-01", "months": 224},
+    "simulator": "strict-opm-flow",
+    "simulator_version": "2026.04",
+    "chdd_version": "7.0.2-negative-row-filter",
+    "strict_baseline_chdd_m": 11773.948156824054
+  },
+  "acquisitions": [
+    {
+      "priority": 1,
+      "family": "single_injector_stop",
+      "wells": ["65","76","8","13","53"],
+      "windows": ["full_horizon","early_horizon","mid_horizon","late_horizon"],
+      "purpose": "Separate well identity, shutdown timing and horizon effects."
+    },
+    {
+      "priority": 2,
+      "family": "single_injector_rate",
+      "wells": ["65","76","8","13","53"],
+      "factors": [0.8,0.9,1.0,1.1,1.2],
+      "windows": ["full_horizon","early_horizon","mid_horizon"],
+      "purpose": "Map local rate-response curvature around the observed false positives."
+    },
+    {
+      "priority": 3,
+      "family": "injector_regional_scale",
+      "regions": ["field"],
+      "factors": [0.8,0.9,1.0,1.1,1.2],
+      "subsets": ["single_region","two_well_subset","cluster_subset"],
+      "purpose": "Distinguish regional-scale distribution shift from single-well effects."
+    },
+    {
+      "priority": 4,
+      "family": "producer_controls",
+      "wells": ["3","63","66","90"],
+      "actions": ["rate_factor_0.9","rate_factor_1.1","full_horizon_stop","timed_stop"],
+      "purpose": "Obtain strict labels for producer families that collapsed during screening."
+    },
+    {
+      "priority": 5,
+      "family": "paired_controls",
+      "actions": ["one_producer_plus_one_injector"],
+      "condition": "Run only after single-control labels are available.",
+      "purpose": "Measure interaction error without conflating it with baseline identity."
+    }
+  ],
+  "required_outputs_per_case": [
+    "canonical_schedule",
+    "schedule_sha256",
+    "initial_state_id_and_hash",
+    "simulator_image_digest",
+    "strict_opm_trajectory_manifest",
+    "official_chdd_result",
+    "constraint_diagnostics",
+    "fidelity_label",
+    "blind_touch_report"
+  ],
+  "guardrails": [
+    "Use the canonical strict baseline, not the HYP-002 screening baseline.",
+    "Keep the protected blind set untouched.",
+    "Do not select all cases solely by current surrogate score.",
+    "Do not convert UNKNOWN max_injection_rate into a guessed hard constraint.",
+    "Do not call a case a false positive without strict replay evidence."
+  ]
+}

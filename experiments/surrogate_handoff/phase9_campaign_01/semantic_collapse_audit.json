@@ -1,0 +1,28 @@
+{
+  "schema_version": "aios.track2.semantic-collapse-audit.v1",
+  "parser_supported_subset": {
+    "actual_controls": 23072,
+    "expected_controls": 23072,
+    "readable": true,
+    "supported_subset_match": true,
+    "overwritten_same_date_commands": []
+  },
+  "baseline": {
+    "product_schedule_sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+    "strict_opm_replay_schedule_sha256": "013A37DEB58409E7D1EEF09DEE90E16FF2242702D212DE40148A9FBB7A34AAC7",
+    "strict_opm_chdd_m": 11773.948156824054
+  },
+  "cases": [
+    {"hypothesis_id":"HYP-004","product_logical_schedule_hash":"cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd","product_semantic_status":"equivalent_to_baseline","opm_semantic_status":"not_replayed","reason":"candidate_change_summary empty; baseline selected"},
+    {"hypothesis_id":"HYP-005","product_logical_schedule_hash":"cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd","product_semantic_status":"equivalent_to_baseline","opm_semantic_status":"not_replayed","reason":"candidate_change_summary empty; baseline selected"},
+    {"hypothesis_id":"HYP-008","product_logical_schedule_hash":"cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd","product_semantic_status":"equivalent_to_baseline","opm_semantic_status":"not_replayed","reason":"candidate_change_summary empty; baseline selected"},
+    {"hypothesis_id":"PHASE-8.7","product_semantic_status":"exact_baseline_equivalent_control","opm_semantic_status":"exact_baseline_equivalent","opm_changed_controls":0,"opm_changed_wells":[],"replay_id":"SURROGATE_INCUMBENT_OPM_PHASE87"},
+    {"hypothesis_id":"HYP-002","product_semantic_status":"distinct","opm_semantic_status":"distinct","opm_changed_controls":448,"opm_changed_wells":[6,76],"opm_changed_dates":224,"replay_id":"HYP-002-OPM","notes":"Well 6 is the baseline-source mismatch; well 76 is intended."},
+    {"hypothesis_id":"HYP-003","product_semantic_status":"distinct","opm_semantic_status":"distinct","opm_changed_controls":224,"opm_changed_wells":[65],"opm_changed_dates":224,"replay_id":"HYP-003-OPM"},
+    {"hypothesis_id":"HYP-006","product_semantic_status":"distinct","opm_semantic_status":"distinct","opm_changed_controls":13382,"opm_changed_wells":71,"opm_changed_dates":224,"replay_id":"HYP-006-OPM"},
+    {"hypothesis_id":"HYP-007","product_semantic_status":"distinct","opm_semantic_status":"distinct","opm_changed_controls":224,"opm_changed_wells":[65],"opm_changed_dates":224,"replay_id":"HYP-007-OPM"},
+    {"hypothesis_id":"HYP-009","product_semantic_status":"distinct","opm_semantic_status":"distinct","opm_changed_controls":60,"opm_changed_wells":[65],"opm_changed_dates":60,"replay_id":"HYP-009-OPM","notes":"2012-01 through 2016-12."},
+    {"hypothesis_id":"HYP-010","product_semantic_status":"distinct","opm_semantic_status":"distinct","opm_changed_controls":7988,"opm_changed_wells":40,"opm_changed_dates":224,"replay_id":"HYP-010-OPM"}
+  ],
+  "conclusion": "No same-date overwrite was observed in the supported parser subset. Product-level collapse is real for HYP-004/005/008; it is not a reason to relabel the six distinct OPM replays."
+}

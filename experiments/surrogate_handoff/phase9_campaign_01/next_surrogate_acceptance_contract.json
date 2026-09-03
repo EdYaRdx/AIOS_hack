@@ -1,0 +1,63 @@
+{
+  "schema_version": "aios.track2.surrogate-acceptance-contract.v1",
+  "product_boundary": "TeamSurrogateTrajectoryProvider -> project-owned Trajectory",
+  "artifact_id_current": "wellst-v1-ec95df7f7c95",
+  "automatic_promotion": false,
+  "inventory": {
+    "well_count": 103,
+    "well_ordering": "artifact manifest well_ids and hash",
+    "initial_feature_count": 8,
+    "initial_feature_order": ["is_producer","is_injector","is_shut","wlpr","womr","wwir","bhp","thp"],
+    "control_feature_count": 7,
+    "control_feature_order": ["target_rate","is_producer","is_injector","is_shut","delta_target_rate","mode_changed","time_since_change_months"],
+    "static_feature_count": 17,
+    "static_feature_order": ["i","j","completion_present","completion_count_norm","completion_i_offset_norm","completion_j_offset_norm","completion_k_min_norm","completion_k_max_norm","completion_k_span_norm","completion_depth_mean_norm","completion_depth_std_norm","completion_poro_mean","completion_ntg_mean","completion_log10_permx_mean_norm","completion_log10_permy_mean_norm","completion_log10_permz_mean_norm","completion_pvt_region_norm"],
+    "scenario_feature_count": 0,
+    "target_order": ["wlpr","womr","wwir","bhp","thp","monthly_liquid","monthly_oil","monthly_injection"]
+  },
+  "runtime_contract": {
+    "input_types": ["FieldState","ControlSchedule"],
+    "output_type": "Trajectory",
+    "framework_types_exposed": false,
+    "required_point_fields": ["date","well_id","mode","wlpr","womr","wwir","bhp","thp","monthly_liquid","monthly_oil","monthly_injection","weff"],
+    "units": {
+      "wlpr": "m3/day",
+      "wwir": "m3/day",
+      "womr": "organizer-compatible oil-rate unit",
+      "bhp": "provider-declared pressure unit",
+      "thp": "provider-declared pressure unit",
+      "monthly_liquid": "m3/month explicit total",
+      "monthly_oil": "organizer-compatible oil-volume unit/month explicit total",
+      "monthly_injection": "m3/month explicit total",
+      "weff": "fraction"
+    },
+    "structural_rules": ["producer outputs zeroed for injector/shut", "injector outputs zeroed for producer/shut", "shut outputs zeroed and weff=0", "no non-finite values", "one point per well/date"]
+  },
+  "provenance_contract": {
+    "required": ["artifact_id","architecture_id","model_version","dataset_version","feature_schema_version","target_schema_version","fidelity","well_order_hash","initial_state_id","initial_state_hash","artifact_hash","manifest_hash","split_hash","product_commit","seed","device","units"],
+    "optional": ["ensemble_disagreement","ood_score","ood_threshold","trust_region_distance","is_ood","warnings"],
+    "current_initial_state": {"id":"initial-state-2007-01-01-wellst-v1-ec95df7f7c95","hash":"3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba"},
+    "current_dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+    "current_artifact_hash": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444"
+  },
+  "data_and_split_contract": {
+    "required_manifests": ["artifact_manifest","dataset_manifest","initial_state_manifest","split_manifest","case_schedule_manifest"],
+    "split_names": ["train","dev","acquired_evaluation","test_if_real","blind_protected"],
+    "blind_policy": "blind_protected and untouched; no synthetic labels",
+    "known_negative_policy": "replayed strict-OPM cases may be labelled FALSE_POSITIVE only when strict CHDD <= canonical baseline; screening-only cases remain UNKNOWN_NOT_REPLAYED"
+  },
+  "acceptance_metrics": {
+    "trajectory": ["per_target_mae","field_aggregate_mae","cumulative_error","early_horizon_error","production_horizon_error"],
+    "decision": ["ranking_correlation_where_meaningful","uplift_sign_accuracy","false_positive_rate","top_k_hit_rate","regret_where_meaningful","hard_negative_ranking"],
+    "runtime": ["inference_runtime","candidates_per_second","validation_failure_rate"],
+    "reporting": "Report metrics by split and target; do not aggregate away target or horizon failures."
+  },
+  "promotion_gates": [
+    "manifest, hashes, dimensions, target order and units validate",
+    "direct inference returns the project-owned Trajectory contract",
+    "all required split metrics are present with real labels",
+    "hard-negative ranking is evaluated on held-out strict-OPM cases",
+    "acquired evaluation is not used to silently tune the reported score",
+    "no automatic promotion without explicit review"
+  ]
+}

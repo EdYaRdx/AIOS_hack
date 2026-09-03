@@ -1,0 +1,107 @@
+{
+  "schema_version": "aios.track2.surrogate-handoff-manifest.v1",
+  "handoff_id": "phase9_campaign_01",
+  "created_at": "2026-09-03",
+  "product_commit": "55fd643085d3bd5c09cb861682edf6792e0dd815",
+  "main_selective_merge_base": "55fd643085d3bd5c09cb861682edf6792e0dd815",
+  "campaign_branch": "codex-npv-campaign",
+  "campaign_branch_final_commit": "a625e7e93bd70419e03ac7274cb95ef8b4588dff",
+  "campaign_scope": {
+    "hypothesis_range": ["HYP-002","HYP-003","HYP-004","HYP-005","HYP-006","HYP-007","HYP-008","HYP-009","HYP-010"],
+    "mas": "off",
+    "seed": 42,
+    "well_count": 103,
+    "horizon": {"start":"2007-01-01","end":"2025-08-01","months":224}
+  },
+  "surrogate_artifact": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "artifact_sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+    "architecture_id": "WellST-v1",
+    "dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+    "fidelity": "provisional_pretrain",
+    "high_fidelity_verified": false,
+    "automatic_promotion": false
+  },
+  "initial_state": {
+    "id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+    "sha256": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+    "fidelity": "provisional_strict_opm",
+    "blind_touched": false
+  },
+  "strict_opm": {
+    "simulator": "strict-opm-flow",
+    "version": "2026.04",
+    "image_digest": "sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "fidelity": "provisional_strict_opm",
+    "chdd_version": "7.0.2-negative-row-filter",
+    "economic_authority": "OfficialChddAdapter/Official CHDD",
+    "baseline_chdd_m": 11773.948156824054,
+    "baseline_replay_schedule_sha256": "013A37DEB58409E7D1EEF09DEE90E16FF2242702D212DE40148A9FBB7A34AAC7"
+  },
+  "campaign_results": {
+    "replayed_challengers": 6,
+    "replayed_controls": 1,
+    "screened_only": 3,
+    "strict_replay_successes": 7,
+    "strict_replay_improvements": 0,
+    "best_surrogate_hypothesis": "HYP-007",
+    "best_surrogate_predicted_npv_m": 5280.50295254361,
+    "durable_registry_screening_pointer": "HYP-010",
+    "durable_registry_pointer_predicted_npv_m": 5262.2906238074675,
+    "strict_incumbent_unchanged": true,
+    "plateau_established": true
+  },
+  "semantic_audit": {
+    "product_same_date_overwrites": 0,
+    "product_parseback_supported_subset_match": true,
+    "product_baseline_equivalent_screening_cases": ["HYP-004","HYP-005","HYP-008"],
+    "opm_distinct_replayed_challengers": ["HYP-002","HYP-003","HYP-006","HYP-007","HYP-009","HYP-010"],
+    "baseline_equivalent_replayed_control": "PHASE-8.7",
+    "hyp002_baseline_source_mismatch": true
+  },
+  "external_blockers": [
+    "high_fidelity_model_z_verification_unavailable",
+    "organizer_parity_unverified",
+    "max_injection_rate_unknown",
+    "protected_blind_labels_unavailable"
+  ],
+  "scope_guards": {
+    "runtime_changed": false,
+    "numerical_core_changed": false,
+    "surrogate_artifact_changed": false,
+    "organizer_originals_changed": false,
+    "blind_touched": false,
+    "further_search_tuning_recommended": false
+  },
+  "evidence_files": [
+    {"path":"experiments/campaign/state.json","sha256":"fe6db709301b84728c0e54098d9b96ec0037504e52948c219270479ceba62d77"},
+    {"path":"experiments/campaign/incumbents.json","sha256":"f2482a9fc2b2b8eae65b6e9781ed3ddda33cc0a49cbd4d02f7324731df4afd0a"},
+    {"path":"experiments/campaign/ledger.jsonl","sha256":"667f626e6c01289fab7e699a50272e48fbc07c1654b7149d7a664c3026b1bfdb"},
+    {"path":"experiments/campaign/records/HYP-002-EXPLORATION_BREADTH.json","sha256":"0dadf35fee8ae11ac4c3becff01cde0bef0aba4bd51f97dea4b264647c71b7c8"},
+    {"path":"experiments/campaign/records/HYP-002-OPM.json","sha256":"e00bd8d6546dab22978045d9f16502881d38dbcada914c0aa7d9c32eab9b0523"},
+    {"path":"experiments/campaign/records/HYP-003-INCUMBENT_INJECTOR_REFINEMENT.json","sha256":"aa2bce3d16c6aa6cf46a249afc50496b986a19e9abac4301f12fb05ec49a8bcf"},
+    {"path":"experiments/campaign/records/HYP-003-OPM.json","sha256":"d9d35aef4bb6d20808e099625eaef9c349e37a8dd712686b4dc5fb0954b420db"},
+    {"path":"experiments/campaign/records/HYP-004-INCUMBENT_PRODUCER_REFINEMENT.json","sha256":"650d0d8e01540e45bf37f14d99203c9a749c59219f34549eb2d86809b81cf70d"},
+    {"path":"experiments/campaign/records/HYP-005-HIGH_RATE_INJECTOR_REFINEMENT.json","sha256":"61e608b50926fe782ba7bea6baa564851eda66d9243485aa4803b408fd978de3"},
+    {"path":"experiments/campaign/records/HYP-006-OPM.json","sha256":"96d16c70e1e7473182d8f57ffca20c8d7dcb86de848b5b31b7155a5c60ef6f8b"},
+    {"path":"experiments/campaign/records/HYP-006-PRODUCER_REGIONAL_SCALE.json","sha256":"68903072e029f896719a54fe9632f762d41404aec42a96e9459bf3841a08addb"},
+    {"path":"experiments/campaign/records/HYP-007-INJECTOR_STOP_SCREEN.json","sha256":"85b08f3b832f4d27f2beffa9c3beb0d3848f90cb555e8ef2f60b6d279a80d15b"},
+    {"path":"experiments/campaign/records/HYP-007-OPM.json","sha256":"e1c8eec56bde2e5899163078152ed37b390840005157ec5450fc22a8badaf059"},
+    {"path":"experiments/campaign/records/HYP-008-PRODUCER_STOP_SCREEN.json","sha256":"8998d6abb0d37b86d5eece9ab83a94aeacd73ee432091e050f67aa6bc40b3474"},
+    {"path":"experiments/campaign/records/HYP-009-OPM.json","sha256":"91433ba1a5a65b0558dbd6cf1f53f1cb2ce92d6800bacc3d6362911cf0eee39e"},
+    {"path":"experiments/campaign/records/HYP-009-TIMED_INJECTOR_STOP.json","sha256":"b9367ba01f033fea2dc40da2ed01e4a7782e0ce62bd378e3bf042e4d96c40743"},
+    {"path":"experiments/campaign/records/HYP-010-INJECTOR_REGIONAL_SCALE.json","sha256":"3a6d02b9f89cc8f60c99d6d4f2b0dfd6569445eec529deeaef2de7bef241eab2"},
+    {"path":"experiments/campaign/records/HYP-010-OPM.json","sha256":"8ba181223c12a86d49aef7ba803a93d130104d735d2780cf9a5606620a2881b3"}
+  ],
+  "handoff_files_sha256": {
+    "README.md":"2724fcc3eb9a15f9519c45ea3fc57e012e5ecd6298b38fd3a61fea439fa91bb4",
+    "campaign_candidates.jsonl":"050a781e6f890a07eb744db00d10073760ec56a07c9490e9ecca72bcfe4cd01c",
+    "failure_modes.json":"8e72c0b5d87f17a86103c308e7ad6ea6ad860a9bfa24f9519fd6e58c7544b6ff",
+    "next_surrogate_acceptance_contract.json":"23811445e159f7ddbeb595fb453ebcdd40079a0285fd14453178e8f7097094a6",
+    "semantic_collapse_audit.json":"04efef272ee29ae3f42de446d97c35db7528905f1131c0b987fb43d8d813cd80",
+    "split_recommendation.json":"1370591e05013a1b43545d00b3e9bf2bdcf587048ee4739cdb5fbdcded69392b",
+    "strict_opm_replays.jsonl":"7e0b3c71ee87c6bc062ee1fa4e586a3a4125d97df999132294f08ee0db6e819e",
+    "targeted_data_request.json":"5a4e02cd50dba1b5ee58a22035620266d021d0ce6a6948463a566411e27b8a4a",
+    "teammate_message.md":"23ae33106d163346e129357176c073dca253381cd0ef2630dc76d528c537ba97"
+  }
+}

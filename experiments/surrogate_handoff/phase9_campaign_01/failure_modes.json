@@ -1,0 +1,88 @@
+{
+  "schema_version": "aios.track2.surrogate-failure-modes.v1",
+  "scope": "phase9_campaign_01",
+  "baseline": {
+    "strict_opm_chdd_m": 11773.948156824054,
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+    "horizon": {"start": "2007-01-01", "end": "2025-08-01", "months": 224}
+  },
+  "counts": {
+    "hypotheses": 9,
+    "replayed_challengers": 6,
+    "replayed_false_positives": 6,
+    "screening_only_unknown_not_replayed": 3,
+    "baseline_equivalent_phase87_control": 1,
+    "replayed_successes": 7,
+    "blind_touched": false
+  },
+  "replay_delta_range_m": {
+    "min": -323.1745497904285,
+    "max": -18.22979387136911
+  },
+  "optimism_gap_m": [
+    {"hypothesis_id":"HYP-002","surrogate_delta_m":49.808015752957544,"strict_delta_m":-223.7309028414238,"gap_m":273.53891859438136},
+    {"hypothesis_id":"HYP-003","surrogate_delta_m":2.559668237248843,"strict_delta_m":-18.22979387136911,"gap_m":20.789462108617954},
+    {"hypothesis_id":"HYP-006","surrogate_delta_m":7.582538855023813,"strict_delta_m":-87.36593523922602,"gap_m":94.94847409424983},
+    {"hypothesis_id":"HYP-007","surrogate_delta_m":47.27736491882115,"strict_delta_m":-144.44280428709135,"gap_m":191.7201692059125},
+    {"hypothesis_id":"HYP-009","surrogate_delta_m":9.089989090178278,"strict_delta_m":-19.570520261313504,"gap_m":28.660509351491783},
+    {"hypothesis_id":"HYP-010","surrogate_delta_m":29.06503618267834,"strict_delta_m":-323.1745497904285,"gap_m":352.23958597310684}
+  ],
+  "observed": [
+    {
+      "id": "injector_counterfactual_optimism",
+      "status": "observed",
+      "evidence": ["HYP-002","HYP-003","HYP-007","HYP-009","HYP-010"],
+      "statement": "Every replayed injector-family challenger had positive surrogate delta but negative strict-OPM delta."
+    },
+    {
+      "id": "producer_regional_counterfactual_optimism",
+      "status": "observed",
+      "evidence": ["HYP-006"],
+      "statement": "The producer regional scale 0.9 candidate was positive in screening and negative in strict OPM."
+    },
+    {
+      "id": "product_semantic_collapse",
+      "status": "observed",
+      "evidence": ["HYP-004","HYP-005","HYP-008"],
+      "statement": "Three screening candidates have the baseline product schedule signature and empty candidate_change_summary."
+    },
+    {
+      "id": "strict_replay_execution",
+      "status": "observed",
+      "evidence": ["HYP-002","HYP-003","HYP-006","HYP-007","HYP-009","HYP-010"],
+      "statement": "All six challenger replays completed with valid strict-OPM records and no reported CHDD constraint diagnostics."
+    },
+    {
+      "id": "baseline_identity_mismatch",
+      "status": "observed",
+      "evidence": ["HYP-002"],
+      "statement": "The HYP-002 strict materialization changes wells 6 and 76 because screening and canonical strict baseline inputs differ at well 6."
+    }
+  ],
+  "hypothesized": [
+    {
+      "id": "counterfactual_response_shift",
+      "status": "hypothesized",
+      "statement": "The provisional surrogate may overestimate the value of injector rate reduction or shutdown counterfactuals."
+    },
+    {
+      "id": "regional_distribution_shift",
+      "status": "hypothesized",
+      "statement": "Full-field regional changes may be outside the artifact's learned response distribution and amplify ranking error."
+    },
+    {
+      "id": "out_of_distribution_control_neighborhood",
+      "status": "hypothesized",
+      "statement": "STOP and large rate-change neighborhoods may be underrepresented in the surrogate training data."
+    }
+  ],
+  "insufficient_evidence": [
+    "The sample cannot establish a calibrated uncertainty or family-wide error law.",
+    "The sample cannot separate timing effects from well identity effects.",
+    "Producer STOP/rate challengers were not strict-OPM replayed after product-level collapse.",
+    "No conclusion about the physical optimum or organizer parity is supported.",
+    "The unknown max_injection_rate constraint was not converted into a guessed hard label."
+  ],
+  "campaign_decision": "STOP_SEARCH_TUNING_AND_ITERATE_SURROGATE_DATA"
+}

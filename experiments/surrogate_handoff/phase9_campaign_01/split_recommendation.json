@@ -1,0 +1,20 @@
+{
+  "schema_version": "aios.track2.surrogate-split-recommendation.v1",
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "protected_blind": {"touched": false, "status": "PROTECTED"},
+  "proposal_status": "provisional_review_required",
+  "proposed_train_additions": ["HYP-002","HYP-006","HYP-007"],
+  "proposed_independent_acquired_evaluation": ["HYP-003","HYP-009","HYP-010"],
+  "screening_only_not_supervised_labels": ["HYP-004","HYP-005","HYP-008"],
+  "hard_negative_control": "PHASE-8.7",
+  "independence_assessment": "Small correlated sample. HYP-003 and HYP-009 both target injector 65 and must not be treated as independent evidence without additional acquisitions.",
+  "rules": [
+    "Do not train on all six replayed challengers and report the same cases as independent evaluation.",
+    "Harmonize HYP-002 baseline identity before using it as a supervised example.",
+    "Keep at least one injector-65 case and HYP-010 held out from the first error-driven fit.",
+    "Acquire new OPM perturbations selected independently of the current surrogate ranking.",
+    "Do not synthesize blind labels or promote the current artifact automatically."
+  ],
+  "required_split_manifest": ["train", "dev", "acquired_evaluation", "test_if_real", "blind_protected"],
+  "rationale": "Use a few diverse replayed hard negatives for correction while reserving correlated and newly acquired cases for honest evaluation."
+}
