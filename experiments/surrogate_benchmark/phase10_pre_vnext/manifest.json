@@ -26,6 +26,7 @@
         "well_count": 1,
         "horizon_months": 1,
         "initial_state": "demo initial state",
+        "initial_state_source": "inline empty wells",
         "provider": "known_stub"
       },
       {
@@ -35,6 +36,8 @@
         "well_count": 103,
         "horizon_months": 4,
         "initial_state": "demo initial state",
+        "initial_state_source": "schedule_modes",
+        "initial_state_note": "demo-only initial dynamic values are zero because the attached artifact carries no initial observation snapshot",
         "provider": "team_surrogate"
       },
       {
@@ -58,13 +61,39 @@
       }
     ]
   },
+  "fixed_configuration": {
+    "baseline_schedule_source": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+    "baseline_schedule_window_start": "2007-01-01",
+    "baseline_schedule_window_months": 224,
+    "constraints": {
+      "max_producer_liquid_rate": 500.0,
+      "max_injection_rate": null,
+      "max_rate_change": null,
+      "allow_producer_to_injector_conversion": true
+    },
+    "risk": {
+      "uncertainty_penalty": 0.0,
+      "ood_penalty": 0.0,
+      "trust_region_penalty": 0.0
+    },
+    "optimizer_overrides": {
+      "max_discrete_candidates": 2,
+      "total_evaluation_budget": 2,
+      "search_profile": "normal"
+    }
+  },
   "evidence": {
     "mas_functional": true,
+    "mas_changes_requested_plan": true,
     "mas_changes_compiled_search_scope": true,
+    "mas_changes_effective_search_space": true,
+    "mas_changes_generated_candidates": true,
     "mas_changes_selected_schedule": true,
+    "mas_improves_predicted_objective": false,
     "mas_confirmed_beneficial": false,
     "horizon_audit_complete": true,
     "four_month_demo_explicitly_labeled": true,
+    "four_month_demo_only": true,
     "npv_provenance_clear": true,
     "physical_and_surrogate_npv_separated": true,
     "current_surrogate_changed": false,
@@ -79,11 +108,14 @@
     "pushed": false
   },
   "files": {
-    "README.md": "ee9c683f0ad020ef90c9ea0749efb0366cf914c3642b37dd0fe6e94c39dff256",
+    "README.md": "08ad92aaf01db15690f46cca359cf82e3cc08125c2bf2a08788cf4b97985535f",
     "benchmark_protocol.md": "8401c592a22f0b5be71e62975f6be9aeda9e5f39393a6e0da095642ce805e1ce",
     "current_surrogate_reference.json": "fb5d6120248c303ced719753c91882e96d3d750b3c886b89986d9ff7c8bf85ab",
-    "mas_ablation.jsonl": "9b03a1e9eb9449cdb78758641be36a35755792d136e7ea63e2c6d060acc6b81d",
-    "horizon_sensitivity.jsonl": "0c41a7186c70d2cda5c18f931fb469b964d99a7d802f34acd75497409e2c68b1"
+    "mas_ablation.jsonl": "bd64b31948ccf0f8f6fd353a72979336c5fcca2a25862362837317d5dd512015",
+    "horizon_sensitivity.jsonl": "160866317c7c3c8eb42f528fd85338c69c50b948e71030a62465645dd900b48d",
+    "mas_pairwise_analysis.json": "ed896c9c8d14ebea20d1be1732b463682e45e7f61c8e6abd30d10a3549b80209",
+    "vnext_rerun_contract.md": "9549e92c8c0761c3803a6bd98bf0e5faaaafdfec8acddff4f212306d2023bb84",
+    "run_benchmark.py": "31935caa3a83fb54a8a9451908d7b680b1c3afff47b8c8429ab298768742add4"
   },
   "strict_reference": {
     "official_chdd_baseline_m": 11773.948156824054,

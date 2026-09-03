@@ -33,6 +33,10 @@ state, 224-month horizon, `normal` profile, total evaluation budget `2`, and
 `horizon_sensitivity.jsonl` contains MAS OFF runs at `12`, `48`, `120`, and
 `224` months, with the same real initial state and seed `42`.
 
+`mas_pairwise_analysis.json` contains the per-seed A/B classification and the
+separate MAS claim matrix. The exact future rerun procedure is
+[`vnext_rerun_contract.md`](vnext_rerun_contract.md).
+
 The executable protocol is [run_benchmark.py](run_benchmark.py). It uses the
 existing runtime and writes full run artifacts only to an ignored output
 directory. Re-running it may produce different live MAS planner outputs when
@@ -43,24 +47,27 @@ the external LLM route changes; that variation is part of the evidence.
 The current UI catalog contains three loadable scenarios:
 
 - `phase1-known-stub`: `DEMO/SMOKE`, 1 month, demo initial state;
-- `kt2-surrogate-demo`: `DEMO/SMOKE`, 4 months, demo initial state;
+- `kt2-surrogate-demo`: `DEMO/SMOKE`, 4 months, demo initial state with zero
+  dynamic values (no initial observation snapshot);
 - `baseline-real-initial-state-v1`: `CANONICAL/EVIDENCE`, 224 months, 103
   wells, real initial state `2007-01-01`.
 
-The legacy `configs/default.json` and `configs/demo.synthetic.json` are not
+The four-month demo is unsuitable as physical decision evidence because its
+initial state is schedule modes with zero dynamic values. The legacy
+`configs/default.json` and `configs/demo.synthetic.json` are not
 visible because the current scenario loader rejects their old schema. They are
 recorded in `manifest.json` rather than silently treated as benchmark inputs.
 
 ## Observed MAS ablation
 
-| Seed | MAS | Predicted delta | Generated | Evaluated | Schedule SHA256 prefix | Runtime ms | LLM/tool calls | Fallback |
-|---:|:---:|---:|---:|---:|---|---:|---:|:---:|
-| 42 | OFF | 47.982499 | 9 | 2 | `cd39238ad434` | 15261.8 | 0 / 0 | no |
-| 42 | ON | 0.319090 | 8 | 2 | `78d943d8b9f3` | 28623.9 | 6 / 18 | yes |
-| 43 | OFF | 47.982499 | 9 | 2 | `cd39238ad434` | 17206.2 | 0 / 0 | no |
-| 43 | ON | 47.982499 | 9 | 2 | `cd39238ad434` | 47440.1 | 6 / 18 | yes |
-| 44 | OFF | 47.982499 | 9 | 2 | `cd39238ad434` | 16272.9 | 0 / 0 | no |
-| 44 | ON | 47.982499 | 9 | 2 | `cd39238ad434` | 46885.6 | 6 / 18 | yes |
+| Seed | MAS | Predicted delta | Generated | Evaluated | Schedule SHA256 prefix | Runtime ms | Candidates/sec | LLM/tool calls | Fallback |
+|---:|:---:|---:|---:|---:|---|---:|---:|---:|:---:|
+| 42 | OFF | 47.982499 | 9 | 2 | `cd39238ad434` | 15261.8 | 1.2833 | 0 / 0 | no |
+| 42 | ON | 0.319090 | 8 | 2 | `78d943d8b9f3` | 28623.9 | 0.9892 | 6 / 18 | yes |
+| 43 | OFF | 47.982499 | 9 | 2 | `cd39238ad434` | 17206.2 | 1.0607 | 0 / 0 | no |
+| 43 | ON | 47.982499 | 9 | 2 | `cd39238ad434` | 47440.1 | 1.1187 | 6 / 18 | yes |
+| 44 | OFF | 47.982499 | 9 | 2 | `cd39238ad434` | 16272.9 | 1.1192 | 0 / 0 | no |
+| 44 | ON | 47.982499 | 9 | 2 | `cd39238ad434` | 46885.6 | 1.1113 | 6 / 18 | yes |
 
 Pair classification is `C` for seed 42 (different schedule and score) and
 `A` for seeds 43 and 44 (identical effective schedule and score). The seed 42

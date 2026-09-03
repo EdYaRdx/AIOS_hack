@@ -78,8 +78,14 @@ def _case_record(
         "injector_delta_candidates": diagnostics.get("injector_delta_candidates", []),
         "generated_candidates_by_family": diagnostics.get("generated_candidates_by_family", {}),
         "generated_candidates": diagnostics.get("generated_candidates", 0),
+        "deduplicated_candidates": diagnostics.get("deduplicated_candidates", 0),
+        "rejected_by_constraints": diagnostics.get("rejected_by_constraints", 0),
+        "control_rejected": diagnostics.get("control_rejected", 0),
+        "trajectory_rejected": diagnostics.get("trajectory_rejected", 0),
         "feasible_candidate_count": diagnostics.get("scored", 0),
         "evaluated_candidate_count": diagnostics.get("chdd_evaluated", 0),
+        "candidates_per_second": diagnostics.get("candidates_per_second"),
+        "mas_iterations": diagnostics.get("mas_iterations", 0),
         "baseline_predicted_chdd": report.baseline_chdd_m,
         "best_predicted_chdd": report.optimized_chdd_m,
         "predicted_delta": report.delta_chdd_m,
@@ -100,18 +106,24 @@ def _case_record(
 
 def run_case(
     *,
+    scenario_path: Path = CANONICAL_SCENARIO,
+    artifact_path: Path | None = None,
     seed: int,
     mas_enabled: bool,
     horizon_months: int,
     case_kind: str,
     run_output_root: Path,
 ) -> dict[str, Any]:
-    base = load_optimization_scenario(CANONICAL_SCENARIO)
+    base = load_optimization_scenario(scenario_path)
     horizon = HorizonConfig(INITIAL_STATE_DATE, horizon_months)
     run_id = f"phase10-{case_kind}-{'mas-on' if mas_enabled else 'mas-off'}-seed-{seed}"
+    provider = base.provider
+    if artifact_path is not None:
+        provider = replace(provider, settings={**provider.settings, "artifact_path": str(artifact_path)})
     scenario = replace(
         base,
         run_id=run_id,
+        provider=provider,
         horizon=horizon,
         evaluation_horizon=horizon,
         optimizer=replace(base.optimizer, seed=seed, total_evaluation_budget=2, max_discrete_candidates=2),
@@ -144,9 +156,13 @@ def _write_jsonl(path: Path, rows: Iterable[dict[str, Any]]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", default="outputs/phase10_pre_vnext_runs", type=Path)
+    parser.add_argument("--scenario-path", default=CANONICAL_SCENARIO, type=Path)
+    parser.add_argument("--artifact-path", default=None, type=Path)
     parser.add_argument("--skip-live-mas", action="store_true")
     args = parser.parse_args()
     output_dir = args.output_dir if args.output_dir.is_absolute() else REPO_ROOT / args.output_dir
+    scenario_path = args.scenario_path if args.scenario_path.is_absolute() else REPO_ROOT / args.scenario_path
+    artifact_path = None if args.artifact_path is None else (args.artifact_path if args.artifact_path.is_absolute() else REPO_ROOT / args.artifact_path)
     run_output_root = output_dir / "runs"
     output_dir.mkdir(parents=True, exist_ok=True)
     run_output_root.mkdir(parents=True, exist_ok=True)
@@ -155,6 +171,8 @@ def main() -> int:
     for seed in (42, 43, 44):
         ablation.append(
             run_case(
+                scenario_path=scenario_path,
+                artifact_path=artifact_path,
                 seed=seed,
                 mas_enabled=False,
                 horizon_months=224,
@@ -165,6 +183,8 @@ def main() -> int:
         if not args.skip_live_mas:
             ablation.append(
                 run_case(
+                    scenario_path=scenario_path,
+                    artifact_path=artifact_path,
                     seed=seed,
                     mas_enabled=True,
                     horizon_months=224,
@@ -176,6 +196,8 @@ def main() -> int:
 
     horizons = [
         run_case(
+            scenario_path=scenario_path,
+            artifact_path=artifact_path,
             seed=42,
             mas_enabled=False,
             horizon_months=months,

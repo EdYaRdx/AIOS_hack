@@ -1,0 +1,138 @@
+{
+  "schema_version": "aios.track2.pre-vnext-mas-pairwise-analysis.v1",
+  "benchmark_id": "phase10-pre-vnext-canonical-224m",
+  "score_tolerance": 1e-09,
+  "comparison_basis": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "horizon_months": 224,
+    "initial_state_date": "2007-01-01",
+    "provider": "team_surrogate",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "search_profile": "normal",
+    "total_evaluation_budget": 2,
+    "max_discrete_candidates": 2,
+    "economic_authority": "OfficialChddAdapter/Official CHDD"
+  },
+  "pairs": [
+    {
+      "seed": 42,
+      "classification": "C_DIFFERENT_SCHEDULE_DIFFERENT_SCORE",
+      "off": {
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-n0001",
+        "best_predicted_chdd": 5233.225587624789,
+        "predicted_delta": 47.982499055905464,
+        "schedule_sha256": "cd39238ad4344c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+        "changed_wells": ["6"],
+        "requested_search_families": ["rate_plateau_change", "stop"],
+        "effective_search_families": ["rate_plateau_change", "stop"],
+        "effective_candidate_well_count": 0,
+        "generated_candidates": 9,
+        "generated_candidates_by_family": {"rate_plateau_change": 1, "stop": 1},
+        "evaluated_candidate_count": 2,
+        "feasible_candidate_count": 2
+      },
+      "on": {
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-n0001",
+        "best_predicted_chdd": 5185.562178235791,
+        "predicted_delta": 0.31908966690753005,
+        "schedule_sha256": "78d943d8b9f34dab88bc5465fd873a8ad26338cbc84c3bb7371e81d7d4a8f8c7",
+        "changed_wells": ["6"],
+        "requested_search_families": ["injector_regional_scale", "producer_regional_scale"],
+        "effective_search_families": ["injector_regional_scale", "producer_regional_scale", "rate_plateau_change"],
+        "effective_candidate_well_count": 84,
+        "generated_candidates": 8,
+        "generated_candidates_by_family": {"rate_plateau_change": 2},
+        "evaluated_candidate_count": 2,
+        "feasible_candidate_count": 2,
+        "search_plan_fallback_used": true,
+        "search_plan_fallback_reason": "producer_regional_scale:producer_role_wells_or_factors_missing;injector_regional_scale:injector_role_wells_or_factors_missing"
+      },
+      "analysis": "MAS ON requested regional actions and compiled a different effective scope, including 84 candidate wells, but the regional families were not executable because producer/injector factors were absent. The generated candidates were fewer and the selected predicted score was lower. This is a planner/SearchPlan behavior signal, not a surrogate-quality improvement."
+    },
+    {
+      "seed": 43,
+      "classification": "A_IDENTICAL_EFFECTIVE_SCHEDULE",
+      "off": {
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-n0001",
+        "best_predicted_chdd": 5233.225587624789,
+        "predicted_delta": 47.982499055905464,
+        "schedule_sha256": "cd39238ad4344c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+        "changed_wells": ["6"],
+        "requested_search_families": ["rate_plateau_change", "stop"],
+        "effective_search_families": ["rate_plateau_change", "stop"],
+        "effective_candidate_well_count": 0,
+        "generated_candidates": 9,
+        "generated_candidates_by_family": {"rate_plateau_change": 1, "stop": 1},
+        "evaluated_candidate_count": 2,
+        "feasible_candidate_count": 2
+      },
+      "on": {
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-iteration-2-n0001",
+        "best_predicted_chdd": 5233.225587624789,
+        "predicted_delta": 47.982499055905464,
+        "schedule_sha256": "cd39238ad4344c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+        "changed_wells": ["6"],
+        "requested_search_families": ["injector_regional_scale", "producer_regional_scale", "rate_plateau_change", "start", "stop"],
+        "effective_search_families": ["injector_regional_scale", "producer_regional_scale", "rate_plateau_change", "start", "stop"],
+        "effective_candidate_well_count": 0,
+        "generated_candidates": 9,
+        "generated_candidates_by_family": {"rate_plateau_change": 1, "stop": 1},
+        "evaluated_candidate_count": 2,
+        "feasible_candidate_count": 2,
+        "search_plan_fallback_used": false,
+        "search_plan_fallback_reason": null
+      },
+      "analysis": "Requested and effective family metadata differed, but the generated numerical family counts, candidate counts, selected controls, score, and full materialized schedule hash were identical. The live coordinator's typed intent did not produce a distinct numerical candidate under this bounded scope."
+    },
+    {
+      "seed": 44,
+      "classification": "A_IDENTICAL_EFFECTIVE_SCHEDULE",
+      "off": {
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-n0001",
+        "best_predicted_chdd": 5233.225587624789,
+        "predicted_delta": 47.982499055905464,
+        "schedule_sha256": "cd39238ad4344c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+        "changed_wells": ["6"],
+        "requested_search_families": ["rate_plateau_change", "stop"],
+        "effective_search_families": ["rate_plateau_change", "stop"],
+        "effective_candidate_well_count": 0,
+        "generated_candidates": 9,
+        "generated_candidates_by_family": {"rate_plateau_change": 1, "stop": 1},
+        "evaluated_candidate_count": 2,
+        "feasible_candidate_count": 2
+      },
+      "on": {
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-iteration-2-n0001",
+        "best_predicted_chdd": 5233.225587624789,
+        "predicted_delta": 47.982499055905464,
+        "schedule_sha256": "cd39238ad4344c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+        "changed_wells": ["6"],
+        "requested_search_families": ["injector_regional_scale", "producer_regional_scale", "rate_plateau_change", "start", "stop"],
+        "effective_search_families": ["injector_regional_scale", "producer_regional_scale", "rate_plateau_change", "start", "stop"],
+        "effective_candidate_well_count": 0,
+        "generated_candidates": 9,
+        "generated_candidates_by_family": {"rate_plateau_change": 1, "stop": 1},
+        "evaluated_candidate_count": 2,
+        "feasible_candidate_count": 2,
+        "search_plan_fallback_used": false,
+        "search_plan_fallback_reason": null
+      },
+      "analysis": "Requested and effective family metadata differed, but the generated numerical family counts, candidate counts, selected controls, score, and full materialized schedule hash were identical. No semantic schedule collapse beyond exact hash equality was needed to explain the result."
+    }
+  ],
+  "claim_matrix": {
+    "MAS_FUNCTIONAL": true,
+    "MAS_CHANGES_REQUESTED_PLAN": true,
+    "MAS_CHANGES_EFFECTIVE_SEARCH_SPACE": true,
+    "MAS_CHANGES_GENERATED_CANDIDATES": true,
+    "MAS_CHANGES_SELECTED_SCHEDULE": true,
+    "MAS_IMPROVES_PREDICTED_OBJECTIVE": false,
+    "MAS_CONFIRMED_BENEFICIAL": false
+  },
+  "interpretation": [
+    "The aggregate effective-scope claim is true because seed 42 materially changed effective candidate-well scope and generated candidate counts.",
+    "The aggregate generated-candidate claim is true only because seed 42 differed; seeds 43 and 44 were numerically identical to MAS OFF.",
+    "MAS is not promoted as beneficial: the one distinct schedule had a lower predicted score, and the other two pairs were identical.",
+    "All MAS ON records reported fallback/provider-match status from the live external route; this is retained as evidence and not hidden."
+  ]
+}
