@@ -67,10 +67,11 @@ def _html() -> bytes:
     polza = get_polza_settings()
     return """<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>AIOS Track 2 Experiments</title>
 <style>
-:root{font-family:Inter,system-ui,sans-serif;color:#18222b;background:#f5f7f8}body{margin:0}main{max-width:1280px;margin:0 auto;padding:28px 20px 56px}h1{margin:0 0 8px;font-size:28px}h2{font-size:18px;margin:0 0 16px}section{margin-top:22px}.warning{padding:14px 16px;border-left:4px solid #c43d28;background:#fff0ec;font-weight:650}.controls{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;align-items:end}label{display:grid;gap:6px;font-size:13px;font-weight:650}select,input,button{font:inherit;min-height:38px;border:1px solid #bdc7cd;border-radius:5px;background:#fff;padding:8px 10px}button{background:#176b63;color:white;border-color:#176b63;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.status{margin-top:14px;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px}.metric{background:white;border:1px solid #dce3e7;padding:14px}.metric strong{display:block;font-size:22px;margin-top:5px}.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.badge{padding:6px 9px;border-radius:12px;background:#e5ecee;font-size:12px}.badge.ok{background:#d9f0e5;color:#12583f}.badge.no{background:#ffe1db;color:#82271b}table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{text-align:left;border-bottom:1px solid #e3e8ea;padding:9px 8px;vertical-align:top}th{background:#edf2f3;font-weight:700}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}pre{margin:0;background:#162127;color:#e6eff0;padding:14px;overflow:auto;max-height:360px;font-size:12px}.muted{color:#5e6d74}@media(max-width:800px){.controls,.metrics,.split{grid-template-columns:1fr 1fr}}@media(max-width:520px){main{padding:20px 12px}.controls,.metrics,.split{grid-template-columns:1fr}}
+:root{font-family:Inter,system-ui,sans-serif;color:#18222b;background:#f5f7f8}body{margin:0}main{max-width:1280px;margin:0 auto;padding:28px 20px 56px}h1{margin:0 0 8px;font-size:28px}h2{font-size:18px;margin:0 0 16px}section{margin-top:22px}.warning{padding:14px 16px;border-left:4px solid #c43d28;background:#fff0ec;font-weight:650}.reference{margin-top:10px;padding:10px 12px;border-left:4px solid #176b63;background:#eaf5f3;font-size:13px}.provenance{margin-top:12px;padding:10px 12px;background:#eef2f3;font-size:13px;line-height:1.5}.controls{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;align-items:end}label{display:grid;gap:6px;font-size:13px;font-weight:650}select,input,button{font:inherit;min-height:38px;border:1px solid #bdc7cd;border-radius:5px;background:#fff;padding:8px 10px}button{background:#176b63;color:white;border-color:#176b63;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.status{margin-top:14px;font-size:13px}.metrics{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px}.metric{background:white;border:1px solid #dce3e7;padding:14px}.metric strong{display:block;font-size:22px;margin-top:5px}.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.badge{padding:6px 9px;border-radius:12px;background:#e5ecee;font-size:12px}.badge.ok{background:#d9f0e5;color:#12583f}.badge.no{background:#ffe1db;color:#82271b}table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{text-align:left;border-bottom:1px solid #e3e8ea;padding:9px 8px;vertical-align:top}th{background:#edf2f3;font-weight:700}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}pre{margin:0;background:#162127;color:#e6eff0;padding:14px;overflow:auto;max-height:360px;font-size:12px}.muted{color:#5e6d74}@media(max-width:800px){.controls,.metrics,.split{grid-template-columns:1fr 1fr}}@media(max-width:520px){main{padding:20px 12px}.controls,.metrics,.split{grid-template-columns:1fr}}
 </style></head><body><main>
 <h1>AIOS Track 2 experiment console</h1>
-<div class='warning'>DEVELOPMENT / PROVISIONAL RUN: known_stub, synthetic and the provisional surrogate are NOT MODEL Z VERIFIED and NOT SUBMISSION NPV.</div>
+<div class='warning'>DEVELOPMENT / PROVISIONAL RUN: surrogate predictions are not strict OPM verified and are not submission NPV.</div>
+<div class='reference'>Canonical physical reference: strict OPM + Official CHDD = 11773.948156824054; confirmed strict-OPM uplift = 0.0%.</div>
 <section><h2>Run controls</h2><div class='controls'>
 <label>Scenario<select id='scenario'></select></label><label>Trajectory provider<select id='provider'></select></label>
 <label>MAS<select id='mas'><option value='false'>OFF</option><option value='true'>ON</option></select></label>
@@ -79,17 +80,18 @@ def _html() -> bytes:
 <label>Optimization budget<input id='budget' type='number' min='1' value='256'></label><label>Search profile<select id='search-profile'><option value='normal' selected>Normal</option><option value='conservative'>Conservative</option><option value='wide'>Wide</option></select></label><button id='run'>Run experiment</button>
 </div><div class='status' id='status'>Ready</div></section>
 <section><h2>Scenario inspector</h2><pre id='scenario-inspector'>Loading...</pre></section>
-<section id='result' hidden><h2>Result summary</h2><div class='metrics'><div class='metric'>Baseline NPV<strong id='baseline'>-</strong></div><div class='metric'>Optimized NPV<strong id='optimized'>-</strong></div><div class='metric'>Delta NPV<strong id='delta'>-</strong></div><div class='metric'>Uplift %<strong id='uplift'>-</strong></div><div class='metric'>Runtime<strong id='runtime'>-</strong></div></div><div class='badges' id='badges'></div><p class='muted' id='provider-status'></p><p class='muted' id='warning'></p><pre id='explanation'></pre><p><a id='download' href='#'>Download wells_schedule.inc</a></p></section>
+<section id='result' hidden><h2>Result summary</h2><div class='metrics'><div class='metric'>Predicted baseline NPV / CHDD<strong id='baseline'>-</strong></div><div class='metric'>Predicted optimized NPV / CHDD<strong id='optimized'>-</strong></div><div class='metric'>Predicted delta<strong id='delta'>-</strong></div><div class='metric'>Predicted uplift %<strong id='uplift'>-</strong></div><div class='metric'>Runtime<strong id='runtime'>-</strong></div></div><p class='provenance' id='run-provenance'></p><div class='badges' id='badges'></div><p class='muted' id='provider-status'></p><p class='muted' id='warning'></p><pre id='explanation'></pre><p><a id='download' href='#'>Download wells_schedule.inc</a></p></section>
 <section id='candidates' hidden><h2>Top candidates</h2><table><thead><tr><th>Rank</th><th>Candidate</th><th>CHDD</th><th>Delta</th><th>Search</th><th>Validation</th><th>Trajectory</th><th>Changes</th></tr></thead><tbody id='candidate-body'></tbody></table></section>
 <section id='trace' hidden><h2>MAS trace</h2><div class='split'><pre id='trace-data'></pre><pre id='diagnostics'></pre></div></section>
 <section><h2>Run history</h2><table><thead><tr><th>Run</th><th>Time</th><th>Scenario</th><th>Provider</th><th>MAS</th><th>LLM</th><th>Profile</th><th>Seed</th><th>Budget</th><th>Baseline</th><th>Best</th><th>Delta</th><th>Runtime</th><th>Validation</th></tr></thead><tbody id='history-body'></tbody></table></section>
 <script>
 const $=id=>document.getElementById(id); const fmt=v=>v===null||v===undefined?'-':typeof v==='number'?v.toFixed(2):v;
 async function get(url,options){const r=await fetch(url,options);const p=await r.json();if(!r.ok)throw new Error(p.detail?.message||p.detail||'Request failed');return p}
-async function load(){const [scenarios,providers]=await Promise.all([get('/api/scenarios'),get('/api/providers')]);$('scenario').innerHTML=scenarios.map(x=>`<option value='${x.id}'>${x.id}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${x.type}' ${x.available?'':'disabled'}>${x.type}${x.available?'':' (unavailable)'}</option>`).join('');await inspector();await history()}
+function scenarioLabel(x){if(x.id==='baseline-real-initial-state-v1')return `${x.id} (Canonical, 224 months, real initial state)`;if(x.id==='kt2-surrogate-demo')return `${x.id} (Quick Demo)`;return x.id}
+async function load(){const [scenarios,providers]=await Promise.all([get('/api/scenarios'),get('/api/providers')]);$('scenario').innerHTML=scenarios.map(x=>`<option value='${x.id}'>${scenarioLabel(x)}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${x.type}' ${x.available?'':'disabled'}>${x.type}${x.available?'':' (unavailable)'}</option>`).join('');await inspector();await history()}
 async function inspector(){const p=await get('/api/scenarios/'+encodeURIComponent($('scenario').value));$('scenario-inspector').textContent=JSON.stringify(p,null,2)}
 function badge(name,value){return `<span class='badge ${value?'ok':'no'}'>${name}: ${value?'YES':'NO'}</span>`}
-function render(p){$('result').hidden=false;$('candidates').hidden=false;$('trace').hidden=false;$('baseline').textContent=fmt(p.baseline_npv_m);$('optimized').textContent=fmt(p.optimized_npv_m);$('delta').textContent=fmt(p.delta_npv_m);$('uplift').textContent=fmt(p.uplift_percent);$('runtime').textContent=fmt(p.runtime_ms)+' ms';const artifact=p.provider_status?.artifact||{};$('badges').innerHTML=[badge('Trajectory Validated',p.trajectory_validated),badge('Search Feasible',p.search_feasible),badge('Validation Ready',p.validation_ready),badge('Surrogate Loaded',p.team_surrogate_provider_ready),badge('High Fidelity Verified',p.high_fidelity_verified)].join('');$('provider-status').textContent=[p.trajectory_provider||'-',artifact.artifact_id,artifact.dataset_version,artifact.fidelity,artifact.device].filter(Boolean).join(' | ');$('warning').textContent=(p.warnings||[]).join(' ');$('explanation').textContent=JSON.stringify({decision:p.decision_explanation,changes:p.candidate_change_summary,constraints:p.constraint_summary},null,2);$('download').href='/api/runs/'+encodeURIComponent(p.run_id)+'/schedule';$('candidate-body').innerHTML=(p.top_candidates||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${x.candidate_id}</td><td>${fmt(x.predicted_chdd_m)}</td><td>${fmt(x.delta_chdd_m)}</td><td>${x.search_feasible?'YES':'NO'}</td><td>${x.validation_ready?'YES':'NO'}</td><td>${x.trajectory_provider||'-'}</td><td>${(x.schedule_changes||[]).length}</td></tr>`).join('');$('trace-data').textContent=JSON.stringify(p.agent_trace||p.traces||[],null,2);$('diagnostics').textContent=JSON.stringify(p.optimizer_diagnostics||p.llm_diagnostics||{},null,2)}
+function render(p){$('result').hidden=false;$('candidates').hidden=false;$('trace').hidden=false;$('baseline').textContent=fmt(p.baseline_npv_m);$('optimized').textContent=fmt(p.optimized_npv_m);$('delta').textContent=fmt(p.delta_npv_m);$('uplift').textContent=fmt(p.uplift_percent);$('runtime').textContent=fmt(p.runtime_ms)+' ms';const inspector=p.scenario_inspector||{};const horizon=inspector.optimization_horizon||{};const initial=inspector.initial_state||{};const artifact=p.provider_status?.artifact||{};const canonical=p.scenario_id==='baseline-real-initial-state-v1';$('run-provenance').textContent=[`Scenario: ${canonical?'Canonical 224-month benchmark':'Quick Demo / smoke'}`,`Horizon: ${horizon.months||'-'} months`,`Initial state: ${canonical?'real state '+(initial.date||'2007-01-01'):'demo initial state'}`,`Wells: ${inspector.well_count||'-'}`,`Trajectory: ${p.trajectory_provider||'-'}`,`Surrogate artifact: ${artifact.artifact_id||'-'}`,`Economic authority: ${p.economic_authority||p.official_chdd_authority||'Official CHDD'}`,`Value status: ${p.optimized_economic_value_status||'predicted, unverified'}`].join(' | ');$('badges').innerHTML=[badge('Trajectory Validated',p.trajectory_validated),badge('Search Feasible',p.search_feasible),badge('Validation Ready',p.validation_ready),badge('Surrogate Loaded',p.team_surrogate_provider_ready),badge('High Fidelity Verified',p.high_fidelity_verified)].join('');$('provider-status').textContent=[p.trajectory_provider||'-',artifact.artifact_id,artifact.dataset_version,artifact.fidelity,artifact.device].filter(Boolean).join(' | ');$('warning').textContent=(p.warnings||[]).join(' ');$('explanation').textContent=JSON.stringify({decision:p.decision_explanation,changes:p.candidate_change_summary,constraints:p.constraint_summary},null,2);$('download').href='/api/runs/'+encodeURIComponent(p.run_id)+'/schedule';$('candidate-body').innerHTML=(p.top_candidates||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${x.candidate_id}</td><td>${fmt(x.predicted_chdd_m)}</td><td>${fmt(x.delta_chdd_m)}</td><td>${x.search_feasible?'YES':'NO'}</td><td>${x.validation_ready?'YES':'NO'}</td><td>${x.trajectory_provider||'-'}</td><td>${(x.schedule_changes||[]).length}</td></tr>`).join('');$('trace-data').textContent=JSON.stringify(p.agent_trace||p.traces||[],null,2);$('diagnostics').textContent=JSON.stringify(p.optimizer_diagnostics||p.llm_diagnostics||{},null,2)}
 async function history(){const rows=await get('/api/runs');$('history-body').innerHTML=rows.map(x=>`<tr><td><a href='/api/runs/${x.run_id}'>${x.run_id}</a></td><td>${x.timestamp||'-'}</td><td>${x.scenario_id}</td><td>${x.trajectory_provider||'-'}</td><td>${x.mas_enabled?'ON':'OFF'}</td><td>${x.llm_model||'-'}</td><td>${x.search_profile||'normal'}</td><td>${x.seed??'-'}</td><td>${x.budget??'-'}</td><td>${fmt(x.baseline_npv_m)}</td><td>${fmt(x.optimized_npv_m)}</td><td>${fmt(x.delta_npv_m)}</td><td>${fmt(x.runtime_ms)} ms</td><td>${x.validation_status}</td></tr>`).join('')}
 $('run').onclick=async()=>{ $('run').disabled=true;$('status').textContent='Running...';try{const p=await get('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:$('scenario').value,trajectory_provider:$('provider').value,mas_enabled:$('mas').value==='true',seed:Number($('seed').value),optimization_budget:Number($('budget').value),search_profile:$('search-profile').value,llm_model:$('model').value,llm_provider:$('llm-provider').value})});render(p);$('status').textContent='Completed';await history()}catch(e){$('status').textContent=e.message}finally{$('run').disabled=false}};load().catch(e=>$('status').textContent=e.message);
  </script></main></body></html>""".replace("deepseek/deepseek-v4-flash-0731", polza.model).replace("fireworks", polza.provider).encode("utf-8")
@@ -108,13 +110,20 @@ class ExperimentService:
 
     def scenarios(self) -> list[dict[str, Any]]:
         result = []
-        for path in sorted((self.repo_root / "configs").glob("*.json")):
+        for path in self._scenario_catalog_paths():
             try:
                 scenario = load_optimization_scenario(path)
             except (ValueError, KeyError, TypeError):
                 continue
             result.append({"id": scenario.scenario_id, "filename": path.name, "provider": scenario.provider.type})
         return result
+
+    def _scenario_catalog_paths(self) -> tuple[Path, ...]:
+        paths = list(sorted((self.repo_root / "configs").glob("*.json")))
+        canonical = self.repo_root / "experiments" / "campaign" / "configs" / "baseline_real_initial_state_v1.json"
+        if canonical.is_file() and canonical not in paths:
+            paths.append(canonical)
+        return tuple(paths)
 
     def scenario_inspector(self, spec: str) -> dict[str, Any]:
         scenario = self.resolve_scenario(spec)
@@ -128,15 +137,19 @@ class ExperimentService:
         return [dict(item) for item in trajectory_provider_catalog(self.repo_root)]
 
     def resolve_scenario(self, spec: str):
-        if not spec or Path(spec).name != spec or Path(spec).suffix.lower() != ".json":
-            match = next((item for item in self.scenarios() if item["id"] == spec), None)
-            if match is None:
-                raise ValueError("scenario must be a known scenario id or config filename")
-            spec = match["filename"]
-        path = (self.repo_root / "configs" / spec).resolve()
-        if path.parent != (self.repo_root / "configs").resolve() or not path.is_file():
+        paths = self._scenario_catalog_paths()
+        path = next((item for item in paths if item.name == spec), None)
+        if path is None:
+            for candidate in paths:
+                try:
+                    if load_optimization_scenario(candidate).scenario_id == spec:
+                        path = candidate
+                        break
+                except (ValueError, KeyError, TypeError):
+                    continue
+        if path is None or not path.is_file():
             raise ValueError("scenario is outside the config catalog")
-        return load_optimization_scenario(path)
+        return load_optimization_scenario(path.resolve())
 
     def run(
         self,
