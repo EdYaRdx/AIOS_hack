@@ -73,7 +73,8 @@ HYP-002...HYP-010. Шесть challengers прошли strict-OPM replay, три
 screening-only, подтверждённых улучшений `0`. HYP-007 — лучший surrogate screen,
 а HYP-010 — durable registry pointer; это разные понятия, ни один не был
 promoted. Plateau зафиксирован только для текущей модели и explored search
-region. MAS ablation не выполнялся.
+region. MAS ablation выполнен отдельно в Phase 10 pre-vNext; результаты не
+подтвердили полезного влияния MAS на predicted objective.
 
 Главный следующий шаг — targeted physical data и surrogate vNext. Новая
 кампания на том же artifact без evidence-backed hypothesis не запускается.
@@ -89,3 +90,15 @@ region. MAS ablation не выполнялся.
 Главная teammate-facing страница: [SURROGATE_TEAM_START_HERE.md](SURROGATE_TEAM_START_HERE.md).
 Campaign records и hard-negative handoff: в
 [`experiments/surrogate_handoff/phase9_campaign_01/`](../experiments/surrogate_handoff/phase9_campaign_01/).
+
+## Phase 10 pre-vNext benchmark
+
+Канонический benchmark для текущего surrogate зафиксирован отдельно:
+[`phase10_pre_vnext_benchmark.md`](phase10_pre_vnext_benchmark.md). Он включает
+шесть MAS OFF/ON пар на seeds `42`, `43`, `44` и horizon sensitivity для
+`12/48/120/224` месяцев. Канонический вход: 103 wells, real initial state
+`2007-01-01`, 224 months, artifact `wellst-v1-ec95df7f7c95`.
+
+MAS path функционален, однако promotion не подтверждён: seed 42 дал другой и
+хуже predicted результат, seeds 43/44 дали тот же effective schedule. Текущий
+surrogate не изменён, optimizer не tuned, strict OPM campaign не запускалась.

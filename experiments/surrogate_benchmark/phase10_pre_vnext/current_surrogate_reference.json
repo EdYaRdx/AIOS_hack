@@ -1,0 +1,52 @@
+{
+  "schema_version": "aios.track2.pre-vnext-surrogate-reference.v1",
+  "status": "provisional_reference",
+  "artifact": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "architecture_id": "WellST-v1",
+    "artifact_manifest_sha256": "d60a3e7223fed58bfa980af0372a5e93bfc18763b71ce84068cff5012e6c8951",
+    "checkpoint_sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+    "dataset_manifest_hash": "244407d846cc90b5430feb57eaeabce7369d0b4031b55b9bc95a6921b81b7ffa",
+    "dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+    "feature_schema_version": "model-z-runtime-features-with-physical-v1",
+    "fidelity": "provisional_pretrain",
+    "provider_version": "team-surrogate-wellst-v1",
+    "device": "cpu",
+    "uncertainty_available": false,
+    "high_fidelity_verified": false
+  },
+  "initial_state": {
+    "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+    "date": "2007-01-01",
+    "row_count": 103,
+    "csv_sha256": "7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61",
+    "runtime_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+    "provenance": "provisional_strict_opm",
+    "blind_touched": false
+  },
+  "canonical_scenario": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "config_sha256": "e983c85955907a5e60c85bda5f428fb62666de8016277a2e4c39c9c8f074d0e0",
+    "scenario_config_hash": "4cc4bf171fb5521d24368c539bb7926306758ae28579c07c82da89b27c149b00",
+    "well_count": 103,
+    "horizon_months": 224,
+    "start": "2007-01-01",
+    "end_exclusive": "2025-09-01",
+    "provider": "team_surrogate"
+  },
+  "economic_reference": {
+    "authority": "OfficialChddAdapter/Official CHDD",
+    "strict_opm_baseline_chdd_m": 11773.948156824054,
+    "strict_opm_confirmed_uplift_percent": 0.0,
+    "strict_opm_high_fidelity_verified": false
+  },
+  "source_commits": {
+    "benchmark_product_commit": "54035a5c4f504538bc74bf5ddccf818dfa6a6f0f",
+    "artifact_source_product_commit": "47819bea3b61fa772cbc9886ec5afaf494b8954d"
+  },
+  "notes": [
+    "Official CHDD is common authority, but surrogate and strict OPM trajectories are separate evidence lanes.",
+    "This reference is not submission NPV and is not organizer high-fidelity verified.",
+    "Current surrogate artifact was not changed by Phase 10 pre-vNext benchmarking."
+  ]
+}

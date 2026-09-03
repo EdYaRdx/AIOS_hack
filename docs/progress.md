@@ -59,6 +59,17 @@ TrajectoryValidator, trajectory constraints, Official CHDD, hard-negative
 comparison, old-vs-new evaluation, малый MAS-OFF search, Docker/API/UI smoke и
 promotion decision.
 
+## Phase 10 pre-vNext benchmark
+
+Канонический benchmark уже зафиксирован в
+[`experiments/surrogate_benchmark/phase10_pre_vnext/`](../experiments/surrogate_benchmark/phase10_pre_vnext/):
+103 wells, real initial state `2007-01-01`, 224 months, текущий artifact
+`wellst-v1-ec95df7f7c95`. Выполнены MAS OFF/ON пары для seeds `42/43/44` и
+проверка горизонтов `12/48/120/224`. Результаты являются surrogate-predicted
+CHDD через Official CHDD и не заменяют strict OPM evidence. MAS функционален,
+но полезное улучшение objective не подтверждено; текущий surrogate и optimizer
+не изменялись.
+
 ## Исторические материалы
 
 Phase 1–8 notes и старые review сохранены как evidence в Git history,

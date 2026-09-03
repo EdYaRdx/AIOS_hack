@@ -1,0 +1,52 @@
+{
+  "schema_version": "aios.track2.pre-vnext-benchmark-manifest.v1",
+  "benchmark_id": "phase10-pre-vnext-canonical-224m",
+  "generated_at": "2026-09-04",
+  "source_product_commit": "54035a5c4f504538bc74bf5ddccf818dfa6a6f0f",
+  "protocol": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "well_count": 103,
+    "initial_state_date": "2007-01-01",
+    "horizon_months": 224,
+    "provider": "team_surrogate",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "mas_ablation_seeds": [42, 43, 44],
+    "horizon_sensitivity_months": [12, 48, 120, 224],
+    "search_profile": "normal",
+    "total_evaluation_budget": 2,
+    "max_discrete_candidates": 2,
+    "strict_opm_campaign_started": false
+  },
+  "evidence": {
+    "mas_functional": true,
+    "mas_changes_compiled_search_scope": true,
+    "mas_changes_selected_schedule": true,
+    "mas_confirmed_beneficial": false,
+    "horizon_audit_complete": true,
+    "four_month_demo_explicitly_labeled": true,
+    "npv_provenance_clear": true,
+    "physical_and_surrogate_npv_separated": true,
+    "current_surrogate_changed": false,
+    "optimizer_tuned": false,
+    "blind_touched": false
+  },
+  "readiness": {
+    "canonical_224m_benchmark_ready": true,
+    "mas_224m_ablation_complete": true,
+    "vnext_benchmark_package_ready": true,
+    "wait_for_new_surrogate": true,
+    "pushed": false
+  },
+  "files": {
+    "README.md": "c1f57d0cab24ac6c349da4fdbec0f0d371d4a922124be219217980a7a4a940a8",
+    "benchmark_protocol.md": "8401c592a22f0b5be71e62975f6be9aeda9e5f39393a6e0da095642ce805e1ce",
+    "current_surrogate_reference.json": "fb5d6120248c303ced719753c91882e96d3d750b3c886b89986d9ff7c8bf85ab",
+    "mas_ablation.jsonl": "9b03a1e9eb9449cdb78758641be36a35755792d136e7ea63e2c6d060acc6b81d",
+    "horizon_sensitivity.jsonl": "0c41a7186c70d2cda5c18f931fb469b964d99a7d802f34acd75497409e2c68b1"
+  },
+  "strict_reference": {
+    "official_chdd_baseline_m": 11773.948156824054,
+    "confirmed_uplift_percent": 0.0,
+    "high_fidelity_verified": false
+  }
+}
