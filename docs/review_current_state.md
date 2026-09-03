@@ -1,68 +1,57 @@
-# Ревью текущего состояния
+# Review текущего состояния
 
-Дата: 2026-09-02.
+Дата: 2026-09-03. Это краткая current-state review после закрытия Phase 9
+campaign и документационного refresh.
 
 ## Итог
 
-AIOS Track 2 - воспроизводимый constrained optimization runtime с bounded MAS
-control plane, заменяемым `TrajectoryProvider` и official CHDD authority.
-Phase 7 подключила новый WellST artifact через существующую provider boundary;
-численный core, optimizer, MAS authority и CHDD не переписывались.
+AIOS Track 2 — воспроизводимый constrained optimization runtime с bounded MAS
+control plane, заменяемым `TrajectoryProvider`, локальным strict-OPM replay и
+Official CHDD authority. Текущий WellST artifact интегрирован как provisional
+provider; продуктовая архитектура и numerical core не менялись в campaign
+closeout.
 
 ## Матрица
 
 | Область | Статус | Evidence |
 |---|---|---|
-| Core и optimizer | READY | `111 passed`, deterministic scenario/full-horizon checks |
-| CHDD | READY | `OfficialChddAdapter` использует organizer implementation |
-| Scenario/RunResult | READY | JSON scenario, report, manifest, top candidates |
-| MAS boundary | READY | Typed planners, coordinator, compiler, bounded replan |
-| Current team surrogate | READY FOR INTEGRATION | `wellst-v1-ec95df7f7c95`, artifact validation и CPU inference |
-| Provisional E2E | READY | Direct, MAS OFF/ON, CHDD, schedule, parse-back |
-| API/UI | READY FOR OFFLINE | Status, catalog, run, history, trace, diagnostics, download |
-| Docker | VERIFIED | Build и runtime с read-only artifact mount |
-| High-fidelity Model Z | BLOCKED | Unchanged OPM Flow/PINCHREG path не verified |
-| Organizer parity | BLOCKED | Reference NPV и полный validation profile не подтверждены |
+| Core и optimizer | READY | regression и deterministic offline paths |
+| CHDD | VERIFIED IMPLEMENTATION | organizer implementation через `OfficialChddAdapter` |
+| Scenario/RunResult | READY | JSON scenario, stable report, artifacts |
+| MAS boundary | READY | typed planners, coordinator, compiler |
+| Current team surrogate | READY FOR INTEGRATION | `wellst-v1-ec95df7f7c95`, contract/hash validation |
+| Strict OPM | EXECUTABLE / PROVISIONAL | pinned Flow `2026.04`, baseline replay |
+| API/UI | READY FOR OFFLINE | run, history, traces, diagnostics, download |
+| High-fidelity Model Z | BLOCKED | unchanged path не verified |
+| Organizer parity | BLOCKED | reference parity не подтверждена |
 
 ## Экономическая authority
 
-Baseline и optimized candidates проходят через один `CandidateEvaluator` и один
-`OfficialChddAdapter`. Predicted trajectory не становится Model Z truth и не
-считает NPV самостоятельно.
+Baseline и candidates проходят через один `CandidateEvaluator` и один
+`OfficialChddAdapter`. Surrogate/OPM trajectory не возвращает authoritative NPV
+самостоятельно. Текущий strict-OPM baseline: `11773.948156824054`.
 
 ## Quality signal
 
-На текущем provisional artifact MAS OFF и MAS ON проходят pipeline и создают
-валидированный integration result. MAS ON может дать меньший uplift, поскольку
-его SearchPlan ограничивает область численного поиска. Это planner/SearchPlan
-tuning backlog, а не основание менять numerical core, provider boundary или
-CHDD authority.
-
-## Current artifact
-
-```text
-artifact_id     = wellst-v1-ec95df7f7c95
-architecture    = WellST-v1
-dataset_version = model-z-opm-reconciled-plus-pilot-20260902-unique01-04
-fidelity        = provisional_pretrain
-```
-
-Артефакт технически совместим с runtime, но не подтверждает real dynamic initial
-state, split-labelled generalization, unchanged Model Z replay или organizer
-baseline parity. Старый artifact сохранён как rollback reference.
+Campaign рассмотрела HYP-002...HYP-010 с MAS OFF: 6 strict-OPM replays, 3
+screening-only cases, 0 improvements. Лучший surrogate screen HYP-007 был
+хуже strict incumbent; registry pointer HYP-010 не promoted. Для explored
+search region зафиксирован plateau. Это evidence о текущем surrogate ranking и
+не является доказательством глобального optimizer/physical optimum.
 
 ## Главные риски
 
-1. Нет verified unchanged Model Z simulator path.
-2. Нет однозначно labelled train/development/test metrics для current artifact.
-3. Organizer limits и часть semantics остаются `unknown` до machine-readable
-   validation profile.
-4. Live LLM path зависит от внешнего Polza transport; offline path от него не
-   зависит.
+1. Нет organizer-authoritative unchanged Model Z high-fidelity path.
+2. Current artifact metrics не имеют однозначных split labels.
+3. Organizer limits и часть semantics остаются `unknown`.
+4. Live Polza acceptance environment-sensitive и в текущем status snapshot не
+   подтверждён.
 
 ## Документационная граница
 
-Текущие claims находятся в `README.md` и `docs/KT2_*.md`. Материалы
-`docs/internal/**` - архив research/review/prompts и могут описывать более раннее
-состояние. `docs/release_snapshot.md` также исторический документ. Organizer
-originals в `external/organizer/` не редактируются.
+Текущая точка входа: [README.md](../README.md),
+[KT2_STATUS.md](KT2_STATUS.md) и
+[SURROGATE_TEAM_START_HERE.md](SURROGATE_TEAM_START_HERE.md). `docs/internal/`
+сохраняет исторические research/review/prompts. `docs/release_snapshot.md`
+сохраняет датированный pre-surrogate snapshot. Organizer originals в
+`external/organizer/` не редактируются.

@@ -10,7 +10,9 @@ project-owned runtime, кроме явно обозначенных архиво
 3. Для архитектуры используйте [границу AIOS](aios_architecture.md) и
    [архитектуру runtime](architecture.md).
 4. Для запуска используйте [сценарий KT2 demo](KT2_DEMO.md).
-5. Перед публикацией проверьте [чек-лист release](repository_release.md) и
+5. Surrogate-команде сначала прочитайте
+   [SURROGATE_TEAM_START_HERE](SURROGATE_TEAM_START_HERE.md).
+6. Перед публикацией проверьте [чек-лист release](repository_release.md) и
    [чек-лист KT2](KT2_CHECKLIST.md).
 
 ## Архитектура и контракты
@@ -31,6 +33,7 @@ project-owned runtime, кроме явно обозначенных архиво
 
 - [Матрица статуса KT2](KT2_STATUS.md)
 - [Статус surrogate KT2](KT2_SURROGATE_STATUS.md)
+- [START HERE для surrogate-команды](SURROGATE_TEAM_START_HERE.md)
 - [Чек-лист KT2](KT2_CHECKLIST.md)
 - [Сценарий KT2 demo](KT2_DEMO.md)
 - [Текущий итоговый статус](final_status.md)
@@ -46,6 +49,7 @@ project-owned runtime, кроме явно обозначенных архиво
 
 - [Исторический release snapshot](release_snapshot.md)
 - [Подготовка repository к release](repository_release.md)
+- [Handoff hard-negative evidence](../experiments/surrogate_handoff/phase9_campaign_01/README.md)
 - [Текущая review](review_current_state.md)
 - [Исходные Accepted ADR](decisions/README.md)
 

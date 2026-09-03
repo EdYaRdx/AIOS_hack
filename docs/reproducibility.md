@@ -6,10 +6,10 @@
 
 ```powershell
 python -m venv .venv
-./.venv/Scripts/python.exe -m pip install -e ".[dev]"
-aios-track2 status
-aios-track2 optimize --scenario configs/phase1.known_stub.json
-aios-track2 full-horizon --provider synthetic_mock --output-root outputs/runs
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\aios-track2.exe status
+.\.venv\Scripts\aios-track2.exe optimize --scenario configs\phase1.known_stub.json
+.\.venv\Scripts\aios-track2.exe full-horizon --provider synthetic_mock --output-root outputs\runs
 ```
 
 Полный acceptance smoke использует Model Z schedule как входной исторический
@@ -35,7 +35,7 @@ manifest, schema, hashes, runtime context и well inventory. Предыдущи�
 ## Run record
 
 ```powershell
-aios-track2 experiment --scenario configs/phase1.known_stub.json --experiment-id smoke --provider known_stub --seed 42 --budget 4 --output-root outputs/experiments
+.\.venv\Scripts\aios-track2.exe experiment --scenario configs\phase1.known_stub.json --experiment-id smoke --provider known_stub --seed 42 --budget 4 --output-root outputs\experiments
 ```
 
 Результат: `outputs/experiments/smoke/record.json` и `records.csv`. Запись содержит
@@ -47,7 +47,7 @@ validation state и hashes. Значения доступны для повто�
 ## Submission package
 
 ```powershell
-aios-track2 package --output outputs/submission.zip
+.\.venv\Scripts\aios-track2.exe package --output outputs\submission.zip
 ```
 
 Пакет собирается deterministic allowlist-ом. В него входят source tree

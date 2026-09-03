@@ -82,9 +82,9 @@ configuration error.
 logs, documentation или exception message. Диагностика сообщает только
 `configured: yes/no`.
 
-## Acceptance evidence
+## Historical acceptance evidence
 
-В live acceptance зафиксированы Production Planner 20/20, Injection Planner
+В предыдущем live acceptance были зафиксированы Production Planner 20/20, Injection Planner
 20/20, Coordinator 9/10, `llm-smoke` PASS, MAS ON E2E для known-stub и
 synthetic, а также API POST 3/3 HTTP 200. Успешные calls сообщали actual route
 `openrouter` при configured provider preference `fireworks` и
@@ -94,4 +94,6 @@ synthetic, а также API POST 3/3 HTTP 200. Успешные calls сооб�
 transient structured-output failure Injection Planner. Эта ошибка не привела к
 изменению numerical core или authority boundaries. Новый live acceptance нужно
 запускать отдельно, если требуется проверить доступность внешнего Polza
-transport в текущем окружении.
+transport в текущем окружении. Текущий `aios-track2 status` сообщает
+`polza_live_smoke_passed=false` и `real_llm_mas_ready=false`, пока новое
+evidence не получено в текущем процессе.

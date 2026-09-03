@@ -1,7 +1,7 @@
 # Сценарий KT2 demo
 
-Расчёт рассчитан примерно на 5–7 минут и не требует ручного редактирования
-rates во время запуска.
+Offline demo не требует Polza API key. Время зависит от provider и локального
+artifact; strict OPM replay в этот короткий сценарий не входит.
 
 ## 1. Репозиторий и статус
 
@@ -11,8 +11,8 @@ rates во время запуска.
 .\.venv\Scripts\aios-track2.exe status
 ```
 
-Объяснить разницу между `READY`, `PARTIAL`, `BLOCKED`, provisional surrogate
-и organizer high-fidelity Model Z.
+Объяснить разницу между `READY`, `PARTIAL`, `BLOCKED`, provisional surrogate,
+strict-OPM replay и organizer high-fidelity Model Z.
 
 ## 2. Архитектура
 
@@ -41,9 +41,9 @@ metrics. Объяснить, что weights находятся в ignored local 
 - provider provenance и validation badges;
 - `wells_schedule.inc` и parse-back result.
 
-Ориентир нового provisional run: baseline `8.642815`, optimized `9.246284`,
-delta `+0.603469` на 4-month window. Это integration evidence, не verified
-Model Z NPV.
+Значения NPV читать из `run_report.json` конкретного запуска. Старые значения
+`8.642815`, `9.246284` и `+0.603469` относятся к историческому integration
+snapshot и не являются текущим baseline.
 
 ## 5. API/UI
 
@@ -57,7 +57,8 @@ provider metadata и download schedule. UI не показывает API key и�
 
 ## 6. Финальная оговорка
 
-Demo подтверждает интеграцию заменяемого trajectory provider с текущим runtime,
-включая MAS ON smoke. Он не подтверждает Eclipse semantics, high-fidelity Model Z,
-organizer parity или submission readiness. Большая experiment matrix и tuning
-остаются отдельным следующим шагом после получения real initial state и HF evidence.
+Demo подтверждает интеграцию заменяемого trajectory provider с текущим runtime.
+Он не подтверждает Eclipse semantics, high-fidelity Model Z, organizer parity
+или submission readiness. Autonomous NPV campaign уже закрыта; следующий шаг —
+targeted data и surrogate vNext, описанные в
+[SURROGATE_TEAM_START_HERE.md](SURROGATE_TEAM_START_HERE.md).

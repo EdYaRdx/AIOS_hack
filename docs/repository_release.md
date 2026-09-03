@@ -60,21 +60,25 @@ docker run --rm -p 8765:8000 `
 
 ## Последняя проверка
 
-На 2026-09-02:
+На 2026-09-03 после Phase 9 documentation/evidence refresh:
 
-- `python -m pytest -q`: `111 passed in 12.37s`;
+- `python -m pytest -q`: `128 passed`;
 - `python -m compileall -q src tests experiments`: passed;
 - `python -m pip check`: `No broken requirements found`;
 - `git diff --check`: passed;
 - `aios-track2 status`: exit code 0;
 - offline CLI/API/UI acceptance: passed;
-- current provisional surrogate direct/full-horizon acceptance: passed;
+- current provisional surrogate direct/full-horizon acceptance: passed ранее;
 - Docker image/runtime с read-only artifact mount: passed;
 - package allowlist, SHA-256 manifest и secret scan: passed.
 
 Live Polza availability зависит от внешнего transport и не является условием
 для offline CI. Исторический live evidence описан отдельно в
-`docs/llm_runtime.md` и `docs/release_snapshot.md`.
+`docs/llm_runtime.md` и `docs/release_snapshot.md`; текущий `status` в
+непроверенном процессе не должен интерпретироваться как новый live acceptance.
+
+Канонический surrogate handoff: [SURROGATE_TEAM_START_HERE.md](SURROGATE_TEAM_START_HERE.md)
+и [`experiments/surrogate_handoff/phase9_campaign_01/`](../experiments/surrogate_handoff/phase9_campaign_01/).
 
 ## Delivery checklist
 

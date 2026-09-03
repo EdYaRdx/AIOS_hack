@@ -2,7 +2,8 @@
   "schema_version": "aios.track2.surrogate-handoff-manifest.v1",
   "handoff_id": "phase9_campaign_01",
   "created_at": "2026-09-03",
-  "product_commit": "55fd643085d3bd5c09cb861682edf6792e0dd815",
+  "teammate_start_here": "docs/SURROGATE_TEAM_START_HERE.md",
+  "product_commit": "8823bf85f78723587d4c01aa003a5837e9d5e3ab",
   "main_selective_merge_base": "55fd643085d3bd5c09cb861682edf6792e0dd815",
   "campaign_branch": "codex-npv-campaign",
   "campaign_branch_final_commit": "a625e7e93bd70419e03ac7274cb95ef8b4588dff",
@@ -94,14 +95,15 @@
     {"path":"experiments/campaign/records/HYP-010-OPM.json","sha256":"8ba181223c12a86d49aef7ba803a93d130104d735d2780cf9a5606620a2881b3"}
   ],
   "handoff_files_sha256": {
-    "README.md":"2724fcc3eb9a15f9519c45ea3fc57e012e5ecd6298b38fd3a61fea439fa91bb4",
+    "README.md":"c3d5909359f278b7d5d7fa9e949983f1c8d23363d9356cc7bf15cb8184f4d2d1",
     "campaign_candidates.jsonl":"050a781e6f890a07eb744db00d10073760ec56a07c9490e9ecca72bcfe4cd01c",
     "failure_modes.json":"8e72c0b5d87f17a86103c308e7ad6ea6ad860a9bfa24f9519fd6e58c7544b6ff",
     "next_surrogate_acceptance_contract.json":"23811445e159f7ddbeb595fb453ebcdd40079a0285fd14453178e8f7097094a6",
+    "next_surrogate_requirements.md":"570062858070ae488ae39b3d02d42e15d812804841520286c44dc852acf8ddab",
     "semantic_collapse_audit.json":"04efef272ee29ae3f42de446d97c35db7528905f1131c0b987fb43d8d813cd80",
     "split_recommendation.json":"1370591e05013a1b43545d00b3e9bf2bdcf587048ee4739cdb5fbdcded69392b",
     "strict_opm_replays.jsonl":"7e0b3c71ee87c6bc062ee1fa4e586a3a4125d97df999132294f08ee0db6e819e",
     "targeted_data_request.json":"5a4e02cd50dba1b5ee58a22035620266d021d0ce6a6948463a566411e27b8a4a",
-    "teammate_message.md":"23ae33106d163346e129357176c073dca253381cd0ef2630dc76d528c537ba97"
+    "teammate_message.md":"416027016b6f3b9e321911e7a5605333867b8c9a1042ab5a8b6e110f795209a9"
   }
 }

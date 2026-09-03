@@ -1,10 +1,10 @@
-# Phase 9A surrogate handoff
+# Phase 9 surrogate handoff
 
-This package closes the current autonomous NPV campaign and prepares an
-error-driven iteration for the provisional surrogate artifact
-`wellst-v1-ec95df7f7c95`.
+Этот пакет закрывает текущую autonomous NPV campaign и готовит error-driven
+iteration для provisional artifact `wellst-v1-ec95df7f7c95`. Первая страница
+для teammate: [`docs/SURROGATE_TEAM_START_HERE.md`](../../../docs/SURROGATE_TEAM_START_HERE.md).
 
-## Current conclusion
+## Текущий вывод
 
 - Strict incumbent: `STRICT_OPM_INCUMBENT_V0`, Official CHDD
   `11773.948156824054`.
@@ -20,9 +20,9 @@ error-driven iteration for the provisional surrogate artifact
 - The protected blind set was not touched. No physical optimum, high-fidelity
   verification, organizer parity, or submission readiness is claimed.
 
-Do not continue search tuning on the current surrogate without a new
-evidence-backed hypothesis. The next critical path is targeted strict-OPM data
-acquisition followed by surrogate retraining/evaluation under the contract in
+Не продолжайте search tuning на текущем surrogate без новой evidence-backed
+hypothesis. Следующий critical path: targeted strict-OPM data acquisition,
+затем retraining/evaluation по `next_surrogate_requirements.md` и
 `next_surrogate_acceptance_contract.json`.
 
 ## Observed versus unproven
@@ -43,7 +43,7 @@ comes from the screening source and canonical strict baseline disagreeing on
 the initial state of well `6`; harmonize baseline identity before using this
 case for supervised training.
 
-## Files
+## Файлы
 
 - `manifest.json`: provenance, versions, hashes, scope and blockers.
 - `campaign_candidates.jsonl`: one normalized row per screening/replay case.
@@ -54,7 +54,9 @@ case for supervised training.
 - `targeted_data_request.json`: next strict-OPM acquisition request.
 - `next_surrogate_acceptance_contract.json`: required artifact and metric
   contract.
+- `next_surrogate_requirements.md`: teammate-facing vNext requirements.
 - `teammate_message.md`: ready-to-send handoff summary.
 
-The source campaign configs are intentionally not copied into this package.
-The campaign branch remains preserved separately for reproducibility.
+Исходные campaign configs намеренно не копировались в этот пакет и не стали
+product defaults. Ветка `codex-npv-campaign` сохранена отдельно для
+воспроизводимости.

@@ -89,5 +89,8 @@ read-only mount. Проверенный локальный mount: host `artifact
 `/app/artifacts`.
 
 Текущий artifact технически совместим с provider contract и является
-`current provisional`. Реального dynamic initial state, unchanged Model Z
-parity, blind/test evidence и high-fidelity verification нет.
+`current provisional`. Для campaign lane доступен reconciled dynamic initial
+state `initial-state-2007-01-01-wellst-v1-ec95df7f7c95` с provenance
+`provisional_strict_opm`; это не organizer-native verified state. Unchanged
+Model Z parity, split-labelled blind/test evidence и high-fidelity verification
+не подтверждены.
