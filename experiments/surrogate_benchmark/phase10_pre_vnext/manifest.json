@@ -17,6 +17,47 @@
     "max_discrete_candidates": 2,
     "strict_opm_campaign_started": false
   },
+  "scenario_catalog_audit": {
+    "visible_scenarios": [
+      {
+        "scenario_id": "phase1-known-stub",
+        "classification": "DEMO/SMOKE",
+        "source": "configs/phase1.known_stub.json",
+        "well_count": 1,
+        "horizon_months": 1,
+        "initial_state": "demo initial state",
+        "provider": "known_stub"
+      },
+      {
+        "scenario_id": "kt2-surrogate-demo",
+        "classification": "DEMO/SMOKE",
+        "source": "configs/kt2_surrogate_demo.json",
+        "well_count": 103,
+        "horizon_months": 4,
+        "initial_state": "demo initial state",
+        "provider": "team_surrogate"
+      },
+      {
+        "scenario_id": "baseline-real-initial-state-v1",
+        "classification": "CANONICAL/EVIDENCE",
+        "source": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+        "well_count": 103,
+        "horizon_months": 224,
+        "initial_state": "real state 2007-01-01",
+        "provider": "team_surrogate"
+      }
+    ],
+    "excluded_legacy_configs": [
+      {
+        "filename": "configs/default.json",
+        "reason": "legacy schema is rejected by the current scenario loader"
+      },
+      {
+        "filename": "configs/demo.synthetic.json",
+        "reason": "legacy schema is rejected by the current scenario loader"
+      }
+    ]
+  },
   "evidence": {
     "mas_functional": true,
     "mas_changes_compiled_search_scope": true,
@@ -38,7 +79,7 @@
     "pushed": false
   },
   "files": {
-    "README.md": "c1f57d0cab24ac6c349da4fdbec0f0d371d4a922124be219217980a7a4a940a8",
+    "README.md": "ee9c683f0ad020ef90c9ea0749efb0366cf914c3642b37dd0fe6e94c39dff256",
     "benchmark_protocol.md": "8401c592a22f0b5be71e62975f6be9aeda9e5f39393a6e0da095642ce805e1ce",
     "current_surrogate_reference.json": "fb5d6120248c303ced719753c91882e96d3d750b3c886b89986d9ff7c8bf85ab",
     "mas_ablation.jsonl": "9b03a1e9eb9449cdb78758641be36a35755792d136e7ea63e2c6d060acc6b81d",

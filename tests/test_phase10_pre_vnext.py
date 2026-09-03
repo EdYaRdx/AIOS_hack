@@ -12,7 +12,11 @@ PACKAGE_ROOT = REPO_ROOT / "experiments" / "surrogate_benchmark" / "phase10_pre_
 def test_canonical_scenario_is_discoverable_with_real_initial_state(tmp_path):
     service = ExperimentService(REPO_ROOT, tmp_path / "runs")
 
-    canonical = next(item for item in service.scenarios() if item["id"] == "baseline-real-initial-state-v1")
+    visible = service.scenarios()
+    assert {item["id"] for item in visible} == {
+        "phase1-known-stub", "kt2-surrogate-demo", "baseline-real-initial-state-v1"
+    }
+    canonical = next(item for item in visible if item["id"] == "baseline-real-initial-state-v1")
     scenario = service.resolve_scenario(canonical["id"])
 
     assert scenario.provider.type == "team_surrogate"
@@ -25,9 +29,11 @@ def test_ui_exposes_canonical_and_quick_demo_provenance():
     html = _html().decode("utf-8")
 
     assert "Canonical physical reference: strict OPM + Official CHDD = 11773.948156824054" in html
-    assert "Canonical, 224 months, real initial state" in html
-    assert "Quick Demo" in html
-    assert "Predicted baseline NPV / CHDD" in html
+    assert "Canonical, 224 months, 103 wells, real initial state" in html
+    assert "Quick Demo, 4 months, demo initial state" in html
+    assert "Smoke, 1 month, demo initial state" in html
+    assert "Predicted baseline CHDD" in html
+    assert "Pred. baseline CHDD" in html
     assert "economic_authority" in html
 
 

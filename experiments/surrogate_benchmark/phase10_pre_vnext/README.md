@@ -38,6 +38,19 @@ existing runtime and writes full run artifacts only to an ignored output
 directory. Re-running it may produce different live MAS planner outputs when
 the external LLM route changes; that variation is part of the evidence.
 
+## Scenario catalog audit
+
+The current UI catalog contains three loadable scenarios:
+
+- `phase1-known-stub`: `DEMO/SMOKE`, 1 month, demo initial state;
+- `kt2-surrogate-demo`: `DEMO/SMOKE`, 4 months, demo initial state;
+- `baseline-real-initial-state-v1`: `CANONICAL/EVIDENCE`, 224 months, 103
+  wells, real initial state `2007-01-01`.
+
+The legacy `configs/default.json` and `configs/demo.synthetic.json` are not
+visible because the current scenario loader rejects their old schema. They are
+recorded in `manifest.json` rather than silently treated as benchmark inputs.
+
 ## Observed MAS ablation
 
 | Seed | MAS | Predicted delta | Generated | Evaluated | Schedule SHA256 prefix | Runtime ms | LLM/tool calls | Fallback |
