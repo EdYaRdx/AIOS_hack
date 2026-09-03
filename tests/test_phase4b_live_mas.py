@@ -126,6 +126,15 @@ def test_live_mas_uses_three_typed_roles_and_same_numerical_path(tmp_path: Path)
     assert result.report.economic_authority == "official-organizer-python"
 
 
+def test_live_mas_default_output_budget_fits_region_scoped_intents(tmp_path: Path) -> None:
+    fake = FakeLlmProvider()
+
+    optimize_scenario(_scenario(tmp_path), llm_provider=fake)
+
+    assert fake.calls
+    assert all(request.max_output_tokens == 2048 for request in fake.calls)
+
+
 def test_live_mas_finalizes_after_unexpected_repeated_tool_call(tmp_path: Path) -> None:
     fake = RepeatedToolLlmProvider()
     result = optimize_scenario(_scenario(tmp_path), llm_provider=fake)

@@ -57,7 +57,9 @@ class MasConfig:
     reasoning: str = "low"
     max_llm_calls: int = 10
     max_tool_calls_per_agent: int = 12
-    max_output_tokens: int = 512
+    # Planner intents may legally use a region-wide scope. Keep enough room
+    # for a valid structured response even when a provider expands that scope.
+    max_output_tokens: int = 2048
     timeout_seconds: float = 30.0
     max_retries: int = 1
 
@@ -239,7 +241,7 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 reasoning=str(mas_payload.get("reasoning", "low")),
                 max_llm_calls=int(mas_payload.get("max_llm_calls", 10)),
                 max_tool_calls_per_agent=int(mas_payload.get("max_tool_calls_per_agent", 12)),
-                max_output_tokens=int(mas_payload.get("max_output_tokens", 512)),
+                max_output_tokens=int(mas_payload.get("max_output_tokens", 2048)),
                 timeout_seconds=float(mas_payload.get("timeout_seconds", 30.0)),
                 max_retries=int(mas_payload.get("max_retries", 1)),
             ),

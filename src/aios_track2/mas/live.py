@@ -45,6 +45,10 @@ every candidate_wells and selected_wells value must be an actual well identifier
 from the supplied scenario. The priority object is keyed only by actual well
 identifiers (for example P1), never by schema field names such as direction,
 magnitude_class, priority, or reason_codes.
+Keep typed JSON compact: for a field-wide scope, use target_regions and leave
+candidate_wells, selected_wells, and priority empty; the bounded Python search
+compiler expands a region scope. Enumerate wells only for a small, explicitly
+targeted subset, and never repeat the full scenario well list.
 The three available roles are Production Planner (producer search scope),
 Injection Planner (injector search scope), and Coordinator (accept/stop and
 bounded scope selection). Use the shared terminology producer, injector,
