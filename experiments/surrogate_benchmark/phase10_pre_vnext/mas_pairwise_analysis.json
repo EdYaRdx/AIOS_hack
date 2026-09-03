@@ -47,6 +47,13 @@
         "search_plan_fallback_used": true,
         "search_plan_fallback_reason": "producer_regional_scale:producer_role_wells_or_factors_missing;injector_regional_scale:injector_role_wells_or_factors_missing"
       },
+      "comparison": {
+        "requested_plan_differed": true,
+        "effective_search_plan_differed": true,
+        "generated_candidate_space_differed": true,
+        "schedule_equal": false,
+        "score_equal": false
+      },
       "analysis": "MAS ON requested regional actions and compiled a different effective scope, including 84 candidate wells, but the regional families were not executable because producer/injector factors were absent. The generated candidates were fewer and the selected predicted score was lower. This is a planner/SearchPlan behavior signal, not a surrogate-quality improvement."
     },
     {
@@ -82,6 +89,13 @@
         "search_plan_fallback_used": false,
         "search_plan_fallback_reason": null
       },
+      "comparison": {
+        "requested_plan_differed": true,
+        "effective_search_plan_differed": true,
+        "generated_candidate_space_differed": false,
+        "schedule_equal": true,
+        "score_equal": true
+      },
       "analysis": "Requested and effective family metadata differed, but the generated numerical family counts, candidate counts, selected controls, score, and full materialized schedule hash were identical. The live coordinator's typed intent did not produce a distinct numerical candidate under this bounded scope."
     },
     {
@@ -116,6 +130,13 @@
         "feasible_candidate_count": 2,
         "search_plan_fallback_used": false,
         "search_plan_fallback_reason": null
+      },
+      "comparison": {
+        "requested_plan_differed": true,
+        "effective_search_plan_differed": true,
+        "generated_candidate_space_differed": false,
+        "schedule_equal": true,
+        "score_equal": true
       },
       "analysis": "Requested and effective family metadata differed, but the generated numerical family counts, candidate counts, selected controls, score, and full materialized schedule hash were identical. No semantic schedule collapse beyond exact hash equality was needed to explain the result."
     }

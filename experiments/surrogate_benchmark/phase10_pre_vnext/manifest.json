@@ -92,10 +92,13 @@
     "mas_improves_predicted_objective": false,
     "mas_confirmed_beneficial": false,
     "horizon_audit_complete": true,
+    "horizon_sensitivity_complete": true,
+    "short_horizon_decision_divergence_found": false,
     "four_month_demo_explicitly_labeled": true,
     "four_month_demo_only": true,
     "npv_provenance_clear": true,
     "physical_and_surrogate_npv_separated": true,
+    "physical_and_surrogate_chdd_separated": true,
     "current_surrogate_changed": false,
     "optimizer_tuned": false,
     "blind_touched": false
@@ -104,6 +107,7 @@
     "canonical_224m_benchmark_ready": true,
     "mas_224m_ablation_complete": true,
     "vnext_benchmark_package_ready": true,
+    "vnext_rerun_contract_ready": true,
     "wait_for_new_surrogate": true,
     "pushed": false
   },
@@ -113,7 +117,7 @@
     "current_surrogate_reference.json": "fb5d6120248c303ced719753c91882e96d3d750b3c886b89986d9ff7c8bf85ab",
     "mas_ablation.jsonl": "bd64b31948ccf0f8f6fd353a72979336c5fcca2a25862362837317d5dd512015",
     "horizon_sensitivity.jsonl": "160866317c7c3c8eb42f528fd85338c69c50b948e71030a62465645dd900b48d",
-    "mas_pairwise_analysis.json": "ed896c9c8d14ebea20d1be1732b463682e45e7f61c8e6abd30d10a3549b80209",
+    "mas_pairwise_analysis.json": "fc3d559d289cdf9d133ec048f9d9dc5fad0dfa5bce34564c3127d83448e74540",
     "vnext_rerun_contract.md": "9549e92c8c0761c3803a6bd98bf0e5faaaafdfec8acddff4f212306d2023bb84",
     "run_benchmark.py": "31935caa3a83fb54a8a9451908d7b680b1c3afff47b8c8429ab298768742add4"
   },

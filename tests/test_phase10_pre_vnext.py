@@ -71,6 +71,29 @@ def test_pairwise_analysis_and_vnext_contract_are_complete():
         "A_IDENTICAL_EFFECTIVE_SCHEDULE",
         "A_IDENTICAL_EFFECTIVE_SCHEDULE",
     ]
+    assert [item["comparison"] for item in pairwise["pairs"]] == [
+        {
+            "requested_plan_differed": True,
+            "effective_search_plan_differed": True,
+            "generated_candidate_space_differed": True,
+            "schedule_equal": False,
+            "score_equal": False,
+        },
+        {
+            "requested_plan_differed": True,
+            "effective_search_plan_differed": True,
+            "generated_candidate_space_differed": False,
+            "schedule_equal": True,
+            "score_equal": True,
+        },
+        {
+            "requested_plan_differed": True,
+            "effective_search_plan_differed": True,
+            "generated_candidate_space_differed": False,
+            "schedule_equal": True,
+            "score_equal": True,
+        },
+    ]
     assert pairwise["claim_matrix"] == {
         "MAS_FUNCTIONAL": True,
         "MAS_CHANGES_REQUESTED_PLAN": True,
