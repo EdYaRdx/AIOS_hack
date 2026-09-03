@@ -241,7 +241,12 @@ Current champion не заменяется только из-за меньшег
 independent acquired evaluation, product-path compatibility и bounded strict-OPM
 evidence.
 
-## 15. Что product-команда не трогает
+## 15. Ответственность команд и границы изменений
+
+Product/system сторона владеет runtime, optimizer, MAS, constraints, Official
+CHDD, strict-OPM integration, campaign ledger, Docker/UI и delivery.
+Surrogate-команда владеет targeted OPM data acquisition, dataset construction,
+split integrity, training, evaluation и artifact packaging/provenance.
 
 Не меняйте для этой iteration numerical core, optimizer search policy, MAS
 authority, `TrajectoryProvider` contract, Official CHDD, strict-OPM conversion,
