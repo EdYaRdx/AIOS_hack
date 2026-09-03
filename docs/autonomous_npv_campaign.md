@@ -226,3 +226,77 @@ HIGH_FIDELITY_MODEL_Z_VERIFIED = false
 ORGANIZER_PARITY_VERIFIED = false
 SUBMISSION_READY = false
 ```
+
+## Current autonomous campaign snapshot
+
+The campaign resumed on `codex-npv-campaign` from checkpoint `55fd643`.
+All cycles below use MAS OFF, the same 224-month horizon, seed `42`, the
+reconciled initial-state artifact `wellst-v1-ec95df7f7c95`, and the same
+provisional strict-OPM pipeline. Surrogate values are screening evidence only;
+strict OPM plus Official CHDD controls promotion.
+
+| Hypothesis | Search change | Surrogate delta | Strict OPM CHDD | Strict delta | Verdict |
+| --- | --- | ---: | ---: | ---: | --- |
+| HYP-002 | Broad sparse search; top candidate stopped injector `76` | `+49.8080` | `11550.2173` | `-223.7309` | REJECT |
+| HYP-003 | Rate refinement on injectors `13`, `65` | `+2.5597` | `11755.7184` | `-18.2298` | REJECT |
+| HYP-004 | Rate refinement on producers `63`, `66` | `0.0000` | not replayed; baseline selected | `0.0000` | REJECT |
+| HYP-005 | Rate refinement on injectors `53`, `8` | `0.0000` | not replayed; baseline selected | `0.0000` | REJECT |
+| HYP-006 | Producer regional scale `0.9` over `field` | `+7.5825` | `11686.5822` | `-87.3659` | REJECT |
+| HYP-007 | Full-horizon STOP screen; selected injector `65` | `+47.2774` | `11629.5054` | `-144.4428` | REJECT |
+| HYP-008 | Producer STOP screen on `3`, `63`, `66`, `90` | `0.0000` | not replayed; baseline selected | `0.0000` | REJECT |
+| HYP-009 | Injector `65` STOP from `2012-01-01` for 60 months | `+9.0900` | `11754.3776` | `-19.5705` | REJECT |
+| HYP-010 | Injector regional scale `0.9` over `field` | `+29.0650` | `11450.7736` | `-323.1745` | REJECT |
+
+The strict-OPM incumbent remains `STRICT_OPM_INCUMBENT_V0` with Official CHDD
+`11773.948156824054` and replay schedule hash
+`013A37DEB58409E7D1EEF09DEE90E16FF2242702D212DE40148A9FBB7A34AAC7`.
+The durable registry's current surrogate pointer is HYP-010 (`5262.2906238074675`
+predicted NPV), and has not been promoted. The best observed surrogate score
+was HYP-007 (`5280.50295254361` predicted NPV); it also failed strict OPM
+confirmation. The repeated pattern is a surrogate ranking failure on injector
+shutdown/rate neighborhoods, not an OPM execution failure:
+the replayed candidates completed with valid local strict-OPM evidence but all
+scored below the incumbent.
+
+The campaign plateau is established for the current provisional surrogate and
+implemented local search families after HYP-010: six promoted surrogate
+candidates completed strict OPM replay without improving the incumbent, while
+four additional independent controls selected the baseline or produced zero
+surrogate delta. This is a search/surrogate-quality plateau, not a claim of
+physical optimum or organizer parity. Do not start another autonomous cycle
+without a new evidence-backed search or surrogate-quality hypothesis.
+
+No high-fidelity Model Z, organizer parity, or submission claim is implied by
+these local results. The unresolved `max_injection_rate` constraint remains
+UNKNOWN.
+
+## Phase 9A: campaign closeout and surrogate handoff
+
+The current NPV campaign is closed. No further search tuning is recommended
+against the current surrogate. The next critical path is error-driven
+surrogate/data iteration using the machine-readable package at
+`experiments/surrogate_handoff/phase9_campaign_01/`.
+
+The strict baseline remains the economic incumbent at Official CHDD
+`11773.948156824054`. HYP-007 remains the best observed surrogate screen
+(`5280.50295254361` predicted CHDD), while the durable registry pointer remains
+HYP-010 because the registry records the latest screening KEEP; neither is a
+promotion. Six challengers were replayed by strict OPM and all were rejected
+below the baseline. HYP-004, HYP-005, and HYP-008 were screening-only and are
+labelled `UNKNOWN_NOT_REPLAYED`, not false positives.
+
+The semantic audit found that HYP-004, HYP-005, and HYP-008 have product-level
+schedule signatures equivalent to the baseline. The six replayed challengers
+remain distinct from the strict baseline after OPM materialization; no
+same-date overwrite was observed in the supported parser subset. HYP-002 also
+contains a documented baseline-source mismatch: its replay comparison changes
+well `6` as well as the intended well `76`, because the screening source and
+canonical strict baseline disagree on the initial state of well `6`.
+
+The handoff package preserves provenance, candidate schedules and hashes,
+strict replay labels, observed versus hypothesized failure modes, semantic
+collapse results, a conservative split proposal, a targeted data request, and
+the next-artifact acceptance contract. The protected blind set was untouched.
+The current surrogate artifact remains provisional and is not automatically
+promoted. These results do not establish a physical optimum, high-fidelity
+Model Z verification, organizer parity, or submission readiness.
