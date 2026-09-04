@@ -2,36 +2,118 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 from aios_track2.api.server import ExperimentService, _html
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = REPO_ROOT / "experiments" / "surrogate_benchmark" / "phase10_pre_vnext"
+CANONICAL_PATH = REPO_ROOT / "experiments" / "campaign" / "configs" / "baseline_real_initial_state_v1.json"
+ARTIFACT_PATH = REPO_ROOT / "artifacts" / "team_surrogate" / "model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42"
 
 
 def test_canonical_scenario_is_discoverable_with_real_initial_state(tmp_path):
     service = ExperimentService(REPO_ROOT, tmp_path / "runs")
 
     visible = service.scenarios()
-    assert {item["id"] for item in visible} == {
-        "phase1-known-stub", "kt2-surrogate-demo", "baseline-real-initial-state-v1"
-    }
+    assert [item["label"] for item in visible] == [
+        "phase1-known-stub (Smoke, 1 month, demo initial state)",
+        "kt2-surrogate-demo (Quick Demo, 4 months, demo initial state)",
+        "baseline-real-initial-state-v1 (Canonical, 224 months, 103 wells, real initial state 2007-01-01)",
+    ]
     canonical = next(item for item in visible if item["id"] == "baseline-real-initial-state-v1")
     scenario = service.resolve_scenario(canonical["id"])
 
+    assert CANONICAL_PATH.resolve() in service._scenario_catalog_paths()
+    assert next(item["catalog_path"] for item in visible if item["id"] == canonical["id"]) == (
+        "experiments/campaign/configs/baseline_real_initial_state_v1.json"
+    )
+    assert scenario.provider.settings["artifact_path"] == str(
+        ARTIFACT_PATH.resolve()
+    )
     assert scenario.provider.type == "team_surrogate"
     assert len(scenario.baseline_schedule.well_ids) == 103
     assert scenario.initial_state.date.isoformat() == "2007-01-01"
     assert scenario.optimization_horizon.months == 224
+    assert scenario.evaluation_horizon.months == 224
+
+
+def test_scenario_catalog_rejects_arbitrary_outside_paths(tmp_path):
+    service = ExperimentService(REPO_ROOT, tmp_path / "runs")
+
+    with pytest.raises(ValueError, match="outside the config catalog"):
+        service.resolve_scenario(str(tmp_path / "outside.json"))
+    with pytest.raises(ValueError, match="outside the config catalog"):
+        service.resolve_scenario("../experiments/campaign/configs/baseline_real_initial_state_v1.json")
+
+
+def test_canonical_inspector_exposes_provenance_and_physical_reference(tmp_path):
+    service = ExperimentService(REPO_ROOT, tmp_path / "runs")
+
+    inspector = service.scenario_inspector("baseline-real-initial-state-v1")
+
+    assert inspector["well_count"] == 103
+    assert inspector["optimization_horizon"]["months"] == 224
+    assert inspector["evaluation_horizon"]["months"] == 224
+    assert inspector["initial_state"]["date"] == "2007-01-01"
+    assert inspector["provider"] == "team_surrogate"
+    assert inspector["catalog_path"] == "experiments/campaign/configs/baseline_real_initial_state_v1.json"
+    assert inspector["artifact_id"] == "wellst-v1-ec95df7f7c95"
+    assert inspector["provider_fidelity"] == "provisional_pretrain"
+    assert inspector["economic_authority"] == "OfficialChddAdapter/Official CHDD"
+    assert inspector["economic_value_status"] == "predicted_unverified_by_model_z"
+    assert inspector["predicted_chdd"] == {
+        "label": "Predicted CHDD",
+        "value": None,
+        "status": "predicted_unverified_by_model_z",
+    }
+    assert inspector["physical_strict_opm_reference"] == {
+        "chdd_m": 11773.948156824054,
+        "confirmed_uplift_percent": 0.0,
+        "fidelity": "provisional_strict_opm",
+        "high_fidelity_verified": False,
+    }
+
+
+@pytest.mark.skipif(not ARTIFACT_PATH.is_dir(), reason="attached surrogate artifact is local and ignored")
+def test_canonical_scenario_runs_through_api_with_team_surrogate(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from aios_track2.api.server import create_app
+
+    client = TestClient(create_app(repo_root=REPO_ROOT, output_root=tmp_path / "runs"))
+    response = client.post(
+        "/api/runs",
+        json={
+            "scenario": "baseline-real-initial-state-v1",
+            "trajectory_provider": "team_surrogate",
+            "mas_enabled": False,
+            "seed": 42,
+            "optimization_budget": 2,
+            "search_profile": "normal",
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["scenario_id"] == "baseline-real-initial-state-v1"
+    assert payload["baseline_npv_m"] == pytest.approx(5185.243088568884, abs=1e-6)
+    assert payload["optimized_npv_m"] == pytest.approx(5233.225587624789, abs=1e-6)
+    assert payload["delta_npv_m"] == pytest.approx(47.982499055905464, abs=1e-6)
+    assert payload["provider_status"]["artifact"]["artifact_id"] == "wellst-v1-ec95df7f7c95"
+    assert payload["scenario_inspector"]["optimization_horizon"]["months"] == 224
+    assert payload["scenario_inspector"]["evaluation_horizon"]["months"] == 224
+    assert payload["schedule_parseback"]["supported_subset_match"] is True
+    assert client.get(f"/api/runs/{payload['run_id']}/schedule").status_code == 200
 
 
 def test_ui_exposes_canonical_and_quick_demo_provenance():
     html = _html().decode("utf-8")
 
     assert "Canonical physical reference: strict OPM + Official CHDD = 11773.948156824054" in html
-    assert "Canonical, 224 months, 103 wells, real initial state" in html
-    assert "Quick Demo, 4 months, demo initial state" in html
-    assert "Smoke, 1 month, demo initial state" in html
+    assert "function scenarioLabel(x){return x.label||x.id}" in html
+    assert "$('scenario').onchange=inspector" in html
     assert "Predicted baseline CHDD" in html
     assert "Pred. baseline CHDD" in html
     assert "economic_authority" in html

@@ -153,6 +153,15 @@ def build_scenario_inspector(
     unknown = [name for name in config.required_unknown_constraints if getattr(config, name, None) is None]
     not_applicable = [name for name in ("bhp_range", "thp_range", "field_production_cap", "field_injection_cap") if name not in known and name not in unknown]
     artifact = provider_status.get("artifact", {}) if provider_status else {}
+    provider_type = scenario.provider.type
+    initial_state_metadata = getattr(scenario.initial_state, "metadata", {})
+    if not isinstance(initial_state_metadata, Mapping):
+        initial_state_metadata = {}
+    predicted_status = (
+        "predicted_unverified_by_model_z"
+        if provider_type == "team_surrogate"
+        else "development_only"
+    )
     return {
         "schema_version": "aios.track2.scenario-inspector.v1",
         "scenario_id": scenario.scenario_id,
@@ -161,8 +170,17 @@ def build_scenario_inspector(
         "optimization_horizon": {"start": scenario.optimization_horizon.start.isoformat(), "months": scenario.optimization_horizon.months, "end": scenario.optimization_horizon.end.isoformat()},
         "evaluation_horizon": {"start": scenario.evaluation_horizon.start.isoformat(), "months": scenario.evaluation_horizon.months, "end": scenario.evaluation_horizon.end.isoformat()},
         "provider": scenario.provider.type,
-        "artifact_id": artifact.get("artifact_id"),
-        "provider_fidelity": artifact.get("fidelity", "unknown"),
+        "artifact_id": artifact.get("artifact_id") or initial_state_metadata.get("artifact_id"),
+        "provider_fidelity": artifact.get("fidelity", "provisional_pretrain" if provider_type == "team_surrogate" else "unknown"),
+        "economic_authority": "OfficialChddAdapter/Official CHDD",
+        "economic_value_status": predicted_status,
+        "predicted_chdd": {"label": "Predicted CHDD", "value": None, "status": predicted_status},
+        "physical_strict_opm_reference": {
+            "chdd_m": 11773.948156824054,
+            "confirmed_uplift_percent": 0.0,
+            "fidelity": "provisional_strict_opm",
+            "high_fidelity_verified": False,
+        },
         "mas_mode": scenario.mas.mode,
         "search_profile": search_profile or scenario.optimizer.search_profile.value,
         "seed": scenario.optimizer.seed,

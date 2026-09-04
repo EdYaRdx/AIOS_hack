@@ -87,8 +87,8 @@ def _html() -> bytes:
 <script>
 const $=id=>document.getElementById(id); const fmt=v=>v===null||v===undefined?'-':typeof v==='number'?v.toFixed(2):v;
 async function get(url,options){const r=await fetch(url,options);const p=await r.json();if(!r.ok)throw new Error(p.detail?.message||p.detail||'Request failed');return p}
-function scenarioLabel(x){if(x.id==='baseline-real-initial-state-v1')return `${x.id} (Canonical, 224 months, 103 wells, real initial state)`;if(x.id==='kt2-surrogate-demo')return `${x.id} (Quick Demo, 4 months, demo initial state)`;if(x.id==='phase1-known-stub')return `${x.id} (Smoke, 1 month, demo initial state)`;return x.id}
-async function load(){const [scenarios,providers]=await Promise.all([get('/api/scenarios'),get('/api/providers')]);$('scenario').innerHTML=scenarios.map(x=>`<option value='${x.id}'>${scenarioLabel(x)}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${x.type}' ${x.available?'':'disabled'}>${x.type}${x.available?'':' (unavailable)'}</option>`).join('');await inspector();await history()}
+function scenarioLabel(x){return x.label||x.id}
+async function load(){const [scenarios,providers]=await Promise.all([get('/api/scenarios'),get('/api/providers')]);$('scenario').innerHTML=scenarios.map(x=>`<option value='${x.id}'>${scenarioLabel(x)}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${x.type}' ${x.available?'':'disabled'}>${x.type}${x.available?'':' (unavailable)'}</option>`).join('');$('scenario').onchange=inspector;await inspector();await history()}
 async function inspector(){const p=await get('/api/scenarios/'+encodeURIComponent($('scenario').value));$('scenario-inspector').textContent=JSON.stringify(p,null,2)}
 function badge(name,value){return `<span class='badge ${value?'ok':'no'}'>${name}: ${value?'YES':'NO'}</span>`}
 function render(p){$('result').hidden=false;$('candidates').hidden=false;$('trace').hidden=false;$('baseline').textContent=fmt(p.baseline_npv_m);$('optimized').textContent=fmt(p.optimized_npv_m);$('delta').textContent=fmt(p.delta_npv_m);$('uplift').textContent=fmt(p.uplift_percent);$('runtime').textContent=fmt(p.runtime_ms)+' ms';const inspector=p.scenario_inspector||{};const horizon=inspector.optimization_horizon||{};const initial=inspector.initial_state||{};const artifact=p.provider_status?.artifact||{};const canonical=p.scenario_id==='baseline-real-initial-state-v1';$('run-provenance').textContent=[`Scenario: ${canonical?'Canonical 224-month benchmark':'Quick Demo / smoke'}`,`Horizon: ${horizon.months||'-'} months`,`Initial state: ${canonical?'real state '+(initial.date||'2007-01-01'):'demo initial state'}`,`Wells: ${inspector.well_count||'-'}`,`Trajectory: ${p.trajectory_provider||'-'}`,`Surrogate artifact: ${artifact.artifact_id||'-'}`,`Economic authority: ${p.economic_authority||p.official_chdd_authority||'Official CHDD'}`,`Value status: ${p.optimized_economic_value_status||'predicted, unverified'}`].join(' | ');$('badges').innerHTML=[badge('Trajectory Validated',p.trajectory_validated),badge('Search Feasible',p.search_feasible),badge('Validation Ready',p.validation_ready),badge('Surrogate Loaded',p.team_surrogate_provider_ready),badge('High Fidelity Verified',p.high_fidelity_verified)].join('');$('provider-status').textContent=[p.trajectory_provider||'-',artifact.artifact_id,artifact.dataset_version,artifact.fidelity,artifact.device].filter(Boolean).join(' | ');$('warning').textContent=(p.warnings||[]).join(' ');$('explanation').textContent=JSON.stringify({decision:p.decision_explanation,changes:p.candidate_change_summary,constraints:p.constraint_summary},null,2);$('download').href='/api/runs/'+encodeURIComponent(p.run_id)+'/schedule';$('candidate-body').innerHTML=(p.top_candidates||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${x.candidate_id}</td><td>${fmt(x.predicted_chdd_m)}</td><td>${fmt(x.delta_chdd_m)}</td><td>${x.search_feasible?'YES':'NO'}</td><td>${x.validation_ready?'YES':'NO'}</td><td>${x.trajectory_provider||'-'}</td><td>${(x.schedule_changes||[]).length}</td></tr>`).join('');$('trace-data').textContent=JSON.stringify(p.agent_trace||p.traces||[],null,2);$('diagnostics').textContent=JSON.stringify(p.optimizer_diagnostics||p.llm_diagnostics||{},null,2)}
@@ -98,6 +98,15 @@ $('run').onclick=async()=>{ $('run').disabled=true;$('status').textContent='Runn
 
 
 _SAFE_RUN_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
+
+_SCENARIO_CATALOG = (
+    ("configs/phase1.known_stub.json", "phase1-known-stub (Smoke, 1 month, demo initial state)"),
+    ("configs/kt2_surrogate_demo.json", "kt2-surrogate-demo (Quick Demo, 4 months, demo initial state)"),
+    (
+        "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+        "baseline-real-initial-state-v1 (Canonical, 224 months, 103 wells, real initial state 2007-01-01)",
+    ),
+)
 
 
 class ExperimentService:
@@ -110,33 +119,75 @@ class ExperimentService:
 
     def scenarios(self) -> list[dict[str, Any]]:
         result = []
-        for path in self._scenario_catalog_paths():
+        for path, label in self._scenario_catalog_entries():
             try:
                 scenario = load_optimization_scenario(path)
             except (ValueError, KeyError, TypeError):
                 continue
-            result.append({"id": scenario.scenario_id, "filename": path.name, "provider": scenario.provider.type})
+            result.append(
+                {
+                    "id": scenario.scenario_id,
+                    "filename": path.name,
+                    "label": label,
+                    "catalog_path": path.relative_to(self.repo_root).as_posix(),
+                    "provider": scenario.provider.type,
+                }
+            )
         return result
 
     def _scenario_catalog_paths(self) -> tuple[Path, ...]:
-        paths = list(sorted((self.repo_root / "configs").glob("*.json")))
-        canonical = self.repo_root / "experiments" / "campaign" / "configs" / "baseline_real_initial_state_v1.json"
-        if canonical.is_file() and canonical not in paths:
-            paths.append(canonical)
-        return tuple(paths)
+        return tuple(path for path, _ in self._scenario_catalog_entries())
+
+    def _scenario_catalog_entries(self) -> tuple[tuple[Path, str], ...]:
+        return tuple(
+            ((self.repo_root / relative_path).resolve(), label)
+            for relative_path, label in _SCENARIO_CATALOG
+        )
 
     def scenario_inspector(self, spec: str) -> dict[str, Any]:
-        scenario = self.resolve_scenario(spec)
+        path = self._resolve_catalog_path(spec)
+        scenario = load_optimization_scenario(path)
         catalog_item = next(
             (item for item in self.providers() if item.get("type") == scenario.provider.type),
             {"name": scenario.provider.type},
         )
-        return build_scenario_inspector(scenario, provider_status=catalog_item)
+        inspector = build_scenario_inspector(
+            scenario,
+            provider_status=self._provider_inspector_status(catalog_item),
+        )
+        inspector["catalog_path"] = path.relative_to(self.repo_root).as_posix()
+        return inspector
+
+    @staticmethod
+    def _provider_inspector_status(catalog_item: dict[str, Any]) -> dict[str, Any]:
+        result = dict(catalog_item)
+        artifact_path = result.get("artifact_path")
+        if result.get("type") != "team_surrogate" or not artifact_path:
+            return result
+        try:
+            manifest = json.loads((Path(str(artifact_path)) / "manifest.json").read_text(encoding="utf-8"))
+        except (OSError, TypeError, json.JSONDecodeError):
+            return result
+        metadata = manifest.get("metadata", {})
+        if not isinstance(metadata, dict):
+            metadata = {}
+        artifact = {
+            "artifact_id": manifest.get("artifact_id"),
+            "checkpoint_sha256": manifest.get("checkpoint_sha256"),
+            "dataset_manifest_hash": manifest.get("dataset_manifest_hash"),
+            "dataset_version": metadata.get("dataset_version"),
+            "fidelity": metadata.get("fidelity", "provisional_pretrain"),
+        }
+        result["artifact"] = {key: value for key, value in artifact.items() if value is not None}
+        return result
 
     def providers(self) -> list[dict[str, Any]]:
         return [dict(item) for item in trajectory_provider_catalog(self.repo_root)]
 
     def resolve_scenario(self, spec: str):
+        return load_optimization_scenario(self._resolve_catalog_path(spec))
+
+    def _resolve_catalog_path(self, spec: str) -> Path:
         paths = self._scenario_catalog_paths()
         path = next((item for item in paths if item.name == spec), None)
         if path is None:
@@ -149,7 +200,7 @@ class ExperimentService:
                     continue
         if path is None or not path.is_file():
             raise ValueError("scenario is outside the config catalog")
-        return load_optimization_scenario(path.resolve())
+        return path.resolve()
 
     def run(
         self,
