@@ -77,27 +77,29 @@ def _html() -> bytes:
 <label>MAS<select id='mas'><option value='false'>OFF</option><option value='true'>ON</option></select></label>
 <label>LLM model<input id='model' value='deepseek/deepseek-v4-flash-0731' readonly></label>
 <label>LLM provider<input id='llm-provider' value='fireworks' readonly></label><label>Seed<input id='seed' type='number' value='42'></label>
-<label>Optimization budget<input id='budget' type='number' min='1' value='256'></label><label>Search profile<select id='search-profile'><option value='normal' selected>Normal</option><option value='conservative'>Conservative</option><option value='wide'>Wide</option></select></label><button id='run'>Run experiment</button>
+<label>Optimization budget<input id='budget' type='number' min='1' value='256'></label><label>Search width / max discrete candidates<input id='search-width' type='number' min='1' max='256' value='16'></label><label>Search profile<select id='search-profile'><option value='normal' selected>Normal</option><option value='conservative'>Conservative</option><option value='wide'>Wide</option></select></label><button id='run'>Run experiment</button>
 </div><div class='status' id='status'>Ready</div></section>
 <section><h2>Scenario inspector</h2><pre id='scenario-inspector'>Loading...</pre></section>
 <section id='result' hidden><h2>Result summary</h2><div class='metrics'><div class='metric'>Predicted baseline CHDD<strong id='baseline'>-</strong></div><div class='metric'>Predicted optimized CHDD<strong id='optimized'>-</strong></div><div class='metric'>Predicted delta CHDD<strong id='delta'>-</strong></div><div class='metric'>Predicted uplift %<strong id='uplift'>-</strong></div><div class='metric'>Runtime<strong id='runtime'>-</strong></div></div><p class='provenance' id='run-provenance'></p><div class='badges' id='badges'></div><p class='muted' id='provider-status'></p><p class='muted' id='search-accounting'></p><p class='muted' id='warning'></p><pre id='explanation'></pre><p><a id='download' href='#'>Download wells_schedule.inc</a></p></section>
 <section id='candidates' hidden><h2>Top candidates</h2><table><thead><tr><th>Rank</th><th>Candidate</th><th>CHDD</th><th>Delta</th><th>Search</th><th>Validation</th><th>Trajectory</th><th>Changes</th></tr></thead><tbody id='candidate-body'></tbody></table></section>
 <section id='trace' hidden><h2>MAS trace</h2><div class='split'><pre id='trace-data'></pre><pre id='diagnostics'></pre></div></section>
-<section><h2>Run history</h2><table><thead><tr><th>Run</th><th>Time</th><th>Scenario</th><th>Provider</th><th>MAS</th><th>LLM</th><th>Profile</th><th>Seed</th><th>Budget</th><th>Pred. baseline CHDD</th><th>Pred. best CHDD</th><th>Pred. delta CHDD</th><th>Runtime</th><th>Validation</th></tr></thead><tbody id='history-body'></tbody></table></section>
+<section><h2>Run history</h2><table><thead><tr><th>Run</th><th>Time</th><th>Scenario</th><th>Provider</th><th>MAS</th><th>LLM</th><th>Profile</th><th>Seed</th><th>Budget</th><th>Width</th><th>Pred. baseline CHDD</th><th>Pred. best CHDD</th><th>Pred. delta CHDD</th><th>Runtime</th><th>Validation</th></tr></thead><tbody id='history-body'></tbody></table></section>
 <script>
 const $=id=>document.getElementById(id); const fmt=v=>v===null||v===undefined?'-':typeof v==='number'?v.toFixed(2):v;
 async function get(url,options){const r=await fetch(url,options);const p=await r.json();if(!r.ok)throw new Error(p.detail?.message||p.detail||'Request failed');return p}
 function scenarioLabel(x){return x.label||x.id}
 async function load(){const [scenarios,providers]=await Promise.all([get('/api/scenarios'),get('/api/providers')]);$('scenario').innerHTML=scenarios.map(x=>`<option value='${x.id}'>${scenarioLabel(x)}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${x.type}' ${x.available?'':'disabled'}>${x.type}${x.available?'':' (unavailable)'}</option>`).join('');$('scenario').onchange=inspector;await inspector();await history()}
-async function inspector(){const p=await get('/api/scenarios/'+encodeURIComponent($('scenario').value));const providerOption=[...$('provider').options].find(x=>x.value===p.provider&&!x.disabled);if(providerOption)$('provider').value=p.provider;$('scenario-inspector').textContent=JSON.stringify(p,null,2)}
+async function inspector(){const p=await get('/api/scenarios/'+encodeURIComponent($('scenario').value));const providerOption=[...$('provider').options].find(x=>x.value===p.provider&&!x.disabled);if(providerOption)$('provider').value=p.provider;$('search-width').value=p.recommended_search_width||p.search_controls?.search_width||2;$('scenario-inspector').textContent=JSON.stringify(p,null,2)}
 function badge(name,value){return `<span class='badge ${value?'ok':'no'}'>${name}: ${value?'YES':'NO'}</span>`}
 function render(p){$('result').hidden=false;$('candidates').hidden=false;$('trace').hidden=false;$('baseline').textContent=fmt(p.baseline_npv_m);$('optimized').textContent=fmt(p.optimized_npv_m);$('delta').textContent=fmt(p.delta_npv_m);$('uplift').textContent=fmt(p.uplift_percent);$('runtime').textContent=fmt(p.runtime_ms)+' ms';const inspector=p.scenario_inspector||{};const horizon=inspector.optimization_horizon||{};const initial=inspector.initial_state||{};const artifact=p.provider_status?.artifact||{};const canonical=p.scenario_id==='baseline-real-initial-state-v1';$('run-provenance').textContent=[`Scenario: ${canonical?'Canonical 224-month benchmark':'Quick Demo / smoke'}`,`Horizon: ${horizon.months||'-'} months`,`Initial state: ${canonical?'real state '+(initial.date||'2007-01-01'):'demo initial state'}`,`Wells: ${inspector.well_count||'-'}`,`Trajectory: ${p.trajectory_provider||'-'}`,`Surrogate artifact: ${artifact.artifact_id||'-'}`,`Economic authority: ${p.economic_authority||p.official_chdd_authority||'Official CHDD'}`,`Value status: ${p.optimized_economic_value_status||'predicted, unverified'}`].join(' | ');$('badges').innerHTML=[badge('Trajectory Validated',p.trajectory_validated),badge('Search Feasible',p.search_feasible),badge('Validation Ready',p.validation_ready),badge('Surrogate Loaded',p.team_surrogate_provider_ready),badge('High Fidelity Verified',p.high_fidelity_verified)].join('');$('provider-status').textContent=[p.trajectory_provider||'-',artifact.artifact_id,artifact.dataset_version,artifact.fidelity,artifact.device].filter(Boolean).join(' | ');const accounting=p.optimizer_diagnostics?.budget_accounting||{};$('search-accounting').textContent=Object.keys(accounting).length?[`Budget requested/effective: ${accounting.requested_evaluation_budget}/${accounting.effective_evaluation_budget}`,`raw/unique/admitted: ${accounting.generated_candidates}/${accounting.unique_candidates_after_dedup}/${accounting.candidates_admitted_to_evaluation}`,`baseline/challenger evaluations: ${accounting.baseline_evaluations}/${accounting.evaluated_challengers}`,`surrogate/Official CHDD calls: ${accounting.surrogate_calls}/${accounting.official_chdd_calls}`,`beam/iterations: ${accounting.beam_width}/${accounting.iterations}`,`discrete cap/selected wells: ${accounting.max_discrete_candidates}/${accounting.max_selected_wells}`,`budget exhausted: ${accounting.budget_exhausted?'YES':'NO'}`].join(' | '):'';$('warning').textContent=(p.warnings||[]).join(' ');$('explanation').textContent=JSON.stringify({decision:p.decision_explanation,changes:p.candidate_change_summary,constraints:p.constraint_summary},null,2);$('download').href='/api/runs/'+encodeURIComponent(p.run_id)+'/schedule';$('candidate-body').innerHTML=(p.top_candidates||[]).map((x,i)=>`<tr><td>${i+1}</td><td>${x.candidate_id}</td><td>${fmt(x.predicted_chdd_m)}</td><td>${fmt(x.delta_chdd_m)}</td><td>${x.search_feasible?'YES':'NO'}</td><td>${x.validation_ready?'YES':'NO'}</td><td>${x.trajectory_provider||'-'}</td><td>${(x.schedule_changes||[]).length}</td></tr>`).join('');$('trace-data').textContent=JSON.stringify(p.agent_trace||p.traces||[],null,2);$('diagnostics').textContent=JSON.stringify(p.optimizer_diagnostics||p.llm_diagnostics||{},null,2)}
-async function history(){const rows=await get('/api/runs');$('history-body').innerHTML=rows.map(x=>`<tr><td><a href='/api/runs/${x.run_id}'>${x.run_id}</a></td><td>${x.timestamp||'-'}</td><td>${x.scenario_id}</td><td>${x.trajectory_provider||'-'}</td><td>${x.mas_enabled?'ON':'OFF'}</td><td>${x.llm_model||'-'}</td><td>${x.search_profile||'normal'}</td><td>${x.seed??'-'}</td><td>${x.budget??'-'}</td><td>${fmt(x.baseline_npv_m)}</td><td>${fmt(x.optimized_npv_m)}</td><td>${fmt(x.delta_npv_m)}</td><td>${fmt(x.runtime_ms)} ms</td><td>${x.validation_status}</td></tr>`).join('')}
-$('run').onclick=async()=>{ $('run').disabled=true;$('status').textContent='Running...';try{const p=await get('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:$('scenario').value,trajectory_provider:$('provider').value,mas_enabled:$('mas').value==='true',seed:Number($('seed').value),optimization_budget:Number($('budget').value),search_profile:$('search-profile').value,llm_model:$('model').value,llm_provider:$('llm-provider').value})});render(p);$('status').textContent='Completed';await history()}catch(e){$('status').textContent=e.message}finally{$('run').disabled=false}};load().catch(e=>$('status').textContent=e.message);
+async function history(){const rows=await get('/api/runs');$('history-body').innerHTML=rows.map(x=>`<tr><td><a href='/api/runs/${x.run_id}'>${x.run_id}</a></td><td>${x.timestamp||'-'}</td><td>${x.scenario_id}</td><td>${x.trajectory_provider||'-'}</td><td>${x.mas_enabled?'ON':'OFF'}</td><td>${x.llm_model||'-'}</td><td>${x.search_profile||'normal'}</td><td>${x.seed??'-'}</td><td>${x.budget??'-'}</td><td>${x.search_width??'-'}</td><td>${fmt(x.baseline_npv_m)}</td><td>${fmt(x.optimized_npv_m)}</td><td>${fmt(x.delta_npv_m)}</td><td>${fmt(x.runtime_ms)} ms</td><td>${x.validation_status}</td></tr>`).join('')}
+ $('run').onclick=async()=>{ $('run').disabled=true;$('status').textContent='Running...';try{const p=await get('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:$('scenario').value,trajectory_provider:$('provider').value,mas_enabled:$('mas').value==='true',seed:Number($('seed').value),optimization_budget:Number($('budget').value),search_width:Number($('search-width').value),search_profile:$('search-profile').value,llm_model:$('model').value,llm_provider:$('llm-provider').value})});render(p);$('status').textContent='Completed';await history()}catch(e){$('status').textContent=e.message}finally{$('run').disabled=false}};load().catch(e=>$('status').textContent=e.message);
  </script></main></body></html>""".replace("deepseek/deepseek-v4-flash-0731", polza.model).replace("fireworks", polza.provider).encode("utf-8")
 
 
 _SAFE_RUN_ID = re.compile(r"^[A-Za-z0-9_.-]+$")
+_CANONICAL_SCENARIO_ID = "baseline-real-initial-state-v1"
+_RECOMMENDED_CANONICAL_SEARCH_WIDTH = 16
 
 _SCENARIO_CATALOG = (
     ("configs/phase1.known_stub.json", "phase1-known-stub (Smoke, 1 month, demo initial state)"),
@@ -131,6 +133,11 @@ class ExperimentService:
                     "label": label,
                     "catalog_path": path.relative_to(self.repo_root).as_posix(),
                     "provider": scenario.provider.type,
+                    "recommended_search_width": (
+                        _RECOMMENDED_CANONICAL_SEARCH_WIDTH
+                        if scenario.scenario_id == _CANONICAL_SCENARIO_ID
+                        else scenario.optimizer.max_discrete_candidates
+                    ),
                 }
             )
         return result
@@ -156,6 +163,20 @@ class ExperimentService:
             provider_status=self._provider_inspector_status(catalog_item),
         )
         inspector["catalog_path"] = path.relative_to(self.repo_root).as_posix()
+        inspector["recommended_search_width"] = (
+            _RECOMMENDED_CANONICAL_SEARCH_WIDTH
+            if scenario.scenario_id == _CANONICAL_SCENARIO_ID
+            else scenario.optimizer.max_discrete_candidates
+        )
+        inspector["search_controls"] = {
+            "requested_evaluation_budget": scenario.optimizer.total_evaluation_budget,
+            "effective_evaluation_budget": scenario.optimizer.total_evaluation_budget,
+            "search_width": scenario.optimizer.max_discrete_candidates,
+            "max_discrete_candidates": scenario.optimizer.max_discrete_candidates,
+            "max_selected_wells": scenario.optimizer.max_selected_wells,
+            "beam_width": scenario.optimizer.beam_width,
+            "iterations": scenario.optimizer.iterations,
+        }
         return inspector
 
     @staticmethod
@@ -210,6 +231,7 @@ class ExperimentService:
         mas_enabled: bool,
         seed: int | None,
         optimization_budget: int | None,
+        search_width: int | None,
         search_profile: str | None,
         llm_model: str | None,
         llm_provider: str | None,
@@ -223,6 +245,8 @@ class ExperimentService:
             optimizer = replace(optimizer, seed=seed)
         if optimization_budget is not None:
             optimizer = replace(optimizer, total_evaluation_budget=optimization_budget)
+        if search_width is not None:
+            optimizer = replace(optimizer, max_discrete_candidates=search_width)
         if search_profile is not None:
             optimizer = replace(optimizer, search_profile=search_profile)
         provider_type = trajectory_provider or scenario.provider.type
@@ -306,6 +330,13 @@ class ExperimentService:
             "budget": (
                 payload.get("search_plan", {}).get("budget", {}).get("total_evaluation_budget")
                 if isinstance(payload.get("search_plan"), dict)
+                else None
+            ),
+            "search_width": (
+                payload.get("optimizer_diagnostics", {})
+                .get("budget_accounting", {})
+                .get("max_discrete_candidates")
+                if isinstance(payload.get("optimizer_diagnostics"), dict)
                 else None
             ),
             "search_profile": payload.get("optimizer_diagnostics", {}).get("search_profile", "normal"),
@@ -396,6 +427,7 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
         mas_enabled: bool = False
         seed: int | None = None
         optimization_budget: int | None = Field(default=None, ge=1)
+        search_width: int | None = Field(default=None, ge=1, le=256)
         search_profile: str = "normal"
         llm_model: str | None = None
         llm_provider: str | None = None
@@ -448,6 +480,7 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
                 mas_enabled=request.mas_enabled,
                 seed=request.seed,
                 optimization_budget=request.optimization_budget,
+                search_width=request.search_width,
                 search_profile=request.search_profile,
                 llm_model=request.llm_model,
                 llm_provider=request.llm_provider,

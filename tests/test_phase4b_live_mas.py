@@ -392,12 +392,14 @@ def test_experiment_api_runs_and_downloads_backend_artifact(tmp_path: Path) -> N
             "mas_enabled": False,
             "seed": 42,
             "optimization_budget": 32,
+            "search_width": 4,
         },
     )
     assert response.status_code == 200
     payload = response.json()
     run_id = payload["run_id"]
     assert payload["mas_enabled"] is False
+    assert payload["optimizer_diagnostics"]["budget_accounting"]["max_discrete_candidates"] == 4
     assert client.get(f"/api/runs/{run_id}").status_code == 200
     assert client.get("/api/runs").json()[0]["run_id"] == run_id
     download = client.get(f"/api/runs/{run_id}/schedule")
