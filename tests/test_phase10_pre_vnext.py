@@ -48,6 +48,16 @@ def test_scenario_catalog_rejects_arbitrary_outside_paths(tmp_path):
         service.resolve_scenario("../experiments/campaign/configs/baseline_real_initial_state_v1.json")
 
 
+def test_docker_image_includes_canonical_relative_path_dependencies():
+    dockerfile = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
+
+    assert (
+        "COPY experiments/campaign/configs/baseline_real_initial_state_v1.json "
+        "./experiments/campaign/configs/baseline_real_initial_state_v1.json"
+    ) in dockerfile
+    assert "COPY experiments/campaign/initial_state ./experiments/campaign/initial_state" in dockerfile
+
+
 def test_canonical_inspector_exposes_provenance_and_physical_reference(tmp_path):
     service = ExperimentService(REPO_ROOT, tmp_path / "runs")
 

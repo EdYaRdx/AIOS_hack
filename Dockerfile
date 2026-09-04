@@ -8,6 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY pyproject.toml README.md AGENTS.md ./
 COPY src ./src
 COPY configs ./configs
+COPY experiments/campaign/configs/baseline_real_initial_state_v1.json ./experiments/campaign/configs/baseline_real_initial_state_v1.json
+COPY experiments/campaign/initial_state ./experiments/campaign/initial_state
 COPY external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py ./external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py
 COPY external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py ./external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py
 COPY external/organizer/model_z/original/archive/Model_Z_final_OPM.zip ./external/organizer/model_z/original/archive/Model_Z_final_OPM.zip
