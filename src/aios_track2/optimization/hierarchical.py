@@ -149,6 +149,7 @@ class HierarchicalCandidateGenerator:
         self.last_raw_event_counts: dict[str, int] = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
+        self.last_selected_wells: tuple[str, ...] = ()
 
     def neighbors(self, candidate: Candidate) -> tuple[Candidate, ...]:
         self.last_generated_count = 0
@@ -158,6 +159,7 @@ class HierarchicalCandidateGenerator:
         self.last_raw_event_counts = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
+        self.last_selected_wells = ()
         if not candidate.schedule.steps:
             return ()
         generated: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
@@ -166,6 +168,7 @@ class HierarchicalCandidateGenerator:
             return ()
         effective_date = candidate.schedule.steps[indices[0]].date
         selected = self._selected_controls(candidate.schedule, indices[0])
+        self.last_selected_wells = tuple(control.well_id for control in selected)
 
         if SearchEventType.STOP in self.search_plan.allowed_events:
             for control in selected:
@@ -502,6 +505,7 @@ class BeamSearchOptimizer:
         selected_refinements = 0
         event_counts: dict[str, int] = {}
         raw_event_counts: dict[str, int] = {}
+        candidate_wells_considered: set[str] = set()
         best_scores: list[float] = []
 
         if initial_evaluation is None:
@@ -527,6 +531,7 @@ class BeamSearchOptimizer:
             candidates: list[Candidate] = []
             for item in beam:
                 neighbors = self.generator.neighbors(item.candidate)
+                candidate_wells_considered.update(self.generator.last_selected_wells)
                 candidates.extend(neighbors)
                 generated += self.generator.last_generated_count
                 deduplicated += self.generator.last_deduplicated_count
@@ -593,6 +598,7 @@ class BeamSearchOptimizer:
             unique_candidates_after_dedup=unique_candidates,
             candidates_admitted_to_evaluation=self._admitted_candidates,
             raw_generated_candidates_by_family=dict(sorted(raw_event_counts.items())),
+            candidate_wells_considered=tuple(sorted(candidate_wells_considered)),
             phase_timings={
                 **self._phase_timings,
                 "optimizer_total_ms": (perf_counter() - optimizer_started) * 1000.0,

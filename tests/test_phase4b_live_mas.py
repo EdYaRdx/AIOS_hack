@@ -384,6 +384,12 @@ def test_experiment_api_runs_and_downloads_backend_artifact(tmp_path: Path) -> N
     client = TestClient(create_app(repo_root=Path.cwd(), output_root=tmp_path))
     assert client.get("/api/scenarios").status_code == 200
     assert client.get("/api/providers").status_code == 200
+    presets = client.get("/api/search-presets")
+    assert presets.status_code == 200
+    assert [(item["id"], item["max_selected_wells"], item["max_discrete_candidates"]) for item in presets.json()] == [
+        ("benchmark_narrow", 1, 2),
+        ("recommended_wide_16", 2, 16),
+    ]
     response = client.post(
         "/api/runs",
         json={
@@ -400,12 +406,37 @@ def test_experiment_api_runs_and_downloads_backend_artifact(tmp_path: Path) -> N
     run_id = payload["run_id"]
     assert payload["mas_enabled"] is False
     assert payload["optimizer_diagnostics"]["budget_accounting"]["max_discrete_candidates"] == 4
+    assert payload["optimizer_diagnostics"]["budget_accounting"]["max_selected_wells"] == 8
+    assert payload["optimizer_diagnostics"]["search_preset"] == "custom"
     assert client.get(f"/api/runs/{run_id}").status_code == 200
     assert client.get("/api/runs").json()[0]["run_id"] == run_id
     download = client.get(f"/api/runs/{run_id}/schedule")
     assert download.status_code == 200
     assert b"WCONPROD" in download.content
     assert "POLZA_API_KEY" not in client.get("/").text
+
+
+def test_experiment_api_search_preset_sets_generator_and_admission_width(tmp_path: Path) -> None:
+    from fastapi.testclient import TestClient
+
+    client = TestClient(create_app(repo_root=Path.cwd(), output_root=tmp_path))
+    response = client.post(
+        "/api/runs",
+        json={
+            "scenario": "phase1.known_stub.json",
+            "trajectory_provider": "known_stub",
+            "mas_enabled": False,
+            "seed": 42,
+            "optimization_budget": 2,
+            "search_preset": "recommended_wide_16",
+        },
+    )
+
+    assert response.status_code == 200, response.text
+    accounting = response.json()["optimizer_diagnostics"]["budget_accounting"]
+    assert response.json()["optimizer_diagnostics"]["search_preset"] == "recommended_wide_16"
+    assert accounting["max_selected_wells"] == 2
+    assert accounting["max_discrete_candidates"] == 16
 
 
 def test_experiment_api_fails_live_mas_without_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

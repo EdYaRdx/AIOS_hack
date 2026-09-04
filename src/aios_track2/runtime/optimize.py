@@ -36,6 +36,7 @@ def optimize_scenario(
     evaluator: CandidateEvaluator | None = None,
     llm_provider: Any | None = None,
     collect_performance: bool = False,
+    search_preset: str | None = None,
 ) -> RunResult:
     started = perf_counter()
     if evaluator is not None:
@@ -188,11 +189,13 @@ def optimize_scenario(
             ),
             "mas_iterations": mas_iterations,
             "mas_review": mas_review_payload,
+            "search_preset": search_preset or "custom",
         }
     )
     optimizer_diagnostics["budget_accounting"] = {
         "requested_evaluation_budget": scenario.optimizer.total_evaluation_budget,
         "effective_evaluation_budget": search_plan.budget.total_evaluation_budget,
+        "search_preset": search_preset or "custom",
         "generated_candidates": optimizer_diagnostics["generated_candidates"],
         "unique_candidates_after_dedup": optimizer_diagnostics["unique_candidates_after_dedup"],
         "candidates_admitted_to_evaluation": optimizer_diagnostics["candidates_admitted_to_evaluation"],
@@ -206,6 +209,7 @@ def optimize_scenario(
         "max_discrete_candidates": search_plan.budget.max_discrete_candidates,
         "max_selected_wells": search_plan.budget.max_selected_wells,
         "max_regions": search_plan.budget.max_regions,
+        "candidate_wells_considered": list(optimizer_diagnostics.get("candidate_wells_considered", ())),
         "budget_exhausted": optimizer_diagnostics["budget_exhausted"],
     }
     optimizer_diagnostics["generated_candidates_by_family"] = dict(

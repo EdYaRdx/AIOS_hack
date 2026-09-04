@@ -24,6 +24,7 @@ def test_canonical_scenario_is_discoverable_with_real_initial_state(tmp_path):
     ]
     canonical = next(item for item in visible if item["id"] == "baseline-real-initial-state-v1")
     assert canonical["recommended_search_width"] == 16
+    assert canonical["recommended_search_preset"] == "recommended_wide_16"
     scenario = service.resolve_scenario(canonical["id"])
 
     assert CANONICAL_PATH.resolve() in service._scenario_catalog_paths()
@@ -75,6 +76,8 @@ def test_canonical_inspector_exposes_provenance_and_physical_reference(tmp_path)
     assert inspector["economic_authority"] == "OfficialChddAdapter/Official CHDD"
     assert inspector["economic_value_status"] == "predicted_unverified_by_model_z"
     assert inspector["recommended_search_width"] == 16
+    assert inspector["recommended_search_preset"] == "recommended_wide_16"
+    assert inspector["search_preset"] == "benchmark_narrow"
     assert inspector["search_controls"] == {
         "requested_evaluation_budget": 2,
         "effective_evaluation_budget": 2,
@@ -83,6 +86,7 @@ def test_canonical_inspector_exposes_provenance_and_physical_reference(tmp_path)
         "max_selected_wells": 1,
         "beam_width": 1,
         "iterations": 1,
+        "search_preset": "benchmark_narrow",
     }
     assert inspector["predicted_chdd"] == {
         "label": "Predicted CHDD",
@@ -144,6 +148,8 @@ def test_ui_exposes_canonical_and_quick_demo_provenance():
     assert "raw/unique/admitted" in html
     assert "Search width / max discrete candidates" in html
     assert "search_width:Number($('search-width').value)" in html
+    assert "Search preset" in html
+    assert "recommended_wide_16" in html
     assert "<th>Width</th>" in html
 
 

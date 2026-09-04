@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 import os
 from pathlib import Path
@@ -17,6 +17,7 @@ from aios_track2.mas.llm import LlmConfigurationError, LlmError, LlmOutputInvali
 from aios_track2.mas.live import _tool
 from aios_track2.mas.structured import StructuredOutputFailure, parse_structured_output, parse_with_repair
 from aios_track2.paths import discover_repo_root
+from aios_track2.runtime.search_presets import resolve_search_preset
 from aios_track2.runtime import (
     ExperimentSpec,
     build_submission,
@@ -75,8 +76,26 @@ def main(argv: list[str] | None = None) -> int:
     )
     demo_parser = subparsers.add_parser("demo", help="Run the explicit SYNTHETIC/MOCK offline pipeline")
     demo_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs")
-    optimize_parser = subparsers.add_parser("optimize", help="Run a scenario-driven Phase 1 optimization")
+    optimize_parser = subparsers.add_parser("optimize", help="Run a scenario-driven optimization")
     optimize_parser.add_argument("--scenario", type=Path, required=True)
+    optimize_parser.add_argument(
+        "--search-preset",
+        choices=("benchmark_narrow", "recommended_wide_16"),
+        default=None,
+        help="Apply a tested generator scope and discrete-candidate admission preset",
+    )
+    optimize_parser.add_argument(
+        "--search-width",
+        type=int,
+        default=None,
+        help="Override max_discrete_candidates while keeping the scenario well scope",
+    )
+    optimize_parser.add_argument(
+        "--optimization-budget",
+        type=int,
+        default=None,
+        help="Override total_evaluation_budget",
+    )
     optimize_parser.add_argument("--collect-performance", action="store_true")
     serve_parser = subparsers.add_parser("serve", help="Start the local status and synthetic demo UI")
     serve_parser.add_argument("--host", default="127.0.0.1")
@@ -154,9 +173,26 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "demo":
         payload = run_synthetic_demo(args.output_root)
     elif args.command == "optimize":
+        scenario = load_optimization_scenario(args.scenario)
+        if args.search_preset is not None:
+            scenario = replace(
+                scenario,
+                optimizer=resolve_search_preset(args.search_preset).apply(scenario.optimizer),
+            )
+        elif args.search_width is not None:
+            scenario = replace(
+                scenario,
+                optimizer=replace(scenario.optimizer, max_discrete_candidates=args.search_width),
+            )
+        if args.optimization_budget is not None:
+            scenario = replace(
+                scenario,
+                optimizer=replace(scenario.optimizer, total_evaluation_budget=args.optimization_budget),
+            )
         result = optimize_scenario(
-            load_optimization_scenario(args.scenario),
+            scenario,
             collect_performance=args.collect_performance,
+            search_preset=args.search_preset,
         )
         payload = result.payload
     elif args.command == "llm-smoke":

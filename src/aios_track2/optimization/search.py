@@ -280,6 +280,7 @@ class SearchDiagnostics:
     unique_candidates_after_dedup: int = 0
     candidates_admitted_to_evaluation: int = 0
     raw_generated_candidates_by_family: Mapping[str, int] = field(default_factory=dict)
+    candidate_wells_considered: tuple[str, ...] = ()
 
 
 def schedule_fingerprint(schedule: ControlSchedule) -> str:
