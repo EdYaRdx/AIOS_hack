@@ -124,6 +124,8 @@ def test_ui_exposes_canonical_and_quick_demo_provenance():
     assert "Canonical physical reference: strict OPM + Official CHDD = 11773.948156824054" in html
     assert "function scenarioLabel(x){return x.label||x.id}" in html
     assert "$('scenario').onchange=inspector" in html
+    assert "x.value===p.provider&&!x.disabled" in html
+    assert "$('provider').value=p.provider" in html
     assert "Predicted baseline CHDD" in html
     assert "Pred. baseline CHDD" in html
     assert "economic_authority" in html
