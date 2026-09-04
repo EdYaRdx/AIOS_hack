@@ -277,6 +277,9 @@ class SearchDiagnostics:
     chdd_evaluated: int = 0
     phase_timings: Mapping[str, float] = field(default_factory=dict)
     candidates_per_second: float = 0.0
+    unique_candidates_after_dedup: int = 0
+    candidates_admitted_to_evaluation: int = 0
+    raw_generated_candidates_by_family: Mapping[str, int] = field(default_factory=dict)
 
 
 def schedule_fingerprint(schedule: ControlSchedule) -> str:

@@ -178,6 +178,33 @@ def test_evaluation_budget_is_respected_and_reported() -> None:
     assert provider.invocation_count == 2
 
 
+def test_budget_accounting_separates_raw_pool_from_admitted_candidates() -> None:
+    provider = CountingSyntheticProvider()
+    optimizer = BeamSearchOptimizer(
+        HierarchicalCandidateGenerator(
+            BeamSearchConfig(
+                beam_width=1,
+                iterations=1,
+                rate_step=5,
+                regional_factors=(),
+                max_discrete_candidates=2,
+                max_selected_wells=1,
+                total_evaluation_budget=20,
+            )
+        )
+    )
+
+    optimizer.optimize(_candidate(), _state(), _evaluator(provider))
+    diagnostics = optimizer.last_diagnostics
+
+    assert diagnostics.generated_candidates == 5
+    assert diagnostics.unique_candidates_after_dedup == 5
+    assert diagnostics.candidates_admitted_to_evaluation == 2
+    assert diagnostics.evaluation_budget_used == 3
+    assert diagnostics.sent_to_provider == 3
+    assert diagnostics.chdd_evaluated == 3
+
+
 def test_same_seed_produces_same_sparse_search_result() -> None:
     config = BeamSearchConfig(beam_width=2, iterations=2, rate_step=10, regional_factors=(1.1,), seed=7)
     first, _ = BeamSearchOptimizer(HierarchicalCandidateGenerator(config)).optimize(_candidate(), _state(), _evaluator())

@@ -102,6 +102,12 @@ def test_schema_valid_regional_plan_is_detected_and_gets_one_deterministic_fallb
     assert diagnostics["search_plan_fallback_used"] is True
     assert diagnostics["initial_plan_executable"] is False
     assert diagnostics["generated_candidates"] > 0
+    accounting = diagnostics["budget_accounting"]
+    assert accounting["requested_evaluation_budget"] == 16
+    assert accounting["effective_evaluation_budget"] == 16
+    assert accounting["baseline_evaluations"] == 1
+    assert accounting["evaluated_challengers"] == diagnostics["evaluation_budget_used"] - 1
+    assert accounting["official_chdd_calls"] == diagnostics["chdd_evaluated"]
     assert any(trace["tool"] == "validate_search_plan_executability" for trace in result.payload["traces"])
 
 

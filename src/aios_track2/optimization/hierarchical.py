@@ -144,11 +144,20 @@ class HierarchicalCandidateGenerator:
         self._ids = count(1)
         self.last_generated_count = 0
         self.last_deduplicated_count = 0
+        self.last_unique_count = 0
         self.last_event_counts: dict[str, int] = {}
+        self.last_raw_event_counts: dict[str, int] = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
 
     def neighbors(self, candidate: Candidate) -> tuple[Candidate, ...]:
+        self.last_generated_count = 0
+        self.last_deduplicated_count = 0
+        self.last_unique_count = 0
+        self.last_event_counts = {}
+        self.last_raw_event_counts = {}
+        self.last_regional_changes = 0
+        self.last_selected_well_refinements = 0
         if not candidate.schedule.steps:
             return ()
         generated: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
@@ -277,6 +286,11 @@ class HierarchicalCandidateGenerator:
 
         self.last_generated_count = len(generated)
         self.last_deduplicated_count = len(generated) - len(unique)
+        self.last_unique_count = len(unique)
+        for _, events in generated:
+            for event in events:
+                key = event.event_type.value
+                self.last_raw_event_counts[key] = self.last_raw_event_counts.get(key, 0) + 1
         self.last_event_counts = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
@@ -478,13 +492,16 @@ class BeamSearchOptimizer:
         self._control_rejected = 0
         self._trajectory_rejected = 0
         self._chdd_evaluated = 0
+        self._admitted_candidates = 0
         self._phase_timings = {}
 
         generated = 0
         deduplicated = 0
+        unique_candidates = 0
         regional_changes = 0
         selected_refinements = 0
         event_counts: dict[str, int] = {}
+        raw_event_counts: dict[str, int] = {}
         best_scores: list[float] = []
 
         if initial_evaluation is None:
@@ -513,10 +530,17 @@ class BeamSearchOptimizer:
                 candidates.extend(neighbors)
                 generated += self.generator.last_generated_count
                 deduplicated += self.generator.last_deduplicated_count
+                unique_candidates += getattr(
+                    self.generator,
+                    "last_unique_count",
+                    self.generator.last_generated_count - self.generator.last_deduplicated_count,
+                )
                 regional_changes += self.generator.last_regional_changes
                 selected_refinements += self.generator.last_selected_well_refinements
                 for key, value in self.generator.last_event_counts.items():
                     event_counts[key] = event_counts.get(key, 0) + value
+                for key, value in self.generator.last_raw_event_counts.items():
+                    raw_event_counts[key] = raw_event_counts.get(key, 0) + value
             if not candidates:
                 break
 
@@ -525,6 +549,7 @@ class BeamSearchOptimizer:
                 if self._budget_used >= self.generator.search_plan.budget.total_evaluation_budget:
                     self._budget_exhausted = True
                     break
+                self._admitted_candidates += 1
                 evaluated.append(self._evaluate_cached(candidate, state, evaluator))
             history.extend(evaluated)
 
@@ -565,6 +590,9 @@ class BeamSearchOptimizer:
             control_rejected=self._control_rejected,
             trajectory_rejected=self._trajectory_rejected,
             chdd_evaluated=self._chdd_evaluated,
+            unique_candidates_after_dedup=unique_candidates,
+            candidates_admitted_to_evaluation=self._admitted_candidates,
+            raw_generated_candidates_by_family=dict(sorted(raw_event_counts.items())),
             phase_timings={
                 **self._phase_timings,
                 "optimizer_total_ms": (perf_counter() - optimizer_started) * 1000.0,
@@ -659,6 +687,7 @@ class BeamSearchOptimizer:
                     "research_priors_are_constraints": False,
                 },
             )
+            self._admitted_candidates += 1
             result = self._evaluate_cached(candidate, state, evaluator)
             self._continuous_refinements += 1
             if result.status is EvaluationStatus.SCORED and (

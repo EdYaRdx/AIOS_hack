@@ -1,0 +1,26 @@
+{
+  "schema_version": "aios.track2.search-width-manifest.v1",
+  "experiment_id": "PHASE10_SEARCH_WIDTH_EC95",
+  "created_on": "2026-09-04",
+  "source_commit": "47c3cf4",
+  "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+  "scenario_sha256": "e983c85955907a5e60c85bda5f428fb62666de8016277a2e4c39c9c8f074d0e0",
+  "provider": "team_surrogate",
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+  "seed": 42,
+  "horizon_months": 224,
+  "strict_opm_runs": 0,
+  "surrogate_changed": false,
+  "optimizer_semantics_changed": false,
+  "organizer_originals_changed": false,
+  "blind_touched": false,
+  "files": {
+    "README.md": "c7ff5d5846d642df9f1e461fe2e257599f1b0b842ab0161fe5dfae6b14518c47",
+    "manifest.json": "self",
+    "width_sweep.jsonl": "3cbfcc1c05edcc3a35f972aaeeae4213111f1ec153eb2fc70ef7d39b5b296323",
+    "top_candidates.json": "510e631a987f3f73317f2ef427f840acfdf2561500c5bec2a2ed46095f152ee7",
+    "recommendation.md": "865b1b369d6c1f4e8941e3c3c71cde13f34d8d1285a9f9ceee04d6b8e4726bef"
+  },
+  "local_runtime_outputs": "outputs/search_width_audit/ (ignored; not duplicated here)"
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "aios.track2.search-width-top-candidates.v1",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "provider": "team_surrogate",
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "economic_authority": "official-organizer-python",
+  "risk_metadata": {
+    "uncertainty_available": false,
+    "ood_status": "not_available_in_single_artifact",
+    "ensemble_disagreement": 0.0,
+    "ood_score": 0.0,
+    "trust_region_distance": 0.0
+  },
+  "selection_boundary": "Diagnostic diverse Top-K only; production ranking remains unchanged.",
+  "current_pool": [
+    {"rank":1,"candidate_id":"baseline-real-initial-state-v1-seed-n0001","predicted_chdd":5233.225587624789,"delta_chdd":47.982499055905464,"action_family":"stop","well_id":"6","target_rate":0.0,"changed_wells":["6"],"window_months":224},
+    {"rank":2,"candidate_id":"baseline-real-initial-state-v1-seed-n0002","predicted_chdd":5185.562178235791,"delta_chdd":0.31908966690753005,"action_family":"rate_plateau_change","well_id":"6","target_rate":160.0,"changed_wells":["6"],"window_months":224},
+    {"rank":3,"candidate_id":"baseline-real-initial-state-v1-seed","predicted_chdd":5185.243088568884,"delta_chdd":0.0,"action_family":"baseline","well_id":null,"target_rate":null,"changed_wells":[],"window_months":0},
+    {"rank":4,"candidate_id":"baseline-real-initial-state-v1-seed-n0003","predicted_chdd":5185.139974333907,"delta_chdd":-0.10311423497660144,"action_family":"rate_plateau_change","well_id":"6","target_rate":165.0,"changed_wells":["6"],"window_months":224},
+    {"rank":5,"candidate_id":"baseline-real-initial-state-v1-seed-n0004","predicted_chdd":5184.796022541566,"delta_chdd":-0.44706602731730527,"action_family":"rate_plateau_change","well_id":"6","target_rate":170.0,"changed_wells":["6"],"window_months":224}
+  ],
+  "width_16": [
+    {"rank":1,"candidate_id":"baseline-real-initial-state-v1-seed-n0002","predicted_chdd":5235.051104321841,"delta_chdd":49.808015752957544,"action_family":"stop","well_id":"76","changed_wells":["76"],"window_months":224},
+    {"rank":2,"candidate_id":"baseline-real-initial-state-v1-seed-n0001","predicted_chdd":5233.225587624789,"delta_chdd":47.982499055905464,"action_family":"stop","well_id":"6","changed_wells":["6"],"window_months":224},
+    {"rank":3,"candidate_id":"baseline-real-initial-state-v1-seed-n0011","predicted_chdd":5186.987690087962,"delta_chdd":1.74460151907806,"action_family":"rate_plateau_change","well_id":"76","target_rate":160.0,"changed_wells":["76"],"window_months":224},
+    {"rank":4,"candidate_id":"baseline-real-initial-state-v1-seed-n0012","predicted_chdd":5186.582429192648,"delta_chdd":1.339340623764656,"action_family":"rate_plateau_change","well_id":"76","target_rate":165.0,"changed_wells":["76"],"window_months":224},
+    {"rank":5,"candidate_id":"baseline-real-initial-state-v1-seed-n0013","predicted_chdd":5186.26626060179,"delta_chdd":1.0231720329065865,"action_family":"rate_plateau_change","well_id":"76","target_rate":170.0,"changed_wells":["76"],"window_months":224}
+  ],
+  "width_32": [
+    {"rank":1,"candidate_id":"baseline-real-initial-state-v1-seed-n0002","predicted_chdd":5235.051104321841,"delta_chdd":49.808015752957544,"action_family":"stop","well_id":"76","changed_wells":["76"],"window_months":224},
+    {"rank":2,"candidate_id":"baseline-real-initial-state-v1-seed-n0001","predicted_chdd":5233.225587624789,"delta_chdd":47.982499055905464,"action_family":"stop","well_id":"6","changed_wells":["6"],"window_months":224},
+    {"rank":3,"candidate_id":"baseline-real-initial-state-v1-seed-n0003","predicted_chdd":5232.478998880551,"delta_chdd":47.235910311667794,"action_family":"stop","well_id":"65","changed_wells":["65"],"window_months":224},
+    {"rank":4,"candidate_id":"baseline-real-initial-state-v1-seed-n0004","predicted_chdd":5227.029498189669,"delta_chdd":41.78640962078498,"action_family":"stop","well_id":"13","changed_wells":["13"],"window_months":224},
+    {"rank":5,"candidate_id":"baseline-real-initial-state-v1-seed-n0021","predicted_chdd":5187.800766754494,"delta_chdd":2.557678185610712,"action_family":"rate_plateau_change","well_id":"65","target_rate":125.0,"changed_wells":["65"],"window_months":224}
+  ]
+}

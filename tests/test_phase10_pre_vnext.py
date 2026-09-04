@@ -129,6 +129,8 @@ def test_ui_exposes_canonical_and_quick_demo_provenance():
     assert "Predicted baseline CHDD" in html
     assert "Pred. baseline CHDD" in html
     assert "economic_authority" in html
+    assert "budget_accounting" in html
+    assert "raw/unique/admitted" in html
 
 
 def test_pre_vnext_manifest_hashes_match_compact_package():

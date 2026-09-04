@@ -190,6 +190,24 @@ def optimize_scenario(
             "mas_review": mas_review_payload,
         }
     )
+    optimizer_diagnostics["budget_accounting"] = {
+        "requested_evaluation_budget": scenario.optimizer.total_evaluation_budget,
+        "effective_evaluation_budget": search_plan.budget.total_evaluation_budget,
+        "generated_candidates": optimizer_diagnostics["generated_candidates"],
+        "unique_candidates_after_dedup": optimizer_diagnostics["unique_candidates_after_dedup"],
+        "candidates_admitted_to_evaluation": optimizer_diagnostics["candidates_admitted_to_evaluation"],
+        "baseline_evaluations": 1,
+        "evaluated_challengers": max(0, optimizer_diagnostics["evaluation_budget_used"] - 1),
+        "surrogate_calls": optimizer_diagnostics["sent_to_provider"],
+        "official_chdd_calls": optimizer_diagnostics["chdd_evaluated"],
+        "cache_hits": optimizer_diagnostics["cache_hits"],
+        "beam_width": scenario.optimizer.beam_width,
+        "iterations": scenario.optimizer.iterations,
+        "max_discrete_candidates": search_plan.budget.max_discrete_candidates,
+        "max_selected_wells": search_plan.budget.max_selected_wells,
+        "max_regions": search_plan.budget.max_regions,
+        "budget_exhausted": optimizer_diagnostics["budget_exhausted"],
+    }
     optimizer_diagnostics["generated_candidates_by_family"] = dict(
         optimizer_diagnostics.get("generated_candidates_by_family")
         or optimizer_diagnostics.get("event_counts", {})
