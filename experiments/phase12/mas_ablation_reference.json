@@ -1,0 +1,40 @@
+{
+  "schema_version": "aios.track2.phase12.mas-ablation-reference.v1",
+  "source": "experiments/surrogate_benchmark/phase10_pre_vnext/mas_ablation.jsonl",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "horizon_months": 224,
+  "seed": 42,
+  "economic_authority": "OfficialChddAdapter/Official CHDD",
+  "search_plan_compiler_boundary": true,
+  "mas_off": {
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5233.225587624789,
+    "delta_predicted_chdd_m": 47.982499055905464,
+    "generated_candidates": 9,
+    "evaluated_candidates": 2,
+    "feasible_candidates": 2,
+    "effective_search_families": ["rate_plateau_change", "stop"],
+    "selected_wells": ["6"],
+    "llm_calls": 0,
+    "fallback_used": false
+  },
+  "mas_on": {
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5185.562178235791,
+    "delta_predicted_chdd_m": 0.31908966690753005,
+    "generated_candidates": 8,
+    "evaluated_candidates": 2,
+    "feasible_candidates": 2,
+    "requested_search_families": ["injector_regional_scale", "producer_regional_scale"],
+    "effective_search_families": ["injector_regional_scale", "producer_regional_scale", "rate_plateau_change"],
+    "selected_regions": ["field"],
+    "selected_wells": ["6"],
+    "llm_calls": 6,
+    "tool_calls": 18,
+    "fallback_used": true,
+    "search_plan_fallback_used": true,
+    "search_plan_fallback_reason": "producer_regional_scale:producer_role_wells_or_factors_missing;injector_regional_scale:injector_role_wells_or_factors_missing"
+  },
+  "interpretation": "MAS is functional and changes the compiled search plan, but this paired run does not confirm a beneficial predicted-objective effect. Live provider fallback status is retained as evidence."
+}

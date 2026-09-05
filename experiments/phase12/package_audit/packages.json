@@ -1,0 +1,73 @@
+{
+  "schema_version": "aios.track2.phase12.package-audit.v1",
+  "audit_scope": "local attached archives inspected before runtime integration",
+  "archive_a": {
+    "filename": "wellst-v1-6d2320a08a0a_companion_20260905.zip",
+    "sha256": "4ae4a650898dc910dd4be615f079cf037a91cb0f7f42c09f160fa28ac7950c69",
+    "entry_count": 344,
+    "uncompressed_bytes": 185139953,
+    "artifact_id": "wellst-v1-6d2320a08a0a",
+    "checkpoint_sha256": "6d2320a08a0aac46bd08913a772b35e97317fd3d202e4ff261ee93c3c5d85789",
+    "architecture_id": "WellST-v1-baseline-response",
+    "prediction_mode": "baseline_response",
+    "feature_schema_version": "model-z-runtime-features-with-physical-v1",
+    "feature_schema_sha256": "ba238db251f8f8dee864d736f895b0876321116498c897f94f3482c24000a302",
+    "well_inventory_sha256": "6e506d7fdf84339d3635ba6405e03fe43d39602f987ce043b1a74e282cf2c2fc2",
+    "well_count": 103,
+    "baseline_dates": 225,
+    "runtime_artifact": "artifacts/team_surrogate/wellst-v1-6d2320a08a0a",
+    "machine_readable_metric_authority": "metrics.json and evaluation_development.json",
+    "documentation_metric_note": "README reports DEV field monthly_oil MAE 51.49454090039745, while machine-readable metrics report 80.57204467809649; the latter is retained as authoritative.",
+    "verification": {
+      "manifest_checkpoint_hash": true,
+      "runtime_context_hashes": true,
+      "target_schema": true,
+      "well_inventory": true,
+      "unexpected_executables": false,
+      "secrets_detected": false
+    }
+  },
+  "archive_b": {
+    "filename": "model_z_aggressive_vnext_ensemble_20260905.zip",
+    "sha256": "7324afd967dcc3ae252969afbc62bdc07c45ebe6bacd356a1139a8c4f1a2473f",
+    "entry_count": 677,
+    "uncompressed_bytes": 370359007,
+    "runtime_artifact": "artifacts/team_surrogate/aggressive_vnext_ensemble_20260905",
+    "architecture_id": "WellST-v1-baseline-response",
+    "prediction_mode": "baseline_response",
+    "feature_schema_version": "model-z-runtime-features-with-physical-v1",
+    "feature_schema_sha256": "ba238db251f8f8dee864d736f895b0876321116498c897f94f3482c24000a302",
+    "well_inventory_sha256": "6e506d7fdf84339d3635ba6405e03fe43d39602f987ce043b1a74e282cf2c2fc2",
+    "well_count": 103,
+    "baseline_dates": 225,
+    "members": [
+      {
+        "seed": 42,
+        "artifact_id": "wellst-v1-25fe46193114",
+        "checkpoint_sha256": "25fe461931148024cc06c82026a5701a5468c17fadabf655db7d304ca850e3f3",
+        "path": "seed42"
+      },
+      {
+        "seed": 17,
+        "artifact_id": "wellst-v1-38b3252496f2",
+        "checkpoint_sha256": "38b3252496f2cb63ee180ca88d6cebbba7efc947586b2e1bbf7cc741fbac92f1",
+        "path": "seed17"
+      },
+      {
+        "seed": 7,
+        "artifact_id": "wellst-v1-0a199fcd385f",
+        "checkpoint_sha256": "0a199fcd385f6b60b7d6ae34425edac101fe50c208b50461742425d79f07389c",
+        "path": "seed07"
+      }
+    ],
+    "machine_readable_metric_authority": "evaluation_development_ensemble_metrics.json and package_manifest.json",
+    "verification": {
+      "all_member_manifests": true,
+      "all_member_checkpoint_hashes": true,
+      "same_feature_schema": true,
+      "same_well_inventory": true,
+      "unexpected_executables": false,
+      "secrets_detected": false
+    }
+  }
+}

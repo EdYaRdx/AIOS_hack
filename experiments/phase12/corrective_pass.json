@@ -1,0 +1,12 @@
+{
+  "schema_version": "aios.track2.phase12.corrective-pass.v1",
+  "completed": true,
+  "changes": [
+    {"problem": "baseline-response package was not accepted by the existing backend", "fix": "added dual-normalizer, baseline context, 26-feature control construction and response reconstruction", "evidence": "6d232 103x224 acceptance and targeted tests", "risk": "absolute WellST path remains unchanged"},
+    {"problem": "baseline input shape was ambiguous for the model boundary", "fix": "pass explicit [batch,time,well,target] baseline reference to the private model", "evidence": "full-horizon inference and finite trajectory validation", "risk": "bounded to baseline_response architecture"},
+    {"problem": "new provider identities were not visible as stable runtime options", "fix": "added challenger/ensemble catalog entries, aliases and provenance", "evidence": "provider catalog and ensemble metadata tests", "risk": "artifacts remain explicitly configured/local"},
+    {"problem": "model comparisons could be confounded by different generated schedules", "fix": "added model-independent CandidateSet save/load/replay with schedule hashes", "evidence": "candidate-set round-trip and same-schedule benchmark", "risk": "large generated set stays ignored and reproducible"},
+    {"problem": "API provider selection did not inject catalog artifact paths for challenger/ensemble", "fix": "use approved catalog artifact_path/artifact_paths when a selected provider has no scenario settings", "evidence": "API boundary regression and provider catalog", "risk": "no arbitrary browser paths are accepted"}
+  ],
+  "full_research_rerun": true
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "aios.track2.phase12.final-improvement-pass.v1",
+  "completed": true,
+  "candidates": [
+    {"improvement": "broaden effective well scope", "expected_value": "HIGH", "risk": "MEDIUM", "cost": "MEDIUM", "decision": "DEFER; needs physical confirmation"},
+    {"improvement": "change width/default optimizer parameters", "expected_value": "MEDIUM", "risk": "MEDIUM", "cost": "LOW", "decision": "REJECT; width does not fix scope bottleneck"},
+    {"improvement": "use disagreement for acquisition triage", "expected_value": "MEDIUM", "risk": "LOW", "cost": "LOW", "decision": "DOCUMENTED; no calibrated uncertainty claim"},
+    {"improvement": "add more economic explanation", "expected_value": "MEDIUM", "risk": "LOW", "cost": "LOW", "decision": "ALREADY_AVAILABLE through Official CHDD decomposition"},
+    {"improvement": "run strict OPM Top-K now", "expected_value": "MEDIUM", "risk": "HIGH", "cost": "HIGH", "decision": "DEFER; bounded manifest prepared, external gate not requested/ready"}
+  ],
+  "no_unimplemented_high_value_low_risk_change": true,
+  "stop_reason": "remaining value requires new physical evidence or speculative search tuning"
+}

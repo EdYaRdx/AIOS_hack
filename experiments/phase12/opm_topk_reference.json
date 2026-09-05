@@ -1,0 +1,16 @@
+{
+  "schema_version": "aios.track2.phase12.opm-topk-reference.v1",
+  "status": "prepared_not_executed",
+  "candidate_set_id": "candidate-set-b88b57dfec42af5a",
+  "strict_opm_new_runs": 0,
+  "physical_uplift_confirmed": false,
+  "economic_authority": "OfficialChddAdapter/Official CHDD",
+  "candidates": [
+    {"candidate_id": "baseline-real-initial-state-v1-seed-n0010", "changed_wells": ["6"], "aggressive_delta_m": 10.579175476957971, "conservative_delta_m": 8.167693531313489, "ensemble_disagreement_m": 25.1473713831364, "risk_class": "disagreement_signal_only", "schedule_sha256": "7ffacc710f2a6ffaca571c78b4fa82f2931a22fae71e3d420e15a765b562f554"},
+    {"candidate_id": "baseline-real-initial-state-v1-seed-n0009", "changed_wells": ["6"], "aggressive_delta_m": 7.056698337904891, "conservative_delta_m": 5.834340872397661, "ensemble_disagreement_m": 26.599090314756133, "risk_class": "disagreement_signal_only", "schedule_sha256": "7fda5333ba1477cb5e3a050712123d10b29f5cf788ab92222150fd6ed5c39872"},
+    {"candidate_id": "baseline-real-initial-state-v1-seed-n0008", "changed_wells": ["6"], "aggressive_delta_m": 3.552349114586832, "conservative_delta_m": 1.9153330661920336, "ensemble_disagreement_m": 27.028889462969662, "risk_class": "disagreement_signal_only", "schedule_sha256": "03e3991aaf9568a4688160b650c477137e2dbc0c000ec5c9726488c19c8e1d96"},
+    {"candidate_id": "baseline-real-initial-state-v1-seed-n0007", "changed_wells": ["6"], "aggressive_delta_m": 0.5162728266714112, "conservative_delta_m": -2.6706665825076925, "ensemble_disagreement_m": 28.55787928978008, "risk_class": "aggressive_only_screening", "schedule_sha256": "bf047b88a6d0ea23dc961c338fd584b3004a282ceb3dad9df85b306349cb7154"},
+    {"candidate_id": "baseline-real-initial-state-v1-seed-n0006", "changed_wells": ["6"], "aggressive_delta_m": -5.381574289873242, "conservative_delta_m": -9.470362688925889, "ensemble_disagreement_m": 36.16309508656839, "risk_class": "consensus_negative_informative", "schedule_sha256": "46e6a5c2f11172d244ecade5e922b88e059e945da03c3287e11025314cfc8d08"}
+  ],
+  "note": "Predicted Top-K only; no strict OPM confirmation and no physical winner claim."
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": "aios.track2.phase12.economic-diagnostics.v1",
+  "economic_authority": "OfficialChddAdapter/Official CHDD",
+  "physical_verification": false,
+  "frozen_same_schedule": {
+    "candidate_set_id": "candidate-set-b88b57dfec42af5a",
+    "schedule_count": 16,
+    "models": {
+      "ec95": {
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-n0002"
+      },
+      "6d232": {
+        "baseline_predicted_chdd_m": 11892.600989109638,
+        "best_predicted_chdd_m": 11900.768682640952,
+        "delta_predicted_chdd_m": 8.167693531313489,
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-n0010"
+      },
+      "aggressive_vnext_ensemble": {
+        "baseline_predicted_chdd_m": 11884.67196401289,
+        "best_predicted_chdd_m": 11895.251139489848,
+        "delta_predicted_chdd_m": 10.579175476957971,
+        "selected_candidate_id": "baseline-real-initial-state-v1-seed-n0010"
+      }
+    }
+  },
+  "representative_official_chdd_decomposition": {
+    "source": "outputs/phase12/challenger-width16/BASELINE_REAL_INITIAL_STATE_V1/run_report.json",
+    "model": "wellst-v1-6d2320a08a0a",
+    "candidate_id": "baseline-real-initial-state-v1-seed-n0009",
+    "note": "Representative challenger acceptance decomposition; it is not a replacement for the frozen same-schedule comparison above.",
+    "baseline": {
+      "periods": 224,
+      "chdd_m": 11892.600989109638,
+      "revenue_m": 102713.04186895341,
+      "deductions_m": 71899.12930826737,
+      "opex_m": 3323.822238467891,
+      "profit_tax_m": 6872.522580554531,
+      "capex_m": 34.21190999999999,
+      "discounted_inflow_m": 58244.204701251525,
+      "discounted_outflow_m": 46351.60371214192,
+      "fcf_m": 20583.355831663597
+    },
+    "delta": {
+      "chdd_m": 8.167693531313489,
+      "revenue_m": 106.21995084671653,
+      "deductions_m": 74.35396559271612,
+      "opex_m": 16.940585937272772,
+      "profit_tax_m": 3.7313498291932774,
+      "capex_m": 2.049999999999997,
+      "discounted_inflow_m": 67.42570569852978,
+      "discounted_outflow_m": 59.25801216716354,
+      "fcf_m": 9.144049487560551
+    },
+    "optimized": {
+      "periods": 224,
+      "chdd_m": 11900.768682640952,
+      "revenue_m": 102819.26181980013,
+      "deductions_m": 71973.48327386008,
+      "opex_m": 3340.762824405164,
+      "profit_tax_m": 6876.253930383724,
+      "capex_m": 36.261909999999986,
+      "discounted_inflow_m": 58311.630406950055,
+      "discounted_outflow_m": 46410.861724309085,
+      "fcf_m": 20592.499881151158
+    }
+  },
+  "physical_reference": {
+    "strict_opm_baseline_chdd_m": 11773.948156824054,
+    "confirmed_uplift_percent": 0.0,
+    "status": "reference_only; no new Phase 12 strict OPM run"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": "aios.track2.phase12.same-schedule-reference.v1",
+  "scenario": {
+    "id": "baseline-real-initial-state-v1",
+    "well_count": 103,
+    "horizon_months": 224,
+    "initial_state_date": "2007-01-01",
+    "mas_enabled": false,
+    "seed": 42,
+    "search_preset": "recommended_wide_16",
+    "evaluation_budget": 256,
+    "max_discrete_candidates": 16,
+    "max_selected_wells": 2,
+    "beam_width": 1,
+    "iterations": 1,
+    "allowed_events": ["rate_plateau_change", "stop"]
+  },
+  "candidate_set": {
+    "id": "candidate-set-b88b57dfec42af5a",
+    "raw_generated": 18,
+    "unique": 18,
+    "admitted": 16,
+    "baseline_schedule_sha256": "d99b25697ba2d31843c188244aa9bd655db261741c8c7eccc62486ba9a4392f3"
+  },
+  "models": {
+    "ec95": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "provider": "team_surrogate",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "delta_m": 49.808015752957544,
+      "selected_candidate": "baseline-real-initial-state-v1-seed-n0002",
+      "changed_wells": ["76"],
+      "action": "stop",
+      "schedule_sha256": "675753ba8cf0aa9da10d15997635dadcf7638afaa02920462ca9e4ca4daf148f",
+      "provider_calls": 17
+    },
+    "6d232": {
+      "artifact_id": "wellst-v1-6d2320a08a0a",
+      "provider": "team_surrogate_challenger",
+      "baseline_predicted_chdd_m": 11892.600989109638,
+      "best_predicted_chdd_m": 11900.768682640952,
+      "delta_m": 8.167693531313489,
+      "selected_candidate": "baseline-real-initial-state-v1-seed-n0010",
+      "changed_wells": ["6"],
+      "action": "injector rate 200.0",
+      "schedule_sha256": "7ffacc710f2a6ffaca571c78b4fa82f2931a22fae71e3d420e15a765b562f554",
+      "provider_calls": 17
+    },
+    "aggressive_vnext_ensemble": {
+      "artifact_ids": [
+        "wellst-v1-0a199fcd385f",
+        "wellst-v1-38b3252496f2",
+        "wellst-v1-25fe46193114"
+      ],
+      "provider": "team_surrogate_ensemble",
+      "baseline_predicted_chdd_m": 11884.67196401289,
+      "best_predicted_chdd_m": 11895.251139489848,
+      "delta_m": 10.579175476957971,
+      "selected_candidate": "baseline-real-initial-state-v1-seed-n0010",
+      "changed_wells": ["6"],
+      "action": "injector rate 200.0",
+      "member_predicted_chdd_m": [11892.789739923364, 11924.602818091818, 11895.003137122021],
+      "ensemble_disagreement_m": 25.1473713831364,
+      "schedule_sha256": "7ffacc710f2a6ffaca571c78b4fa82f2931a22fae71e3d420e15a765b562f554",
+      "provider_calls": 17
+    }
+  },
+  "economic_authority": "OfficialChddAdapter/Official CHDD",
+  "physical_verification": false,
+  "predicted_physical_separation_clear": true
+}

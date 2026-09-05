@@ -1,0 +1,11 @@
+{
+  "schema_version": "aios.track2.phase12.adversarial-review.v1",
+  "completed": true,
+  "reviews": {
+    "organizer_judge": {"finding": "submission remains disqualified without organizer-native HF Model Z/parity", "severity": "HIGH", "action": "keep SUBMISSION_READY=false"},
+    "ml_reviewer": {"finding": "six non-independent all-negative physical cases cannot establish ranking superiority", "severity": "HIGH", "action": "use sample counts and HOLD policy"},
+    "reservoir_engineer": {"finding": "permanent single-well injector interventions dominate the frozen generated set", "severity": "MEDIUM", "action": "do not claim physical plausibility or widen automatically"},
+    "optimization_researcher": {"finding": "predicted gains may be surrogate artifacts and width alone does not expand scope", "severity": "HIGH", "action": "same-schedule comparison; no promoted search change"},
+    "software_reproducibility": {"finding": "attached artifacts are local ignored inputs and must be hash-checked/reinstalled", "severity": "MEDIUM", "action": "registry, package audit, hashes and replay script tracked"}
+  }
+}

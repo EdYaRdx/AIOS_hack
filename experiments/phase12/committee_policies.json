@@ -1,0 +1,81 @@
+{
+  "candidate_set_id": "candidate-set-b88b57dfec42af5a",
+  "economic_authority": "OfficialChddAdapter/Official CHDD",
+  "explorer_policy": "AGGRESSIVE_ONLY/HOLD",
+  "frozen_wide16": {
+    "candidate_classes": {
+      "AGGRESSIVE_ONLY": [
+        "baseline-real-initial-state-v1-seed-n0007"
+      ],
+      "CONSENSUS_NEGATIVE": [
+        "baseline-real-initial-state-v1-seed-n0001",
+        "baseline-real-initial-state-v1-seed-n0002",
+        "baseline-real-initial-state-v1-seed-n0003",
+        "baseline-real-initial-state-v1-seed-n0004",
+        "baseline-real-initial-state-v1-seed-n0005",
+        "baseline-real-initial-state-v1-seed-n0006",
+        "baseline-real-initial-state-v1-seed-n0011",
+        "baseline-real-initial-state-v1-seed-n0012",
+        "baseline-real-initial-state-v1-seed-n0013",
+        "baseline-real-initial-state-v1-seed-n0014",
+        "baseline-real-initial-state-v1-seed-n0015",
+        "baseline-real-initial-state-v1-seed-n0016"
+      ],
+      "CONSENSUS_POSITIVE": [
+        "baseline-real-initial-state-v1-seed-n0008",
+        "baseline-real-initial-state-v1-seed-n0009",
+        "baseline-real-initial-state-v1-seed-n0010"
+      ],
+      "CONSERVATIVE_ONLY": []
+    },
+    "interpretation": "Disagreement is a diagnostic acquisition signal, not calibrated uncertainty; policies are screening policies.",
+    "policies": {
+      "AGGRESSIVE_ONLY": [
+        "baseline-real-initial-state-v1-seed-n0010"
+      ],
+      "CONSENSUS_POLICY": [
+        "baseline-real-initial-state-v1-seed-n0010"
+      ],
+      "CONSERVATIVE_ONLY": [
+        "baseline-real-initial-state-v1-seed-n0010"
+      ],
+      "DIVERSIFIED_COMMITTEE": [
+        "baseline-real-initial-state-v1-seed-n0010",
+        "baseline-real-initial-state-v1-seed-n0007"
+      ],
+      "EC95_ONLY": [
+        "baseline-real-initial-state-v1-seed-n0002"
+      ]
+    }
+  },
+  "historical_strict_opm": {
+    "interpretation": "The compatible physical sample contains no positive strict-OPM delta; consensus therefore abstains rather than manufacturing a winner.",
+    "sample_count": 6,
+    "selected_candidate_truth": {
+      "AGGRESSIVE_ONLY": {
+        "candidate_id": "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+        "strict_opm_delta_m": -144.44280428709135
+      },
+      "CONSENSUS_POLICY": {
+        "candidate_id": null,
+        "strict_opm_delta_m": null
+      },
+      "CONSERVATIVE_ONLY": {
+        "candidate_id": "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+        "strict_opm_delta_m": -144.44280428709135
+      },
+      "DIVERSIFIED_COMMITTEE": {
+        "candidate_id": null,
+        "strict_opm_delta_m": null
+      },
+      "EC95_ONLY": {
+        "candidate_id": "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+        "strict_opm_delta_m": -144.44280428709135
+      }
+    }
+  },
+  "physical_schedule_incumbent": "baseline; no positive strict-OPM uplift confirmed",
+  "recommended_policy": "CONSENSUS_POLICY/HOLD",
+  "rollback_policy": "EC95_ONLY",
+  "schema_version": "aios.track2.phase12.committee-policy.v1"
+}

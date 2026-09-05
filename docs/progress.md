@@ -1,5 +1,24 @@
 # Прогресс проекта
 
+## Phase 12 — multi-surrogate integration snapshot
+
+Актуальный evidence package находится в
+[`experiments/phase12/`](../experiments/phase12/), а полный decision snapshot —
+в [`experiments/phase12/final_status.md`](../experiments/phase12/final_status.md).
+Интегрированы и проверены software-контракты для `wellst-v1-6d2320a08a0a` и
+трёхчленного aggressive ensemble; `wellst-v1-ec95df7f7c95` сохранён как
+rollback/reference. Все модели сравниваются на одном frozen CandidateSet.
+
+По текущему provisional screen ensemble является explorer, 6d232 —
+conservative checker, а рекомендуемая product policy —
+`CONSENSUS_POLICY/HOLD`. Это не promotion и не physical result. Из шести
+совместимых исторических strict-OPM записей все имеют неположительный delta,
+поэтому physical schedule incumbent остаётся baseline.
+
+Search bottleneck локализован: при `max_selected_wells=2` генератор выбирает
+только wells `6` и `76`; width `2/16/32` меняет admitted count, но не scope.
+Search tuning отложен до новой physical evidence. `PUSHED=false`.
+
 Текущий canonical snapshot: 2026-09-05. Ниже сначала зафиксировано решение,
 которым следует пользоваться; старые phase notes сохранены в Git history и
 campaign evidence.

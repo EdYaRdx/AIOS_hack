@@ -1,0 +1,42 @@
+{
+  "schema_version": "aios.track2.surrogate-model-registry.v1",
+  "artifact_root_policy": "relative repository paths or explicit provider configuration; no developer-specific absolute paths",
+  "models": [
+    {
+      "id": "ec95",
+      "role": "legacy_reference",
+      "provider_type": "single",
+      "provider_config_type": "team_surrogate",
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "artifact_path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+      "prediction_mode": "absolute",
+      "status": "rollback_reference"
+    },
+    {
+      "id": "6d232",
+      "role": "conservative_checker",
+      "provider_type": "single",
+      "provider_config_type": "team_surrogate_challenger",
+      "artifact_id": "wellst-v1-6d2320a08a0a",
+      "artifact_path": "artifacts/team_surrogate/wellst-v1-6d2320a08a0a",
+      "checkpoint_sha256": "6d2320a08a0aac46bd08913a772b35e97317fd3d202e4ff261ee93c3c5d85789",
+      "prediction_mode": "baseline_response",
+      "status": "hold_not_promoted"
+    },
+    {
+      "id": "aggressive_vnext_ensemble",
+      "role": "aggressive_explorer",
+      "provider_type": "ensemble",
+      "provider_config_type": "team_surrogate_ensemble",
+      "artifact_root": "artifacts/team_surrogate/aggressive_vnext_ensemble_20260905",
+      "prediction_mode": "baseline_response",
+      "members": [
+        "wellst-v1-25fe46193114",
+        "wellst-v1-38b3252496f2",
+        "wellst-v1-0a199fcd385f"
+      ],
+      "status": "hold_screening_only",
+      "disagreement_policy": "diagnostic_acquisition_signal_not_calibrated_uncertainty"
+    }
+  ]
+}

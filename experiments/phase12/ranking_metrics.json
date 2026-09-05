@@ -1,0 +1,73 @@
+{
+  "schema_version": "aios.track2.phase12.ranking-metrics.v1",
+  "corpus": {
+    "all_records": 10,
+    "compatible_strict_opm_records": 6,
+    "independent_evaluation": false,
+    "truth": "historical strict-OPM replay records; not independent test data",
+    "all_strict_deltas_non_positive": true
+  },
+  "models": {
+    "ec95": {
+      "sample_count": 6,
+      "sign_accuracy": 0.0,
+      "false_positive_rate": 1.0,
+      "false_negative_rate": null,
+      "pairwise_ranking_accuracy": 0.4,
+      "spearman": -0.2571428571428571,
+      "kendall": -0.2,
+      "precision_at_1": 0.0,
+      "precision_at_3": 0.0,
+      "precision_at_5": 0.0,
+      "hitrate_at_1": false,
+      "hitrate_at_3": false,
+      "hitrate_at_5": false,
+      "regret_at_1": 126.21301041572224,
+      "regret_at_3": 1.3407263899443933,
+      "regret_at_5": 0.0,
+      "top_k_physical_confirmation_rate": 0.0
+    },
+    "6d232": {
+      "sample_count": 6,
+      "sign_accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": null,
+      "pairwise_ranking_accuracy": 0.4666666666666667,
+      "spearman": -0.2,
+      "kendall": -0.06666666666666667,
+      "precision_at_1": 0.0,
+      "precision_at_3": 0.0,
+      "precision_at_5": 0.0,
+      "hitrate_at_1": false,
+      "hitrate_at_3": false,
+      "hitrate_at_5": false,
+      "regret_at_1": 126.21301041572224,
+      "regret_at_3": 0.0,
+      "regret_at_5": 0.0,
+      "top_k_physical_confirmation_rate": 0.0
+    },
+    "aggressive_vnext_ensemble": {
+      "sample_count": 6,
+      "sign_accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": null,
+      "pairwise_ranking_accuracy": 0.4,
+      "spearman": -0.14285714285714285,
+      "kendall": -0.2,
+      "precision_at_1": 0.0,
+      "precision_at_3": 0.0,
+      "precision_at_5": 0.0,
+      "hitrate_at_1": false,
+      "hitrate_at_3": false,
+      "hitrate_at_5": false,
+      "regret_at_1": 126.21301041572224,
+      "regret_at_3": 69.13614136785691,
+      "regret_at_5": 0.0,
+      "top_k_physical_confirmation_rate": 0.0,
+      "disagreement_error_correlation": 0.43727083713487025,
+      "high_disagreement_mae": 143.44430272180216,
+      "low_disagreement_mae": 65.13996032453845,
+      "disagreement_is_not_calibrated_uncertainty": true
+    }
+  }
+}

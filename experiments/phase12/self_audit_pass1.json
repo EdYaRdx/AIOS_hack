@@ -1,0 +1,16 @@
+{
+  "schema_version": "aios.track2.phase12.self-audit.v1",
+  "completed": true,
+  "findings": [
+    {"severity": "CRITICAL", "finding": "none", "decision": "no critical finding"},
+    {"severity": "HIGH", "finding": "no positive physical uplift is confirmed", "decision": "keep strict-OPM baseline as physical incumbent"},
+    {"severity": "HIGH", "finding": "historical physical sample is six compatible, non-independent, all-negative cases", "decision": "report metrics with sample_count and do not promote a policy"},
+    {"severity": "HIGH", "finding": "baseline-response artifact quality is not physical validation", "decision": "keep predicted/unverified status and separate physical CHDD"},
+    {"severity": "MEDIUM", "finding": "generator scope is concentrated on wells 6 and 76", "decision": "record as tuning backlog; do not widen search without new physical evidence"},
+    {"severity": "MEDIUM", "finding": "6d232 package README and machine-readable DEV oil metric differ", "decision": "use metrics.json/evaluation_development.json as authority and retain discrepancy"},
+    {"severity": "MEDIUM", "finding": "candidate set is a generated ignored runtime artifact", "decision": "track compact manifest and replay code; regenerate the large schedule artifact"},
+    {"severity": "NOT_A_PROBLEM", "finding": "ensemble disagreement is not calibrated uncertainty", "decision": "label it as a diagnostic acquisition signal everywhere"},
+    {"severity": "NOT_A_PROBLEM", "finding": "different absolute CHDD scales across artifacts", "decision": "compare deltas and ranks on identical schedules, not absolute values"}
+  ],
+  "remaining_blocker": "organizer-native high-fidelity Model Z and physical/parity evidence"
+}

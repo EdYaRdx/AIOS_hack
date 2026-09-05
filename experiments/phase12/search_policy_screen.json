@@ -1,0 +1,37 @@
+{
+  "schema_version": "aios.track2.phase12.search-policy-screen.v1",
+  "search_bottleneck": {
+    "eligible_well_scope": "field-wide fallback",
+    "generator_selected_wells": ["6", "76"],
+    "max_selected_wells": 2,
+    "width_probe": {
+      "width_2": {"raw": 18, "unique": 18, "admitted": 2, "selected_wells": ["6", "76"]},
+      "width_16": {"raw": 18, "unique": 18, "admitted": 16, "selected_wells": ["6", "76"]},
+      "width_32": {"raw": 18, "unique": 18, "admitted": 18, "selected_wells": ["6", "76"]}
+    },
+    "allowed_events": ["rate_plateau_change", "stop"],
+    "producer_events_configured": true,
+    "injector_events_configured": true,
+    "stop_only": false,
+    "duplicate_pressure": false
+  },
+  "hypotheses": {
+    "H1_broader_scope_over_width": "SUPPORTED_AS_DIAGNOSTIC_ONLY",
+    "H2_aggressive_discovers_conservative_misses": "SUPPORTED_SCREENING_ONLY",
+    "H3_conservative_reduces_false_positives": "WEAK_SUPPORT; six-case all-negative sample",
+    "H4_disagreement_flags_risk": "WEAK_SUPPORT; correlation 0.437, tiny sample",
+    "H5_producer_rate_representation": "NOT_TESTED",
+    "H6_injector_hard_negative_awareness": "SUPPORTED_AS_RISK_SIGNAL_ONLY",
+    "H7_timing_duration": "NOT_TESTED",
+    "H8_two_well_combinations": "NOT_TESTED"
+  },
+  "before_after": {
+    "product_search_change": false,
+    "before": "existing max_selected_wells=2 / field-wide fallback / allowed rate and stop families",
+    "after": "same product optimizer; width-only scope probe and same-schedule evidence",
+    "measurable_search_quality_improvement": false,
+    "reason": "width does not broaden well scope; physical sample has no positive confirmation",
+    "decision": "do not tune optimizer in Phase 12"
+  },
+  "search_improvement_confirmed": false
+}
