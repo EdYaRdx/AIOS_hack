@@ -1,0 +1,14 @@
+{
+  "schema_version": "aios.track2.phase13.topk-review.v1",
+  "source": "experiments/phase12/opm_topk_reference.json",
+  "status": "reviewed_not_executed",
+  "candidate_count": 5,
+  "candidate_set_id": "candidate-set-b88b57dfec42af5a",
+  "observations": [
+    "The prepared candidates are explainable and hash-recorded.",
+    "All five candidates change well 6, so this Top-K is not diverse in well scope.",
+    "Predicted disagreement is an acquisition signal, not calibrated uncertainty.",
+    "No candidate is promoted without strict-OPM replay."
+  ],
+  "decision": "retain_as_prepared_physical_batch; do_not_execute_without_opm; do_not_call_a_winner"
+}

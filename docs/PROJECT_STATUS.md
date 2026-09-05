@@ -1,6 +1,23 @@
 # Текущий статус проекта
 
-Дата snapshot: 2026-09-05. Это короткий источник текущей истины. Исторические
+## Phase 13 snapshot (2026-09-06)
+
+Phase 13 добавляет production-candidate hardening и отдельный machine-readable
+контракт readiness в [`experiments/phase13/`](../experiments/phase13/). Runtime
+и provisional model integration готовы программно, но search quality и
+physical evidence не закрыты. `max_selected_wells` подтверждён как bottleneck
+bounded scope experiment; изменение optimizer default отклонено до новой
+physical evidence. Strict OPM в текущем окружении недоступен.
+
+```text
+ENGINEERING_READY=true
+MODEL_RUNTIME_READY=true
+SEARCH_READY=false
+PHYSICAL_EVIDENCE_READY=false
+SUBMISSION_READY=false
+```
+
+Дата snapshot: 2026-09-06. Это короткий источник текущей истины. Исторические
 phase/review/evidence документы сохраняются без переписывания и могут описывать
 более ранние состояния.
 

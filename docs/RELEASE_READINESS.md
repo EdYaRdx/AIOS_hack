@@ -1,5 +1,23 @@
 # Release readiness
 
+## Phase 13 gate (2026-09-06)
+
+```text
+ENGINEERING_READY=true
+MODEL_RUNTIME_READY=true
+SEARCH_READY=false
+PHYSICAL_EVIDENCE_READY=false
+SUBMISSION_READY=false
+PUSHED=false
+```
+
+The independent Phase 13 contract is the machine-readable source at
+[`experiments/phase13/production_readiness.json`](../experiments/phase13/production_readiness.json).
+The runtime and provisional artifact path are operationally ready; search
+quality, strict-OPM evidence, and organizer-native submission verification are
+still open. The bounded `max_selected_wells` experiment is diagnostic only and
+does not change the optimizer default.
+
 Дата актуализации: 2026-09-05. Это release decision для текущего repository,
 а не обещание organizer validation.
 

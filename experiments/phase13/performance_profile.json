@@ -1,0 +1,20 @@
+{
+  "schema_version": "aios.track2.phase13.performance-profile.v1",
+  "measurement_scope": "existing Phase 12 canonical wide-16 reports plus generation-only Phase 13 probe",
+  "canonical": {
+    "well_count": 103,
+    "horizon_months": 224,
+    "evaluation_budget": 256,
+    "wide16_provider_calls_per_model": 17,
+    "beam_width": 1,
+    "iterations": 1,
+    "cache_policy": "deterministic evaluator-context cache"
+  },
+  "scope_probe": {
+    "fixed_total_evaluation_budget": 16,
+    "fixed_width": 16,
+    "challenger_slots": 15,
+    "max_selected_wells": {"2": {"raw": 18, "unique": 18, "returned": 16}, "5": {"raw": 45, "unique": 45, "returned": 16}, "8": {"raw": 72, "unique": 72, "returned": 16}, "12": {"raw": 108, "unique": 108, "returned": 16}}
+  },
+  "interpretation": "No latency or throughput target was changed. Wider scope increases generated proposals and therefore requires a future evidence-backed budget policy."
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "aios.track2.phase13.production-readiness.v1",
+  "snapshot_date": "2026-09-06",
+  "contract": {
+    "ENGINEERING_READY": {
+      "value": true,
+      "status": "strong",
+      "criteria": ["full regression passes", "API/UI and Docker smoke pass", "authority boundaries preserved"],
+      "evidence": ["runtime_audit.json", "portability_audit.json", "security_audit.json"]
+    },
+    "MODEL_RUNTIME_READY": {
+      "value": true,
+      "status": "provisional_runtime_only",
+      "criteria": ["artifact identity and hashes are recorded", "103x224 provider contract passes", "trajectory validation passes"],
+      "evidence": ["phase12_verification.json", "../phase12/model_registry.json", "../phase12/requirements_matrix.md"]
+    },
+    "SEARCH_READY": {
+      "value": false,
+      "status": "bounded_but_quality_unverified",
+      "criteria": ["SearchPlan is executable", "scope and budget are deterministic", "search quality has physical confirmation"],
+      "evidence": ["search_scope_experiment.json", "topk_review.json"],
+      "blocking_reason": "The selected-well scope is concentrated and no new strict-OPM truth is available to justify a promoted search policy."
+    },
+    "PHYSICAL_EVIDENCE_READY": {
+      "value": false,
+      "status": "blocked",
+      "criteria": ["strict OPM is executable", "bounded Top-K replay completes", "candidate uplift is physically confirmed"],
+      "evidence": ["physical_validation.json"],
+      "blocking_reason": "No local OPM executable or completed Phase 13 strict-OPM run was available."
+    },
+    "SUBMISSION_READY": {
+      "value": false,
+      "status": "blocked_by_physical_and_organizer_gates",
+      "criteria": ["all independent gates pass", "organizer-native Model Z parity is verified", "protected submission lane is validated"],
+      "evidence": ["final_status.md", "physical_validation.json"],
+      "blocking_reason": "False because SEARCH_READY and PHYSICAL_EVIDENCE_READY are false; no submission claim is made."
+    }
+  },
+  "independence_rule": "Each gate is reported independently; runtime readiness does not imply physical or submission readiness.",
+  "organizer_originals_modified": false,
+  "blind_data_touched": false,
+  "optimizer_default_changed": false,
+  "push_performed": false
+}

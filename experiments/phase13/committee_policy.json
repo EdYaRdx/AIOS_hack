@@ -1,0 +1,13 @@
+{
+  "schema_version": "aios.track2.phase13.committee-policy.v1",
+  "policy": "CONSENSUS_POLICY/HOLD",
+  "explorer": "AGGRESSIVE_ONLY/HOLD",
+  "rollback": "EC95_ONLY",
+  "calibration": {
+    "status": "not_calibrated",
+    "compatible_historical_sample_count": 6,
+    "all_historical_strict_opm_deltas_non_positive": true,
+    "disagreement_is_calibrated_uncertainty": false
+  },
+  "decision": "No policy change. Committee outputs remain screening and acquisition guidance until independent physical labels exist."
+}

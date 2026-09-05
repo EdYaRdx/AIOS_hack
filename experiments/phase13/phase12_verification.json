@@ -1,0 +1,137 @@
+{
+  "all_checks_pass": true,
+  "canonical": {
+    "evaluation_budget": 256,
+    "horizon_months": 224,
+    "initial_state_date": "2007-01-01",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "seed": 42,
+    "well_count": 103
+  },
+  "checkout_code_head_at_verification": "9048af89204a10faab046d4c885e1ea6f01ffa11",
+  "checks": {
+    "mas_ablation_is_paired": true,
+    "official_chdd_authority_preserved": true,
+    "physical_separation_is_explicit": true,
+    "required_phase12_files_present": true,
+    "same_schedule_candidate_set_is_frozen": true,
+    "same_schedule_width_evidence_is_present": true,
+    "search_change_was_not_promoted": true,
+    "topk_is_not_claimed_as_executed": true
+  },
+  "decision": "Phase 12 evidence is internally consistent; no optimizer or physical claim is promoted by this re-verification.",
+  "frozen_wide16": {
+    "challenger": {
+      "action": "injector rate 200.0",
+      "artifact_id": "wellst-v1-6d2320a08a0a",
+      "baseline_predicted_chdd_m": 11892.600989109638,
+      "best_predicted_chdd_m": 11900.768682640952,
+      "changed_wells": [
+        "6"
+      ],
+      "delta_m": 8.167693531313489,
+      "provider": "team_surrogate_challenger",
+      "provider_calls": 17,
+      "schedule_sha256": "7ffacc710f2a6ffaca571c78b4fa82f2931a22fae71e3d420e15a765b562f554",
+      "selected_candidate": "baseline-real-initial-state-v1-seed-n0010"
+    },
+    "ec95": {
+      "action": "stop",
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "changed_wells": [
+        "76"
+      ],
+      "delta_m": 49.808015752957544,
+      "provider": "team_surrogate",
+      "provider_calls": 17,
+      "schedule_sha256": "675753ba8cf0aa9da10d15997635dadcf7638afaa02920462ca9e4ca4daf148f",
+      "selected_candidate": "baseline-real-initial-state-v1-seed-n0002"
+    },
+    "ensemble": {
+      "action": "injector rate 200.0",
+      "artifact_ids": [
+        "wellst-v1-0a199fcd385f",
+        "wellst-v1-38b3252496f2",
+        "wellst-v1-25fe46193114"
+      ],
+      "baseline_predicted_chdd_m": 11884.67196401289,
+      "best_predicted_chdd_m": 11895.251139489848,
+      "changed_wells": [
+        "6"
+      ],
+      "delta_m": 10.579175476957971,
+      "ensemble_disagreement_m": 25.1473713831364,
+      "member_predicted_chdd_m": [
+        11892.789739923364,
+        11924.602818091818,
+        11895.003137122021
+      ],
+      "provider": "team_surrogate_ensemble",
+      "provider_calls": 17,
+      "schedule_sha256": "7ffacc710f2a6ffaca571c78b4fa82f2931a22fae71e3d420e15a765b562f554",
+      "selected_candidate": "baseline-real-initial-state-v1-seed-n0010"
+    }
+  },
+  "mas_ablation": {
+    "mas_off": {
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluated_candidates": 2,
+      "fallback_used": false,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "llm_calls": 0,
+      "selected_wells": [
+        "6"
+      ]
+    },
+    "mas_on": {
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5185.562178235791,
+      "delta_predicted_chdd_m": 0.31908966690753005,
+      "effective_search_families": [
+        "injector_regional_scale",
+        "producer_regional_scale",
+        "rate_plateau_change"
+      ],
+      "evaluated_candidates": 2,
+      "fallback_used": true,
+      "feasible_candidates": 2,
+      "generated_candidates": 8,
+      "llm_calls": 6,
+      "requested_search_families": [
+        "injector_regional_scale",
+        "producer_regional_scale"
+      ],
+      "search_plan_fallback_reason": "producer_regional_scale:producer_role_wells_or_factors_missing;injector_regional_scale:injector_role_wells_or_factors_missing",
+      "search_plan_fallback_used": true,
+      "selected_regions": [
+        "field"
+      ],
+      "selected_wells": [
+        "6"
+      ],
+      "tool_calls": 18
+    }
+  },
+  "physical": {
+    "incumbent_chdd_m": 11773.948156824054,
+    "local_commands": {
+      "flow": null,
+      "mpirun": null,
+      "opm": null
+    },
+    "new_physical_uplift_confirmed": false,
+    "strict_opm_available_in_current_environment": false,
+    "strict_opm_new_runs": 0
+  },
+  "schema_version": "aios.track2.phase13.phase12-verification.v1",
+  "verified_against": "tracked Phase 12 evidence package"
+}

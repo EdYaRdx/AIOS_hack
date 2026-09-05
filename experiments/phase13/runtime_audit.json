@@ -1,0 +1,34 @@
+{
+  "schema_version": "aios.track2.phase13.runtime-audit.v1",
+  "code_head_at_audit": "9048af89204a10faab046d4c885e1ea6f01ffa11",
+  "source_tree": "src/aios_track2",
+  "authority": {
+    "economic_authority": "OfficialChddAdapter/Official CHDD",
+    "llm_numeric_controls": false,
+    "llm_creates_candidates": false,
+    "llm_calls_chdd": false,
+    "llm_generates_trajectory": false,
+    "search_plan_compiler_boundary": true,
+    "trajectory_validator_boundary": true
+  },
+  "provider_contract": {
+    "known_stub": true,
+    "synthetic_mock": true,
+    "team_surrogate": true,
+    "team_surrogate_challenger": true,
+    "team_surrogate_ensemble": true,
+    "model_z": false
+  },
+  "failure_boundaries": [
+    "hard control rejection precedes provider invocation",
+    "trajectory validation precedes Official CHDD",
+    "provider failures become typed candidate failures",
+    "model_z remains fail-closed"
+  ],
+  "additive_hardening": [
+    "run reports record checkout code_head when available",
+    "corrupt model_config metadata degrades to unknown prediction_mode",
+    "public provider catalog does not expose absolute artifact paths",
+    "generic API run failures do not expose exception paths"
+  ]
+}

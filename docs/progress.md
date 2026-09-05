@@ -1,5 +1,24 @@
 # Прогресс проекта
 
+## Phase 13 — production-candidate hardening snapshot
+
+Актуальный локальный пакет находится в
+[`experiments/phase13/`](../experiments/phase13/), а machine-readable решение — в
+[`experiments/phase13/production_readiness.json`](../experiments/phase13/production_readiness.json).
+Phase 12 перепроверен по tracked evidence. Добавлены provenance `code_head`,
+безопасная публичная выдача provider metadata и устойчивость inspector к
+неполному artifact metadata.
+
+Bounded scope probe подтвердил bottleneck `max_selected_wells`: при fixed width
+16 и total budget 16 выбранный scope равен 2/5/8/12 для значений 2/5/8/12,
+а challenger slots остаются равны 15. Это search-quality evidence, а не NPV
+evidence; optimizer default не менялся. Strict OPM в текущей среде недоступен,
+поэтому `PHYSICAL_EVIDENCE_READY=false` и `SUBMISSION_READY=false`.
+
+Текущие независимые флаги: `ENGINEERING_READY=true`,
+`MODEL_RUNTIME_READY=true`, `SEARCH_READY=false`,
+`PHYSICAL_EVIDENCE_READY=false`, `SUBMISSION_READY=false`. `PUSHED=false`.
+
 ## Phase 12 — multi-surrogate integration snapshot
 
 Актуальный evidence package находится в

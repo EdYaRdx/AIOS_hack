@@ -1,0 +1,12 @@
+{
+  "schema_version": "aios.track2.phase13.adversarial-review.v1",
+  "completed": true,
+  "perspectives": {
+    "organizer_judge": {"severity": "HIGH", "finding": "No organizer-native high-fidelity Model Z parity or protected submission validation.", "action": "Keep SUBMISSION_READY=false."},
+    "reservoir_engineer": {"severity": "HIGH", "finding": "Scope concentration and permanent interventions are not physical plausibility evidence.", "action": "Keep wider scope as research only and require physical labels."},
+    "ml_reviewer": {"severity": "HIGH", "finding": "Six compatible historical strict-OPM cases are non-independent and all non-positive.", "action": "Do not promote model or committee policy."},
+    "optimization_researcher": {"severity": "MEDIUM", "finding": "max_selected_wells is a real bottleneck, but a wider scope changes compute and candidate distribution.", "action": "Record the bounded probe; do not silently change defaults."},
+    "production_reviewer": {"severity": "MEDIUM", "finding": "Local ignored artifacts are required for the provisional runtime.", "action": "Keep registry, hashes, path audit, and explicit installation requirement."}
+  },
+  "overall_decision": "No critical software defect found; physical and search-quality gates remain open."
+}

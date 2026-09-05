@@ -1,0 +1,25 @@
+{
+  "schema_version": "aios.track2.phase13.physical-validation.v1",
+  "strict_opm": {
+    "available": false,
+    "local_commands": {"flow": null, "opm": null, "mpirun": null},
+    "new_runs_completed": 0,
+    "topk_runs_completed": 0,
+    "reason": "No OPM executable was present in the current environment."
+  },
+  "physical_incumbent": {
+    "schedule": "unchanged canonical strict-OPM baseline",
+    "official_chdd_m": 11773.948156824054,
+    "confirmed_uplift_percent": 0.0,
+    "fidelity": "provisional_strict_opm_reference",
+    "new_uplift_confirmed": false
+  },
+  "prepared_topk": {
+    "source": "experiments/phase12/opm_topk_reference.json",
+    "status": "prepared_not_executed",
+    "candidate_count": 5,
+    "all_candidates_change_well": "6",
+    "review": "Useful screening manifest, but weak diversity and no physical selection evidence."
+  },
+  "decision": "PHYSICAL_EVIDENCE_READY=false; stop the physical lane until a reproducible OPM environment is available."
+}

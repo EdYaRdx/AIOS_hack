@@ -1,0 +1,25 @@
+{
+  "schema_version": "aios.track2.phase13.portability-audit.v1",
+  "source_tree": "src/aios_track2",
+  "artifact_policy": "local ignored artifacts are referenced by repository-relative registry paths or explicit provider settings",
+  "canonical_relative_dependencies": [
+    "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+    "experiments/campaign/initial_state",
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42"
+  ],
+  "docker": {
+    "dockerfile_present": true,
+    "build_and_container_smoke_required": true,
+    "result": "PASS",
+    "image": "aios-track2:phase13",
+    "smoke_endpoints": ["/", "/api/status", "/api/scenarios", "/api/providers"],
+    "organizer_originals_copied_unchanged": true
+  },
+  "filesystem_controls": {
+    "api_accepts_arbitrary_scenario_paths": false,
+    "run_id_path_traversal_guard": true,
+    "schedule_download_confined_to_run_directory": true
+  },
+  "decision": "Portable within the declared repository plus locally installed ignored artifacts; clean-clone reproduction requires artifact installation."
+}

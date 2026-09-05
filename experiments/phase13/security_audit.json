@@ -1,0 +1,20 @@
+{
+  "schema_version": "aios.track2.phase13.security-audit.v1",
+  "secret_policy": {
+    "env_file_ignored": true,
+    "api_key_in_report": false,
+    "api_key_in_trace": false,
+    "api_key_in_frontend": false,
+    "api_key_in_api_response": false,
+    "diagnostic_policy": "configured yes/no only"
+  },
+  "api_boundary": {
+    "request_extra_fields_forbidden": true,
+    "scenario_paths_catalog_only": true,
+    "absolute_artifact_paths_publicly_exposed": false,
+    "generic_exception_paths_publicly_exposed": false,
+    "run_id_validated": true
+  },
+  "organizer_protection": {"originals_modified": false, "blind_data_touched": false},
+  "residual_risk": "Typed provider/LLM errors retain their contract messages; they are sanitized only where a generic exception path would otherwise leak local details."
+}
