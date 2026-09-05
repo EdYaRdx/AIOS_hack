@@ -14,7 +14,10 @@ from aios_track2.simulator import (
     TrajectoryProvider,
     UnavailableModelZTruthEngine,
 )
-from aios_track2.surrogate import TeamSurrogateTrajectoryProvider
+from aios_track2.surrogate import (
+    EnsembleTeamSurrogateTrajectoryProvider,
+    TeamSurrogateTrajectoryProvider,
+)
 from aios_track2.simulator.stub import make_trajectory_point
 
 from .scenario import ProviderConfig, _parse_control
@@ -23,6 +26,13 @@ from .scenario import ProviderConfig, _parse_control
 DEFAULT_TEAM_SURROGATE_ARTIFACT = Path(
     "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42"
 )
+DEFAULT_TEAM_SURROGATE_CHALLENGER_ARTIFACT = Path(
+    "artifacts/team_surrogate/wellst-v1-6d2320a08a0a"
+)
+DEFAULT_TEAM_SURROGATE_ENSEMBLE_ROOT = Path(
+    "artifacts/team_surrogate/aggressive_vnext_ensemble_20260905"
+)
+_ENSEMBLE_MEMBER_NAMES = ("seed07", "seed17", "seed42")
 
 
 def trajectory_provider_catalog(repo_root: str | Path | None = None) -> tuple[dict[str, object], ...]:
@@ -30,6 +40,14 @@ def trajectory_provider_catalog(repo_root: str | Path | None = None) -> tuple[di
     root = Path(repo_root).resolve() if repo_root is not None else Path.cwd().resolve()
     artifact_path = _artifact_path({}, root)
     artifact_available = artifact_path.is_dir() and (artifact_path / "manifest.json").is_file()
+    challenger_path = _artifact_path(
+        {"artifact_path": str(DEFAULT_TEAM_SURROGATE_CHALLENGER_ARTIFACT)}, root
+    )
+    challenger_available = challenger_path.is_dir() and (challenger_path / "manifest.json").is_file()
+    ensemble_paths = _ensemble_artifact_paths({}, root)
+    ensemble_available = all(
+        path.is_dir() and (path / "manifest.json").is_file() for path in ensemble_paths
+    )
     runtime_available = find_spec("torch") is not None
     return (
         {"type": "known_stub", "available": True, "detail": "predefined trajectories; not Model Z physics"},
@@ -50,6 +68,32 @@ def trajectory_provider_catalog(repo_root: str | Path | None = None) -> tuple[di
                 else "provisional WellST artifact and optional torch runtime are not installed"
             ),
             "artifact_path": str(artifact_path) if artifact_available else None,
+        },
+        {
+            "type": "team_surrogate_challenger",
+            "available": challenger_available and runtime_available,
+            "artifact_available": challenger_available,
+            "detail": (
+                "baseline-response challenger artifact is available"
+                if challenger_available
+                else "baseline-response challenger artifact is not installed"
+            )
+            if runtime_available
+            else "baseline-response challenger artifact requires optional torch runtime",
+            "artifact_path": str(challenger_path) if challenger_available else None,
+        },
+        {
+            "type": "team_surrogate_ensemble",
+            "available": ensemble_available and runtime_available,
+            "artifact_available": ensemble_available,
+            "detail": (
+                "three-member aggressive baseline-response ensemble is available"
+                if ensemble_available
+                else "aggressive ensemble artifacts are not installed"
+            )
+            if runtime_available
+            else "aggressive ensemble requires optional torch runtime",
+            "artifact_paths": [str(path) for path in ensemble_paths] if ensemble_available else [],
         },
         {"type": "model_z", "available": False, "detail": "high-fidelity Model Z path is fail-closed"},
     )
@@ -72,8 +116,17 @@ def build_trajectory_provider(config: ProviderConfig) -> TrajectoryProvider:
         return KnownStubTrajectoryProvider(cases)
     if provider_type == "synthetic_mock":
         return SyntheticDeclineProvider(SyntheticProviderConfig(**settings.get("config", {})))
-    if provider_type in {"team_surrogate", "surrogate"}:
-        artifact_path = _artifact_path(settings)
+    if provider_type in {"team_surrogate", "surrogate", "team_surrogate_challenger", "challenger_surrogate"}:
+        default = (
+            DEFAULT_TEAM_SURROGATE_CHALLENGER_ARTIFACT
+            if provider_type in {"team_surrogate_challenger", "challenger_surrogate"}
+            else DEFAULT_TEAM_SURROGATE_ARTIFACT
+        )
+        artifact_path = _artifact_path(
+            settings,
+            default=default,
+            use_environment=provider_type in {"team_surrogate", "surrogate"},
+        )
         if provider_type == "surrogate" and "artifact_path" not in settings:
             raise ProviderUnavailableError(
                 "provider.type=surrogate is a legacy alias; configure team_surrogate with artifact_path"
@@ -81,16 +134,54 @@ def build_trajectory_provider(config: ProviderConfig) -> TrajectoryProvider:
         return TeamSurrogateTrajectoryProvider(
             artifact_path,
             device=str(settings.get("device", "auto")),
+            provider_name=(
+                "team_surrogate_challenger"
+                if provider_type in {"team_surrogate_challenger", "challenger_surrogate"}
+                else "team_surrogate"
+            ),
+        )
+    if provider_type in {"team_surrogate_ensemble", "ensemble_surrogate", "aggressive_ensemble"}:
+        paths = _ensemble_artifact_paths(settings)
+        return EnsembleTeamSurrogateTrajectoryProvider(
+            paths,
+            device=str(settings.get("device", "auto")),
         )
     if provider_type == "model_z":
         return UnavailableModelZTruthEngine()
     raise ValueError(f"unsupported provider.type: {provider_type}")
 
 
-def _artifact_path(settings: dict[str, object], repo_root: str | Path | None = None) -> Path:
-    value = settings.get("artifact_path") or os.environ.get(
-        "AIOS_TEAM_SURROGATE_ARTIFACT", str(DEFAULT_TEAM_SURROGATE_ARTIFACT)
-    )
+def _artifact_path(
+    settings: dict[str, object],
+    repo_root: str | Path | None = None,
+    *,
+    default: Path = DEFAULT_TEAM_SURROGATE_ARTIFACT,
+    use_environment: bool = True,
+) -> Path:
+    value = settings.get("artifact_path")
+    if value is None and use_environment:
+        value = os.environ.get("AIOS_TEAM_SURROGATE_ARTIFACT", str(default))
+    if value is None:
+        value = default
+    path = Path(str(value)).expanduser()
+    if path.is_absolute():
+        return path.resolve()
+    root = Path(repo_root).resolve() if repo_root is not None else Path.cwd().resolve()
+    return (root / path).resolve()
+
+
+def _ensemble_artifact_paths(settings: dict[str, object], repo_root: str | Path | None = None) -> tuple[Path, ...]:
+    values = settings.get("artifact_paths")
+    if isinstance(values, (list, tuple)):
+        paths = tuple(_resolve_config_path(value, repo_root) for value in values)
+        if paths:
+            return paths
+    root_value = settings.get("artifact_root", str(DEFAULT_TEAM_SURROGATE_ENSEMBLE_ROOT))
+    root = _resolve_config_path(root_value, repo_root)
+    return tuple(root / member for member in _ENSEMBLE_MEMBER_NAMES)
+
+
+def _resolve_config_path(value: object, repo_root: str | Path | None = None) -> Path:
     path = Path(str(value)).expanduser()
     if path.is_absolute():
         return path.resolve()

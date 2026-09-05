@@ -21,6 +21,7 @@ from aios_track2.domain import (
 from aios_track2.simulator import (
     ProviderPredictionError,
     ProviderSchemaError,
+    ProviderUnsupportedHorizonError,
     SimulatorStatus,
     SurrogateArtifactSchemaError,
     SurrogateArtifactUnavailableError,
@@ -34,6 +35,7 @@ from .contract import REQUIRED_TARGETS
 _ARTIFACT_SCHEMA = "aios.track2.wellst-artifact.v1"
 _RUNTIME_CONTEXT_SCHEMA = "aios.track2.wellst-runtime-context.v1"
 _NORMALIZER_SCHEMA = "aios.track2.target-normalizer.v1"
+_RESPONSE_NORMALIZER_SCHEMA = "aios.track2.response-normalizer.v1"
 _LOG1P_TARGETS = frozenset(
     {"wlpr", "womr", "wwir", "monthly_liquid", "monthly_oil", "monthly_injection"}
 )
@@ -49,6 +51,32 @@ _CONTROL_FEATURES = frozenset(
         "delta_target_rate",
         "mode_changed",
         "time_since_change_months",
+        "baseline_target_rate",
+        "baseline_is_producer",
+        "baseline_is_injector",
+        "baseline_is_shut",
+        "baseline_delta_target_rate",
+        "baseline_mode_changed",
+        "baseline_time_since_change_months",
+        "candidate_target_rate",
+        "candidate_is_producer",
+        "candidate_is_injector",
+        "candidate_is_shut",
+        "candidate_delta_target_rate",
+        "candidate_mode_changed",
+        "candidate_time_since_change_months",
+        "absolute_rate_delta",
+        "relative_rate_delta",
+        "is_unchanged",
+        "is_increase",
+        "is_decrease",
+        "is_stop_event",
+        "is_reopen_event",
+        "is_mode_transition",
+        "months_since_intervention",
+        "remaining_horizon_months",
+        "field_injection_delta",
+        "field_production_control_delta",
     }
 )
 _SCENARIO_FEATURES = frozenset(
@@ -123,8 +151,10 @@ class WellSTConfig:
             raise SurrogateArtifactSchemaError("WellST scenario features or dropout are invalid")
         if self.mixer != "set":
             raise SurrogateArtifactSchemaError("only WellST mixer='set' is supported")
-        if self.prediction_mode != "absolute":
-            raise SurrogateArtifactSchemaError("only WellST prediction_mode='absolute' is supported")
+        if self.prediction_mode not in {"absolute", "baseline_response"}:
+            raise SurrogateArtifactSchemaError(
+                "WellST prediction_mode must be absolute or baseline_response"
+            )
         if self.positive_log1p_parameterization not in {"clip", "softplus"}:
             raise SurrogateArtifactSchemaError("unsupported WellST positive output parameterization")
         if self.output_lower_bounds and len(self.output_lower_bounds) != self.target_features:
@@ -140,7 +170,8 @@ class TargetNormalizer:
 
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> "TargetNormalizer":
-        if value.get("schema_version") != _NORMALIZER_SCHEMA:
+        schema_version = value.get("schema_version")
+        if schema_version not in {_NORMALIZER_SCHEMA, _RESPONSE_NORMALIZER_SCHEMA}:
             raise SurrogateArtifactSchemaError("unsupported target normalizer schema")
         try:
             normalizer = cls(
@@ -153,7 +184,11 @@ class TargetNormalizer:
             raise SurrogateArtifactSchemaError("invalid target normalizer payload") from exc
         if normalizer.target_names != REQUIRED_TARGETS:
             raise SurrogateArtifactSchemaError("artifact target ordering does not match product contract")
-        expected_modes = tuple("log1p" if name in _LOG1P_TARGETS else "standard" for name in REQUIRED_TARGETS)
+        expected_modes = (
+            tuple("standard" for _ in REQUIRED_TARGETS)
+            if schema_version == _RESPONSE_NORMALIZER_SCHEMA
+            else tuple("log1p" if name in _LOG1P_TARGETS else "standard" for name in REQUIRED_TARGETS)
+        )
         if normalizer.modes != expected_modes:
             raise SurrogateArtifactSchemaError("artifact target transforms do not match product contract")
         if not np.isfinite(np.asarray(normalizer.mean)).all() or not np.isfinite(np.asarray(normalizer.scale)).all():
@@ -193,6 +228,7 @@ class WellSTArtifactInfo:
     initial_feature_count: int
     control_feature_count: int
     target_count: int
+    prediction_mode: str
     metrics: Mapping[str, Any]
 
     def to_dict(self) -> dict[str, Any]:
@@ -214,6 +250,7 @@ class WellSTArtifactInfo:
             "initial_feature_count": self.initial_feature_count,
             "control_feature_count": self.control_feature_count,
             "target_count": self.target_count,
+            "prediction_mode": self.prediction_mode,
             "scenario_count": self.metrics.get("scenario_count"),
             "metrics_available": bool(self.metrics),
         }
@@ -228,7 +265,14 @@ class WellSTBackend:
 
     def __init__(self, artifact_dir: str | Path, *, device: str = "auto") -> None:
         self.artifact_dir = Path(artifact_dir).resolve()
-        self.manifest, self.metrics, self.config, self.normalizer, self.context = self._load_artifact()
+        (
+            self.manifest,
+            self.metrics,
+            self.config,
+            self.normalizer,
+            self.context,
+            self.baseline_normalizer,
+        ) = self._load_artifact()
         self._torch = _import_torch()
         self._model_class = _build_model_class(self._torch)
         well_ids = self.context.get("well_ids")
@@ -247,10 +291,33 @@ class WellSTBackend:
         arrays_path = self.artifact_dir / "runtime_context.npz"
         with np.load(arrays_path, allow_pickle=False) as arrays:
             self.static_well_features = np.asarray(arrays["static_well_features"], dtype=np.float32)
+            self.baseline_controls = (
+                np.asarray(arrays["baseline_controls"], dtype=np.float32)
+                if self.config.prediction_mode == "baseline_response"
+                else None
+            )
+            self.baseline_reference = (
+                np.asarray(arrays["baseline_reference"], dtype=np.float32)
+                if self.config.prediction_mode == "baseline_response"
+                else None
+            )
         if self.static_well_features.shape != (len(self.well_ids), self.config.static_features):
             raise SurrogateArtifactSchemaError("runtime static features do not match WellST config")
         if not np.isfinite(self.static_well_features).all():
             raise SurrogateArtifactSchemaError("runtime static features contain non-finite values")
+        if self.config.prediction_mode == "baseline_response":
+            if self.baseline_controls is None or self.baseline_reference is None:
+                raise SurrogateArtifactSchemaError(
+                    "baseline_response artifact must provide baseline controls and reference"
+                )
+            expected_controls = (len(self.context.get("baseline_dates", ())), len(self.well_ids), 7)
+            expected_reference = (len(self.context.get("baseline_dates", ())), len(self.well_ids), len(REQUIRED_TARGETS))
+            if self.baseline_controls.shape != expected_controls:
+                raise SurrogateArtifactSchemaError("baseline controls do not match runtime context")
+            if self.baseline_reference.shape != expected_reference:
+                raise SurrogateArtifactSchemaError("baseline reference does not match runtime context")
+            if not np.isfinite(self.baseline_controls).all() or not np.isfinite(self.baseline_reference).all():
+                raise SurrogateArtifactSchemaError("baseline response context contains non-finite values")
         self.device = _resolve_device(self._torch, device)
         try:
             model = self._model_class(self.config)
@@ -285,6 +352,7 @@ class WellSTBackend:
             initial_feature_count=self.config.initial_features,
             control_feature_count=self.config.control_features,
             target_count=self.config.target_features,
+            prediction_mode=self.config.prediction_mode,
             metrics=self.metrics,
         )
 
@@ -300,7 +368,9 @@ class WellSTBackend:
         )
 
     def predict(self, state: FieldState, schedule: ControlSchedule, *, provider_name: str) -> Trajectory:
-        static, initial, controls, scenario, valid, modes = self._prepare_inputs(state, schedule)
+        static, initial, controls, scenario, valid, modes, baseline_inputs, baseline_targets = self._prepare_inputs(
+            state, schedule
+        )
         try:
             precision = str(self.manifest.get("training", {}).get("precision", "fp32"))
             autocast = (
@@ -309,8 +379,10 @@ class WellSTBackend:
                 else nullcontext()
             )
             with self._torch.inference_mode(), autocast:
-                normalized = self.model(static, initial, controls, scenario, valid)
+                normalized = self.model(static, initial, controls, scenario, valid, baseline_inputs)
             decoded = self.normalizer.decode_numpy(normalized.detach().float().cpu().numpy()[0])
+            if baseline_targets is not None:
+                decoded = decoded + baseline_targets
         except Exception as exc:
             if isinstance(exc, ProviderPredictionError):
                 raise
@@ -319,7 +391,16 @@ class WellSTBackend:
             raise ProviderPredictionError("WellST artifact produced non-finite trajectory values")
         return self._trajectory_from_decoded(decoded, schedule, modes, provider_name)
 
-    def _load_artifact(self) -> tuple[dict[str, Any], dict[str, Any], WellSTConfig, TargetNormalizer, dict[str, Any]]:
+    def _load_artifact(
+        self,
+    ) -> tuple[
+        dict[str, Any],
+        dict[str, Any],
+        WellSTConfig,
+        TargetNormalizer,
+        dict[str, Any],
+        TargetNormalizer | None,
+    ]:
         missing = [name for name in _REQUIRED_FILES if not (self.artifact_dir / name).is_file()]
         if missing:
             raise SurrogateArtifactUnavailableError(
@@ -362,7 +443,7 @@ class WellSTBackend:
             raise SurrogateArtifactSchemaError("artifact runtime context JSON hash mismatch")
         if _sha256_file(self.artifact_dir / "runtime_context.npz") != runtime_hashes.get("arrays_sha256"):
             raise SurrogateArtifactSchemaError("artifact runtime context arrays hash mismatch")
-        if manifest.get("architecture_id") != "WellST-v1" or manifest.get("target_schema_version") != "aios.track2.trajectory-targets.v1":
+        if manifest.get("architecture_id") not in {"WellST-v1", "WellST-v1-baseline-response"} or manifest.get("target_schema_version") != "aios.track2.trajectory-targets.v1":
             raise SurrogateArtifactSchemaError("artifact architecture or target schema is unsupported")
         metadata = manifest.get("metadata")
         if not isinstance(metadata, Mapping) or not metadata.get("dataset_version") or not metadata.get("fidelity"):
@@ -375,12 +456,23 @@ class WellSTBackend:
             raise SurrogateArtifactSchemaError("runtime context dataset version does not match artifact manifest")
         try:
             config = WellSTConfig(**config_payload)
-            normalizer = TargetNormalizer.from_dict(normalization_payload)
+            baseline_normalizer = None
+            if config.prediction_mode == "baseline_response":
+                if normalization_payload.get("schema_version") != "aios.track2.dual-normalizer.v1":
+                    raise SurrogateArtifactSchemaError("baseline_response artifact requires a dual normalizer")
+                baseline_payload = normalization_payload.get("baseline")
+                response_payload = normalization_payload.get("response")
+                if not isinstance(baseline_payload, Mapping) or not isinstance(response_payload, Mapping):
+                    raise SurrogateArtifactSchemaError("baseline_response normalizers are incomplete")
+                baseline_normalizer = TargetNormalizer.from_dict(baseline_payload)
+                normalizer = TargetNormalizer.from_dict(response_payload)
+            else:
+                normalizer = TargetNormalizer.from_dict(normalization_payload)
         except (TypeError, ValueError) as exc:
             raise SurrogateArtifactSchemaError("artifact model config or normalizer is invalid") from exc
         if config.target_features != len(REQUIRED_TARGETS) or normalizer.target_names != REQUIRED_TARGETS:
             raise SurrogateArtifactSchemaError("artifact target dimensions do not match product contract")
-        return dict(manifest), dict(metrics), config, normalizer, dict(context)
+        return dict(manifest), dict(metrics), config, normalizer, dict(context), baseline_normalizer
 
     @staticmethod
     def _strip_unsupported_checkpoint_metadata(
@@ -444,7 +536,8 @@ class WellSTBackend:
             raise ProviderSchemaError(
                 "initial FieldState well inventory does not match surrogate artifact"
             )
-        controls, modes = self._control_tensor(schedule)
+        baseline_indices = self._baseline_indices(schedule)
+        controls, modes = self._control_tensor(schedule, baseline_indices)
         initial = np.asarray(
             [[_initial_feature(state_map[well_id], name) for name in self.feature_names["initial_state"]] for well_id in self.well_ids],
             dtype=np.float32,
@@ -455,32 +548,130 @@ class WellSTBackend:
         control_tensor = self._torch.from_numpy(controls).unsqueeze(0).to(self.device)
         scenario_tensor = None if scenario is None else self._torch.from_numpy(scenario).unsqueeze(0).to(self.device)
         valid = self._torch.ones((1, len(schedule.steps), len(self.well_ids)), dtype=self._torch.bool, device=self.device)
-        return static_tensor, initial_tensor, control_tensor, scenario_tensor, valid, modes
+        baseline_inputs = None
+        baseline_targets = None
+        if self.config.prediction_mode == "baseline_response":
+            assert self.baseline_reference is not None and self.baseline_normalizer is not None
+            baseline_inputs = self._torch.from_numpy(self.baseline_reference[baseline_indices]).unsqueeze(0).to(self.device)
+            baseline_targets = self.baseline_normalizer.decode_numpy(self.baseline_reference[baseline_indices])
+        return static_tensor, initial_tensor, control_tensor, scenario_tensor, valid, modes, baseline_inputs, baseline_targets
 
-    def _control_tensor(self, schedule: ControlSchedule) -> tuple[np.ndarray, list[list[WellMode]]]:
+    def _baseline_indices(self, schedule: ControlSchedule) -> list[int]:
+        if self.config.prediction_mode != "baseline_response":
+            return []
+        dates = tuple(str(item) for item in self.context.get("baseline_dates", ()))
+        positions = {item: index for index, item in enumerate(dates)}
+        try:
+            return [positions[step.date.isoformat()] for step in schedule.steps]
+        except KeyError as exc:
+            raise ProviderUnsupportedHorizonError(
+                "schedule dates are outside the baseline_response artifact horizon"
+            ) from exc
+
+    def _control_tensor(
+        self, schedule: ControlSchedule, baseline_indices: list[int]
+    ) -> tuple[np.ndarray, list[list[WellMode]]]:
         expected = set(self.well_ids)
         result = np.zeros((len(schedule.steps), len(self.well_ids), len(self.feature_names["controls"])), dtype=np.float32)
         modes: list[list[WellMode]] = []
         previous_rate = {well_id: 0.0 for well_id in self.well_ids}
         previous_mode: dict[str, WellMode | None] = {well_id: None for well_id in self.well_ids}
         since_change = {well_id: 0 for well_id in self.well_ids}
+        first_intervention: dict[str, int | None] = {well_id: None for well_id in self.well_ids}
+        baseline_feature_names = (
+            "target_rate",
+            "is_producer",
+            "is_injector",
+            "is_shut",
+            "delta_target_rate",
+            "mode_changed",
+            "time_since_change_months",
+        )
         for t, step in enumerate(schedule.steps):
             by_id = {control.well_id: control for control in step.controls}
             if set(by_id) != expected:
                 raise ProviderSchemaError("schedule well inventory does not match surrogate artifact")
             row_modes: list[WellMode] = []
+            baseline_row = (
+                self.baseline_controls[baseline_indices[t]]
+                if self.config.prediction_mode == "baseline_response" and self.baseline_controls is not None
+                else None
+            )
+            baseline_by_well = {
+                well_id: dict(zip(baseline_feature_names, baseline_row[well_index], strict=True))
+                for well_index, well_id in enumerate(self.well_ids)
+            } if baseline_row is not None else {}
+            field_injection_delta = 0.0
+            field_production_delta = 0.0
+            if baseline_by_well:
+                for well_id, control in by_id.items():
+                    base = baseline_by_well[well_id]
+                    field_injection_delta += (
+                        control.target_rate if control.mode is WellMode.INJECTOR else 0.0
+                    ) - (float(base["target_rate"]) if float(base["is_injector"]) else 0.0)
+                    field_production_delta += (
+                        control.target_rate if control.mode is WellMode.PRODUCER else 0.0
+                    ) - (float(base["target_rate"]) if float(base["is_producer"]) else 0.0)
             for well_index, well_id in enumerate(self.well_ids):
                 control = by_id[well_id]
+                baseline = baseline_by_well.get(well_id)
+                if t == 0 and baseline is not None:
+                    previous_rate[well_id] = float(baseline["target_rate"]) - float(baseline["delta_target_rate"])
+                    previous_mode[well_id] = control.mode
+                    since_change[well_id] = int(float(baseline["time_since_change_months"]))
                 changed = previous_mode[well_id] is not None and control.mode is not previous_mode[well_id]
-                rate_changed = t > 0 and control.target_rate != previous_rate[well_id]
+                rate_changed = control.target_rate != previous_rate[well_id]
+                if t == 0 and baseline is not None:
+                    changed = bool(float(baseline["mode_changed"])) or control.mode is not _mode_from_flags(baseline)
                 if changed or rate_changed:
                     since_change[well_id] = 0
                 elif t > 0:
                     since_change[well_id] += 1
+                if baseline is not None and (
+                    control.mode is not _mode_from_flags(baseline)
+                    or control.target_rate != float(baseline["target_rate"])
+                ) and first_intervention[well_id] is None:
+                    first_intervention[well_id] = t
+                intervention_months = (
+                    0 if first_intervention[well_id] is None else t - first_intervention[well_id]
+                )
+                candidate_values = {
+                    "target_rate": float(control.target_rate),
+                    "is_producer": float(control.mode is WellMode.PRODUCER),
+                    "is_injector": float(control.mode is WellMode.INJECTOR),
+                    "is_shut": float(control.mode is WellMode.SHUT),
+                    "delta_target_rate": float(control.target_rate - previous_rate[well_id]),
+                    "mode_changed": float(changed),
+                    "time_since_change_months": float(since_change[well_id]),
+                    "absolute_rate_delta": float(control.target_rate - float(baseline["target_rate"])) if baseline is not None else 0.0,
+                }
+                base_rate = float(baseline["target_rate"]) if baseline is not None else 0.0
+                candidate_values["relative_rate_delta"] = candidate_values["absolute_rate_delta"] / max(abs(base_rate), 1.0)
+                candidate_values.update(
+                    {
+                        "is_unchanged": float(baseline is not None and candidate_values["absolute_rate_delta"] == 0 and control.mode is _mode_from_flags(baseline)),
+                        "is_increase": float(candidate_values["absolute_rate_delta"] > 0),
+                        "is_decrease": float(candidate_values["absolute_rate_delta"] < 0),
+                        "is_stop_event": float(baseline is not None and _mode_from_flags(baseline) is not WellMode.SHUT and control.mode is WellMode.SHUT),
+                        "is_reopen_event": float(baseline is not None and _mode_from_flags(baseline) is WellMode.SHUT and control.mode is not WellMode.SHUT),
+                        "is_mode_transition": float(baseline is not None and control.mode is not _mode_from_flags(baseline)),
+                        "months_since_intervention": float(intervention_months),
+                        "remaining_horizon_months": float(len(schedule.steps) - t - 1),
+                        "field_injection_delta": field_injection_delta,
+                        "field_production_control_delta": field_production_delta,
+                    }
+                )
                 for feature_index, name in enumerate(self.feature_names["controls"]):
-                    result[t, well_index, feature_index] = _control_feature(
-                        control.mode, control.target_rate, previous_rate[well_id], changed, since_change[well_id], name
-                    )
+                    if name.startswith("baseline_") and baseline is not None:
+                        result[t, well_index, feature_index] = float(baseline[name.removeprefix("baseline_")])
+                    elif name.startswith("candidate_"):
+                        result[t, well_index, feature_index] = candidate_values[name.removeprefix("candidate_")]
+                    elif name in candidate_values:
+                        result[t, well_index, feature_index] = candidate_values[name]
+                    else:
+                        result[t, well_index, feature_index] = _control_feature(
+                            control.mode, control.target_rate, previous_rate[well_id], changed, since_change[well_id], name
+                        )
                 previous_rate[well_id] = control.target_rate
                 previous_mode[well_id] = control.mode
                 row_modes.append(control.mode)
@@ -555,6 +746,7 @@ class WellSTBackend:
                 "target_schema_version": self.info.target_schema_version,
                 "artifact_id": self.info.artifact_id,
                 "architecture_id": self.info.architecture_id,
+                "prediction_mode": self.info.prediction_mode,
                 "checkpoint_sha256": self.info.checkpoint_sha256,
                 "dataset_manifest_hash": self.info.dataset_manifest_hash,
                 "split_manifest_hash": self.info.split_manifest_hash,
@@ -566,6 +758,7 @@ class WellSTBackend:
                 "units": dict(TRAJECTORY_UNITS),
                 "source_units": dict(self.context["units"]),
                 "uncertainty_available": False,
+                "baseline_reference_available": self.config.prediction_mode == "baseline_response",
                 "ood_status": "not_available_in_single_artifact",
                 "warning": "Predicted provisional WellST trajectory; not organizer high-fidelity verified.",
                 "negative_output_count_before_projection": negative_count,
@@ -611,8 +804,19 @@ def _build_model_class(torch):
             self.static_encoder = mlp(config.static_features, config.static_hidden_dim, config.dropout)
             self.initial_encoder = mlp(config.initial_features, config.static_hidden_dim, config.dropout)
             self.control_encoder = mlp(config.control_features, config.control_hidden_dim, config.dropout)
+            self.baseline_encoder = (
+                mlp(config.target_features, config.control_hidden_dim, config.dropout)
+                if config.prediction_mode == "baseline_response"
+                else None
+            )
             self.scenario_encoder = mlp(config.scenario_features, config.control_hidden_dim, config.dropout) if config.scenario_features else None
-            fused_features = config.well_embedding_dim + config.static_hidden_dim * 2 + config.control_hidden_dim + (config.control_hidden_dim if config.scenario_features else 0)
+            fused_features = (
+                config.well_embedding_dim
+                + config.static_hidden_dim * 2
+                + config.control_hidden_dim
+                + (config.control_hidden_dim if config.prediction_mode == "baseline_response" else 0)
+                + (config.control_hidden_dim if config.scenario_features else 0)
+            )
             self.fusion = mlp(fused_features, config.hidden_dim, config.dropout)
             self.gru1 = nn.GRU(config.hidden_dim, config.hidden_dim, num_layers=config.gru1_layers, batch_first=True, dropout=config.dropout if config.gru1_layers > 1 else 0.0)
             self.context_encoder = mlp(config.hidden_dim, config.hidden_dim, config.dropout)
@@ -620,7 +824,16 @@ def _build_model_class(torch):
             self.gru2 = nn.GRU(config.hidden_dim, config.hidden_dim, num_layers=config.gru2_layers, batch_first=True, dropout=config.dropout if config.gru2_layers > 1 else 0.0)
             self.output_head = nn.Linear(config.hidden_dim, config.target_features)
 
-        def forward(self, static_well, initial_state, controls, scenario=None, valid_mask=None, output_mask=None):
+        def forward(
+            self,
+            static_well,
+            initial_state,
+            controls,
+            scenario=None,
+            valid_mask=None,
+            baseline_reference=None,
+            output_mask=None,
+        ):
             batch, timesteps, wells, _ = _check_inputs(self.config, static_well, initial_state, controls, scenario)
             device = controls.device
             dtype = next(self.parameters()).dtype
@@ -629,6 +842,15 @@ def _build_model_class(torch):
             controls = controls.to(device=device, dtype=dtype)
             if scenario is not None:
                 scenario = scenario.to(device=device, dtype=dtype)
+            if self.config.prediction_mode == "baseline_response":
+                if baseline_reference is None or baseline_reference.shape != (
+                    batch,
+                    timesteps,
+                    wells,
+                    self.config.target_features,
+                ):
+                    raise ValueError("baseline reference shape does not match WellST config")
+                baseline_reference = baseline_reference.to(device=device, dtype=dtype)
             mask = _resolve_mask(torch, valid_mask, batch, timesteps, wells, device)
             mask_float = mask.unsqueeze(-1).to(dtype=controls.dtype)
             static_encoded = self.static_encoder(static_well)
@@ -642,6 +864,9 @@ def _build_model_class(torch):
                 identity.unsqueeze(1).expand(-1, timesteps, -1, -1),
                 self.control_encoder(controls),
             ]
+            if self.baseline_encoder is not None:
+                baseline_encoded = self.baseline_encoder(baseline_reference)
+                local_parts.append(baseline_encoded)
             if scenario is not None:
                 scenario_encoded = self.scenario_encoder(scenario)
                 local_parts.append(scenario_encoded.unsqueeze(2).expand(-1, -1, wells, -1))
@@ -728,6 +953,18 @@ def _initial_feature(well, name: str) -> float:
     if name == "is_shut":
         return float(well.mode is WellMode.SHUT)
     return float(getattr(well, name))
+
+
+def _mode_from_flags(values: Mapping[str, Any]) -> WellMode:
+    flags = {
+        WellMode.PRODUCER: float(values["is_producer"]),
+        WellMode.INJECTOR: float(values["is_injector"]),
+        WellMode.SHUT: float(values["is_shut"]),
+    }
+    active = [mode for mode, value in flags.items() if value > 0.5]
+    if len(active) != 1:
+        raise ProviderSchemaError("baseline control row must contain exactly one well mode")
+    return active[0]
 
 
 def _control_feature(mode: WellMode, rate: float, previous_rate: float, changed: bool, since_change: int, name: str) -> float:

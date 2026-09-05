@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -161,6 +162,51 @@ def test_ui_exposes_canonical_and_quick_demo_provenance():
     assert "<th>Width</th>" in html
     assert "Economic basis and replay" in html
     assert "Physical candidate replay" in html
+
+
+@pytest.mark.skipif(not ARTIFACT_PATH.is_dir(), reason="local surrogate artifact is ignored")
+def test_api_injects_catalog_artifact_for_selected_provider(monkeypatch, tmp_path):
+    import aios_track2.api.server as server_module
+
+    service = server_module.ExperimentService(REPO_ROOT, tmp_path / "runs")
+    challenger_path = REPO_ROOT / "artifacts" / "team_surrogate" / "wellst-v1-6d2320a08a0a"
+    monkeypatch.setattr(
+        service,
+        "providers",
+        lambda: [{"type": "team_surrogate_challenger", "available": True, "artifact_path": str(challenger_path)}],
+    )
+    captured = {}
+
+    def fake_optimize(scenario, *, search_preset):
+        captured["provider_settings"] = scenario.provider.settings
+        payload = {
+            "run_id": scenario.run_id,
+            "scenario_id": scenario.scenario_id,
+            "trajectory_provider": scenario.provider.type,
+            "seed": scenario.optimizer.seed,
+            "baseline_npv_m": 0.0,
+            "optimized_npv_m": 0.0,
+            "delta_npv_m": 0.0,
+            "optimizer_diagnostics": {"budget_accounting": {}},
+        }
+        return SimpleNamespace(to_dict=lambda: payload)
+
+    monkeypatch.setattr(server_module, "optimize_scenario", fake_optimize)
+    service.run(
+        scenario_spec="baseline-real-initial-state-v1",
+        trajectory_provider="team_surrogate_challenger",
+        mas_enabled=False,
+        seed=42,
+        optimization_budget=1,
+        search_width=1,
+        search_preset=None,
+        search_profile="normal",
+        llm_model=None,
+        llm_provider=None,
+        routing_mode=None,
+    )
+
+    assert captured["provider_settings"] == {"artifact_path": str(challenger_path)}
 
 
 def test_pre_vnext_manifest_hashes_match_compact_package():

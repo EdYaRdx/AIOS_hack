@@ -419,11 +419,32 @@ def _parse_provider_settings(payload: Mapping[str, Any], base_dir: Path) -> dict
     if not isinstance(settings, Mapping):
         raise ValueError("provider.settings must be an object")
     result = dict(settings)
-    if str(payload.get("type")) in {"team_surrogate", "surrogate"}:
+    if str(payload.get("type")) in {
+        "team_surrogate",
+        "surrogate",
+        "team_surrogate_challenger",
+        "challenger_surrogate",
+        "team_surrogate_ensemble",
+        "ensemble_surrogate",
+        "aggressive_ensemble",
+    }:
         artifact_path = result.get("artifact_path")
         if artifact_path is not None:
             path = Path(str(artifact_path))
             result["artifact_path"] = str((base_dir / path).resolve() if not path.is_absolute() else path.resolve())
+        artifact_root = result.get("artifact_root")
+        if artifact_root is not None:
+            path = Path(str(artifact_root))
+            result["artifact_root"] = str((base_dir / path).resolve() if not path.is_absolute() else path.resolve())
+        artifact_paths = result.get("artifact_paths")
+        if artifact_paths is not None:
+            if not isinstance(artifact_paths, (list, tuple)):
+                raise ValueError("provider.settings.artifact_paths must be a list")
+            resolved_paths = []
+            for value in artifact_paths:
+                path = Path(str(value))
+                resolved_paths.append(str((base_dir / path).resolve() if not path.is_absolute() else path.resolve()))
+            result["artifact_paths"] = resolved_paths
     return result
 
 

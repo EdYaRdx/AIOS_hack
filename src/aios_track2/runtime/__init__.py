@@ -53,6 +53,7 @@ from .search_plan import (
     compile_search_plan,
     ensure_executable_search_plan,
 )
+from .candidate_set import CandidateSet
 
 __all__ = [
     "ArtifactConfig",
@@ -77,6 +78,7 @@ __all__ = [
     "assess_search_plan_executability",
     "ensure_executable_search_plan",
     "compile_search_plan",
+    "CandidateSet",
     "EvidenceStatus",
     "ReadinessSnapshot",
     "build_readiness_snapshot",

@@ -6,7 +6,7 @@ from .ensemble import EnsemblePrediction, RidgeEnsemble
 from .metrics import RegressionMetrics, regression_metrics
 from .ood import OodAssessment, StandardizedDistanceOod
 from .provider import EnsembleTrajectoryProvider, TrajectorySurrogateConfig
-from .team_provider import TeamSurrogateTrajectoryProvider
+from .team_provider import EnsembleTeamSurrogateTrajectoryProvider, TeamSurrogateTrajectoryProvider
 
 __all__ = [
     "ChronologicalSplit",
@@ -22,4 +22,5 @@ __all__ = [
     "TrajectorySurrogateConfig",
     "REQUIRED_TARGETS",
     "TeamSurrogateTrajectoryProvider",
+    "EnsembleTeamSurrogateTrajectoryProvider",
 ]

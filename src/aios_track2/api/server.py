@@ -205,23 +205,53 @@ class ExperimentService:
     def _provider_inspector_status(catalog_item: dict[str, Any]) -> dict[str, Any]:
         result = dict(catalog_item)
         artifact_path = result.get("artifact_path")
-        if result.get("type") != "team_surrogate" or not artifact_path:
-            return result
-        try:
-            manifest = json.loads((Path(str(artifact_path)) / "manifest.json").read_text(encoding="utf-8"))
-        except (OSError, TypeError, json.JSONDecodeError):
-            return result
-        metadata = manifest.get("metadata", {})
-        if not isinstance(metadata, dict):
-            metadata = {}
-        artifact = {
-            "artifact_id": manifest.get("artifact_id"),
-            "checkpoint_sha256": manifest.get("checkpoint_sha256"),
-            "dataset_manifest_hash": manifest.get("dataset_manifest_hash"),
-            "dataset_version": metadata.get("dataset_version"),
-            "fidelity": metadata.get("fidelity", "provisional_pretrain"),
+        single_artifact_types = {
+            "team_surrogate",
+            "team_surrogate_challenger",
         }
-        result["artifact"] = {key: value for key, value in artifact.items() if value is not None}
+        if result.get("type") in single_artifact_types and artifact_path:
+            try:
+                manifest = json.loads((Path(str(artifact_path)) / "manifest.json").read_text(encoding="utf-8"))
+            except (OSError, TypeError, json.JSONDecodeError):
+                return result
+            metadata = manifest.get("metadata", {})
+            if not isinstance(metadata, dict):
+                metadata = {}
+            artifact = {
+                "artifact_id": manifest.get("artifact_id"),
+                "checkpoint_sha256": manifest.get("checkpoint_sha256"),
+                "dataset_manifest_hash": manifest.get("dataset_manifest_hash"),
+                "dataset_version": metadata.get("dataset_version"),
+                "fidelity": metadata.get("fidelity", "provisional_pretrain"),
+                "prediction_mode": json.loads(
+                    (Path(str(artifact_path)) / "model_config.json").read_text(encoding="utf-8")
+                ).get("prediction_mode", "absolute"),
+            }
+            result["artifact"] = {key: value for key, value in artifact.items() if value is not None}
+            return result
+        if result.get("type") == "team_surrogate_ensemble":
+            members = []
+            for value in result.get("artifact_paths", []):
+                try:
+                    member_path = Path(str(value))
+                    manifest = json.loads((member_path / "manifest.json").read_text(encoding="utf-8"))
+                    metadata = manifest.get("metadata", {})
+                    members.append(
+                        {
+                            "artifact_id": manifest.get("artifact_id"),
+                            "checkpoint_sha256": manifest.get("checkpoint_sha256"),
+                            "dataset_version": metadata.get("dataset_version") if isinstance(metadata, dict) else None,
+                            "fidelity": metadata.get("fidelity", "provisional_pretrain") if isinstance(metadata, dict) else None,
+                        }
+                    )
+                except (OSError, TypeError, json.JSONDecodeError):
+                    return result
+            result["artifact"] = {
+                "artifact_id": [item["artifact_id"] for item in members],
+                "member_artifacts": members,
+                "ensemble_members": len(members),
+                "fidelity": "provisional_pretrain",
+            }
         return result
 
     def providers(self) -> list[dict[str, Any]]:
@@ -310,10 +340,12 @@ class ExperimentService:
             max_retries=scenario.mas.max_retries,
         )
         provider_settings = scenario.provider.settings if provider_type == scenario.provider.type else {}
-        if provider_type == "team_surrogate" and not provider_settings:
+        if not provider_settings:
             catalog_item = next(item for item in provider_catalog if item["type"] == provider_type)
             if catalog_item.get("artifact_path"):
                 provider_settings = {"artifact_path": catalog_item["artifact_path"]}
+            elif catalog_item.get("artifact_paths"):
+                provider_settings = {"artifact_paths": catalog_item["artifact_paths"]}
         scenario = replace(
             scenario,
             run_id=run_id,

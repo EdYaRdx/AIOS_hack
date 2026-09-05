@@ -159,7 +159,11 @@ def build_scenario_inspector(
         initial_state_metadata = {}
     predicted_status = (
         "predicted_unverified_by_model_z"
-        if provider_type == "team_surrogate"
+        if provider_type in {
+            "team_surrogate",
+            "team_surrogate_challenger",
+            "team_surrogate_ensemble",
+        }
         else "development_only"
     )
     return {
@@ -171,7 +175,12 @@ def build_scenario_inspector(
         "evaluation_horizon": {"start": scenario.evaluation_horizon.start.isoformat(), "months": scenario.evaluation_horizon.months, "end": scenario.evaluation_horizon.end.isoformat()},
         "provider": scenario.provider.type,
         "artifact_id": artifact.get("artifact_id") or initial_state_metadata.get("artifact_id"),
-        "provider_fidelity": artifact.get("fidelity", "provisional_pretrain" if provider_type == "team_surrogate" else "unknown"),
+        "provider_fidelity": artifact.get(
+            "fidelity",
+            "provisional_pretrain"
+            if provider_type in {"team_surrogate", "team_surrogate_challenger", "team_surrogate_ensemble"}
+            else "unknown",
+        ),
         "economic_authority": "OfficialChddAdapter/Official CHDD",
         "economic_value_status": predicted_status,
         "predicted_chdd": {"label": "Predicted CHDD", "value": None, "status": predicted_status},
