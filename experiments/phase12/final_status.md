@@ -8,6 +8,8 @@ physical CHDD и не являются submission NPV.
 
 - Starting HEAD: `52bd158 docs: close CHDD parity audit evidence gaps`.
 - No push was performed. Phase 12 commits remain local; remote `main` is untouched.
+- Local Phase 12 commits: `1e9bd39` runtime integration and `1120b66` research
+  evidence package.
 - Package A archive: `wellst-v1-6d2320a08a0a_companion_20260905.zip`, SHA256
   `4ae4a650898dc910dd4be615f079cf037a91cb0f7f42c09f160fa28ac7950c69`.
 - Package B archive: `model_z_aggressive_vnext_ensemble_20260905.zip`, SHA256
@@ -149,7 +151,7 @@ SECOND_CORRECTIVE_PASS_COMPLETED=true
 FINAL_IMPROVEMENT_PASS_COMPLETED=true
 TESTS_PASS=true (163 passed)
 DOCKER_PASS=true (build plus container API/UI smoke)
-WORKTREE_CLEAN=after-local-commit
+WORKTREE_CLEAN=true
 PUSHED=false
 READY_FOR_SUBMISSION_FREEZE=false
 ```
