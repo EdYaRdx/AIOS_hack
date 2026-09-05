@@ -22,6 +22,7 @@ from aios_track2.runtime import (
     build_readiness_snapshot,
 )
 from aios_track2.runtime.explanation import build_scenario_inspector
+from aios_track2.paths import discover_repo_root
 from aios_track2.runtime.search_presets import (
     SEARCH_PRESETS,
     SearchPreset,
@@ -37,12 +38,39 @@ from aios_track2.mas.llm import (
 from aios_track2.simulator import ProviderUnavailableError, UnavailableModelZTruthEngine
 
 
+def _public_provider_item(item: dict[str, Any], repo_root: str | Path) -> dict[str, Any]:
+    """Keep local artifact locations out of the browser-facing provider catalog."""
+    root = Path(repo_root).resolve()
+    result = dict(item)
+    artifact_path = result.get("artifact_path")
+    if artifact_path:
+        try:
+            result["artifact_path"] = Path(str(artifact_path)).resolve().relative_to(root).as_posix()
+        except ValueError:
+            result["artifact_path"] = None
+    artifact_paths = result.get("artifact_paths")
+    if isinstance(artifact_paths, list):
+        public_paths = []
+        for value in artifact_paths:
+            try:
+                public_paths.append(Path(str(value)).resolve().relative_to(root).as_posix())
+            except ValueError:
+                public_paths.append("<external-artifact>")
+        result["artifact_paths"] = public_paths
+    return result
+
+
 def build_status_payload() -> dict[str, Any]:
     snapshot = build_readiness_snapshot()
     simulator = UnavailableModelZTruthEngine().status()
     chdd = OfficialChddAdapter()
     polza = get_polza_settings()
-    surrogate = next(item for item in trajectory_provider_catalog() if item["type"] == "team_surrogate")
+    root = discover_repo_root()
+    surrogate = next(
+        _public_provider_item(item, root)
+        for item in trajectory_provider_catalog(root)
+        if item["type"] == "team_surrogate"
+    )
     return {
         "project": "AIOS Hackathon Track 2",
         "implementation_status": "COMPLETE_WITH_EXTERNAL_BLOCKERS",
@@ -212,20 +240,26 @@ class ExperimentService:
         if result.get("type") in single_artifact_types and artifact_path:
             try:
                 manifest = json.loads((Path(str(artifact_path)) / "manifest.json").read_text(encoding="utf-8"))
-            except (OSError, TypeError, json.JSONDecodeError):
+            except (OSError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
                 return result
             metadata = manifest.get("metadata", {})
             if not isinstance(metadata, dict):
                 metadata = {}
+            try:
+                model_config = json.loads(
+                    (Path(str(artifact_path)) / "model_config.json").read_text(encoding="utf-8")
+                )
+            except (OSError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
+                model_config = {}
+            if not isinstance(model_config, dict):
+                model_config = {}
             artifact = {
                 "artifact_id": manifest.get("artifact_id"),
                 "checkpoint_sha256": manifest.get("checkpoint_sha256"),
                 "dataset_manifest_hash": manifest.get("dataset_manifest_hash"),
                 "dataset_version": metadata.get("dataset_version"),
                 "fidelity": metadata.get("fidelity", "provisional_pretrain"),
-                "prediction_mode": json.loads(
-                    (Path(str(artifact_path)) / "model_config.json").read_text(encoding="utf-8")
-                ).get("prediction_mode", "absolute"),
+                "prediction_mode": model_config.get("prediction_mode", "unknown"),
             }
             result["artifact"] = {key: value for key, value in artifact.items() if value is not None}
             return result
@@ -244,7 +278,7 @@ class ExperimentService:
                             "fidelity": metadata.get("fidelity", "provisional_pretrain") if isinstance(metadata, dict) else None,
                         }
                     )
-                except (OSError, TypeError, json.JSONDecodeError):
+                except (OSError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
                     return result
             result["artifact"] = {
                 "artifact_id": [item["artifact_id"] for item in members],
@@ -256,6 +290,9 @@ class ExperimentService:
 
     def providers(self) -> list[dict[str, Any]]:
         return [dict(item) for item in trajectory_provider_catalog(self.repo_root)]
+
+    def public_providers(self) -> list[dict[str, Any]]:
+        return [_public_provider_item(item, self.repo_root) for item in self.providers()]
 
     @staticmethod
     def search_presets() -> list[dict[str, Any]]:
@@ -535,7 +572,7 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
 
     @app.get("/api/providers")
     def providers() -> list[dict[str, Any]]:
-        return service.providers()
+        return service.public_providers()
 
     @app.get("/api/search-presets")
     def search_presets() -> list[dict[str, Any]]:
@@ -583,7 +620,10 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
         except ProviderUnavailableError as exc:
             raise HTTPException(status_code=503, detail={"code": getattr(exc, "code", "PROVIDER_UNAVAILABLE"), "message": str(exc)}) from exc
         except Exception as exc:
-            raise HTTPException(status_code=400, detail={"code": type(exc).__name__, "message": str(exc)}) from exc
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "RUN_FAILED", "message": "run failed", "detail_type": type(exc).__name__},
+            ) from exc
 
     @app.get("/api/runs")
     def list_or_create_runs() -> list[dict[str, Any]]:

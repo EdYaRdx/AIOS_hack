@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 from time import perf_counter
 from typing import Any
 
@@ -466,6 +467,7 @@ def optimize_scenario(
         scenario_inspector=scenario_inspector,
         economics=economics_payload,
         replay=replay_payload,
+        code_head=_repository_code_head(discover_repo_root()),
     )
     _write_json(report_path, report.to_dict())
     _write_json(
@@ -493,6 +495,7 @@ def optimize_scenario(
             "schedule_hash": report.schedule_hash,
             "economics": report.economics,
             "replay": report.replay,
+            "code_head": report.code_head,
             "mas_enabled": report.mas_enabled,
             "llm_provenance": report.llm_provenance,
         },
@@ -512,6 +515,22 @@ def _ensure_evaluator_contract(evaluator: CandidateEvaluator, scenario: Optimiza
     runtime_config = getattr(evaluator.chdd, "runtime_config", None)
     if runtime_config is None or runtime_config.to_dict() != scenario.economic.to_dict():
         raise ValueError("injected evaluator economic configuration does not match scenario")
+
+
+def _repository_code_head(root: Path) -> str | None:
+    """Record the product revision when the runtime is executed from a checkout."""
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=1.0,
+        )
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return None
+    value = completed.stdout.strip()
+    return value or None
 
 
 def _scenario_config_hash(scenario: OptimizationScenario) -> str:

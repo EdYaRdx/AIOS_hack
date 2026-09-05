@@ -170,6 +170,7 @@ class OptimizationRunReport:
     scenario_inspector: Mapping[str, Any] = field(default_factory=dict)
     economics: Mapping[str, Any] = field(default_factory=dict)
     replay: Mapping[str, Any] = field(default_factory=dict)
+    code_head: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         payload = to_jsonable(self)
