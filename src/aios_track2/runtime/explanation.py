@@ -175,6 +175,13 @@ def build_scenario_inspector(
         "economic_authority": "OfficialChddAdapter/Official CHDD",
         "economic_value_status": predicted_status,
         "predicted_chdd": {"label": "Predicted CHDD", "value": None, "status": predicted_status},
+        "economic_contract": {
+            "predicted_label": "PREDICTED_SURROGATE",
+            "physical_label": "STRICT_OPM_REPLAY",
+            "reference_label": "ORGANIZER_REFERENCE",
+            "predicted_basis": "Official CHDD applied to provider trajectory",
+            "physical_reference_is_claim": False,
+        },
         "physical_strict_opm_reference": {
             "chdd_m": 11773.948156824054,
             "confirmed_uplift_percent": 0.0,

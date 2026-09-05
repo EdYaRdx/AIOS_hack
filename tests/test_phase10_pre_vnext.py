@@ -130,6 +130,14 @@ def test_canonical_scenario_runs_through_api_with_team_surrogate(tmp_path):
     assert payload["scenario_inspector"]["optimization_horizon"]["months"] == 224
     assert payload["scenario_inspector"]["evaluation_horizon"]["months"] == 224
     assert payload["schedule_parseback"]["supported_subset_match"] is True
+    assert payload["economics"]["predicted"]["baseline"]["basis"]["authority"] == (
+        "OfficialChddAdapter/Official CHDD"
+    )
+    assert payload["economics"]["decomposition"]["delta"]["chdd_m"] == pytest.approx(
+        payload["delta_npv_m"]
+    )
+    assert payload["replay"]["semantic_status"] == "SUPPORTED_SUBSET_PARSED_NOT_PHYSICALLY_REPLAYED"
+    assert payload["replay"]["physical_replay_verified"] is False
     assert client.get(f"/api/runs/{payload['run_id']}/schedule").status_code == 200
 
 
@@ -151,6 +159,8 @@ def test_ui_exposes_canonical_and_quick_demo_provenance():
     assert "Search preset" in html
     assert "recommended_wide_16" in html
     assert "<th>Width</th>" in html
+    assert "Economic basis and replay" in html
+    assert "Physical candidate replay" in html
 
 
 def test_pre_vnext_manifest_hashes_match_compact_package():

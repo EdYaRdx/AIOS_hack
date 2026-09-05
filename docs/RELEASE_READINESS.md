@@ -68,3 +68,24 @@ SUBMISSION_READY_NOW=false
 прочитать gate и summary, при software PASS выполнить bounded strict OPM, затем
 пересобрать UI/package и обновить decision. Не запускать новую autonomous
 campaign только по predicted CHDD.
+
+## Pre-model integration audit
+
+```text
+OFFICIAL_CHDD_AUTHORITY_PRESERVED=true
+CHDD_BASIS_EXPLICIT=true
+ECONOMIC_DECOMPOSITION_READY=true
+EVENT_SEMANTICS_TESTED=true
+REPLAY_SEMANTICS_AUDITED=true
+PREDICTED_PHYSICAL_SEPARATION_CLEAR=true
+UI_ECONOMICS_CLEAR=true
+MODEL_Z_REBASE_EXPLAINED=false
+WELL49_SEMANTIC_AUDIT_PASSED=false
+SUBMISSION_CHDD_REPRODUCIBLE=false
+READY_FOR_NEW_MODEL_INTEGRATION=false
+```
+
+The false flags are intentional release gates, not runtime failures. The
+canonical predicted benchmark and the local strict-OPM reference remain
+different evidence surfaces. Cross-simulator parity and the well49 replay
+evidence must be closed before a physical submission claim.

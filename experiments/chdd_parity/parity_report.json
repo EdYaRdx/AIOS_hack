@@ -1,0 +1,38 @@
+{
+  "schema_version": "aios.track2.chdd-parity-report.v1",
+  "status": "open_gap_documented",
+  "authority": "Official CHDD / organizer calculator",
+  "comparisons": [
+    {
+      "left": "model_y_opm",
+      "right": "model_y_tnavigator",
+      "left_chdd_m": 5326.453465501771,
+      "right_chdd_m": 5261.15880309625,
+      "delta_m": 65.294662405521,
+      "delta_percent_of_right": 1.241330285,
+      "interpretation": "Different simulator results; ESP replacement evidence is 58 versus 82. No physical totals are included."
+    },
+    {
+      "left": "model_z_rebased_2007",
+      "right": "canonical_local_strict_opm_baseline",
+      "left_chdd_m": 11869.58637373553,
+      "right_chdd_m": 11773.948156824054,
+      "delta_m": -95.63821691147677,
+      "delta_percent_of_left": -0.8057417832444489,
+      "interpretation": "Open Model Z rebase/residual gap; source methodologies and full replay parity are not established."
+    },
+    {
+      "left": "model_z_full_history",
+      "right": "model_y_opm",
+      "left_chdd_m": 5157.016329811206,
+      "right_chdd_m": 5326.453465501771,
+      "delta_m": -169.437135690565,
+      "interpretation": "Different model/simulator and time bases; not an uplift comparison."
+    }
+  ],
+  "unresolved": [
+    "Organizer-native Model Y source metrics are not present in this checkout.",
+    "Model Z 1991 versus 2007 rebase residual is documented but not explained.",
+    "Fresh well49 strict-OPM evidence is not present, so no semantic audit pass is claimed."
+  ]
+}

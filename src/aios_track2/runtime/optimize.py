@@ -16,12 +16,14 @@ from aios_track2.mas import CoordinationRequest, NumericalPlanningTools, Offline
 from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent, to_jsonable
 from aios_track2.mas.schemas import AgentRole, CandidateSummary, ToolTrace
 from aios_track2.optimization import BeamSearchOptimizer, CandidateEvaluator, HierarchicalCandidateGenerator
+from aios_track2.paths import discover_repo_root
 from aios_track2.simulator import ProviderUnavailableError, TrajectoryProvider
 
 from .providers import build_trajectory_provider
 from .regions import resolve_region_map
 from .report import OptimizationRunReport, OptimizationRunResult, RunCandidateSummary, RunResult, npv_change_percent
 from .explanation import build_decision_explanation, build_scenario_inspector
+from .economic_audit import build_economics_payload
 from .scenario import OptimizationScenario
 from .search_plan import SearchPlanCompiler, ensure_executable_search_plan
 
@@ -58,6 +60,10 @@ def optimize_scenario(
             risk_config=scenario.risk,
             evaluation_start=scenario.evaluation_horizon.start,
             evaluation_end=scenario.evaluation_horizon.end,
+            economic_context={
+                "scenario_id": scenario.scenario_id,
+                "scenario_config_hash": _scenario_config_hash(scenario),
+            },
         )
     else:
         _ensure_evaluator_contract(evaluator, scenario)
@@ -276,6 +282,29 @@ def optimize_scenario(
     delta_chdd = optimized_chdd - baseline_chdd if optimized_chdd is not None and baseline_chdd is not None else None
     delta_percent, delta_percent_status, uplift_percent = npv_change_percent(baseline_chdd, optimized_chdd)
     selected_evaluation = decision.selected_evaluation
+    economics_payload = build_economics_payload(
+        baseline_evaluation,
+        selected_evaluation,
+        scenario_id=scenario.scenario_id,
+        repo_root=discover_repo_root(),
+    )
+    selected_schedule_hash = hashlib.sha256(schedule_path.read_bytes()).hexdigest()
+    logical_schedule_hash = hashlib.sha256(
+        json.dumps(_schedule_signature(decision.selected_candidate.schedule), separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    replay_payload = {
+        **parseback,
+        "semantic_status": (
+            "SUPPORTED_SUBSET_PARSED_NOT_PHYSICALLY_REPLAYED"
+            if parseback["supported_subset_match"]
+            else "PARSEBACK_MISMATCH"
+        ),
+        "physical_replay_verified": False,
+        "hashes": {
+            "schedule_bytes_sha256": selected_schedule_hash,
+            "logical_schedule_sha256": logical_schedule_hash,
+        },
+    }
     high_fidelity_verified = selected_evaluation.economic_value_status == "high_fidelity_verified"
     constraint_summary = analytics.get_constraint_summary().to_dict()
     constraint_summary.update(
@@ -426,9 +455,7 @@ def optimize_scenario(
         scenario_config_hash=_scenario_config_hash(scenario),
         seed=scenario.optimizer.seed,
         runtime_ms=(perf_counter() - started) * 1000.0 if (live_mas is not None or collect_performance) else None,
-        schedule_hash=hashlib.sha256(
-            json.dumps(_schedule_signature(decision.selected_candidate.schedule), separators=(",", ":")).encode("utf-8")
-        ).hexdigest(),
+        schedule_hash=logical_schedule_hash,
         mas_enabled=live_mas is not None,
         llm_provenance=live_mas.provenance if live_mas is not None else {},
         llm_diagnostics=live_mas.diagnostics if live_mas is not None else {},
@@ -437,6 +464,8 @@ def optimize_scenario(
         explanation_details=decision_explanation.to_dict(),
         candidate_change_summary=decision_explanation.selected_changes,
         scenario_inspector=scenario_inspector,
+        economics=economics_payload,
+        replay=replay_payload,
     )
     _write_json(report_path, report.to_dict())
     _write_json(
@@ -462,6 +491,8 @@ def optimize_scenario(
             "seed": report.seed,
             "runtime_ms": report.runtime_ms,
             "schedule_hash": report.schedule_hash,
+            "economics": report.economics,
+            "replay": report.replay,
             "mas_enabled": report.mas_enabled,
             "llm_provenance": report.llm_provenance,
         },
@@ -492,6 +523,7 @@ def validate_supported_schedule_parseback(schedule: ControlSchedule, path: str |
     parsed = ModelZScheduleParser().parse(path)
     expected = _schedule_signature(schedule)
     actual = _schedule_signature(parsed.schedule)
+    realized_payload = json.dumps(actual, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     overwritten = [
         {
             "date": event.date.isoformat(),
@@ -507,6 +539,19 @@ def validate_supported_schedule_parseback(schedule: ControlSchedule, path: str |
         "expected_controls": len(expected),
         "actual_controls": len(actual),
         "overwritten_same_date_commands": overwritten,
+        "realized_controls": {
+            "count": len(actual),
+            "sha256": hashlib.sha256(realized_payload).hexdigest(),
+            "preview_first": [
+                {"date": item[0], "well_id": item[1], "mode": item[2], "target_rate": item[3]}
+                for item in actual[:5]
+            ],
+            "preview_last": [
+                {"date": item[0], "well_id": item[1], "mode": item[2], "target_rate": item[3]}
+                for item in actual[-5:]
+            ],
+        },
+        "source": "ModelZScheduleWriter -> ModelZScheduleParser",
     }
 
 

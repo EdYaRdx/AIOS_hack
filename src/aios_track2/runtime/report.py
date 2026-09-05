@@ -168,6 +168,8 @@ class OptimizationRunReport:
     explanation_details: Mapping[str, Any] = field(default_factory=dict)
     candidate_change_summary: tuple[Mapping[str, Any], ...] = ()
     scenario_inspector: Mapping[str, Any] = field(default_factory=dict)
+    economics: Mapping[str, Any] = field(default_factory=dict)
+    replay: Mapping[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         payload = to_jsonable(self)
@@ -231,6 +233,8 @@ class OptimizationRunReport:
         payload["team_surrogate_provider_ready"] = self.flags.get("team_surrogate_provider_ready", False)
         payload["real_surrogate_inference_ready"] = self.flags.get("real_surrogate_inference_ready", False)
         payload["real_surrogate_e2e_ready"] = self.flags.get("real_surrogate_e2e_ready", False)
+        payload["economics"] = to_jsonable(self.economics)
+        payload["replay"] = to_jsonable(self.replay)
         return payload
 
 

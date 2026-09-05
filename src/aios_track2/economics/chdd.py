@@ -20,6 +20,10 @@ class ChddResult:
     diagnostics: Mapping[str, Any]
     official_version: str
     provenance: str = "official-organizer-python"
+    # These fields are extracted from the organizer result and make the
+    # economic basis explicit without exposing the calculator implementation.
+    basis: Mapping[str, Any] = field(default_factory=dict)
+    decomposition: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +138,29 @@ class OfficialChddAdapter:
             annual=tuple(result["annual"]),
             diagnostics=result["diagnostics"],
             official_version=self.official_version,
+            basis={
+                "authority": "OfficialChddAdapter/Official CHDD",
+                "calculator": "official-organizer-python",
+                "official_version": self.official_version,
+                "provenance": "official-organizer-python",
+                "source_file": "project-owned adapter",
+                "period": {
+                    "source_start": result.get("minDate"),
+                    "source_end": result.get("maxDate"),
+                    "calculation_start": result.get("startDate"),
+                },
+                "discounting": {
+                    "origin": "calculation_start_year",
+                    "start_year_factor": 1.0,
+                    "wacc_rate": configuration["assumptions"].get("waccRate"),
+                },
+                "economic_basis": (
+                    "optimization_rebased_2007"
+                    if str(result.get("startDate", ""))[:4] == "2007"
+                    else "official_chdd_calculation"
+                ),
+            },
+            decomposition=_decomposition(result),
         )
 
     def effective_configuration(self) -> dict[str, Any]:
@@ -238,3 +265,36 @@ def _iso_date(value: date | str | None) -> str | None:
     if value is None:
         return None
     return value.isoformat() if isinstance(value, date) else str(value)
+
+
+def _decomposition(result: Mapping[str, Any]) -> dict[str, Any]:
+    """Expose exact calculator totals; this function intentionally has no formula."""
+    monthly = result.get("fieldMonthly", ())
+    totals = {
+        "discounted_inflow_m": sum(float(item.get("discountedInflowM", 0.0)) for item in monthly),
+        "discounted_outflow_m": sum(float(item.get("discountedOutflowM", 0.0)) for item in monthly),
+        "revenue_m": sum(float(item.get("revenueM", 0.0)) for item in monthly),
+        "capex_m": sum(float(item.get("capexM", 0.0)) for item in monthly),
+        "opex_m": sum(float(item.get("opexM", 0.0)) for item in monthly),
+        "deductions_m": sum(float(item.get("deductionsM", 0.0)) for item in monthly),
+        "profit_tax_m": sum(float(item.get("profitTaxM", 0.0)) for item in monthly),
+        "fcf_m": sum(float(item.get("fcfM", 0.0)) for item in monthly),
+        "chdd_m": sum(float(item.get("chddM", 0.0)) for item in monthly),
+    }
+    summary = result.get("summary", {})
+    events = result.get("events", ())
+    event_counts: dict[str, int] = {}
+    for event in events:
+        event_type = str(event.get("type", "unknown"))
+        event_counts[event_type] = event_counts.get(event_type, 0) + 1
+    return {
+        "periods": len(monthly),
+        "components": totals,
+        "event_counts": dict(sorted(event_counts.items())),
+        "summary_event_counts": {
+            "pump_changes": summary.get("pumpChanges", 0),
+            "start_stop": summary.get("startStopCount", 0),
+            "conversions": summary.get("conversionCount", 0),
+        },
+        "negative_rows_excluded": result.get("diagnostics", {}).get("excludedNegativeRows", 0),
+    }

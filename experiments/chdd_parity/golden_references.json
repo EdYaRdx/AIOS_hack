@@ -1,0 +1,62 @@
+{
+  "schema_version": "aios.track2.chdd-parity-register.v1",
+  "status": "evidence_register_not_local_reproduction",
+  "methodology": {
+    "authority": "Official CHDD / organizer calculator",
+    "wacc_percent": 10.0,
+    "discount_origin": "calculation_start_year_factor_1",
+    "units": "M RUB for CHDD values",
+    "warning": "Values with different source simulators or start bases must not be compared as one uplift claim."
+  },
+  "organizer_references": {
+    "model_y_opm": {
+      "chdd_m": 5326.453465501771,
+      "simulator": "Model Y OPM",
+      "basis": "organizer_reference",
+      "source": "task-provided evidence; source workbook not present in this checkout",
+      "physical_totals": null,
+      "event_metrics": {"esp_replacements": 58},
+      "comparison_note": "Compare separately with tNavigator; event counts differ."
+    },
+    "model_y_tnavigator": {
+      "chdd_m": 5261.15880309625,
+      "simulator": "tNavigator",
+      "basis": "organizer_reference",
+      "source": "task-provided evidence; source workbook not present in this checkout",
+      "physical_totals": null,
+      "event_metrics": {"esp_replacements": 82}
+    },
+    "model_z_full_history": {
+      "chdd_m": 5157.016329811206,
+      "simulator": "Model Z",
+      "basis": "full_history_1991_start",
+      "source": "task-provided evidence",
+      "physical_totals": null
+    },
+    "model_z_rebased_2007": {
+      "chdd_m": 11869.58637373553,
+      "simulator": "Model Z",
+      "basis": "rebased_2007",
+      "source": "task-provided evidence",
+      "physical_totals": null
+    }
+  },
+  "physical_references": {
+    "canonical_local_strict_opm_baseline": {
+      "chdd_m": 11773.948156824054,
+      "simulator": "strict-opm-flow",
+      "basis": "strict_opm_2007",
+      "fidelity": "provisional_strict_opm",
+      "source": "local campaign evidence",
+      "confirmed_uplift_percent": 0.0,
+      "candidate": null
+    }
+  },
+  "included_local_workbook_observation": {
+    "chdd_m": 4418.131974458308,
+    "basis": "organizer_workbook_full_history",
+    "source": "included extracted workbook companion",
+    "usable_for_canonical_parity": false,
+    "reason": "Different local input/base than the canonical references."
+  }
+}

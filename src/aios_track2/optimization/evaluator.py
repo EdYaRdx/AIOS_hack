@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from datetime import date
+import hashlib
+import json
 from math import inf
 from time import perf_counter
+from typing import Any, Mapping
 
 from aios_track2.constraints import ConstraintEngine, TrajectoryConstraintEngine
 from aios_track2.domain import Candidate, ControlSchedule, FieldState, Provenance
@@ -27,6 +30,7 @@ class CandidateEvaluator:
         evaluation_end: date | None = None,
         trajectory_validator: TrajectoryValidator | None = None,
         trajectory_constraint_engine: TrajectoryConstraintEngine | None = None,
+        economic_context: Mapping[str, Any] | None = None,
     ) -> None:
         self.trajectory_provider = trajectory_provider
         self.constraint_engine = constraint_engine
@@ -40,6 +44,7 @@ class CandidateEvaluator:
         self.trajectory_constraint_engine = trajectory_constraint_engine or TrajectoryConstraintEngine(
             constraint_engine.config
         )
+        self.economic_context = dict(economic_context or {})
 
     def evaluate(
         self,
@@ -119,6 +124,12 @@ class CandidateEvaluator:
             stage_started = perf_counter()
             records = self.chdd.records_from_trajectory(trajectory)
             chdd_result = self.chdd.evaluate(records, name=candidate.candidate_id)
+            chdd_result = _with_economic_context(
+                chdd_result,
+                candidate=candidate,
+                trajectory=trajectory,
+                context=self.economic_context,
+            )
             timings["chdd_ms"] = (perf_counter() - stage_started) * 1000.0
         except Exception as exc:  # boundary converts provider/evaluator failures into evidence
             failure_type = getattr(exc, "code", type(exc).__name__)
@@ -172,3 +183,42 @@ class CandidateEvaluator:
             if self.evaluation_start <= step.date < self.evaluation_end
         )
         return type(schedule)(steps, name=schedule.name, provenance=schedule.provenance)
+
+
+def _with_economic_context(result, *, candidate, trajectory, context: Mapping[str, Any]):
+    from dataclasses import replace
+
+    schedule_payload = [
+        {
+            "date": step.date.isoformat(),
+            "controls": [
+                {"well_id": control.well_id, "mode": control.mode.value, "rate": float(control.target_rate)}
+                for control in step.controls
+            ],
+        }
+        for step in candidate.schedule.steps
+    ]
+    schedule_hash = hashlib.sha256(
+        json.dumps(schedule_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    metadata = trajectory.metadata if isinstance(trajectory.metadata, Mapping) else {}
+    basis = dict(result.basis)
+    basis.update({key: value for key, value in context.items() if value is not None})
+    basis.update(
+        {
+            "candidate_id": candidate.candidate_id,
+            "schedule_hash": schedule_hash,
+            "trajectory": {
+                "provider": trajectory.provider,
+                "provenance": trajectory.provenance.value,
+                "provider_version": metadata.get("provider_version"),
+                "model_version": metadata.get("model_version"),
+                "dataset_version": metadata.get("dataset_version"),
+                "artifact_id": metadata.get("artifact_id"),
+                "fidelity": metadata.get("fidelity"),
+                "replay_id": metadata.get("replay_id"),
+                "units": metadata.get("units"),
+            },
+        }
+    )
+    return replace(result, basis=basis)

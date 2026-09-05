@@ -114,8 +114,15 @@ def prepare_replay(base_schedule: Path, product_schedule: Path, output: Path) ->
     base_prefix, base_segments = _split_segments(base_schedule.read_text(encoding="utf-8").splitlines(keepends=True))
     _, product_segments = _split_segments(product_schedule.read_text(encoding="utf-8").splitlines(keepends=True))
     product_by_date: dict[date, dict[str, list[str]]] = {}
+    product_date_segments: dict[date, int] = {}
     for segment in product_segments:
         current_date = _parse_date(segment)
+        product_date_segments[current_date] = product_date_segments.get(current_date, 0) + 1
+        if product_date_segments[current_date] > 1:
+            raise ValueError(
+                "ambiguous same-date product schedule segments: "
+                f"{current_date.isoformat()} appears more than once"
+            )
         blocks = _blocks(segment)
         missing = [name for name in _REPLAY_BLOCKS if name not in blocks]
         if missing:
@@ -124,7 +131,15 @@ def prepare_replay(base_schedule: Path, product_schedule: Path, output: Path) ->
     if not product_by_date:
         raise ValueError("product schedule has no replay dates")
 
-    base_dates = {_parse_date(segment): segment for segment in base_segments}
+    base_dates: dict[date, list[str]] = {}
+    for segment in base_segments:
+        current_date = _parse_date(segment)
+        if current_date in base_dates:
+            raise ValueError(
+                "ambiguous same-date base schedule segments: "
+                f"{current_date.isoformat()} appears more than once"
+            )
+        base_dates[current_date] = segment
     missing_dates = sorted(set(product_by_date) - set(base_dates))
     if missing_dates:
         raise ValueError(
@@ -151,6 +166,10 @@ def prepare_replay(base_schedule: Path, product_schedule: Path, output: Path) ->
         "replaced_dates": replaced_dates,
         "replaced_block_names": list(_REPLAY_BLOCKS),
         "physics_preserved": ["COMPDAT", "GRID", "EDIT", "PROPS", "SOLUTION", "WELOPEN outside product dates"],
+        "semantic_status": "validated_unique_date_segments",
+        "ambiguous_same_date_commands": False,
+        "product_date_segment_count": len(product_segments),
+        "base_date_segment_count": len(base_segments),
     }
     output.with_name("replay_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest

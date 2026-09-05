@@ -81,3 +81,20 @@ high-fidelity/organizer checks и новый surrogate decision.
 
 Полная матрица release flags находится в
 [RELEASE_READINESS.md](RELEASE_READINESS.md).
+
+## Pre-model integration hardening (2026-09-05)
+
+The runtime now records an explicit CHDD basis and organizer-derived economic
+decomposition in every run report. The `replay` section records byte/logical
+schedule hashes, parsed realized controls, and the semantic status
+`SUPPORTED_SUBSET_PARSED_NOT_PHYSICALLY_REPLAYED`; duplicate same-date replay
+segments fail closed. `aios-track2 chdd-audit --report <path>` is the
+conservative claim gate.
+
+The parity register is in `experiments/chdd_parity/`. It keeps Model Y,
+tNavigator, Model Z full-history/rebased, and local strict-OPM references
+separate by simulator and time basis. The Model Z rebase residual and missing
+well49 evidence remain open blockers; no new physical uplift is claimed.
+
+Self-audit: `experiments/pre_model_integration_review/self_audit.md` and
+`self_audit.json`. Final software result for this pass: `151 passed`.

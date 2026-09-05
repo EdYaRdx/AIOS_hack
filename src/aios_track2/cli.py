@@ -121,6 +121,10 @@ def main(argv: list[str] | None = None) -> int:
     package_parser = subparsers.add_parser("package", help="Build a deterministic secret-safe submission package")
     package_parser.add_argument("--output", type=Path, default=_repo_root() / "outputs" / "submission.zip")
     package_parser.add_argument("--include-artifact", type=Path, default=None)
+    audit_parser = subparsers.add_parser(
+        "chdd-audit", help="Audit explicit CHDD basis, decomposition, and replay status in a run report"
+    )
+    audit_parser.add_argument("--report", type=Path, required=True)
     experiment_parser = subparsers.add_parser("experiment", help="Run one reproducible experiment record")
     experiment_parser.add_argument("--scenario", type=Path, required=True)
     experiment_parser.add_argument("--experiment-id", required=True)
@@ -223,6 +227,12 @@ def main(argv: list[str] | None = None) -> int:
         )
     elif args.command == "package":
         payload = build_submission(output=args.output, include_artifact=args.include_artifact).to_dict()
+    elif args.command == "chdd-audit":
+        from aios_track2.runtime import audit_report
+
+        payload = audit_report(args.report)
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        return 0 if payload.get("valid") else 2
     elif args.command == "experiment":
         payload = run_experiment(
             ExperimentSpec(

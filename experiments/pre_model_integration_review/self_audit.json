@@ -1,0 +1,87 @@
+{
+  "schema_version": "aios.track2.pre-model-integration-self-audit.v1",
+  "snapshot_date": "2026-09-05",
+  "starting_state": {
+    "branch": "main",
+    "starting_head": "1320a97",
+    "starting_worktree": "clean",
+    "source_tree": "src/aios_track2",
+    "organizer_originals_changed": false,
+    "blind_touched": false,
+    "canonical": {
+      "scenario": "baseline-real-initial-state-v1",
+      "wells": 103,
+      "initial_state": "2007-01-01",
+      "months": 224,
+      "artifact_id": "wellst-v1-ec95df7f7c95"
+    },
+    "known_test_baseline": "146 passed"
+  },
+  "findings": [
+    {
+      "severity": "HIGH",
+      "area": "Model Z parity",
+      "status": "OPEN",
+      "finding": "The 1991 full-history versus 2007 rebased residual is documented but cannot be explained from the included source evidence."
+    },
+    {
+      "severity": "HIGH",
+      "area": "well49 strict OPM",
+      "status": "OPEN",
+      "finding": "The fresh well49 evidence is not present in this checkout, so semantic and physical uplift are not claimed."
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "Model Y parity",
+      "status": "PARTIAL",
+      "finding": "Known CHDD values and ESP observations are registered, but source physical totals and annual cash-flow tables are not included."
+    },
+    {
+      "severity": "NOT_A_PROBLEM",
+      "area": "Economic authority",
+      "status": "CLOSED",
+      "finding": "Runtime candidate ranking still uses OfficialChddAdapter and no duplicate formula was introduced."
+    },
+    {
+      "severity": "NOT_A_PROBLEM",
+      "area": "Secret/original safety",
+      "status": "CLOSED",
+      "finding": "No organizer originals, blind labels, or secrets were changed by this pass."
+    }
+  ],
+  "corrective_pass": {
+    "first_pass": [
+      "Added explicit CHDD basis and decomposition.",
+      "Added replay hashes, realized controls, and duplicate-date rejection.",
+      "Added parity register, claim gate, API/UI fields, and chdd-audit CLI."
+    ],
+    "second_corrective_pass": [
+      "Updated the vendored replay implementation hash pin after the local fail-closed patch.",
+      "Added event, negative-row, rate-limit, replay, and claim-gate regressions.",
+      "Re-ran the full suite and verified 151 passing tests."
+    ]
+  },
+  "flags": {
+    "OFFICIAL_CHDD_AUTHORITY_PRESERVED": true,
+    "CHDD_BASIS_EXPLICIT": true,
+    "MODEL_Y_PARITY_AUDITED": false,
+    "MODEL_Z_PARITY_AUDITED": false,
+    "MODEL_Z_REBASE_EXPLAINED": false,
+    "ECONOMIC_DECOMPOSITION_READY": true,
+    "EVENT_SEMANTICS_TESTED": true,
+    "REPLAY_SEMANTICS_AUDITED": true,
+    "WELL49_SEMANTIC_AUDIT_PASSED": false,
+    "WELL49_PHYSICAL_UPLIFT_CONFIRMED": false,
+    "PREDICTED_PHYSICAL_SEPARATION_CLEAR": true,
+    "UI_ECONOMICS_CLEAR": true,
+    "SUBMISSION_CHDD_REPRODUCIBLE": false,
+    "ORGANIZER_ORIGINALS_CHANGED": false,
+    "BLIND_TOUCHED": false,
+    "SELF_AUDIT_COMPLETED": true,
+    "SECOND_CORRECTIVE_PASS_COMPLETED": true,
+    "WORKTREE_CLEAN": true,
+    "PUSHED": false,
+    "READY_FOR_NEW_MODEL_INTEGRATION": false
+  },
+  "recommendation": "HOLD_PHYSICAL_CLAIMS_AND_NEW_CAMPAIGN; software integration may proceed only with explicit predicted/provisional labels until parity and well49 evidence are closed."
+}
