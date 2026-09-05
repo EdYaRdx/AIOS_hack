@@ -26,7 +26,7 @@ predicted/unverified.
 |---|---|
 | `production_readiness.json` | independent machine-readable readiness gates |
 | `phase12_verification.json` | re-verification of frozen Phase 12 claims |
-| `search_scope_experiment.py` / `.json` | fixed-budget selected-well scope probe |
+| `search_scope_experiment.py` / `.json` | fixed-budget selected-well scope and action-family admission probe |
 | `physical_validation.json` | OPM availability and physical gate |
 | `topk_review.json` | review of the prepared Top-K lane |
 | `committee_policy.json` | committee decision and calibration limits |
@@ -48,8 +48,10 @@ predicted/unverified.
 The current runtime is an engineering-ready provisional integration. The
 selected-well bottleneck is confirmed as a search-quality backlog: increasing
 `max_selected_wells` broadens the generated scope, while width remains an
-admission cap. No new default was promoted because strict OPM is unavailable
-and the historical compatible physical sample contains no positive uplift.
+admission cap whose deterministic insertion order changes action-family
+composition as scope grows. No new default was promoted; this is a policy
+diagnostic, not an optimizer bug claim. The targeted corrective evidence is in
+`corrective_13_1/`.
 
 `OfficialChddAdapter` remains the only economic authority. MAS remains a
 bounded planning input and has no authority over final numeric controls,

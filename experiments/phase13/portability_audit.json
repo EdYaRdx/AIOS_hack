@@ -16,6 +16,12 @@
     "smoke_endpoints": ["/", "/api/status", "/api/scenarios", "/api/providers"],
     "organizer_originals_copied_unchanged": true
   },
+  "strict_opm_capability": {
+    "record": "corrective_13_1/opm_capability.json",
+    "physical_replay_run": false,
+    "docker_prerequisites_executable": true,
+    "native_flow_or_opm_available": false
+  },
   "filesystem_controls": {
     "api_accepts_arbitrary_scenario_paths": false,
     "run_id_path_traversal_guard": true,

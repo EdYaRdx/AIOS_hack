@@ -71,7 +71,6 @@ def test_run_report_records_checkout_code_head(tmp_path: Path) -> None:
     assert result.payload["code_head"] == result.report.code_head
 
 
-@pytest.mark.skipif(not ARTIFACT.is_dir(), reason="attached surrogate artifact is local and ignored")
 def test_phase13_scope_evidence_is_machine_readable() -> None:
     path = ROOT / "experiments" / "phase13" / "search_scope_experiment.json"
     assert path.is_file()
@@ -80,3 +79,9 @@ def test_phase13_scope_evidence_is_machine_readable() -> None:
     assert [item["max_selected_wells"] for item in payload["scope_values"]] == [2, 5, 8, 12]
     assert payload["scope_values"][0]["selected_wells"] == ["6", "76"]
     assert len(payload["scope_values"][1]["selected_wells"]) == 5
+    assert payload["scope_values"][3]["raw_action_family_distribution"] == {
+        "rate_plateau_change": 96,
+        "stop": 12,
+    }
+    assert payload["interpretation"]["admission_order_effect"] is True
+    assert payload["interpretation"]["optimizer_bug_found"] is False

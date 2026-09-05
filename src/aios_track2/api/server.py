@@ -3,6 +3,7 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from dataclasses import replace
 import json
+import logging
 from pathlib import Path
 import re
 from datetime import datetime, timezone
@@ -38,26 +39,37 @@ from aios_track2.mas.llm import (
 from aios_track2.simulator import ProviderUnavailableError, UnavailableModelZTruthEngine
 
 
+logger = logging.getLogger(__name__)
+
+
 def _public_provider_item(item: dict[str, Any], repo_root: str | Path) -> dict[str, Any]:
     """Keep local artifact locations out of the browser-facing provider catalog."""
     root = Path(repo_root).resolve()
     result = dict(item)
     artifact_path = result.get("artifact_path")
     if artifact_path:
-        try:
-            result["artifact_path"] = Path(str(artifact_path)).resolve().relative_to(root).as_posix()
-        except ValueError:
+        public_path = _public_repo_relative_path(artifact_path, root)
+        if public_path is not None:
+            result["artifact_path"] = public_path
+        else:
             result["artifact_path"] = None
     artifact_paths = result.get("artifact_paths")
     if isinstance(artifact_paths, list):
         public_paths = []
         for value in artifact_paths:
-            try:
-                public_paths.append(Path(str(value)).resolve().relative_to(root).as_posix())
-            except ValueError:
-                public_paths.append("<external-artifact>")
+            public_paths.append(_public_repo_relative_path(value, root) or "<external-artifact>")
         result["artifact_paths"] = public_paths
     return result
+
+
+def _public_repo_relative_path(value: object, root: Path) -> str | None:
+    try:
+        path = Path(str(value)).expanduser()
+        if not path.is_absolute():
+            path = root / path
+        return path.resolve().relative_to(root).as_posix()
+    except (OSError, RuntimeError, TypeError, ValueError):
+        return None
 
 
 def build_status_payload() -> dict[str, Any]:
@@ -620,6 +632,7 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
         except ProviderUnavailableError as exc:
             raise HTTPException(status_code=503, detail={"code": getattr(exc, "code", "PROVIDER_UNAVAILABLE"), "message": str(exc)}) from exc
         except Exception as exc:
+            logger.exception("experiment run failed", extra={"error_type": type(exc).__name__})
             raise HTTPException(
                 status_code=400,
                 detail={"code": "RUN_FAILED", "message": "run failed", "detail_type": type(exc).__name__},

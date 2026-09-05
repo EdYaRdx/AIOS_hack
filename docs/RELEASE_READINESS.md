@@ -114,3 +114,10 @@ hash-recorded primary OPM and tNavigator workbooks. This sets
 provisional. Model Z rebase remains unexplained and the well49 artifact chain
 is classified `EVIDENCE_INCOMPLETE`; therefore the release gates remain
 conservative.
+## Phase 13.1 corrective note (2026-09-06)
+
+The typed strict-OPM dry capability record is available at
+[`experiments/phase13/corrective_13_1/opm_capability.json`](../experiments/phase13/corrective_13_1/opm_capability.json).
+It reports Docker prerequisites as executable in the current environment, while
+the physical and submission gates remain closed until a bounded replay is
+actually run and reviewed. No search default was promoted.

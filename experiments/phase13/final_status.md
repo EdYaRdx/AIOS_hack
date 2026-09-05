@@ -15,7 +15,9 @@ NPV.
 - Scope experiment at fixed width 16 and total budget 16: selected wells
   `2 -> 5 -> 8 -> 12` as `max_selected_wells` changes `2 -> 5 -> 8 -> 12`;
   generated candidates `18 -> 45 -> 72 -> 108`; fixed-budget challenger
-  slots remain 15.
+  slots remain 15. The corrective pass records raw/admitted action-family and
+  well distributions; deterministic ordering makes admission increasingly
+  stop-heavy as scope grows, with no optimizer bug found.
 - Search-policy promotion: rejected. No optimizer default changed.
 - Strict OPM new runs: 0. Physical incumbent remains `11773.948156824054 M RUB`
   with confirmed uplift `0.0%`.
@@ -41,3 +43,8 @@ Keep the runtime hardening, diagnostics, and evidence package. Keep the current
 search policy and committee policy on HOLD. The next justified work is a new
 physical validation cycle with an executable strict-OPM environment and fresh
 independent labels; no next phase is started automatically.
+
+Phase 13.1 corrective evidence is in
+[`corrective_13_1/`](corrective_13_1/). Its typed dry capability check reports
+Docker OPM prerequisites as executable in the current environment, but this
+does not promote `PHYSICAL_EVIDENCE_READY`: no new Flow replay was run.

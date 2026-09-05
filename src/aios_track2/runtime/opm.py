@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from pathlib import Path
 import os
 import shlex
@@ -36,6 +37,182 @@ class StrictOpmPipelineError(RuntimeError):
         super().__init__(message)
         self.code = code
         self.stage = stage
+
+
+@dataclass(frozen=True, slots=True)
+class StrictOpmCapability:
+    """Bounded, side-effect-free capability result for the strict OPM lane."""
+
+    schema_version: str
+    native_available: bool
+    docker_available: bool
+    docker_opm_available: bool
+    project_runner_available: bool
+    inputs_available: bool
+    executable: bool
+    native_commands: Mapping[str, bool]
+    docker_version: str | None
+    docker_image: str
+    docker_image_pinned: bool
+    docker_image_present: bool | None
+    project_runner_configured: bool
+    project_runner_valid: bool
+    required_inputs: Mapping[str, bool]
+    reasons: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "STRICT_OPM_NATIVE_AVAILABLE": self.native_available,
+            "STRICT_OPM_DOCKER_AVAILABLE": self.docker_opm_available,
+            "STRICT_OPM_PROJECT_RUNNER_AVAILABLE": self.project_runner_available,
+            "STRICT_OPM_INPUTS_AVAILABLE": self.inputs_available,
+            "STRICT_OPM_EXECUTABLE": self.executable,
+            "native_available": self.native_available,
+            "docker_available": self.docker_available,
+            "docker_opm_available": self.docker_opm_available,
+            "project_runner_available": self.project_runner_available,
+            "inputs_available": self.inputs_available,
+            "executable": self.executable,
+            "native_commands": dict(self.native_commands),
+            "docker_version": self.docker_version,
+            "docker_image": self.docker_image,
+            "docker_image_pinned": self.docker_image_pinned,
+            "docker_image_present": self.docker_image_present,
+            "project_runner_configured": self.project_runner_configured,
+            "project_runner_valid": self.project_runner_valid,
+            "required_inputs": dict(self.required_inputs),
+            "reasons": list(self.reasons),
+        }
+
+
+def check_strict_opm_capability(repo_root: str | Path | None = None) -> StrictOpmCapability:
+    """Inspect strict OPM prerequisites without running Flow or changing files.
+
+    Docker checks are limited to the client/daemon version and local presence
+    of the audited digest-pinned image.  A working Docker daemon alone is not
+    reported as an executable strict OPM path.
+    """
+
+    root = Path(repo_root).resolve() if repo_root is not None else discover_repo_root()
+    source = root / MODEL_Z_ROOT_RELATIVE
+    archive = source.parent.parent / "archive" / "Model_Z_final_OPM.zip"
+    required_inputs = {
+        "model_z_root": source.is_dir(),
+        "model_z_data": (source / "Model_Z.data").is_file(),
+        "model_z_schedule": (source / "Model_Z_sch.inc").is_file(),
+        "model_z_grid": (source / "Model_Z_grid.inc").is_file(),
+        "model_z_summary": (source / "Model_Z_summary.inc").is_file(),
+        "model_z_archive": archive.is_file(),
+        "pinned_upstream_sources": True,
+        "replay_scripts": all(
+            (Path(__file__).resolve().parent / "upstream_opm" / name).is_file()
+            for name in (
+                "prepare_opm_compat_experiment.py",
+                "prepare_opm_product_replay.py",
+                "export_opm_summary.py",
+                "score_opm_replay_chdd.py",
+            )
+        ),
+        "pinned_docker_config": "@sha256:" in OPM_IMAGE and bool(OPM_IMAGE_DIGEST),
+    }
+    try:
+        _validate_upstream_sources()
+    except StrictOpmPipelineError:
+        required_inputs["pinned_upstream_sources"] = False
+    inputs_available = all(required_inputs.values())
+
+    native_commands = {name: shutil.which(name) is not None for name in ("flow", "opm", "mpirun")}
+    native_available = native_commands["flow"] or native_commands["opm"]
+
+    docker_version: str | None = None
+    docker_daemon_available = False
+    docker_image_present: bool | None = None
+    if shutil.which("docker") is None:
+        docker_image_present = False
+    else:
+        try:
+            version = subprocess.run(
+                ["docker", "version", "--format", "{{.Server.Version}}"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=3.0,
+            )
+            docker_daemon_available = version.returncode == 0
+            docker_version = (version.stdout or "").strip() or None
+        except (OSError, subprocess.SubprocessError):
+            docker_daemon_available = False
+        if docker_daemon_available:
+            try:
+                image = subprocess.run(
+                    ["docker", "image", "inspect", OPM_IMAGE],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=3.0,
+                )
+                docker_image_present = image.returncode == 0
+            except (OSError, subprocess.SubprocessError):
+                docker_image_present = False
+        else:
+            docker_image_present = False
+    docker_image_pinned = "@sha256:" in OPM_IMAGE
+    docker_opm_available = bool(docker_daemon_available and docker_image_pinned and docker_image_present and inputs_available)
+
+    command_value = os.environ.get("AIOS_STRICT_OPM_COMMAND")
+    project_runner_configured = bool(command_value)
+    project_runner_valid = False
+    if command_value:
+        try:
+            argv = _command_argv(command_value)
+            placeholders = " ".join(argv)
+            executable = bool(argv) and (
+                Path(argv[0]).is_file() if (Path(argv[0]).is_absolute() or "/" in argv[0] or "\\" in argv[0])
+                else shutil.which(argv[0]) is not None
+            )
+            project_runner_valid = (
+                executable and "{schedule}" in placeholders and "{result}" in placeholders
+            )
+        except (TypeError, ValueError):
+            project_runner_valid = False
+    project_runner_available = project_runner_configured and project_runner_valid and inputs_available
+
+    reasons: list[str] = []
+    if not native_available:
+        reasons.append("native_flow_or_opm_missing")
+    if not docker_daemon_available:
+        reasons.append("docker_daemon_unavailable")
+    elif not docker_image_present:
+        reasons.append("pinned_opm_image_not_present")
+    if not project_runner_configured:
+        reasons.append("project_runner_not_configured")
+    elif not project_runner_valid:
+        reasons.append("project_runner_command_invalid")
+    missing_inputs = [name for name, available in required_inputs.items() if not available]
+    if missing_inputs:
+        reasons.append("required_inputs_missing:" + ",".join(sorted(missing_inputs)))
+    executable = bool(inputs_available and (native_available or docker_opm_available or project_runner_available))
+    if not executable:
+        reasons.append("no_executable_strict_opm_path")
+    return StrictOpmCapability(
+        schema_version="aios.track2.strict-opm-capability.v1",
+        native_available=native_available,
+        docker_available=docker_daemon_available,
+        docker_opm_available=docker_opm_available,
+        project_runner_available=project_runner_available,
+        inputs_available=inputs_available,
+        executable=executable,
+        native_commands=native_commands,
+        docker_version=docker_version,
+        docker_image=OPM_IMAGE,
+        docker_image_pinned=docker_image_pinned,
+        docker_image_present=docker_image_present,
+        project_runner_configured=project_runner_configured,
+        project_runner_valid=project_runner_valid,
+        required_inputs=required_inputs,
+        reasons=tuple(reasons),
+    )
 
 
 def _build_docker_command(case_root: Path, opm_output: Path, image: str = OPM_IMAGE) -> list[str]:

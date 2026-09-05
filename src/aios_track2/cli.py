@@ -29,6 +29,7 @@ from aios_track2.runtime import (
     run_full_horizon_acceptance,
     run_surrogate_acceptance,
     OPM_IMAGE,
+    check_strict_opm_capability,
     run_strict_opm_replay,
     run_upstream_strict_opm_replay,
 )
@@ -103,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     serve_parser.add_argument("--port", type=int, default=8000)
     serve_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs")
     subparsers.add_parser("llm-smoke", help="Run an optional Polza live integration diagnostic")
+    subparsers.add_parser("opm-capability", help="Inspect strict OPM prerequisites without running Flow")
     full_horizon_parser = subparsers.add_parser("full-horizon", help="Run the deterministic full Model Z scale acceptance")
     full_horizon_parser.add_argument("--provider", default="synthetic_mock", choices=("synthetic_mock", "team_surrogate"))
     full_horizon_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs" / "runs")
@@ -216,6 +218,10 @@ def main(argv: list[str] | None = None) -> int:
         payload, code = _llm_smoke()
         print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
         return code
+    elif args.command == "opm-capability":
+        payload = check_strict_opm_capability(_repo_root()).to_dict()
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        return 0 if payload["STRICT_OPM_EXECUTABLE"] else 2
     elif args.command == "full-horizon":
         payload = run_full_horizon_acceptance(output_root=args.output_root, provider_type=args.provider)
     elif args.command == "surrogate-accept":

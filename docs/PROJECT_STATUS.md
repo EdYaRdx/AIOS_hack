@@ -7,7 +7,8 @@ Phase 13 добавляет production-candidate hardening и отдельный
 и provisional model integration готовы программно, но search quality и
 physical evidence не закрыты. `max_selected_wells` подтверждён как bottleneck
 bounded scope experiment; изменение optimizer default отклонено до новой
-physical evidence. Strict OPM в текущем окружении недоступен.
+physical evidence. Docker strict OPM prerequisites доступны по Phase 13.1 dry
+capability check, но новый replay не выполнялся.
 
 ```text
 ENGINEERING_READY=true
@@ -133,3 +134,11 @@ summaries are useful evidence, but the referenced candidate schedules, replay
 records, packages, and trajectory outputs are absent from that checkout. Its
 conservative classification is `EVIDENCE_INCOMPLETE`; no physical `+137.66`
 uplift is promoted.
+## Phase 13.1 corrective addendum (2026-09-06)
+
+The Phase 13.1 capability check distinguishes native `flow`/`opm`, Docker
+daemon plus the audited pinned image, configured project runner, and required
+Model Z inputs. In the current environment the Docker OPM path is executable at
+the capability boundary, but this is not physical evidence: no new replay was
+run. Search admission ordering was measured and documented without changing
+optimizer defaults. See [`experiments/phase13/corrective_13_1/`](../experiments/phase13/corrective_13_1/).

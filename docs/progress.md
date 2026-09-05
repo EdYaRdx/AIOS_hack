@@ -12,12 +12,29 @@ Phase 12 перепроверен по tracked evidence. Добавлены prov
 Bounded scope probe подтвердил bottleneck `max_selected_wells`: при fixed width
 16 и total budget 16 выбранный scope равен 2/5/8/12 для значений 2/5/8/12,
 а challenger slots остаются равны 15. Это search-quality evidence, а не NPV
-evidence; optimizer default не менялся. Strict OPM в текущей среде недоступен,
+evidence; optimizer default не менялся. В текущей среде capability prerequisites
+для Docker strict OPM доступны, но новый физический replay не запускался,
 поэтому `PHYSICAL_EVIDENCE_READY=false` и `SUBMISSION_READY=false`.
 
 Текущие независимые флаги: `ENGINEERING_READY=true`,
 `MODEL_RUNTIME_READY=true`, `SEARCH_READY=false`,
 `PHYSICAL_EVIDENCE_READY=false`, `SUBMISSION_READY=false`. `PUSHED=false`.
+
+## Phase 13.1 corrective hardening (2026-09-06)
+
+The targeted corrective pass is recorded in
+[`experiments/phase13/corrective_13_1/`](../experiments/phase13/corrective_13_1/).
+It adds typed strict-OPM capability diagnostics, checkout provenance
+(`code_head`, `code_dirty`, and an optional cheap diff hash), server-side
+traceback logging for unexpected API failures, and ensemble path-redaction
+coverage. The scope probe now records raw/admitted action-family and well
+distributions. Its deterministic stop-first admission effect is a search-policy
+diagnostic, not an optimizer bug, and no production default changed.
+
+The current dry check reports `STRICT_OPM_DOCKER_AVAILABLE=true` and
+`STRICT_OPM_EXECUTABLE=true` because the pinned image and inputs are present;
+`PHYSICAL_EVIDENCE_READY=false` remains correct because no new Flow replay was
+run. `PUSHED=false`.
 
 ## Phase 12 — multi-surrogate integration snapshot
 
@@ -118,3 +135,18 @@ Phase 1–8 notes и старые review сохранены как evidence в G
 Pre-vNEXT acceptance workflow и release flags вынесены в
 [PROJECT_STATUS.md](PROJECT_STATUS.md), [VNEXT_INTEGRATION_RUNBOOK.md](VNEXT_INTEGRATION_RUNBOOK.md)
 и [RELEASE_READINESS.md](RELEASE_READINESS.md).
+# Phase 13.1 corrective hardening (2026-09-06)
+
+The targeted corrective pass is recorded in
+[`experiments/phase13/corrective_13_1/`](../experiments/phase13/corrective_13_1/).
+It adds a typed dry strict-OPM capability result, checkout provenance
+(`code_head`, `code_dirty`, and an optional cheap diff hash), server-side
+traceback logging for unexpected API failures, and ensemble path-redaction
+coverage. The scope probe now records raw/admitted action-family and well
+distributions. Its deterministic stop-first admission effect is a search-policy
+diagnostic, not an optimizer bug, and no production default changed.
+
+The current dry check reports `STRICT_OPM_DOCKER_AVAILABLE=true` and
+`STRICT_OPM_EXECUTABLE=true` because the pinned image and inputs are present;
+`PHYSICAL_EVIDENCE_READY=false` remains correct because no new Flow replay was
+run. `PUSHED=false`.

@@ -4,20 +4,44 @@
   "fixed_width": 16,
   "horizon_months": 224,
   "interpretation": {
-    "evidence": "Increasing max_selected_wells expands selected and changed-well scope; fixed budget caps evaluated challengers.",
+    "admission_order_effect": true,
+    "evidence": "Increasing max_selected_wells expands selected and changed-well scope; fixed width and insertion order change admitted action-family composition; fixed budget caps evaluated challengers.",
+    "optimizer_bug_found": false,
     "optimizer_default_changed": false,
     "promotion_decision": "diagnostic_only",
     "reason": "No new strict-OPM truth is available to justify a production search-policy change.",
-    "scope_bottleneck": "max_selected_wells",
+    "scope_bottleneck": "max_selected_wells upstream; admission ordering also affects action-family composition",
     "width_role": "admission cap after candidate generation"
   },
   "physical_model_evaluated": false,
   "scenario_id": "baseline-real-initial-state-v1",
   "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
-  "schema_version": "aios.track2.phase13.search-scope.v1",
+  "schema_version": "aios.track2.phase13.search-scope.v2",
   "scope_values": [
     {
+      "admission_order": {
+        "deduplication": "insertion_order_of_first_unique_schedule",
+        "discrete_cap": "first max_discrete_candidates unique schedules",
+        "evaluation_budget": "first total_evaluation_budget - 1 challengers after baseline",
+        "generator": [
+          "stop",
+          "start",
+          "producer_to_injector",
+          "regional_scale",
+          "producer_regional_scale",
+          "injector_regional_scale",
+          "rate_plateau_change"
+        ]
+      },
+      "admitted_action_family_distribution": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
       "admitted_candidates_at_fixed_budget": 15,
+      "admitted_well_event_distribution": {
+        "6": 9,
+        "76": 7
+      },
       "beam_width": 1,
       "candidate_schedule_hashes": [
         "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
@@ -49,10 +73,26 @@
       "iterations": 1,
       "max_discrete_candidates": 16,
       "max_selected_wells": 2,
+      "optimizer_evaluation_action_family_distribution": {
+        "rate_plateau_change": 13,
+        "stop": 2
+      },
+      "optimizer_evaluation_well_event_distribution": {
+        "6": 9,
+        "76": 6
+      },
+      "raw_action_family_distribution": {
+        "rate_plateau_change": 16,
+        "stop": 2
+      },
       "raw_candidates": 18,
       "raw_event_counts": {
         "rate_plateau_change": 16,
         "stop": 2
+      },
+      "raw_well_event_distribution": {
+        "6": 9,
+        "76": 9
       },
       "search_plan": {
         "allowed_events": [
@@ -137,7 +177,32 @@
       "unique_candidates": 18
     },
     {
+      "admission_order": {
+        "deduplication": "insertion_order_of_first_unique_schedule",
+        "discrete_cap": "first max_discrete_candidates unique schedules",
+        "evaluation_budget": "first total_evaluation_budget - 1 challengers after baseline",
+        "generator": [
+          "stop",
+          "start",
+          "producer_to_injector",
+          "regional_scale",
+          "producer_regional_scale",
+          "injector_regional_scale",
+          "rate_plateau_change"
+        ]
+      },
+      "admitted_action_family_distribution": {
+        "rate_plateau_change": 11,
+        "stop": 5
+      },
       "admitted_candidates_at_fixed_budget": 15,
+      "admitted_well_event_distribution": {
+        "13": 1,
+        "6": 9,
+        "65": 1,
+        "76": 4,
+        "8": 1
+      },
       "beam_width": 1,
       "candidate_schedule_hashes": [
         "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
@@ -172,10 +237,32 @@
       "iterations": 1,
       "max_discrete_candidates": 16,
       "max_selected_wells": 5,
+      "optimizer_evaluation_action_family_distribution": {
+        "rate_plateau_change": 10,
+        "stop": 5
+      },
+      "optimizer_evaluation_well_event_distribution": {
+        "13": 1,
+        "6": 9,
+        "65": 1,
+        "76": 3,
+        "8": 1
+      },
+      "raw_action_family_distribution": {
+        "rate_plateau_change": 40,
+        "stop": 5
+      },
       "raw_candidates": 45,
       "raw_event_counts": {
         "rate_plateau_change": 40,
         "stop": 5
+      },
+      "raw_well_event_distribution": {
+        "13": 9,
+        "6": 9,
+        "65": 9,
+        "76": 9,
+        "8": 9
       },
       "search_plan": {
         "allowed_events": [
@@ -263,7 +350,35 @@
       "unique_candidates": 45
     },
     {
+      "admission_order": {
+        "deduplication": "insertion_order_of_first_unique_schedule",
+        "discrete_cap": "first max_discrete_candidates unique schedules",
+        "evaluation_budget": "first total_evaluation_budget - 1 challengers after baseline",
+        "generator": [
+          "stop",
+          "start",
+          "producer_to_injector",
+          "regional_scale",
+          "producer_regional_scale",
+          "injector_regional_scale",
+          "rate_plateau_change"
+        ]
+      },
+      "admitted_action_family_distribution": {
+        "rate_plateau_change": 8,
+        "stop": 8
+      },
       "admitted_candidates_at_fixed_budget": 15,
+      "admitted_well_event_distribution": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 9,
+        "65": 1,
+        "76": 1,
+        "8": 1
+      },
       "beam_width": 1,
       "candidate_schedule_hashes": [
         "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
@@ -301,10 +416,38 @@
       "iterations": 1,
       "max_discrete_candidates": 16,
       "max_selected_wells": 8,
+      "optimizer_evaluation_action_family_distribution": {
+        "rate_plateau_change": 7,
+        "stop": 8
+      },
+      "optimizer_evaluation_well_event_distribution": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 8,
+        "65": 1,
+        "76": 1,
+        "8": 1
+      },
+      "raw_action_family_distribution": {
+        "rate_plateau_change": 64,
+        "stop": 8
+      },
       "raw_candidates": 72,
       "raw_event_counts": {
         "rate_plateau_change": 64,
         "stop": 8
+      },
+      "raw_well_event_distribution": {
+        "102": 9,
+        "13": 9,
+        "17": 9,
+        "53": 9,
+        "6": 9,
+        "65": 9,
+        "76": 9,
+        "8": 9
       },
       "search_plan": {
         "allowed_events": [
@@ -395,7 +538,39 @@
       "unique_candidates": 72
     },
     {
+      "admission_order": {
+        "deduplication": "insertion_order_of_first_unique_schedule",
+        "discrete_cap": "first max_discrete_candidates unique schedules",
+        "evaluation_budget": "first total_evaluation_budget - 1 challengers after baseline",
+        "generator": [
+          "stop",
+          "start",
+          "producer_to_injector",
+          "regional_scale",
+          "producer_regional_scale",
+          "injector_regional_scale",
+          "rate_plateau_change"
+        ]
+      },
+      "admitted_action_family_distribution": {
+        "rate_plateau_change": 4,
+        "stop": 12
+      },
       "admitted_candidates_at_fixed_budget": 15,
+      "admitted_well_event_distribution": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "25": 1,
+        "27": 1,
+        "53": 1,
+        "59": 1,
+        "6": 5,
+        "65": 1,
+        "76": 1,
+        "8": 1,
+        "83": 1
+      },
       "beam_width": 1,
       "candidate_schedule_hashes": [
         "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
@@ -437,10 +612,46 @@
       "iterations": 1,
       "max_discrete_candidates": 16,
       "max_selected_wells": 12,
+      "optimizer_evaluation_action_family_distribution": {
+        "rate_plateau_change": 3,
+        "stop": 12
+      },
+      "optimizer_evaluation_well_event_distribution": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "25": 1,
+        "27": 1,
+        "53": 1,
+        "59": 1,
+        "6": 4,
+        "65": 1,
+        "76": 1,
+        "8": 1,
+        "83": 1
+      },
+      "raw_action_family_distribution": {
+        "rate_plateau_change": 96,
+        "stop": 12
+      },
       "raw_candidates": 108,
       "raw_event_counts": {
         "rate_plateau_change": 96,
         "stop": 12
+      },
+      "raw_well_event_distribution": {
+        "102": 9,
+        "13": 9,
+        "17": 9,
+        "25": 9,
+        "27": 9,
+        "53": 9,
+        "59": 9,
+        "6": 9,
+        "65": 9,
+        "76": 9,
+        "8": 9,
+        "83": 9
       },
       "search_plan": {
         "allowed_events": [

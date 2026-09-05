@@ -11,6 +11,7 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
+from collections import Counter
 from typing import Any
 
 from aios_track2.domain import Candidate
@@ -77,6 +78,17 @@ def run() -> dict[str, Any]:
         candidates = generator.neighbors(baseline)
         changed = sorted({well for candidate in candidates for well in _changed_wells(scoped.baseline_schedule, candidate)})
         fixed_budget_challenger_cap = max(FIXED_TOTAL_BUDGET - 1, 0)
+        optimizer_admitted_events = Counter(
+            event["event_type"]
+            for candidate in candidates[:fixed_budget_challenger_cap]
+            for event in candidate.metadata.get("events", ())
+        )
+        optimizer_admitted_wells = Counter(
+            event["well_id"]
+            for candidate in candidates[:fixed_budget_challenger_cap]
+            for event in candidate.metadata.get("events", ())
+            if event.get("well_id") is not None
+        )
         results.append(
             {
                 "max_selected_wells": max_selected_wells,
@@ -92,13 +104,33 @@ def run() -> dict[str, Any]:
                 "changed_wells_in_generated_scope": changed,
                 "event_counts": dict(sorted(generator.last_event_counts.items())),
                 "raw_event_counts": dict(sorted(generator.last_raw_event_counts.items())),
+                "admitted_action_family_distribution": dict(sorted(generator.last_event_counts.items())),
+                "raw_action_family_distribution": dict(sorted(generator.last_raw_event_counts.items())),
+                "optimizer_evaluation_action_family_distribution": dict(sorted(optimizer_admitted_events.items())),
+                "raw_well_event_distribution": dict(sorted(generator.last_raw_well_counts.items())),
+                "admitted_well_event_distribution": dict(sorted(generator.last_admitted_well_counts.items())),
+                "optimizer_evaluation_well_event_distribution": dict(sorted(optimizer_admitted_wells.items())),
+                "admission_order": {
+                    "generator": [
+                        "stop",
+                        "start",
+                        "producer_to_injector",
+                        "regional_scale",
+                        "producer_regional_scale",
+                        "injector_regional_scale",
+                        "rate_plateau_change",
+                    ],
+                    "deduplication": "insertion_order_of_first_unique_schedule",
+                    "discrete_cap": "first max_discrete_candidates unique schedules",
+                    "evaluation_budget": "first total_evaluation_budget - 1 challengers after baseline",
+                },
                 "candidate_schedule_hashes": [_candidate_hash(candidate) for candidate in candidates],
                 "search_plan_fallback_used": resolution.fallback_used,
                 "search_plan": resolution.effective_plan.to_dict(),
             }
         )
     return {
-        "schema_version": "aios.track2.phase13.search-scope.v1",
+        "schema_version": "aios.track2.phase13.search-scope.v2",
         "scenario_id": scenario.scenario_id,
         "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
         "horizon_months": scenario.optimization_horizon.months,
@@ -110,9 +142,11 @@ def run() -> dict[str, Any]:
         "economic_authority": "not invoked; generation-only scope experiment",
         "scope_values": results,
         "interpretation": {
-            "scope_bottleneck": "max_selected_wells",
+            "scope_bottleneck": "max_selected_wells upstream; admission ordering also affects action-family composition",
             "width_role": "admission cap after candidate generation",
-            "evidence": "Increasing max_selected_wells expands selected and changed-well scope; fixed budget caps evaluated challengers.",
+            "evidence": "Increasing max_selected_wells expands selected and changed-well scope; fixed width and insertion order change admitted action-family composition; fixed budget caps evaluated challengers.",
+            "admission_order_effect": True,
+            "optimizer_bug_found": False,
             "promotion_decision": "diagnostic_only",
             "optimizer_default_changed": False,
             "reason": "No new strict-OPM truth is available to justify a production search-policy change.",

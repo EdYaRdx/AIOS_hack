@@ -370,6 +370,7 @@ def optimize_scenario(
         search_profile=scenario.optimizer.search_profile.value,
     )
     run_timestamp = datetime.now(timezone.utc).isoformat() if (live_mas is not None or collect_performance) else ""
+    code_head, code_dirty, code_diff_hash = _repository_provenance(discover_repo_root())
     report = OptimizationRunReport(
         schema_version="aios.track2.run-report.v1",
         run_id=scenario.effective_run_id,
@@ -467,7 +468,9 @@ def optimize_scenario(
         scenario_inspector=scenario_inspector,
         economics=economics_payload,
         replay=replay_payload,
-        code_head=_repository_code_head(discover_repo_root()),
+        code_head=code_head,
+        code_dirty=code_dirty,
+        code_diff_hash=code_diff_hash,
     )
     _write_json(report_path, report.to_dict())
     _write_json(
@@ -496,6 +499,8 @@ def optimize_scenario(
             "economics": report.economics,
             "replay": report.replay,
             "code_head": report.code_head,
+            "code_dirty": report.code_dirty,
+            "code_diff_hash": report.code_diff_hash,
             "mas_enabled": report.mas_enabled,
             "llm_provenance": report.llm_provenance,
         },
@@ -519,6 +524,11 @@ def _ensure_evaluator_contract(evaluator: CandidateEvaluator, scenario: Optimiza
 
 def _repository_code_head(root: Path) -> str | None:
     """Record the product revision when the runtime is executed from a checkout."""
+    return _repository_provenance(root)[0]
+
+
+def _repository_provenance(root: Path) -> tuple[str | None, bool | None, str | None]:
+    """Return cheap checkout provenance without making Git a runtime dependency."""
     try:
         completed = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "HEAD"],
@@ -528,9 +538,60 @@ def _repository_code_head(root: Path) -> str | None:
             timeout=1.0,
         )
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        return None
-    value = completed.stdout.strip()
-    return value or None
+        return None, None, None
+    head = completed.stdout.strip() or None
+    try:
+        status = subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain=v1", "--untracked-files=all"],
+            capture_output=True,
+            check=True,
+            text=True,
+            timeout=1.0,
+        )
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return head, None, None
+
+    status_text = status.stdout or ""
+    relevant_untracked: list[str] = []
+    dirty = False
+    for line in status_text.splitlines():
+        if len(line) < 3:
+            continue
+        path = line[3:].split(" -> ")[-1]
+        if line[:2] != "??" or _relevant_untracked_path(path):
+            dirty = True
+        if line[:2] == "??" and _relevant_untracked_path(path):
+            relevant_untracked.append(path)
+
+    try:
+        diff = subprocess.run(
+            ["git", "-C", str(root), "diff", "HEAD", "--no-ext-diff", "--binary", "--"],
+            capture_output=True,
+            check=True,
+            timeout=1.0,
+        )
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return head, dirty, None
+    digest = hashlib.sha256()
+    digest.update(diff.stdout or b"")
+    digest.update(status_text.encode("utf-8", errors="replace"))
+    for relative_path in sorted(relevant_untracked):
+        path = root / relative_path
+        digest.update(relative_path.encode("utf-8", errors="replace"))
+        try:
+            digest.update(path.read_bytes())
+        except OSError:
+            digest.update(b"<unreadable>")
+    return head, dirty, digest.hexdigest()
+
+
+def _relevant_untracked_path(path: str) -> bool:
+    normalized = path.replace("\\", "/")
+    return normalized.startswith(("src/", "tests/", "configs/", "experiments/")) or normalized in {
+        "Dockerfile",
+        "pyproject.toml",
+        ".env.example",
+    }
 
 
 def _scenario_config_hash(scenario: OptimizationScenario) -> str:

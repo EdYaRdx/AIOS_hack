@@ -15,6 +15,12 @@
     "generic_exception_paths_publicly_exposed": false,
     "run_id_validated": true
   },
+  "phase13_1_corrective": {
+    "server_exception_traceback_preserved": true,
+    "public_error_detail_sanitized": true,
+    "ensemble_external_paths_redacted": true,
+    "ensemble_mixed_internal_external_paths_tested": true
+  },
   "organizer_protection": {"originals_modified": false, "blind_data_touched": false},
   "residual_risk": "Typed provider/LLM errors retain their contract messages; they are sanitized only where a generic exception path would otherwise leak local details."
 }

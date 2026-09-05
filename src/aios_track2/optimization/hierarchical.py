@@ -147,6 +147,8 @@ class HierarchicalCandidateGenerator:
         self.last_unique_count = 0
         self.last_event_counts: dict[str, int] = {}
         self.last_raw_event_counts: dict[str, int] = {}
+        self.last_admitted_well_counts: dict[str, int] = {}
+        self.last_raw_well_counts: dict[str, int] = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
         self.last_selected_wells: tuple[str, ...] = ()
@@ -157,6 +159,8 @@ class HierarchicalCandidateGenerator:
         self.last_unique_count = 0
         self.last_event_counts = {}
         self.last_raw_event_counts = {}
+        self.last_admitted_well_counts = {}
+        self.last_raw_well_counts = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
         self.last_selected_wells = ()
@@ -294,6 +298,8 @@ class HierarchicalCandidateGenerator:
             for event in events:
                 key = event.event_type.value
                 self.last_raw_event_counts[key] = self.last_raw_event_counts.get(key, 0) + 1
+                if event.well_id is not None:
+                    self.last_raw_well_counts[event.well_id] = self.last_raw_well_counts.get(event.well_id, 0) + 1
         self.last_event_counts = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
@@ -301,6 +307,8 @@ class HierarchicalCandidateGenerator:
         for schedule, events in list(unique.values())[: self.search_plan.budget.max_discrete_candidates]:
             for event in events:
                 self.last_event_counts[event.event_type.value] = self.last_event_counts.get(event.event_type.value, 0) + 1
+                if event.well_id is not None:
+                    self.last_admitted_well_counts[event.well_id] = self.last_admitted_well_counts.get(event.well_id, 0) + 1
                 if event.event_type in (
                     SearchEventType.REGIONAL_SCALE,
                     SearchEventType.PRODUCER_REGIONAL_SCALE,

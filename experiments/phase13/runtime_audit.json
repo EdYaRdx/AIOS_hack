@@ -27,8 +27,11 @@
   ],
   "additive_hardening": [
     "run reports record checkout code_head when available",
+    "run reports record code_dirty and a cheap deterministic code_diff_hash when Git is available",
     "corrupt model_config metadata degrades to unknown prediction_mode",
     "public provider catalog does not expose absolute artifact paths",
-    "generic API run failures do not expose exception paths"
+    "generic API run failures do not expose exception paths",
+    "generic API run failures preserve one server-side logger.exception traceback",
+    "ensemble provider paths redact external members and resolve repository-relative members"
   ]
 }

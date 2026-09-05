@@ -1,0 +1,35 @@
+# Phase 13.1 final status
+
+Snapshot: 2026-09-06. This is a targeted corrective pass, not a new physical
+campaign or optimizer-tuning phase.
+
+```text
+STRICT_OPM_NATIVE_AVAILABLE=false
+STRICT_OPM_DOCKER_AVAILABLE=true
+STRICT_OPM_PROJECT_RUNNER_AVAILABLE=false
+STRICT_OPM_INPUTS_AVAILABLE=true
+STRICT_OPM_EXECUTABLE=true
+CODE_HEAD_RECORDED=true
+CODE_DIRTY_RECORDED=true
+CODE_DIFF_HASH_RECORDED=true
+SERVER_EXCEPTION_DIAGNOSTICS_PRESERVED=true
+ENSEMBLE_PATH_REDACTION_TESTED=true
+CLEAN_CLONE_SCOPE_TEST_RUNS=true
+MANDATORY_SKEPTICAL_REVIEW=true
+CORRECTIVE_PASS_2=true
+SEARCH_SCOPE_BOTTLENECK_CONFIRMED=true
+ADMISSION_COMPOSITION_EFFECT_CONFIRMED=true
+OPTIMIZER_BUG_FOUND=false
+OPTIMIZER_DEFAULT_CHANGED=false
+ENGINEERING_READY=true
+MODEL_RUNTIME_READY=true
+SEARCH_READY=false
+PHYSICAL_EVIDENCE_READY=false
+SUBMISSION_READY=false
+PUSHED=false
+```
+
+`STRICT_OPM_EXECUTABLE=true` means the pinned Docker execution prerequisites
+are available. It is not a claim that a new physical replay has completed.
+The current physical reference remains `11773.948156824054 M RUB` with no
+newly confirmed uplift.
