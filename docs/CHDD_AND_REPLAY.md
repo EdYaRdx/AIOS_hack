@@ -54,6 +54,13 @@ reproducible organizer-native run.
 labeled evidence rows. Its open Model Z rebase residual is a documented
 blocker, not a correction factor.
 
+The detailed 2026-09-05 workbook calculations are in
+`workbook_audit_20260905.json`; they include Model Y physical, event, annual
+FCF, and CHDD components plus the independently recalculated Model Z rebase.
+The Model Z residual remains a documented blocker, not a correction factor.
+The well49 evidence audit is separate and remains `EVIDENCE_INCOMPLETE` while
+the referenced upstream schedules and replay bundles are absent.
+
 ## Claim gate
 
 `aios-track2 chdd-audit --report <run_report.json>` checks that the report has

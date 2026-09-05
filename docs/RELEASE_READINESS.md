@@ -89,3 +89,10 @@ The false flags are intentional release gates, not runtime failures. The
 canonical predicted benchmark and the local strict-OPM reference remain
 different evidence surfaces. Cross-simulator parity and the well49 replay
 evidence must be closed before a physical submission claim.
+
+The 2026-09-05 audit closes the Model Y arithmetic evidence gap using the
+hash-recorded primary OPM and tNavigator workbooks. This sets
+`MODEL_Y_PARITY_AUDITED=true`, while causal simulator attribution remains
+provisional. Model Z rebase remains unexplained and the well49 artifact chain
+is classified `EVIDENCE_INCOMPLETE`; therefore the release gates remain
+conservative.

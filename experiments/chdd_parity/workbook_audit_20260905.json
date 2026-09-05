@@ -1,0 +1,167 @@
+{
+  "schema_version": "aios.track2.chdd-workbook-audit.v1",
+  "audit_date": "2026-09-05",
+  "authority": "Official CHDD / organizer workbook evidence",
+  "methodology": {
+    "workbook_reader": "openpyxl data_only=True",
+    "year_selection": "exact numeric year columns on the primary calculation sheet",
+    "wacc_percent": 10.0,
+    "discount_origin": "calculation_start_year_factor_1",
+    "units": "CHDD and cash-flow values are M RUB; physical totals retain workbook units",
+    "model_z_rebase_formula": "sum(FCF[year] / (1.1 ** (year - 2007)) for year in 2007..2025)",
+    "rounding": "All stored values are calculated from workbook cells before display rounding."
+  },
+  "source_workbooks": {
+    "model_y_opm": {
+      "file_name": "OPM Flow Model_Y.xlsx",
+      "sha256": "a1eb91e3445890b2a381fac8f2ee62213556fd4168f0a76215ba4774fc34c3c0",
+      "sheet": "MODEL_Y_our_platform",
+      "period": {"start_year": 2007, "end_year": 2015, "year_count": 9}
+    },
+    "model_y_tnavigator": {
+      "file_name": "tnavigator Model_Y.xlsx",
+      "sha256": "c3f26bb766f0099dd7ce260011c44eded2dfad727dfe97950da2b43a09511236",
+      "sheet": "primary annual calculation sheet",
+      "period": {"start_year": 2007, "end_year": 2015, "year_count": 9},
+      "excluded_sheet": "rounded companion sheet; not used for exact parity"
+    },
+    "model_z_opm": {
+      "file_name": "OPM Flow Model_Z.xlsx",
+      "sha256": "26b3de78e477869eacb87b8794e8b2e7303d2626f8a2f117008bedd9024d6a4f",
+      "sheet": "MODEL_Z_our_platform",
+      "period": {"start_year": 1991, "end_year": 2025, "year_count": 35}
+    }
+  },
+  "model_y": {
+    "opm": {
+      "chdd_m": 5326.453465501771,
+      "physical_totals": {
+        "oil": 1398.1319413767678,
+        "liquid": 7530.928903398368,
+        "injection": 7852.15504,
+        "units_note": "cumulative sums of the workbook annual rows"
+      },
+      "economic_totals": {
+        "revenue_m_rub": 39147.6943585495,
+        "full_opex_m_rub": 1667.149485861574,
+        "capex_m_rub": 95.47779,
+        "profit_tax_m_rub": 2519.289705425819,
+        "fcf_m_rub": 7462.391326277457
+      },
+      "event_totals": {
+        "esp_replacements": 58,
+        "stop_start_events": 48,
+        "conversion_events": 15
+      }
+    },
+    "tnavigator": {
+      "chdd_m": 5261.15880309625,
+      "physical_totals": {
+        "oil": 1396.9366801291626,
+        "liquid": 7531.328793316483,
+        "injection": 7852.220423793319,
+        "units_note": "cumulative sums of the workbook annual rows"
+      },
+      "economic_totals": {
+        "revenue_m_rub": 39114.227043616636,
+        "full_opex_m_rub": 1705.176959250613,
+        "capex_m_rub": 147.08176,
+        "profit_tax_m_rub": 2507.272788458593,
+        "fcf_m_rub": 7374.736605375777
+      },
+      "event_totals": {
+        "esp_replacements": 82,
+        "stop_start_events": 49,
+        "conversion_events": 15
+      }
+    },
+    "opm_minus_tnavigator": {
+      "chdd_delta_m": 65.29466240552028,
+      "relative_delta_percent_of_tnavigator": 1.241069978102422,
+      "relative_delta_percent_of_opm": 1.2258562442799694,
+      "physical_cumulative_delta": {
+        "oil": 1.195261247605231,
+        "liquid": -0.39988991811515007,
+        "injection": -0.06538379331959732
+      },
+      "event_delta": {
+        "esp_replacements": -24,
+        "esp_cost_m_rub": -43.19999999999983,
+        "stop_start_events": -1,
+        "conversion_events": 0
+      },
+      "economic_component_delta_m_rub": {
+        "revenue": 33.46731493286643,
+        "oil_opex": 0.04781044990406258,
+        "liquid_opex": -0.03998899181146953,
+        "injection_opex": -0.001961513799557224,
+        "active_well_cost": 6.1666666666667425,
+        "esp_cost": -43.19999999999983,
+        "stop_start_cost": -1.0,
+        "conversion_cost": 0.0,
+        "property_tax": 0.0,
+        "full_opex": -38.027473389038505,
+        "capex": -51.603970000000004,
+        "profit_tax": 12.016916967225825,
+        "fcf": 87.65472090167987,
+        "discounted_inflows": 20.241524182660214,
+        "discounted_outflows": -45.05313822287644
+      },
+      "annual_fcf_delta_m_rub": {
+        "2007": 0.16983710379528816,
+        "2008": 16.432968476660335,
+        "2009": 22.716037868065996,
+        "2010": 16.66693144930605,
+        "2011": 5.434155602230021,
+        "2012": 8.727123211860317,
+        "2013": 15.809003704497513,
+        "2014": 0.9302738583420478,
+        "2015": 0.7683896269232946
+      },
+      "annual_chdd_delta_m": {
+        "2007": 0.16983710379528816,
+        "2008": 14.939062251508972,
+        "2009": 18.773585014931086,
+        "2010": 12.522112283474485,
+        "2011": 3.711601394868694,
+        "2012": 5.418856891209202,
+        "2013": 8.923770451312748,
+        "2014": 0.47737758258659824,
+        "2015": 0.3584594318360814
+      },
+      "status": "audited_with_open_causal_attribution",
+      "interpretation": "The workbook tables numerically reconcile the CHDD difference into physical, event, and economic components. They do not prove a single simulator-causal explanation for every component."
+    }
+  },
+  "model_z": {
+    "full_history": {
+      "period": {"start_year": 1991, "end_year": 2025, "year_count": 35},
+      "fcf_sum_m_rub": 27837.574452665278,
+      "chdd_m": 5157.016329811206,
+      "physical_totals": {
+        "oil": 5011.550060348475,
+        "liquid": 11056.294193349222,
+        "injection": 13157.277253
+      }
+    },
+    "rebase_2007": {
+      "period": {"start_year": 2007, "end_year": 2025, "year_count": 19},
+      "fcf_sum_m_rub": 20561.625214458498,
+      "fcf_2007_m_rub": 1634.212946715375,
+      "independent_rebased_chdd_m": 11869.58637373553,
+      "local_strict_opm_baseline_chdd_m": 11773.948156824054,
+      "organizer_rebased_minus_local_m": 95.63821691147677,
+      "residual_percent_of_local": 0.812286716720813,
+      "residual_percent_of_organizer_rebased": 0.8057417832444489,
+      "status": "open_unexplained",
+      "interpretation": "The 2007 value is independently recalculated from annual FCF, not by summing already-discounted workbook cells. The residual against the local strict-OPM replay remains unexplained."
+    },
+    "comparison_policy": "Full-history CHDD and 2007-rebased CHDD are different time bases; neither is treated as an uplift claim against the other."
+  },
+  "limitations": [
+    "The workbook audit does not modify or replace organizer originals.",
+    "Model Y workbook parity is arithmetic and component-level; simulator causal attribution remains open.",
+    "Model Z rebase residual is not corrected by a runtime factor.",
+    "Workbook evidence alone does not make local strict OPM high-fidelity verified."
+  ]
+}

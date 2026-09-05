@@ -1,0 +1,78 @@
+{
+  "schema_version": "aios.track2.well49-evidence-audit.v1",
+  "audit_date": "2026-09-05",
+  "source_repository": "https://github.com/alexeikrivilev-cyber/AIOSHack",
+  "source_commit": "2bf49f3918e06732190b5d50b5418b408c7b9f17",
+  "source_path": "romashka_misis_guap_udgu_izhgtu/experiments/surrogate_handoff/counterfactual_vnext_20260903",
+  "classification": "EVIDENCE_INCOMPLETE",
+  "classification_policy": "The committed summary records are inspectable, but a candidate is independently auditable only when the schedule, replay record, package manifest/arrays, and referenced trajectory outputs are available from the audited checkout or a hash-verified bundle.",
+  "checkout_verification": {
+    "committed_summary_files_present": [
+      "README.md",
+      "evidence.json",
+      "aggressive_decision_v2_rejection_20260905.json",
+      "aggressive_vnext_goal_20260905.json",
+      "selective_crossfit_diagnostic_20260905.json"
+    ],
+    "candidate_schedule_files_present": false,
+    "replay_records_present": false,
+    "dataset_packages_present": false,
+    "trajectory_outputs_present": false,
+    "independent_chain_verified": false,
+    "blind_touched_in_source_summary": false
+  },
+  "candidate_assessments": {
+    "unique01_09_injector_49_down10": {
+      "reported_classification": "PHYSICAL_OR_ECONOMIC_FLATNESS",
+      "reported_intervention": "injector well 49 at 0.9x from 2007-01-01; 224 changed rows",
+      "reported_official_chdd_m": 11911.613886600908,
+      "reported_baseline_chdd_m": 11773.948156824054,
+      "reported_delta_chdd_m": 137.66572977685428,
+      "reported_uplift_percent": 1.1692401558356167,
+      "reported_actual_final_oil_delta": 0.2733373735100031,
+      "reported_interpretation": "near-neutral actual response and frozen-ensemble false positive under a nonpositive uplift-sign threshold",
+      "reported_schedule_sha256": "6cd56707cde5811d11b906d485e3e32cd3420b0d8ad78e1e7fd0647487872d8d",
+      "reported_replay_sha256": "61ec68e2bc8a52c03ba582cb2f43b116c2cf07b07c7ab5413e2df51678c95615",
+      "independent_verification": "not possible from the committed checkout"
+    },
+    "unique01_10_injector_49_up10": {
+      "reported_classification": "CONTROL_SEMANTIC_COLLAPSE",
+      "reported_intervention": "requested injector well 49 at 1.1x from 2007-01-01",
+      "reported_materialization_audit": {
+        "candidate_report_before_after_equal": true,
+        "controls_changed": 0,
+        "target_max_abs_diff_vs_baseline": 0.0,
+        "raw_max_abs_diff_vs_baseline": 0.0,
+        "independent_evaluation": false
+      },
+      "reported_interpretation": "The materialized candidate is a semantic no-op; its earlier positive CHDD result is excluded from intervention evidence.",
+      "reported_schedule_sha256": "201B521D5FE640D65F7C401CD06550D1B0B2D8FC34E8DB1FB5667AA10AA5BA4F",
+      "reported_replay_sha256": "0438155f9b3d55a7ddcc2a683fcc2f1b63f6cd91670ede81197bc3a664753d67",
+      "independent_verification": "summary-level semantic finding only; materialized files are absent"
+    },
+    "unique01_11_injector_49_up10_corrected": {
+      "reported_classification": "PHYSICAL_OR_ECONOMIC_FLATNESS",
+      "reported_intervention": "injector well 49 at 1.1x from 2007-01-01; 224 changed rows",
+      "reported_official_chdd_m": 11911.612448922855,
+      "reported_baseline_chdd_m": 11773.948156824054,
+      "reported_delta_chdd_m": 137.66429209880152,
+      "reported_uplift_percent": 1.1692279451647858,
+      "reported_actual_final_oil_delta": 0.31506442418321967,
+      "reported_interpretation": "near-neutral strict-OPM trajectory response and frozen-ensemble false positive",
+      "reported_schedule_sha256": "FC42791D745FD9B0BBEB4B3DA3ED5988725343F63A450AF39279B5E660C80D57",
+      "reported_replay_sha256": "84A52430747F2ED456A9D3C0AD124E5214EF29965F3B8927CA5D1CBD6363AC57",
+      "independent_verification": "not possible from the committed checkout"
+    }
+  },
+  "claim_gate": {
+    "well49_semantic_audit_passed": false,
+    "well49_physical_uplift_confirmed": false,
+    "reported_plus_137_66_chdd_claim_allowed": false,
+    "reason": "The summaries are provisional strict-OPM evidence with WOMT/WOMR proxy notes, and the referenced schedule/replay/package artifacts are not committed in the audited checkout."
+  },
+  "next_evidence_needed": [
+    "Hash-verified candidate schedules and replay records for unique01_09 and unique01_11.",
+    "The corresponding package manifests, arrays, and trajectory outputs.",
+    "A bounded audit that recomputes intervention distinctness and Official CHDD from those files without changing the product runtime."
+  ]
+}

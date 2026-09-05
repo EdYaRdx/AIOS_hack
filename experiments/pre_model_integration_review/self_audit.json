@@ -3,7 +3,7 @@
   "snapshot_date": "2026-09-05",
   "starting_state": {
     "branch": "main",
-    "starting_head": "1320a97",
+    "starting_head": "3c97e57865d19cd4b109807880add4b54a2dffab",
     "starting_worktree": "clean",
     "source_tree": "src/aios_track2",
     "organizer_originals_changed": false,
@@ -15,7 +15,7 @@
       "months": 224,
       "artifact_id": "wellst-v1-ec95df7f7c95"
     },
-    "known_test_baseline": "146 passed"
+    "known_test_baseline": "151 passed"
   },
   "findings": [
     {
@@ -33,8 +33,8 @@
     {
       "severity": "MEDIUM",
       "area": "Model Y parity",
-      "status": "PARTIAL",
-      "finding": "Known CHDD values and ESP observations are registered, but source physical totals and annual cash-flow tables are not included."
+      "status": "AUDITED_WITH_OPEN_CAUSAL_ATTRIBUTION",
+      "finding": "Primary Model Y OPM and tNavigator workbooks are hash-recorded and independently reconciled for CHDD, physical totals, event counts, annual FCF, and economic components. Workbook arithmetic does not establish one simulator-causal explanation for every difference."
     },
     {
       "severity": "NOT_A_PROBLEM",
@@ -47,6 +47,12 @@
       "area": "Secret/original safety",
       "status": "CLOSED",
       "finding": "No organizer originals, blind labels, or secrets were changed by this pass."
+    },
+    {
+      "severity": "NOT_A_PROBLEM",
+      "area": "Evidence scope",
+      "status": "CLOSED",
+      "finding": "The public well49 checkout was inspected at the pinned commit; missing schedules and replay bundles are recorded as EVIDENCE_INCOMPLETE rather than inferred or copied into runtime."
     }
   ],
   "corrective_pass": {
@@ -59,12 +65,24 @@
       "Updated the vendored replay implementation hash pin after the local fail-closed patch.",
       "Added event, negative-row, rate-limit, replay, and claim-gate regressions.",
       "Re-ran the full suite and verified 151 passing tests."
-    ]
+    ],
+    "third_audit_pass": [
+      "Added hash-anchored workbook audit with Model Y component and annual FCF reconciliation.",
+      "Independently recalculated Model Z 2007 rebased CHDD and retained the unexplained residual.",
+      "Inspected the pinned public well49 evidence checkout and classified the absent artifact chain as EVIDENCE_INCOMPLETE.",
+      "Corrected the Model Y relative CHDD percentage and added evidence-only regression tests."
+    ],
+    "verification": {
+      "pytest": "154 passed",
+      "compileall": "passed",
+      "pip_check": "No broken requirements found",
+      "git_diff_check": "passed"
+    }
   },
   "flags": {
     "OFFICIAL_CHDD_AUTHORITY_PRESERVED": true,
     "CHDD_BASIS_EXPLICIT": true,
-    "MODEL_Y_PARITY_AUDITED": false,
+    "MODEL_Y_PARITY_AUDITED": true,
     "MODEL_Z_PARITY_AUDITED": false,
     "MODEL_Z_REBASE_EXPLAINED": false,
     "ECONOMIC_DECOMPOSITION_READY": true,
@@ -79,9 +97,10 @@
     "BLIND_TOUCHED": false,
     "SELF_AUDIT_COMPLETED": true,
     "SECOND_CORRECTIVE_PASS_COMPLETED": true,
-    "WORKTREE_CLEAN": true,
+    "THIRD_AUDIT_PASS_COMPLETED": true,
+    "WORKTREE_CLEAN": false,
     "PUSHED": false,
     "READY_FOR_NEW_MODEL_INTEGRATION": false
   },
-  "recommendation": "HOLD_PHYSICAL_CLAIMS_AND_NEW_CAMPAIGN; software integration may proceed only with explicit predicted/provisional labels until parity and well49 evidence are closed."
+  "recommendation": "HOLD_PHYSICAL_CLAIMS_AND_NEW_CAMPAIGN; Model Y workbook arithmetic is audited, but Model Z rebase and well49 evidence remain open. Software integration may proceed only with explicit predicted/provisional labels."
 }

@@ -13,32 +13,36 @@
       "chdd_m": 5326.453465501771,
       "simulator": "Model Y OPM",
       "basis": "organizer_reference",
-      "source": "task-provided evidence; source workbook not present in this checkout",
-      "physical_totals": null,
-      "event_metrics": {"esp_replacements": 58},
-      "comparison_note": "Compare separately with tNavigator; event counts differ."
+      "source": "workbook_audit_20260905; sha256 a1eb91e3445890b2a381fac8f2ee62213556fd4168f0a76215ba4774fc34c3c0",
+      "physical_totals": {"oil": 1398.1319413767678, "liquid": 7530.928903398368, "injection": 7852.15504},
+      "event_metrics": {"esp_replacements": 58, "stop_start_events": 48, "conversion_events": 15},
+      "comparison_note": "Primary annual workbook sheet audited independently; compare separately with tNavigator."
     },
     "model_y_tnavigator": {
       "chdd_m": 5261.15880309625,
       "simulator": "tNavigator",
       "basis": "organizer_reference",
-      "source": "task-provided evidence; source workbook not present in this checkout",
-      "physical_totals": null,
-      "event_metrics": {"esp_replacements": 82}
+      "source": "workbook_audit_20260905; sha256 c3f26bb766f0099dd7ce260011c44eded2dfad727dfe97950da2b43a09511236",
+      "physical_totals": {"oil": 1396.9366801291626, "liquid": 7531.328793316483, "injection": 7852.220423793319},
+      "event_metrics": {"esp_replacements": 82, "stop_start_events": 49, "conversion_events": 15}
     },
     "model_z_full_history": {
       "chdd_m": 5157.016329811206,
       "simulator": "Model Z",
       "basis": "full_history_1991_start",
-      "source": "task-provided evidence",
-      "physical_totals": null
+      "source": "workbook_audit_20260905; sha256 26b3de78e477869eacb87b8794e8b2e7303d2626f8a2f117008bedd9024d6a4f",
+      "physical_totals": {"oil": 5011.550060348475, "liquid": 11056.294193349222, "injection": 13157.277253},
+      "fcf_sum_m_rub": 27837.574452665278,
+      "period": {"start_year": 1991, "end_year": 2025}
     },
     "model_z_rebased_2007": {
       "chdd_m": 11869.58637373553,
       "simulator": "Model Z",
       "basis": "rebased_2007",
-      "source": "task-provided evidence",
-      "physical_totals": null
+      "source": "independent 2007 rebase from workbook_audit_20260905",
+      "physical_totals": null,
+      "fcf_sum_m_rub": 20561.625214458498,
+      "period": {"start_year": 2007, "end_year": 2025}
     }
   },
   "physical_references": {

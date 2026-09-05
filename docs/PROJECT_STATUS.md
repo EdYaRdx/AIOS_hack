@@ -97,4 +97,22 @@ separate by simulator and time basis. The Model Z rebase residual and missing
 well49 evidence remain open blockers; no new physical uplift is claimed.
 
 Self-audit: `experiments/pre_model_integration_review/self_audit.md` and
-`self_audit.json`. Final software result for this pass: `151 passed`.
+`self_audit.json`. Final software result for this pass: `154 passed`.
+
+## 2026-09-05 parity closure audit
+
+The independent workbook audit is recorded in
+`experiments/chdd_parity/workbook_audit_20260905.json`. Model Y OPM versus
+tNavigator is reconciled at CHDD, physical totals, event counts, annual FCF,
+and economic-component level; the remaining limitation is causal simulator
+attribution, not missing arithmetic. Model Z full-history and 2007-rebased
+values are kept on separate time bases. The independently calculated rebase
+residual is `95.63821691147677 M RUB` and remains open.
+
+The public well49 evidence at commit
+`2bf49f3918e06732190b5d50b5418b408c7b9f17` is summarized in
+`experiments/chdd_parity/well49_evidence_audit_20260905.json`. The committed
+summaries are useful evidence, but the referenced candidate schedules, replay
+records, packages, and trajectory outputs are absent from that checkout. Its
+conservative classification is `EVIDENCE_INCOMPLETE`; no physical `+137.66`
+uplift is promoted.

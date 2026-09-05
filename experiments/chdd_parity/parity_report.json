@@ -8,18 +8,20 @@
       "right": "model_y_tnavigator",
       "left_chdd_m": 5326.453465501771,
       "right_chdd_m": 5261.15880309625,
-      "delta_m": 65.294662405521,
-      "delta_percent_of_right": 1.241330285,
-      "interpretation": "Different simulator results; ESP replacement evidence is 58 versus 82. No physical totals are included."
+      "delta_m": 65.29466240552028,
+      "delta_percent_of_right": 1.241069978102422,
+      "delta_percent_of_left": 1.2258562442799694,
+      "interpretation": "Primary workbook tables audited independently. Physical, event, and economic components are recorded in workbook_audit_20260905.json; no single simulator-causal attribution is claimed."
     },
     {
       "left": "model_z_rebased_2007",
       "right": "canonical_local_strict_opm_baseline",
       "left_chdd_m": 11869.58637373553,
       "right_chdd_m": 11773.948156824054,
-      "delta_m": -95.63821691147677,
-      "delta_percent_of_left": -0.8057417832444489,
-      "interpretation": "Open Model Z rebase/residual gap; source methodologies and full replay parity are not established."
+      "delta_m": 95.63821691147677,
+      "delta_percent_of_left": 0.8057417832444489,
+      "delta_percent_of_right": 0.812286716720813,
+      "interpretation": "Organizer-rebased 2007 value minus local strict-OPM baseline. The residual is independently measured but unexplained; no correction factor is applied."
     },
     {
       "left": "model_z_full_history",
@@ -31,8 +33,8 @@
     }
   ],
   "unresolved": [
-    "Organizer-native Model Y source metrics are not present in this checkout.",
-    "Model Z 1991 versus 2007 rebase residual is documented but not explained.",
-    "Fresh well49 strict-OPM evidence is not present, so no semantic audit pass is claimed."
+    "Model Y workbook parity is arithmetic/component-level; causal simulator attribution remains open.",
+    "Model Z 1991 versus 2007 rebase residual is independently measured but not explained.",
+    "well49 summaries are committed upstream, but candidate/replay/package artifacts are absent from that checkout, so the evidence classification is EVIDENCE_INCOMPLETE."
   ]
 }
