@@ -60,9 +60,9 @@ docker run --rm -p 8765:8000 `
 
 ## Последняя проверка
 
-На 2026-09-03 после Phase 9 documentation/evidence refresh:
+На 2026-09-05 после pre-vNEXT documentation/evidence refresh:
 
-- `python -m pytest -q`: `128 passed`;
+- `python -m pytest -q`: `146 passed`;
 - `python -m compileall -q src tests experiments`: passed;
 - `python -m pip check`: `No broken requirements found`;
 - `git diff --check`: passed;
@@ -77,7 +77,8 @@ Live Polza availability зависит от внешнего transport и не �
 `docs/llm_runtime.md` и `docs/release_snapshot.md`; текущий `status` в
 непроверенном процессе не должен интерпретироваться как новый live acceptance.
 
-Канонический surrogate handoff: [SURROGATE_TEAM_START_HERE.md](SURROGATE_TEAM_START_HERE.md)
+Канонический surrogate handoff: [SURROGATE_TEAM_START_HERE.md](SURROGATE_TEAM_START_HERE.md),
+[VNEXT_INTEGRATION_RUNBOOK.md](VNEXT_INTEGRATION_RUNBOOK.md)
 и [`experiments/surrogate_handoff/phase9_campaign_01/`](../experiments/surrogate_handoff/phase9_campaign_01/).
 
 ## Delivery checklist

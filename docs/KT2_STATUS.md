@@ -1,6 +1,6 @@
 # KT2 — текущий статус
 
-Дата актуализации: 2026-09-03. Это текущая сводка repository после закрытия
+Дата актуализации: 2026-09-05. Это сводка repository после закрытия
 autonomous NPV campaign. Исторические acceptance snapshot сохранены отдельно и
 не должны читаться как текущие readiness flags.
 
@@ -20,6 +20,9 @@ autonomous NPV campaign. Исторические acceptance snapshot сохра
 | Submission | NOT READY | внешние validation и fidelity blockers |
 
 ## Current runtime flags
+
+Короткий source of truth для pre-vNEXT release находится в
+[PROJECT_STATUS](PROJECT_STATUS.md) и [RELEASE_READINESS](RELEASE_READINESS.md).
 
 Команда `aios-track2 status` является источником environment-sensitive
 readiness. В текущем snapshot:

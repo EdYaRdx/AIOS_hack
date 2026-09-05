@@ -1,6 +1,6 @@
 # Финальный текущий статус
 
-Дата: 2026-09-03. Эта страница supersede-ит противоречивые Phase 7 snapshots
+Дата: 2026-09-05. Эта страница supersede-ит противоречивые Phase 7 snapshots
 и фиксирует состояние после закрытия autonomous NPV campaign.
 
 ## Readiness
@@ -90,6 +90,11 @@ region. MAS ablation выполнен отдельно в Phase 10 pre-vNext; р
 Главная teammate-facing страница: [SURROGATE_TEAM_START_HERE.md](SURROGATE_TEAM_START_HERE.md).
 Campaign records и hard-negative handoff: в
 [`experiments/surrogate_handoff/phase9_campaign_01/`](../experiments/surrogate_handoff/phase9_campaign_01/).
+
+Короткая текущая decision matrix: [PROJECT_STATUS.md](PROJECT_STATUS.md),
+[RELEASE_READINESS.md](RELEASE_READINESS.md). Приём следующего artifact
+выполняется командой `surrogate-accept`; текущий ec95 champion автоматически не
+заменяется.
 
 ## Phase 10 pre-vNext benchmark
 

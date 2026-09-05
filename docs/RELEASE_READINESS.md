@@ -1,0 +1,70 @@
+# Release readiness
+
+Дата актуализации: 2026-09-05. Это release decision для текущего repository,
+а не обещание organizer validation.
+
+## READY
+
+```text
+ENGINEERING_CORE_READY=true
+CANONICAL_224M_READY=true
+WIDE16_READY=true
+UI_READY=true
+CLI_READY=true
+DOCKER_READY=true
+DOCS_CURRENT=true
+PACKAGE_READY=true
+SECRET_AUDIT_CLEAN=true
+MAS_FUNCTIONAL=true
+BLIND_TOUCHED=false
+ORGANIZER_ORIGINALS_CHANGED=false
+```
+
+`READY` здесь означает локально проверенный project-owned path. Это не
+означает high-fidelity Model Z или submission NPV.
+
+## PENDING vNEXT
+
+```text
+VNEXT_ACCEPTANCE_AUTOMATED=true
+VNEXT_RUNBOOK_READY=true
+VNEXT_PROMOTION_GATE_READY=true
+CURRENT_SURROGATE_PROVISIONAL=true
+WAIT_FOR_NEW_SURROGATE=true
+MAS_CONFIRMED_BENEFICIAL=false
+```
+
+`surrogate-accept` принимает artifact в изолированный output directory,
+сохраняет machine-readable gate и не заменяет champion автоматически.
+
+## KNOWN LIMITATIONS
+
+```text
+CURRENT_STRICT_OPM_UPLIFT_POSITIVE=false
+HIGH_FIDELITY_MODEL_Z_VERIFIED=false
+SUBMISSION_READY_NOW=false
+```
+
+Predicted canonical wide-16 evidence: `5185.243089 -> 5235.051104`, delta
+`49.808016` (около `0.961%`). Physical strict-OPM reference:
+`11773.948156824054`, confirmed uplift `0.0%`. Это разные verification levels,
+их нельзя объединять в один uplift claim.
+
+## EXTERNAL BLOCKERS
+
+- organizer-native high-fidelity Model Z path не подтверждён;
+- organizer baseline parity и protected blind labels недоступны;
+- текущий artifact metrics не дают полноценного independent generalization
+  evidence;
+- новый artifact vNext ещё не принят и не прошёл bounded physical confirmation.
+
+## SUBMISSION BLOCKERS
+
+```text
+SUBMISSION_READY_NOW=false
+```
+
+Следующий порядок: получить новый artifact, запустить acceptance command,
+прочитать gate и summary, при software PASS выполнить bounded strict OPM, затем
+пересобрать UI/package и обновить decision. Не запускать новую autonomous
+campaign только по predicted CHDD.

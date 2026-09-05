@@ -19,6 +19,9 @@ trajectory, а `OfficialChddAdapter` оценивает baseline и candidates �
 | **Runtime** | Python 3.11/3.12, FastAPI, Polza LLM, optional PyTorch |
 | **Статус** | KT2 integrated prototype; WellST — текущий provisional champion |
 
+Короткий актуальный decision matrix: [текущий статус](docs/PROJECT_STATUS.md)
+и [release readiness](docs/RELEASE_READINESS.md).
+
 > `known_stub`, `synthetic_mock`, `team_surrogate` и strict OPM дают
 > development/provisional evidence. `HIGH_FIDELITY_MODEL_Z_VERIFIED=false`,
 > `ORGANIZER_PARITY_VERIFIED=false`, `SUBMISSION_READY=false`.
@@ -162,6 +165,17 @@ Artifact ID: `wellst-v1-ec95df7f7c95`; dataset:
 `provisional_pretrain`. Adapter проверяет manifest, schema, inventory и hashes;
 при отсутствии или несовместимости artifact выполняется typed fail-closed.
 
+Для приёма следующего artifact используется изолированный acceptance workflow
+(weights не копируются, ec95 не перезаписывается):
+
+```powershell
+\.venv\Scripts\aios-track2.exe surrogate-accept `
+  --artifact-path artifacts\team_surrogate\<new-artifact>
+```
+
+Stages и promotion gate описаны в
+[VNEXT_INTEGRATION_RUNBOOK.md](docs/VNEXT_INTEGRATION_RUNBOOK.md).
+
 ### API/UI и Docker
 
 Локальный процесс:
@@ -246,6 +260,7 @@ Machine-readable evidence находится в
 - [контракт TrajectoryProvider](docs/trajectory_provider_contract.md);
 - [reproducibility и delivery](docs/reproducibility.md);
 - [blockers и backlog](docs/blockers.md), [backlog до submission](docs/backlog_to_submission.md).
+- [текущий проектный статус](docs/PROJECT_STATUS.md), [release readiness](docs/RELEASE_READINESS.md).
 
 `docs/internal/` — исторический архив research/review/prompts. `docs/organizer/`
 и `external/organizer/` — reference/originals; они не редактируются. Старые

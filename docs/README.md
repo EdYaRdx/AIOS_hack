@@ -14,6 +14,9 @@ project-owned runtime, кроме явно обозначенных архиво
    [SURROGATE_TEAM_START_HERE](SURROGATE_TEAM_START_HERE.md).
 6. Перед публикацией проверьте [чек-лист release](repository_release.md) и
    [чек-лист KT2](KT2_CHECKLIST.md).
+7. Для текущего решения используйте [PROJECT_STATUS](PROJECT_STATUS.md) и
+   [RELEASE_READINESS](RELEASE_READINESS.md); для нового artifact —
+   [VNEXT_INTEGRATION_RUNBOOK](VNEXT_INTEGRATION_RUNBOOK.md).
 
 ## Архитектура и контракты
 
@@ -37,6 +40,9 @@ project-owned runtime, кроме явно обозначенных архиво
 - [Чек-лист KT2](KT2_CHECKLIST.md)
 - [Сценарий KT2 demo](KT2_DEMO.md)
 - [Текущий итоговый статус](final_status.md)
+- [Текущий источник истины проекта](PROJECT_STATUS.md)
+- [Release readiness](RELEASE_READINESS.md)
+- [Runbook приёма surrogate vNext](VNEXT_INTEGRATION_RUNBOOK.md)
 - [Прогресс](progress.md)
 - [Блокеры](blockers.md)
 - [Backlog до submission](backlog_to_submission.md)

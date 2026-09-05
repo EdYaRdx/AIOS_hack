@@ -1,6 +1,6 @@
 # KT2 — текущий surrogate
 
-Дата актуализации: 2026-09-03.
+Дата актуализации: 2026-09-05.
 
 ## Текущий champion
 
@@ -110,3 +110,7 @@ compatibility и bounded strict-OPM evidence. Одна MAE или lower training
 
 Требования и machine-readable hard-negative evidence: [SURROGATE_TEAM_START_HERE](SURROGATE_TEAM_START_HERE.md)
 и [`experiments/surrogate_handoff/phase9_campaign_01/`](../experiments/surrogate_handoff/phase9_campaign_01/).
+
+Для нового artifact используйте [runbook приёма vNext](VNEXT_INTEGRATION_RUNBOOK.md):
+acceptance выполняет identity/schema/full-horizon/benchmark checks, не копирует
+weights и не заменяет текущий champion без physical verification.

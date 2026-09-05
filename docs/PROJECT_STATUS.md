@@ -1,0 +1,83 @@
+# Текущий статус проекта
+
+Дата snapshot: 2026-09-05. Это короткий источник текущей истины. Исторические
+phase/review/evidence документы сохраняются без переписывания и могут описывать
+более ранние состояния.
+
+## Что работает
+
+```text
+OptimizationScenario -> MAS (optional) -> SearchPlanCompiler
+  -> sparse hierarchical optimizer -> ConstraintEngine
+  -> TrajectoryProvider -> TrajectoryValidator
+  -> OfficialChddAdapter / Official CHDD -> ranking
+  -> RunResult -> wells_schedule.inc
+```
+
+`known_stub`, `synthetic_mock` и `team_surrogate` подключены к одной provider
+boundary. `model_z` остаётся fail-closed. MAS ограничивает область поиска и не
+владеет численной экономикой: controls создаёт optimizer, trajectory даёт
+provider, а Official CHDD является единственным economic authority.
+
+Канонический runtime-вход: 103 скважины, initial state `2007-01-01`,
+224 месяца оптимизации и оценки. Текущий локальный artifact:
+`wellst-v1-ec95df7f7c95`, WellST-v1, `provisional_pretrain`.
+
+## Evidence
+
+Для canonical `team_surrogate` benchmark при seed `42`:
+
+| Режим | Baseline predicted CHDD | Best predicted CHDD | Delta | Search width |
+|---|---:|---:|---:|---:|
+| Narrow | 5185.243089 | 5233.225588 | 47.982499 | 2 |
+| Recommended wide | 5185.243089 | 5235.051104 | 49.808016 | 16 |
+
+Это predicted CHDD через Official CHDD по predicted trajectory. Это не
+submission NPV и не доказательство physical uplift. Отдельная local strict-OPM
+reference: `11773.948156824054`; подтверждённый strict-OPM uplift: `0.0%`.
+High-fidelity organizer parity не подтверждена.
+
+MAS runtime функционален, но подтверждённой полезности для objective нет:
+`MAS_FUNCTIONAL=true`, `MAS_CONFIRMED_BENEFICIAL=false`. Optimizer не считается
+глобально оптимальным: plateau относится только к исследованной области и
+текущему artifact.
+
+## Статусы
+
+- **WORKING:** offline runtime, canonical scenario, presets, API/UI, Docker,
+  provider contract, artifact validation, local acceptance workflow.
+- **PROVISIONAL:** текущий WellST artifact, predicted CHDD и local strict OPM
+  replay/conversion path.
+- **VERIFIED:** project-owned Official CHDD adapter и технические hashes/schema
+  checks. Это не organizer-native simulator verification.
+- **BLOCKED:** high-fidelity Model Z, organizer parity и protected blind labels.
+- **PENDING vNEXT:** новый artifact, independent split-labelled evidence,
+  hard-negative acceptance и bounded strict-OPM confirmation.
+
+## vNEXT acceptance
+
+Новый artifact не заменяет champion автоматически. Команда получает путь к
+каталогу artifact и запускает:
+
+```powershell
+\.venv\Scripts\aios-track2.exe surrogate-accept `
+  --artifact-path artifacts\team_surrogate\<new-artifact>
+```
+
+Workflow создаёт `outputs/surrogate_acceptance/<artifact-id>/` с identity,
+compatibility, benchmark JSONL, hard-negative JSONL, сравнением с champion,
+machine-readable gate и summary. Weights не копируются. Рекомендация может
+быть `PROMOTE`, `HOLD`, `REJECT` или `INCONCLUSIVE`, но без physical gate
+predicted CHDD не может привести к promotion; ec95 остаётся champion.
+
+Подробная процедура: [VNEXT_INTEGRATION_RUNBOOK.md](VNEXT_INTEGRATION_RUNBOOK.md).
+
+## Ограничения и delivery
+
+`.env`, keys, weights, `artifacts/`, generated `outputs/`, caches и build
+metadata локальны и не входят в Git. `external/organizer/` immutable. Текущий
+проект не заявляет `SUBMISSION_READY_NOW`: перед submission требуются
+high-fidelity/organizer checks и новый surrogate decision.
+
+Полная матрица release flags находится в
+[RELEASE_READINESS.md](RELEASE_READINESS.md).

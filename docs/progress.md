@@ -1,6 +1,6 @@
 # Прогресс проекта
 
-Текущий canonical snapshot: 2026-09-03. Ниже сначала зафиксировано решение,
+Текущий canonical snapshot: 2026-09-05. Ниже сначала зафиксировано решение,
 которым следует пользоваться; старые phase notes сохранены в Git history и
 campaign evidence.
 
@@ -76,3 +76,7 @@ Phase 1–8 notes и старые review сохранены как evidence в G
 `docs/internal/`, `docs/release_snapshot.md` и
 `docs/autonomous_npv_campaign.md`. Их даты и цифры не следует смешивать с
 текущим snapshot выше.
+
+Pre-vNEXT acceptance workflow и release flags вынесены в
+[PROJECT_STATUS.md](PROJECT_STATUS.md), [VNEXT_INTEGRATION_RUNBOOK.md](VNEXT_INTEGRATION_RUNBOOK.md)
+и [RELEASE_READINESS.md](RELEASE_READINESS.md).

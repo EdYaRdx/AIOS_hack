@@ -14,6 +14,13 @@ from .regions import RegionMap, resolve_region_map
 from .report import OptimizationRunReport, RunCandidateSummary, RunReport, RunResult
 from .readiness import EvidenceStatus, ReadinessSnapshot, build_readiness_snapshot
 from .acceptance import build_full_horizon_scenario, run_full_horizon_acceptance
+from .surrogate_acceptance import (
+    CANONICAL_SCENARIO,
+    CHAMPION_ARTIFACT_ID,
+    SurrogateAcceptanceError,
+    run_surrogate_acceptance,
+    validate_surrogate_artifact,
+)
 from .experiments import ExperimentSpec, export_experiment_csv, run_experiment
 from .packaging import PackageResult, build_submission
 from .initial_state import INITIAL_FEATURE_ORDER, INITIAL_STATE_COLUMNS, InitialStateValidationError, load_initial_state_csv
@@ -74,6 +81,11 @@ __all__ = [
     "build_readiness_snapshot",
     "build_full_horizon_scenario",
     "run_full_horizon_acceptance",
+    "CANONICAL_SCENARIO",
+    "CHAMPION_ARTIFACT_ID",
+    "SurrogateAcceptanceError",
+    "run_surrogate_acceptance",
+    "validate_surrogate_artifact",
     "ExperimentSpec",
     "export_experiment_csv",
     "run_experiment",

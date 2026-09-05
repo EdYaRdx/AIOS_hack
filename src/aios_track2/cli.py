@@ -27,6 +27,7 @@ from aios_track2.runtime import (
     record_surrogate_run,
     run_experiment,
     run_full_horizon_acceptance,
+    run_surrogate_acceptance,
     OPM_IMAGE,
     run_strict_opm_replay,
     run_upstream_strict_opm_replay,
@@ -105,6 +106,18 @@ def main(argv: list[str] | None = None) -> int:
     full_horizon_parser = subparsers.add_parser("full-horizon", help="Run the deterministic full Model Z scale acceptance")
     full_horizon_parser.add_argument("--provider", default="synthetic_mock", choices=("synthetic_mock", "team_surrogate"))
     full_horizon_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs" / "runs")
+    surrogate_accept_parser = subparsers.add_parser(
+        "surrogate-accept", help="Validate an isolated surrogate artifact against the canonical product path"
+    )
+    surrogate_accept_parser.add_argument("--artifact-path", type=Path, required=True)
+    surrogate_accept_parser.add_argument(
+        "--scenario",
+        type=Path,
+        default=_repo_root() / "experiments" / "campaign" / "configs" / "baseline_real_initial_state_v1.json",
+    )
+    surrogate_accept_parser.add_argument(
+        "--output-root", type=Path, default=_repo_root() / "outputs" / "surrogate_acceptance"
+    )
     package_parser = subparsers.add_parser("package", help="Build a deterministic secret-safe submission package")
     package_parser.add_argument("--output", type=Path, default=_repo_root() / "outputs" / "submission.zip")
     package_parser.add_argument("--include-artifact", type=Path, default=None)
@@ -201,6 +214,13 @@ def main(argv: list[str] | None = None) -> int:
         return code
     elif args.command == "full-horizon":
         payload = run_full_horizon_acceptance(output_root=args.output_root, provider_type=args.provider)
+    elif args.command == "surrogate-accept":
+        payload = run_surrogate_acceptance(
+            args.artifact_path,
+            repo_root=_repo_root(),
+            scenario_path=args.scenario,
+            output_root=args.output_root,
+        )
     elif args.command == "package":
         payload = build_submission(output=args.output, include_artifact=args.include_artifact).to_dict()
     elif args.command == "experiment":
@@ -287,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
         serve(host=args.host, port=args.port, output_root=args.output_root)
         return 0
     print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+    if args.command == "surrogate-accept" and payload.get("recommendation") == "REJECT":
+        return 2
     return 0
 
 
