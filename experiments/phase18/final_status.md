@@ -84,6 +84,12 @@ physical orchestration. Нового физического вычисления
 использует canonical SHA-256 scope, где receipt fields нормализуются в `null`,
 поэтому hash проверяем и не создаём циклическую зависимость.
 
+Package receipt facts: the release archive contains 190 source files and 192
+ZIP entries. The implementation source head used for the receipt is
+`e565c821f03cdf14ad835d731da05472d31c07db`. The extracted package and a clean
+clone both passed artifact verification, canonical optimization, schedule
+generation and supported-subset parse-back.
+
 ## Blockers and freeze
 
 Внутренних engineering/documentation blockers не осталось. Открыты только:

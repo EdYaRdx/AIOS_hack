@@ -9,7 +9,7 @@
   ],
   "repository": {
     "starting_head": "2fe58f0333b410ccaf6462c2bd5c5a9225586446",
-    "authoritative_source_head": "CURRENT_CHECKOUT_HEAD",
+    "authoritative_source_head": "e565c821f03cdf14ad835d731da05472d31c07db",
     "head_resolution_command": "git rev-parse HEAD",
     "branch": "main",
     "github_remote": "origin/main",
@@ -80,20 +80,20 @@
   },
   "release_package": {
     "filename": "outputs/phase18/submission_candidate_final.zip",
-    "source_head": "CURRENT_CHECKOUT_HEAD",
+    "source_head": "e565c821f03cdf14ad835d731da05472d31c07db",
     "canonical_sha256": null,
     "canonical_sha256_scope": "deterministic ZIP stream with release receipt fields normalized to null; avoids self-reference while remaining reproducible",
-    "source_file_count": null,
-    "zip_entry_count": null,
+    "source_file_count": 190,
+    "zip_entry_count": 192,
     "contains_artifact_weights": false,
     "contains_env": false
   },
   "reproduction": {
-    "clean_clone": "pending_final_phase18_run",
-    "package_extraction": "pending_final_phase18_run",
-    "docker": "pending_final_phase18_run",
-    "api_ui": "pending_final_phase18_run",
-    "canonical_schedule_parseback": "pending_final_phase18_run"
+    "clean_clone": "passed: artifact verify, canonical optimize and schedule parse-back",
+    "package_extraction": "passed: artifact verify, canonical optimize and schedule parse-back",
+    "docker": "passed: package image HTTP smoke",
+    "api_ui": "passed: package image root, status and scenario catalog HTTP smoke",
+    "canonical_schedule_parseback": "passed: supported subset parse-back"
   },
   "blockers": {
     "internal": [],

@@ -4,7 +4,7 @@
   "snapshot_date": "2026-09-06",
   "authoritative_manifest": "experiments/final_claim_manifest.json",
   "starting_head": "2fe58f0333b410ccaf6462c2bd5c5a9225586446",
-  "authoritative_source_head": "CURRENT_CHECKOUT_HEAD",
+  "authoritative_source_head": "e565c821f03cdf14ad835d731da05472d31c07db",
   "final_head_resolution_command": "git rev-parse HEAD",
   "commit_lineage": {
     "linear": true,
@@ -27,12 +27,12 @@
     "filename": "outputs/phase18/submission_candidate_final.zip",
     "canonical_sha256": null,
     "canonical_sha256_scope": "deterministic ZIP stream with release receipt fields normalized to null",
-    "source_file_count": null,
-    "zip_entry_count": null,
-    "source_head": "CURRENT_CHECKOUT_HEAD",
+    "source_file_count": 190,
+    "zip_entry_count": 192,
+    "source_head": "e565c821f03cdf14ad835d731da05472d31c07db",
     "artifact_weights_included": false,
     "env_included": false,
-    "extracted_package_smoke": "pending_final_phase18_run"
+    "extracted_package_smoke": "passed: artifact verify, canonical optimize and schedule parse-back"
   },
   "artifact": {
     "manifest": "experiments/phase17/artifact_manifest.json",
