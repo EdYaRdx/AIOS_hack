@@ -226,3 +226,9 @@ and served the API/UI smoke successfully. The package intentionally contains
 the artifact delivery manifest rather than ignored surrogate weights.
 `SUBMISSION_READY_NOW=false` remains correct because organizer-native parity,
 protected validation and external artifact delivery are still open.
+
+The final deterministic release archive was built from commit
+`f678acaf411d410a8379596ba4ecacbbfff08a99` and recorded as
+`RELEASE_PACKAGE_SHA256=cc88108fc70b5ebee9c8aa594b9345e7195c39daf269f5a84f425c535238b6af`.
+The receipt commit is documentation-only; the archive package manifest points
+to the source commit used for its reproducible contents.

@@ -146,8 +146,12 @@ available.
 
 ## Phase 17 release evidence
 
-Implementation commit `4ce88f273c6a3e7b886b7c877068a2a13394d532` passed the
-full regression suite, clean-clone offline smoke, final Docker build and HTTP
-server smoke. The H14-001 strict-OPM verification was repeated independently
-with identical CHDD and explicit provisional boundaries. The package contains
-the artifact contract, while the external checkpoint remains outside Git.
+Implementation commit `4ce88f273c6a3e7b886b7c877068a2a13394d532` plus the
+portability/evidence hardening commit `f678acaf411d410a8379596ba4ecacbbfff08a99`
+passed the full regression suite, clean-clone offline smoke, Docker build and
+HTTP server smoke. The H14-001 strict-OPM verification was repeated
+independently with identical CHDD and explicit provisional boundaries. The
+deterministic release archive was built from `f678acaf`; its receipt is
+`RELEASE_PACKAGE_SHA256=cc88108fc70b5ebee9c8aa594b9345e7195c39daf269f5a84f425c535238b6af`.
+The package contains the artifact contract and `.gitattributes` checkout
+policy, while the external checkpoint remains outside Git.

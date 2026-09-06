@@ -131,3 +131,9 @@ The Phase 17 H14-001 golden replay was independently reproduced twice with
 identical Official CHDD (`11918.286708230084` M RUB) and zero reproduction
 difference. The verification lane is productized and remains
 `PROVISIONAL_STRICT_OPM`; it is not organizer-native submission evidence.
+
+The release candidate archive was built deterministically from commit
+`f678acaf411d410a8379596ba4ecacbbfff08a99`; its SHA-256 receipt is
+`cc88108fc70b5ebee9c8aa594b9345e7195c39daf269f5a84f425c535238b6af`.
+The archive contains the artifact delivery contract and checkout line-ending
+policy, but not the ignored external checkpoint weights.

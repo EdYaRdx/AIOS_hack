@@ -44,6 +44,11 @@ The incumbent value `11918.286708230084` M RUB against the physical baseline
 separately from predicted surrogate CHDD and cannot be called organizer-native
 Model Z or submission NPV.
 
+The machine-readable product evidence also records an exact-match comparison
+of original and replay trajectory totals, plus the descriptive Official CHDD
+economic decomposition. Those records are evidence summaries, not causal
+claims about individual reservoir or economic components.
+
 ## Release checks
 
 The second independent golden replay succeeded with the same Official CHDD and
@@ -51,5 +56,9 @@ zero absolute difference. A clean local clone reproduced the offline
 `phase1.known_stub` optimization path from the implementation commit. The
 `aios-track2:phase17` Docker image was rebuilt successfully and its HTTP smoke
 returned `200` with the three-scenario catalog. The release package is built
-from the final release commit; its hash is recorded in the release report, not
-embedded in this package's own manifest.
+from release candidate `f678acaf411d410a8379596ba4ecacbbfff08a99`; its
+deterministic archive SHA-256 is
+`cc88108fc70b5ebee9c8aa594b9345e7195c39daf269f5a84f425c535238b6af`.
+The final claim manifest records this as a receipt after archive creation; the
+archive's own `package_manifest.json` records its source commit and per-file
+hashes.

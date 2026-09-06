@@ -176,6 +176,8 @@ def test_phase17_release_evidence_contains_totals_and_decomposition() -> None:
     assert decomposition["authority"] == "OfficialChddAdapter/Official CHDD"
     assert decomposition["status"] == "descriptive_official_decomposition_not_causal"
     assert decomposition["delta"]["chdd_m"] == pytest.approx(144.3385514060301)
+    claims = json.loads((ROOT / "experiments" / "phase17" / "final_claim_manifest.json").read_text(encoding="utf-8"))
+    assert len(claims["release"]["RELEASE_PACKAGE_SHA256"]) == 64
 
 
 def test_phase17_package_contains_checkout_identity_policy(tmp_path: Path) -> None:
