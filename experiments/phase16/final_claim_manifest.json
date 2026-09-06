@@ -1,6 +1,12 @@
 {
   "schema_version": "aios.track2.phase16.final-claim-manifest.v1",
   "snapshot_date": "2026-09-06",
+  "lifecycle": {
+    "status": "HISTORICAL_SUPERSEDED",
+    "superseded_by": "experiments/final_claim_manifest.json",
+    "superseded_on": "2026-09-06",
+    "reason": "Phase 18 established the authoritative release manifest."
+  },
   "repository": {
     "head": "9f7a24af7e812da5a2a9e7e6bbbab00625021503",
     "branch": "main",

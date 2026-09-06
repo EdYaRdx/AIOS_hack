@@ -26,8 +26,8 @@ trajectory, а `OfficialChddAdapter` оценивает baseline и candidates �
 > development/provisional evidence. `HIGH_FIDELITY_MODEL_Z_VERIFIED=false`,
 > `ORGANIZER_PARITY_VERIFIED=false`, `SUBMISSION_READY=false`.
 
-> Current consolidated evidence: [Phase 16 final review](docs/phase16_final_review.md)
-> and [machine-readable claim manifest](experiments/phase16/final_claim_manifest.json).
+> Current consolidated evidence: [Phase 18 release status](experiments/phase18/final_status.md)
+> and the [authoritative machine-readable claim manifest](experiments/final_claim_manifest.json).
 
 ## Идея решения
 
@@ -262,7 +262,8 @@ Machine-readable evidence находится в
 
 - [архитектура и authority](docs/aios_architecture.md);
 - [runtime architecture](docs/architecture.md);
-- [Phase 16 final review and requirements matrix](docs/phase16_final_review.md), [claim manifest](experiments/phase16/final_claim_manifest.json);
+- [Phase 16 final review and requirements matrix](docs/phase16_final_review.md), historical claim manifest;
+- [Phase 18 authoritative release status](experiments/phase18/final_status.md) and [current claim manifest](experiments/final_claim_manifest.json);
 - [текущий KT2 status](docs/KT2_STATUS.md);
 - [текущий surrogate](docs/KT2_SURROGATE_STATUS.md);
 - [strict OPM replay](docs/strict_opm_replay.md);

@@ -148,6 +148,6 @@ optimizer defaults. See [`experiments/phase13/corrective_13_1/`](../experiments/
 The Phase 13 flags and physical-zero statement in this file are retained as a
 dated snapshot. For the current state, use
 [`phase16_final_review.md`](phase16_final_review.md) and
-[`experiments/phase16/final_claim_manifest.json`](../experiments/phase16/final_claim_manifest.json).
+[`experiments/final_claim_manifest.json`](../experiments/final_claim_manifest.json).
 Phase 14 recorded a provisional local strict-OPM incumbent, but it did not
 close the high-fidelity Model Z or submission gates.

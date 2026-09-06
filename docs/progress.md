@@ -232,3 +232,15 @@ The final deterministic release archive was built from commit
 `RELEASE_PACKAGE_SHA256=cc88108fc70b5ebee9c8aa594b9345e7195c39daf269f5a84f425c535238b6af`.
 The receipt commit is documentation-only; the archive package manifest points
 to the source commit used for its reproducible contents.
+
+## Phase 18: authoritative release state (2026-09-06)
+
+Phase 18 supersedes the Phase 16 and Phase 17 release snapshots with one
+current manifest at [`experiments/final_claim_manifest.json`](../experiments/final_claim_manifest.json).
+The complete release receipt, artifact fail-closed checks, package scope,
+clean-clone/package/Docker validation and final flags are recorded in
+[`experiments/phase18/final_status.md`](../experiments/phase18/final_status.md)
+and [`experiments/phase18/final_status.json`](../experiments/phase18/final_status.json).
+The freeze is internally ready, while `SUBMISSION_READY_NOW=false` remains
+correct until the external artifact and organizer-native validation blockers
+are closed. No Phase 18 push is part of this snapshot.

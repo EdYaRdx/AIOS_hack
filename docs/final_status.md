@@ -98,9 +98,10 @@ Campaign records и hard-negative handoff: в
 
 ## Phase 16 current status
 
-This file contains dated pre-Phase 16 snapshots above. The current final review
-and claim boundary are maintained in [`phase16_final_review.md`](phase16_final_review.md)
-and [`experiments/phase16/final_claim_manifest.json`](../experiments/phase16/final_claim_manifest.json).
+This file contains dated pre-Phase 16 snapshots above. The Phase 16 review and
+claim manifest are historical; the authoritative current release state is
+maintained in [`experiments/final_claim_manifest.json`](../experiments/final_claim_manifest.json)
+and [`experiments/phase18/final_status.md`](../experiments/phase18/final_status.md).
 The latest canonical predicted run is reproducible; H14-001 is a provisional
 local strict-OPM incumbent; `SUBMISSION_READY_NOW=false` remains unchanged.
 

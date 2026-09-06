@@ -155,3 +155,17 @@ deterministic release archive was built from `f678acaf`; its receipt is
 `RELEASE_PACKAGE_SHA256=cc88108fc70b5ebee9c8aa594b9345e7195c39daf269f5a84f425c535238b6af`.
 The package contains the artifact contract and `.gitattributes` checkout
 policy, while the external checkpoint remains outside Git.
+
+## Phase 18 authoritative release state
+
+Phase 18 established [`experiments/final_claim_manifest.json`](../experiments/final_claim_manifest.json)
+as the only current release manifest. The Phase 16 and Phase 17 manifests are
+retained as historical snapshots and explicitly marked `HISTORICAL_SUPERSEDED`.
+The complete audit, reproduction steps, blocker classification and final flags
+are in [`experiments/phase18/final_status.md`](../experiments/phase18/final_status.md)
+and [`experiments/phase18/final_status.json`](../experiments/phase18/final_status.json).
+
+`SUBMISSION_FREEZE_READY=true` means the internal release state is reproducible
+and documented. It does not mean organizer-native Model Z parity, protected
+labels or submission NPV are available; therefore `SUBMISSION_READY_NOW=false`
+remains the correct claim boundary.

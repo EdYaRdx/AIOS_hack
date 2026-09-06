@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import tomllib
+from io import BytesIO
 import zipfile
 from typing import Iterable
 
@@ -23,6 +24,7 @@ class PackageResult:
             "output": str(self.output),
             "file_count": self.file_count,
             "package_sha256": self.package_sha256,
+            "canonical_package_sha256": canonical_package_sha256(self.output),
             "manifest": self.manifest,
         }
 
@@ -63,10 +65,12 @@ _ALLOWLIST = (
     "docs/VNEXT_INTEGRATION_RUNBOOK.md",
     "docs/CHDD_AND_REPLAY.md",
     "experiments/campaign",
+    "experiments/final_claim_manifest.json",
     "experiments/chdd_parity",
     "experiments/phase14",
     "experiments/phase16",
     "experiments/phase17",
+    "experiments/phase18",
     "experiments/pre_model_integration_review",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py",
@@ -77,6 +81,7 @@ _SECRET_VALUE = re.compile(
     rf"(?i)(?:{re.escape(_API_KEY_NAME)}[ \t]*=[ \t]*\S+|Bearer[ \t]+[A-Za-z0-9._~+/=-]{{12,}})"
 )
 _CONFIGURED_KEY = re.compile(rf"{re.escape(_API_KEY_NAME)}[ \t]*=[ \t]*\S+")
+_ACTIVE_CLAIM_MANIFEST = "experiments/final_claim_manifest.json"
 
 
 def build_submission(
@@ -121,6 +126,60 @@ def build_submission(
         _write_zip_entry(archive, "package_manifest.json", manifest_bytes)
         _write_zip_entry(archive, "checksums.sha256", checksums.encode("utf-8"))
     return PackageResult(target, len(files), _sha256(target), manifest)
+
+
+def canonical_package_sha256(path: str | Path) -> str:
+    """Hash a package with its embedded release receipt normalized.
+
+    A release manifest may record this digest without making the ZIP hash
+    circular. The canonical stream preserves every archive entry and ZIP
+    metadata, while normalizing both receipt fields and their manifest/checksum
+    references to the same null-receipt content.
+    """
+
+    archive_path = Path(path)
+    with zipfile.ZipFile(archive_path) as archive:
+        names = archive.namelist()
+        entries = {name: archive.read(name) for name in names}
+    claim = entries.get(_ACTIVE_CLAIM_MANIFEST)
+    if claim is None:
+        return _sha256(archive_path)
+
+    normalized_claim = _normalized_claim_manifest(claim)
+    entries[_ACTIVE_CLAIM_MANIFEST] = normalized_claim
+    package_manifest_name = "package_manifest.json"
+    if package_manifest_name in entries:
+        package_manifest = json.loads(entries[package_manifest_name].decode("utf-8"))
+        normalized_claim_hash = hashlib.sha256(normalized_claim).hexdigest()
+        for item in package_manifest.get("files", []):
+            if item.get("path") == _ACTIVE_CLAIM_MANIFEST:
+                item["sha256"] = normalized_claim_hash
+                item["size"] = len(normalized_claim)
+        entries[package_manifest_name] = (
+            json.dumps(package_manifest, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+        )
+        entries["checksums.sha256"] = (
+            "\n".join(f"{item['sha256']}  {item['path']}" for item in package_manifest["files"]) + "\n"
+        ).encode("utf-8")
+
+    stream = BytesIO()
+    with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as canonical:
+        for name in names:
+            _write_zip_entry(canonical, name, entries[name])
+    return hashlib.sha256(stream.getvalue()).hexdigest()
+
+
+def _normalized_claim_manifest(data: bytes) -> bytes:
+    payload = json.loads(data.decode("utf-8"))
+    release = payload.get("release")
+    if isinstance(release, dict):
+        release["release_package_sha256"] = None
+        release["RELEASE_PACKAGE_SHA256"] = None
+    release_package = payload.get("release_package")
+    if isinstance(release_package, dict):
+        release_package["canonical_sha256"] = None
+        release_package["sha256"] = None
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8") + b"\n"
 
 
 def _collect_allowlist(root: Path) -> list[tuple[Path, Path]]:

@@ -22,7 +22,7 @@ from .surrogate_acceptance import (
     validate_surrogate_artifact,
 )
 from .experiments import ExperimentSpec, export_experiment_csv, run_experiment
-from .packaging import PackageResult, build_submission
+from .packaging import PackageResult, build_submission, canonical_package_sha256
 from .artifacts import ArtifactCheck, check_artifacts, load_artifact_manifest
 from .physical import (
     GOLDEN_INCUMBENT_ID,
@@ -108,6 +108,7 @@ __all__ = [
     "run_experiment",
     "PackageResult",
     "build_submission",
+    "canonical_package_sha256",
     "ArtifactCheck",
     "check_artifacts",
     "load_artifact_manifest",

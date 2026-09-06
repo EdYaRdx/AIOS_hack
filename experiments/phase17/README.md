@@ -1,5 +1,11 @@
 # Phase 17 release-candidate evidence
 
+This directory is a historical Phase 17 evidence snapshot. The current
+authoritative release receipt is maintained by
+`experiments/final_claim_manifest.json` and
+`experiments/phase18/final_status.md`; this evidence remains preserved and is
+not the active release manifest.
+
 This directory contains the product contract for the bounded H14-001 physical
 verification lane and the minimum externally delivered surrogate artifact.
 
