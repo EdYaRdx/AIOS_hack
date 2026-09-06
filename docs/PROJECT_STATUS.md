@@ -142,3 +142,12 @@ Model Z inputs. In the current environment the Docker OPM path is executable at
 the capability boundary, but this is not physical evidence: no new replay was
 run. Search admission ordering was measured and documented without changing
 optimizer defaults. See [`experiments/phase13/corrective_13_1/`](../experiments/phase13/corrective_13_1/).
+
+## Phase 16 current review
+
+The Phase 13 flags and physical-zero statement in this file are retained as a
+dated snapshot. For the current state, use
+[`phase16_final_review.md`](phase16_final_review.md) and
+[`experiments/phase16/final_claim_manifest.json`](../experiments/phase16/final_claim_manifest.json).
+Phase 14 recorded a provisional local strict-OPM incumbent, but it did not
+close the high-fidelity Model Z or submission gates.

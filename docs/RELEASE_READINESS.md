@@ -121,3 +121,10 @@ The typed strict-OPM dry capability record is available at
 It reports Docker prerequisites as executable in the current environment, while
 the physical and submission gates remain closed until a bounded replay is
 actually run and reviewed. No search default was promoted.
+
+## Phase 16 superseding review
+
+The Phase 13 gate above is preserved as historical evidence. The current
+consolidated decision is [`phase16_final_review.md`](phase16_final_review.md):
+engineering, provisional model runtime, search runtime, API and UI are ready;
+organizer-native physical fidelity, parity and submission NPV remain blocked.

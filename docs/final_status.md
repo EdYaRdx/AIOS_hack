@@ -96,6 +96,14 @@ Campaign records и hard-negative handoff: в
 выполняется командой `surrogate-accept`; текущий ec95 champion автоматически не
 заменяется.
 
+## Phase 16 current status
+
+This file contains dated pre-Phase 16 snapshots above. The current final review
+and claim boundary are maintained in [`phase16_final_review.md`](phase16_final_review.md)
+and [`experiments/phase16/final_claim_manifest.json`](../experiments/phase16/final_claim_manifest.json).
+The latest canonical predicted run is reproducible; H14-001 is a provisional
+local strict-OPM incumbent; `SUBMISSION_READY_NOW=false` remains unchanged.
+
 ## Phase 10 pre-vNext benchmark
 
 Канонический benchmark для текущего surrogate зафиксирован отдельно:

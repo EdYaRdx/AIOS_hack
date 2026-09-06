@@ -1,0 +1,144 @@
+{
+  "schema_version": "aios.track2.phase16.final-claim-manifest.v1",
+  "snapshot_date": "2026-09-06",
+  "repository": {
+    "head": "9f7a24af7e812da5a2a9e7e6bbbab00625021503",
+    "branch": "main",
+    "code_dirty_at_evidence_run": true,
+    "code_diff_hash_at_evidence_run": "bcfe10055ca384833985bff482e6e78178f9776d8b6d621782ae427ba06cf559",
+    "pushed": false,
+    "organizer_originals_changed": false,
+    "blind_touched": false
+  },
+  "canonical_predicted": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "well_count": 103,
+    "initial_state_date": "2007-01-01",
+    "optimization_horizon_months": 224,
+    "evaluation_horizon_months": 224,
+    "trajectory_provider": "team_surrogate",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "artifact_fidelity": "provisional_pretrain",
+    "search_policy": {
+      "name": "benchmark_narrow",
+      "evaluation_budget": 2,
+      "max_discrete_candidates": 2,
+      "max_selected_wells": 1,
+      "beam_width": 1,
+      "iterations": 1,
+      "search_profile": "normal",
+      "seed": 42
+    },
+    "run_1": {
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "selected_candidate": "baseline-real-initial-state-v1-seed-n0001",
+      "logical_schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "schedule_bytes_sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+      "parseback_status": "SUPPORTED_SUBSET_PARSED_NOT_PHYSICALLY_REPLAYED",
+      "runtime_ms": 15975.659700001415
+    },
+    "run_2": {
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "selected_candidate": "baseline-real-initial-state-v1-seed-n0001",
+      "logical_schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "schedule_bytes_sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+      "parseback_status": "SUPPORTED_SUBSET_PARSED_NOT_PHYSICALLY_REPLAYED",
+      "runtime_ms": 15781.202400001348
+    },
+    "repeatability": {
+      "same_logical_schedule": true,
+      "same_schedule_bytes": true,
+      "same_selected_candidate": true,
+      "same_scores": true,
+      "physical_replay_verified": false
+    },
+    "authority": "OfficialChddAdapter/Official CHDD applied to provider trajectory"
+  },
+  "physical_provisional_evidence": {
+    "status": "RECORDED_IN_PHASE14_COMPATIBILITY_LANE",
+    "source": "local_strict_opm",
+    "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "baseline_official_chdd_m": 11773.948156824054,
+    "incumbent_candidate": "H14-001-consensus-injector-6-rate-200",
+    "incumbent_official_chdd_m": 11918.286708230084,
+    "incumbent_delta_m": 144.3385514060301,
+    "incumbent_uplift_percent": 1.2259146166052466,
+    "fidelity": "provisional_strict_opm",
+    "simulator": "strict-opm-flow",
+    "simulator_version": "2026.04",
+    "opm_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "replay_record": "outputs/phase14/physical_replays/H14-001-run1.json",
+    "candidate_schedule": "outputs/phase14/physical_candidates/H14-001-consensus-injector-6-rate-200.inc",
+    "candidate_schedule_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+    "replay_schedule_sha256": "8C68B9C7F1451E70A68C0EB783BDC727CEFBF74983C685B4B2B2F4F8A5242960",
+    "product_path_reproduction_in_phase16": "BLOCKED",
+    "product_path_reproduction_reason": "optimize_scenario has provider and predicted CHDD boundaries; strict OPM is a separate replay CLI lane and is not an integrated physical CandidateEvaluator provider."
+  },
+  "claim_contract": {
+    "predicted_best": {
+      "allowed": true,
+      "scope": "canonical team_surrogate trajectory and Official CHDD calculation"
+    },
+    "strict_opm_best": {
+      "allowed": true,
+      "scope": "provisional local compatibility replay only"
+    },
+    "organizer_reference": {
+      "allowed": true,
+      "value": 11773.948156824054,
+      "scope": "recorded physical baseline reference"
+    },
+    "high_fidelity_model_z": {
+      "allowed": false,
+      "reason": "unchanged organizer-native high-fidelity path and parity are not verified"
+    },
+    "submission_npv": {
+      "allowed": false,
+      "reason": "submission validation and protected blind labels are not available"
+    },
+    "mas_benefit": {
+      "allowed": false,
+      "reason": "MAS path is functional, but confirmed objective benefit is not established"
+    }
+  },
+  "readiness_flags": {
+    "ENGINEERING_READY": true,
+    "MODEL_RUNTIME_READY": true,
+    "SEARCH_READY": true,
+    "PHYSICAL_EVIDENCE_READY": false,
+    "OFFICIAL_CHDD_AUTHORITY_PRESERVED": true,
+    "PHYSICAL_UPLIFT_CONFIRMED": true,
+    "FINAL_SEARCH_POLICY": "benchmark_narrow: width=2, max_selected_wells=1, beam=1, iterations=1",
+    "FINAL_SURROGATE_POLICY": "HOLD: wellst-v1-ec95df7f7c95 provisional_pretrain",
+    "PHYSICAL_SCHEDULE_INCUMBENT": "H14-001-consensus-injector-6-rate-200",
+    "MAS_FUNCTIONAL": true,
+    "MAS_CONFIRMED_BENEFICIAL": false,
+    "API_READY": true,
+    "UI_READY": true,
+    "FIGMA_REVIEWED": true,
+    "DOCKER_READY": true,
+    "PORTABILITY_READY": true,
+    "SECURITY_READY": true,
+    "REPRODUCIBILITY_READY": true,
+    "REQUIREMENTS_MATRIX_COMPLETE": true,
+    "FINAL_SCHEDULE_REPRODUCIBLE": true,
+    "ORGANIZER_ORIGINALS_CHANGED": false,
+    "BLIND_TOUCHED": false,
+    "SELF_REVIEW_COMPLETED": true,
+    "ADVERSARIAL_REVIEW_COMPLETED": true,
+    "CORRECTIVE_PASS1_COMPLETED": true,
+    "SECOND_FULL_REVIEW_COMPLETED": true,
+    "CORRECTIVE_PASS2_COMPLETED": true,
+    "TESTS_PASS": true,
+    "WORKTREE_CLEAN": false,
+    "PUSHED": false,
+    "PREPRODUCTION_READY": true,
+    "SUBMISSION_FREEZE_READY": false,
+    "SUBMISSION_READY_NOW": false
+  }
+}

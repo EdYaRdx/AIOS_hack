@@ -168,3 +168,31 @@ research diagnostic and was not promoted to production. The surrogate policy
 remains `HOLD`. Official CHDD decomposition and annual timing analysis are
 recorded in `experiments/phase14/`; causal counterfactual sensitivity was not
 run. Organizer originals and `BLIND` were untouched. `PUSHED=false`.
+
+# Phase 15 product experience (2026-09-06)
+
+The experiment console received a product-experience pass in
+[`phase15_ui_review.md`](phase15_ui_review.md). The UI now presents independent
+readiness gates, a pre-run context, predicted/physical evidence boundaries,
+changed-well summaries, Official CHDD economics, top candidates, diagnostics,
+run history and safe actionable errors. The existing API, optimizer, provider
+contracts and economic authority were preserved.
+
+The supplied Figma page was inspected and has an empty canvas, so there is no
+concrete design layer to align against: `FIGMA_INSPECTED=true` and
+`FIGMA_ALIGNED=false`. Source-backed host and read-only Docker-mounted UI
+smokes passed (`DOCKER_UI_PASS=true`); no fresh production image build was
+claimed. `READY_FOR_FINAL_PREPRODUCTION_PASS=true`. `PUSHED=false`.
+
+# Phase 16 final pre-production review (2026-09-06)
+
+The final audit is recorded in [`phase16_final_review.md`](phase16_final_review.md),
+with the claim contract in
+[`experiments/phase16/final_claim_manifest.json`](../experiments/phase16/final_claim_manifest.json)
+and the requirements matrix in
+[`phase16_requirements_matrix.md`](phase16_requirements_matrix.md). The
+canonical 103 x 224 predicted run was repeated with identical candidate,
+scores and schedule hashes. Phase 14 H14-001 remains the provisional local
+strict-OPM physical incumbent; it is not a product-path or organizer-native
+high-fidelity claim. `PREPRODUCTION_READY=true`,
+`SUBMISSION_READY_NOW=false`, and `PUSHED=false`.

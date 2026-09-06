@@ -92,6 +92,14 @@ strict-OPM data и surrogate vNext, а не продолжение tuning на �
 [`autonomous_npv_campaign.md`](autonomous_npv_campaign.md) и
 [`experiments/surrogate_handoff/phase9_campaign_01/`](../experiments/surrogate_handoff/phase9_campaign_01/).
 
+## Phase 16 superseding note (2026-09-06)
+
+The campaign and physical rows above are historical snapshots from their named
+phases. The current consolidated review is [`phase16_final_review.md`](phase16_final_review.md).
+It records four positive Phase 14 replays with H14-001 as the provisional
+strict-OPM incumbent, while organizer-native high-fidelity and submission
+gates remain closed.
+
 ## Rules for claims
 
 - `known_stub` и `synthetic_mock` — development providers;

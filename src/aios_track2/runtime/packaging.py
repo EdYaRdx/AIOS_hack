@@ -51,11 +51,20 @@ _ALLOWLIST = (
     "docs/reproducibility.md",
     "docs/autonomous_npv_campaign.md",
     "docs/PROJECT_STATUS.md",
-    "docs/VNEXT_INTEGRATION_RUNBOOK.md",
     "docs/RELEASE_READINESS.md",
+    "docs/final_status.md",
+    "docs/progress.md",
+    "docs/repository_release.md",
+    "docs/strict_opm_replay.md",
+    "docs/phase15_ui_review.md",
+    "docs/phase16_final_review.md",
+    "docs/phase16_requirements_matrix.md",
+    "docs/VNEXT_INTEGRATION_RUNBOOK.md",
     "docs/CHDD_AND_REPLAY.md",
     "experiments/campaign",
     "experiments/chdd_parity",
+    "experiments/phase14",
+    "experiments/phase16",
     "experiments/pre_model_integration_review",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py",
@@ -159,7 +168,12 @@ def _repository_metadata(
     scenario_ids: list[str] = []
     provider_types: list[str] = []
     for source, name in files:
-        if name.parts[:1] != ("configs",) or source.suffix.lower() != ".json":
+        approved_config_root = name.parts[:1] == ("configs",) or name.parts[:3] == (
+            "experiments",
+            "campaign",
+            "configs",
+        )
+        if not approved_config_root or source.suffix.lower() != ".json":
             continue
         config_hashes[name.as_posix()] = _sha256(source)
         try:

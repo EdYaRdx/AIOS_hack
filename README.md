@@ -26,6 +26,9 @@ trajectory, а `OfficialChddAdapter` оценивает baseline и candidates �
 > development/provisional evidence. `HIGH_FIDELITY_MODEL_Z_VERIFIED=false`,
 > `ORGANIZER_PARITY_VERIFIED=false`, `SUBMISSION_READY=false`.
 
+> Current consolidated evidence: [Phase 16 final review](docs/phase16_final_review.md)
+> and [machine-readable claim manifest](experiments/phase16/final_claim_manifest.json).
+
 ## Идея решения
 
 Ответственности разделены намеренно:
@@ -99,9 +102,15 @@ conversion path.
 | Surrogate | `wellst-v1-ec95df7f7c95`, `WellST-v1`, provisional pretrain |
 | Initial state | 103 wells, `2007-01-01`, `provisional_strict_opm` provenance |
 | Strict OPM | Executable local replay, Flow 2026.04, provisional fidelity |
-| Campaign | Closed; six challenger replays, zero strict-OPM improvements |
+| Campaign | Phase 14: four positive provisional strict-OPM replays; H14-001 incumbent |
 | Economic baseline | Official CHDD `11773.948156824054` |
 | High fidelity | Model Z unchanged replay and organizer parity not verified |
+
+The Phase 14 incumbent is `H14-001-consensus-injector-6-rate-200` with
+`11918.286708230084` M RUB in the provisional local strict-OPM lane. The Phase
+9 zero-improvement campaign remains historical evidence, not the current
+physical incumbent. Predicted surrogate CHDD and physical strict-OPM results
+are separate claim surfaces.
 
 Текущие readiness flags зависят от окружения; источник машинного статуса:
 
@@ -231,7 +240,7 @@ scenario, `RunResult`, trace, HTML, API response, logs или package.
 гипотез `HYP-002`...`HYP-010`; 6 challengers прошли strict-OPM replay, ещё 3
 остались screening-only. Подтверждённых улучшений: `0`.
 
-- strict-OPM incumbent: Official CHDD `11773.948156824054`;
+- physical strict-OPM research incumbent: `H14-001-consensus-injector-6-rate-200`, Official CHDD `11918.286708230084`;
 - best surrogate screen: `HYP-007`, predicted `5280.50295254361`, strict OPM
   `11629.505352536962`, delta `-144.44280428709135`;
 - durable registry pointer: `HYP-010`, он не является лучшим score и не был
@@ -253,6 +262,7 @@ Machine-readable evidence находится в
 
 - [архитектура и authority](docs/aios_architecture.md);
 - [runtime architecture](docs/architecture.md);
+- [Phase 16 final review and requirements matrix](docs/phase16_final_review.md), [claim manifest](experiments/phase16/final_claim_manifest.json);
 - [текущий KT2 status](docs/KT2_STATUS.md);
 - [текущий surrogate](docs/KT2_SURROGATE_STATUS.md);
 - [strict OPM replay](docs/strict_opm_replay.md);
