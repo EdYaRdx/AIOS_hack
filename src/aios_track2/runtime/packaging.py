@@ -74,6 +74,7 @@ _ALLOWLIST = (
     "experiments/pre_model_integration_review",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py",
+    "external/organizer/model_z/original/archive/Model_Z_final_OPM.zip",
     "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
 )
 _API_KEY_NAME = "POLZA_API" + "_KEY"
@@ -82,6 +83,7 @@ _SECRET_VALUE = re.compile(
 )
 _CONFIGURED_KEY = re.compile(rf"{re.escape(_API_KEY_NAME)}[ \t]*=[ \t]*\S+")
 _ACTIVE_CLAIM_MANIFEST = "experiments/final_claim_manifest.json"
+_ORGANIZER_MODEL_Z_ARCHIVE = "external/organizer/model_z/original/archive/Model_Z_final_OPM.zip"
 
 
 def build_submission(
@@ -211,7 +213,11 @@ def _collect_allowlist(root: Path) -> list[tuple[Path, Path]]:
 def _scan_file(path: Path, name: Path, *, allow_example: bool = False) -> None:
     if name.name == ".env" or ".venv" in name.parts or ".git" in name.parts:
         raise ValueError(f"forbidden package path: {name}")
-    if path.suffix.lower() in {".pt", ".pth", ".safetensors", ".zip"} and not name.parts[:1] == ("artifact",):
+    if (
+        path.suffix.lower() in {".pt", ".pth", ".safetensors", ".zip"}
+        and not name.parts[:1] == ("artifact",)
+        and name.as_posix() != _ORGANIZER_MODEL_Z_ARCHIVE
+    ):
         raise ValueError(f"binary artifact is not allowed by default: {name}")
     if path.suffix.lower() not in {".pyc", ".pt", ".pth", ".safetensors"}:
         text = path.read_text(encoding="utf-8", errors="replace")
