@@ -7,6 +7,7 @@ import logging
 from pathlib import Path
 import re
 from datetime import datetime, timezone
+from threading import Lock
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -42,6 +43,76 @@ from aios_track2.simulator import ProviderUnavailableError, UnavailableModelZTru
 
 
 logger = logging.getLogger(__name__)
+
+_H14_GOLDEN_MANIFEST = Path("experiments/phase17/golden_physical_incumbent.json")
+_H14_REPRODUCTION = Path("experiments/phase17/product_reproduction.json")
+
+
+class ScenarioCatalogError(ValueError):
+    """Raised when a browser/API scenario is outside the approved catalog."""
+
+
+def _load_h14_evidence(repo_root: str | Path) -> dict[str, Any]:
+    """Expose immutable H14 evidence without exposing local filesystem paths."""
+    root = Path(repo_root).resolve()
+    try:
+        golden = json.loads((root / _H14_GOLDEN_MANIFEST).read_text(encoding="utf-8"))
+        reproduction = json.loads((root / _H14_REPRODUCTION).read_text(encoding="utf-8"))
+        expected = golden["expected_result"]
+        controls = golden["control_semantics"]
+        window = controls["window"]
+        intended = controls["intended_controls"]
+        parsed = controls["parsed_controls"]
+        decomposition = reproduction["economic_decomposition"]
+        return {
+            "status": "AVAILABLE",
+            "incumbent_id": golden["incumbent_id"],
+            "candidate_id": golden["candidate_id"],
+            "predicted_surrogate": {
+                "label": "PREDICTED_SURROGATE",
+                "status": "NOT_APPLICABLE_TO_H14_PHYSICAL_EVIDENCE",
+            },
+            "provisional_strict_opm": {
+                "label": golden["claim_boundary"]["physical_verification_level"],
+                "baseline_chdd_m": expected["baseline_chdd_m"],
+                "candidate_chdd_m": expected["official_chdd_m"],
+                "delta_chdd_m": expected["delta_chdd_m"],
+                "uplift_percent": expected["uplift_percent"],
+                "reproduction_count": int(reproduction.get("status") == "SUCCEEDED")
+                + int(reproduction.get("second_status") == "SUCCEEDED"),
+                "reproduction_absolute_diff": reproduction.get("second_absolute_diff"),
+            },
+            "organizer_reference": {
+                "label": "ORGANIZER_REFERENCE",
+                "status": "NOT_CONFIRMED",
+                "organizer_native_confirmed": golden["claim_boundary"]["organizer_native_verified"],
+            },
+            "control_summary": {
+                "well_id": intended["well_id"],
+                "role": intended["role"],
+                "control_mode": intended["control_mode"],
+                "baseline_rates_observed": intended["baseline_rates_observed"],
+                "candidate_rate": intended["candidate_rate"],
+                "action": intended["action"],
+                "changed_control_count": controls["changed_control_count"],
+                "changed_wells": controls["changed_wells"],
+                "window": window,
+                "same_date_overwritten_events": parsed["same_date_overwritten_events"],
+            },
+            "economic_effect": {
+                "authority": decomposition["authority"],
+                "currency_unit": decomposition["currency_unit"],
+                "status": decomposition["status"],
+                "delta": decomposition["delta"],
+            },
+            "sources": [_H14_GOLDEN_MANIFEST.as_posix(), _H14_REPRODUCTION.as_posix()],
+        }
+    except (KeyError, TypeError, OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {
+            "status": "UNAVAILABLE",
+            "reason": "H14 evidence manifests are unavailable or invalid",
+            "organizer_reference": {"label": "ORGANIZER_REFERENCE", "status": "NOT_CONFIRMED"},
+        }
 
 
 def _public_provider_item(item: dict[str, Any], repo_root: str | Path) -> dict[str, Any]:
@@ -107,6 +178,7 @@ def build_status_payload() -> dict[str, Any]:
             "allow_fallbacks": polza.allow_fallbacks,
         },
         "team_surrogate": surrogate,
+        "h14_evidence": _load_h14_evidence(root),
         "flags": dict(snapshot.flags),
     }
 
@@ -130,8 +202,8 @@ def _html() -> bytes:
 <div><p class='eyebrow'>AIOS / TRACK 2</p><h1>Reservoir optimization workspace</h1><p class='subtitle'>Сценарий, поиск управляющих воздействий и доказательная проверка результата в одном рабочем контуре.</p></div>
 <div class='app-state' id='app-state' role='status' aria-live='polite'><strong>System status</strong>Loading...</div>
 </header>
-<div class='notice'><strong>Predicted result boundary.</strong> Team surrogate and development providers produce predicted CHDD. They do not confirm strict OPM, organizer parity or submission NPV.</div>
-<div class='reference'><strong>Physical evidence boundary.</strong> Canonical physical reference: strict OPM + Official CHDD = 11773.948156824054. <span id='physical-reference-banner'>This is a separately reported provisional physical baseline; a predicted candidate is not a physical replay.</span></div>
+<div class='notice'><strong>PREDICTED_SURROGATE.</strong> Team surrogate and development providers produce predicted CHDD. They do not confirm strict OPM, organizer parity or submission NPV.</div>
+<div class='reference'><strong>ORGANIZER_REFERENCE.</strong> Canonical physical reference: strict OPM + Official CHDD = 11773.948156824054. <span id='physical-reference-banner'>This is a separately reported provisional physical baseline; a predicted candidate is not a physical replay.</span></div>
 <div class='reference' id='physical-verification-panel'><strong>H14-001 physical verification.</strong> This is an explicit, expensive pinned-Docker Strict OPM replay. <button id='verify-physical' type='button' disabled style='max-width:260px;margin:10px 0 0'>Verify H14-001 with Strict OPM</button><div class='status' id='physical-verification-status'>Checking Strict OPM capability...</div></div>
 <nav class='section-nav' aria-label='Workspace sections'><a href='#overview'>Overview</a><a href='#run'>Run</a><a href='#result'>Results</a><a href='#evidence'>Evidence</a><a href='#history'>History</a></nav>
 
@@ -139,6 +211,7 @@ def _html() -> bytes:
 <div class='section-heading'><div><p class='section-kicker'>Overview</p><h2>Readiness gates</h2></div><p>Independent gates make the next action visible without merging evidence levels.</p></div>
 <div id='status-grid' class='gate-grid'><div class='empty'>Loading readiness...</div></div>
 <div class='opm-panel'><h3>Strict OPM evidence status</h3><div id='opm-status' class='opm-grid'><div class='opm-item'><span>Status</span><strong>Loading...</strong></div></div></div>
+<div class='evidence-grid' id='h14-evidence-panel'><div class='evidence-box'><h3>H14-001 / PROVISIONAL_STRICT_OPM</h3><p id='h14-level'>Loading...</p><p id='h14-reproduction'>Loading...</p><p id='h14-organizer'>ORGANIZER_REFERENCE: NOT_CONFIRMED</p></div><div class='evidence-box'><h3>Physical result</h3><p id='h14-values'>Loading...</p><p id='h14-controls'>Loading...</p></div><div class='evidence-box'><h3>Economic effect</h3><p id='h14-economics'>Loading...</p><p>Official CHDD decomposition is descriptive evidence, not causal attribution.</p></div></div>
 </section>
 
 <section id='run' class='workspace-section'>
@@ -181,7 +254,7 @@ def _html() -> bytes:
 
 <section id='candidates' class='workspace-section' hidden><div class='section-heading'><div><p class='section-kicker'>Search</p><h2>Top candidates</h2></div><p>Ranking remains owned by the runtime evaluator and Official CHDD.</p></div><div class='table-scroll'><table><caption>Predicted candidate ranking</caption><thead><tr><th>Rank</th><th>Candidate</th><th>Predicted CHDD</th><th>Predicted delta</th><th>Search</th><th>Validation</th><th>Trajectory</th><th>Changes</th></tr></thead><tbody id='candidate-body'></tbody></table></div></section>
 
-<section id='trace' class='workspace-section' hidden><div class='section-heading'><div><p class='section-kicker'>Evidence</p><h2>Runtime diagnostics</h2></div><p>Expandable technical evidence keeps the primary result scannable.</p></div><div class='split'><details open><summary>MAS trace</summary><pre id='trace-data'></pre></details><details><summary>Optimizer diagnostics</summary><pre id='diagnostics'></pre></details></div></section>
+<section id='trace' class='workspace-section' hidden><div class='section-heading'><div><p class='section-kicker'>Evidence</p><h2>Runtime diagnostics</h2></div><p>Expandable technical evidence keeps the primary result scannable.</p></div><div class='split'><details open><summary>MAS trace / Agent trace</summary><pre id='trace-data'></pre></details><details><summary>Optimizer diagnostics</summary><pre id='diagnostics'></pre></details></div></section>
 
 <section id='history' class='workspace-section'><div class='section-heading'><div><p class='section-kicker'>History</p><h2>Run history</h2></div><p>Open a run ID for its stable JSON report.</p></div><div class='table-scroll'><table><caption>Recent experiment runs</caption><thead><tr><th>Run</th><th>Time</th><th>Scenario</th><th>Provider</th><th>MAS</th><th>LLM</th><th>Profile</th><th>Seed</th><th>Budget</th><th>Preset</th><th>Width</th><th>Pred. baseline CHDD</th><th>Pred. best CHDD</th><th>Pred. delta CHDD</th><th>Runtime</th><th>Validation</th></tr></thead><tbody id='history-body'></tbody></table></div></section>
 
@@ -200,7 +273,9 @@ function valueOr(value,fallback='-'){return value===null||value===undefined||val
 function setStatus(message,error=false){$('status').textContent=message;$('status').className=error?'status error':'status'}
 function errorMessage(error){const copy={SCENARIO_NOT_FOUND:'Scenario is not available in the approved catalog.',PROVIDER_UNAVAILABLE:'Trajectory provider is unavailable. Select a development provider or install the artifact.',TRAJECTORY_PROVIDER_UNAVAILABLE:'Trajectory provider is unavailable. Select a development provider or install the artifact.',LLM_CONFIGURATION_ERROR:'LLM configuration is unavailable. Check the local provider settings or run MAS OFF.',LLM_PROVIDER_UNAVAILABLE:'LLM provider is unavailable. Check the configured route or run MAS OFF.',LLM_OUTPUT_INVALID:'Planner returned invalid structured output. Review the MAS trace and retry.',RUN_FAILED:'Run failed. Technical details were logged on the server.'};return copy[error?.code]||'The run could not be completed. Check the selected provider and configuration.'}
 function gateCard(name,status,reason){const cls=status==='READY'?'ready':status==='PROVISIONAL'?'provisional':status==='BLOCKED'?'blocked':'unknown';return `<article class='gate'><h3>${escapeHtml(name)}</h3><span class='gate-status ${cls}'>${escapeHtml(status)}</span><p>${escapeHtml(reason)}</p></article>`}
+function renderH14Evidence(e){const strict=e.provisional_strict_opm||{};const controls=e.control_summary||{};const window=controls.window||{};const effect=e.economic_effect||{};const delta=effect.delta||{};if(e.status!=='AVAILABLE'){$('h14-level').textContent='H14 evidence unavailable; no physical claim is shown.';$('h14-reproduction').textContent='Reproduction status: unavailable';$('h14-values').textContent='No result';$('h14-controls').textContent='No control audit';$('h14-economics').textContent='No economic decomposition';return}$('h14-level').textContent=`Verification: ${strict.label||'PROVISIONAL_STRICT_OPM'} · candidate ${e.candidate_id||'-'}`;$('h14-reproduction').textContent=`Reproductions: ${strict.reproduction_count??'-'} · absolute diff: ${strict.reproduction_absolute_diff??'-'} M RUB`;$('h14-organizer').textContent=`ORGANIZER_REFERENCE: ${e.organizer_reference?.status||'NOT_CONFIRMED'}`;$('h14-values').textContent=`Baseline ${strict.baseline_chdd_m} M RUB · H14 ${strict.candidate_chdd_m} M RUB · delta +${strict.delta_chdd_m} M RUB · uplift +${strict.uplift_percent}%`;$('h14-controls').textContent=`Injector well ${controls.well_id||'-'} · ${controls.control_mode||'-'} ${controls.candidate_rate??'-'} (baseline ${controls.baseline_rates_observed?.join('/')||'-'}) · ${controls.changed_control_count??'-'} changed controls · ${window.start||'-'} to ${window.end||'-'}`;$('h14-economics').textContent=`${effect.authority||'Official CHDD'} · ${effect.currency_unit||'M RUB'} · delta inflow ${delta.discounted_inflow_m??'-'} · delta outflow ${delta.discounted_outflow_m??'-'} · delta FCF ${delta.fcf_m??'-'} · descriptive, non-causal`}
 function renderStatus(s){state.status=s;const flags=s.flags||{};const high=s.model_z_high_fidelity||{};const engineering=flags.experiment_api_ready?'READY':'BLOCKED';const model=flags.real_surrogate_inference_ready?'PROVISIONAL':'BLOCKED';const search=flags.experiment_api_ready?'READY':'BLOCKED';const physical=flags.high_fidelity_model_z_verified?'READY':'BLOCKED';const submission=flags.organizer_baseline_parity_verified&&flags.high_fidelity_model_z_verified?'READY':'BLOCKED';$('status-grid').innerHTML=[gateCard('Engineering',engineering,engineering==='READY'?'API and runtime controls available.':'Experiment API is unavailable.'),gateCard('Model runtime',model,model==='PROVISIONAL'?'Team surrogate is available; high-fidelity Model Z is not verified.':(high.detail||'No verified trajectory runtime.')),gateCard('Search',search,search==='READY'?'Scenario catalog, SearchPlan and optimizer boundary available.':'Search runtime is unavailable.'),gateCard('Physical evidence',physical,physical==='READY'?'Physical candidate evidence is verified.':'Strict OPM candidate evidence is not verified.'),gateCard('Submission',submission,submission==='READY'?'Submission evidence gates are satisfied.':'Organizer parity and high-fidelity verification are still blocked.')].join('');const strict=s.readiness?.strict_opm||s.readiness?.opm||{};const strictValue=(keys,fallback)=>{for(const key of keys){if(strict[key]!==undefined)return strict[key]}return fallback};$('opm-status').innerHTML=[['Docker runner',strictValue(['docker_runner_available','docker_available'],'Not exposed by status API')],['Inputs',strictValue(['inputs_available'],'Not exposed by status API')],['OPM executable',strictValue(['executable_available','opm_executable'],high.available?'Available':'Not verified')],['Physical candidate executed',flags.real_surrogate_e2e_ready?'YES':'NO'],['Physical evidence ready',flags.high_fidelity_model_z_verified?'YES':'NO']].map(x=>`<div class='opm-item'><span>${escapeHtml(x[0])}</span><strong>${escapeHtml(x[1])}</strong></div>`).join('');$('app-state').innerHTML=`<strong>${escapeHtml(s.implementation_status||'System status')}</strong>${flags.experiment_ui_ready?'UI/API available':'UI/API blocked'}`;const reference=s.team_surrogate?.artifact_available?'Provisional team artifact is available locally.':'Team surrogate artifact is unavailable.';$('physical-reference-banner').textContent=`This is a separately reported provisional physical baseline. ${reference}`}
+const renderStatusWithEvidence=renderStatus;renderStatus=(s)=>{renderStatusWithEvidence(s);renderH14Evidence(s.h14_evidence||{})}
 async function loadPhysicalCapability(){try{const p=await get('/api/physical-verifications/capability');const ready=Boolean(p.executable);$('verify-physical').disabled=!ready;$('physical-verification-status').textContent=ready?'Ready: pinned Strict OPM replay is available.':'Blocked: '+((p.reasons||[]).join('; ')||'Strict OPM is unavailable.')}catch(e){$('physical-verification-status').textContent='Blocked: physical verification capability is unavailable.'}}
 function renderPhysicalVerification(p){const passed=p.status==='SUCCEEDED';const controls=p.control_semantics||{};$('physical-verification-status').textContent=`${p.status||'UNKNOWN'} · ${p.verification_level||'unverified'} · CHDD ${fmt(p.official_chdd_m)} M RUB · delta ${fmt(p.delta_chdd_m)} M RUB · changed controls ${valueOr(controls.changed_control_count)}`+ (passed?'':' · '+valueOr(p.failure_reason,'no accepted physical result'));}
 async function verifyPhysical(){if(state.physicalPending)return;state.physicalPending=true;$('verify-physical').disabled=true;$('physical-verification-status').textContent='Running pinned Strict OPM replay. This may take a long time.';try{const p=await get('/api/physical-verifications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incumbent_id:'H14-001'})});renderPhysicalVerification(p)}catch(e){$('physical-verification-status').textContent='Physical verification failed: '+errorMessage(e)}finally{state.physicalPending=false;await loadPhysicalCapability()}}
@@ -247,6 +322,7 @@ class ExperimentService:
         self.output_root.mkdir(parents=True, exist_ok=True)
         self.history_path = self.output_root / "run_history.jsonl"
         self._results: dict[str, Any] = {}
+        self._history_lock = Lock()
 
     def scenarios(self) -> list[dict[str, Any]]:
         result = []
@@ -413,7 +489,7 @@ class ExperimentService:
                 except (ValueError, KeyError, TypeError):
                     continue
         if path is None or not path.is_file():
-            raise ValueError("scenario is outside the config catalog")
+            raise ScenarioCatalogError("scenario is outside the config catalog")
         return path.resolve()
 
     def run(
@@ -553,8 +629,9 @@ class ExperimentService:
             "runtime_ms": payload.get("runtime_ms"),
             "validation_status": payload.get("validation_status", "NOT_VALIDATION_READY"),
         }
-        with self.history_path.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+        with self._history_lock:
+            with self.history_path.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
 
     @staticmethod
     def _validate_run_id(run_id: str) -> None:
@@ -733,6 +810,8 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
             )
         except ValidationError as exc:
             raise HTTPException(status_code=422, detail={"code": "REQUEST_INVALID", "message": "invalid run request"}) from exc
+        except ScenarioCatalogError as exc:
+            raise HTTPException(status_code=404, detail={"code": "SCENARIO_NOT_FOUND", "message": "scenario not found"}) from exc
         except LlmConfigurationError as exc:
             raise HTTPException(status_code=400, detail={"code": exc.code, "message": str(exc)}) from exc
         except LlmOutputInvalid as exc:

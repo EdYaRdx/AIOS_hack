@@ -1,70 +1,59 @@
-# Документация проекта
+# Документация AIOS Track 2
 
-Это навигация по текущему AIOS Track 2. Все документы ниже относятся к
-project-owned runtime, кроме явно обозначенных архивов и organizer originals.
+Это навигация по текущему production-candidate runtime. Для первого знакомства
+достаточно README и четырёх документов: установка, архитектура, пользовательский
+guide и release readiness.
 
-## Быстрый старт
+## Текущая истина
 
-1. Прочитайте [README проекта](../README.md).
-2. Проверьте [статус KT2](KT2_STATUS.md) и [блокеры](blockers.md).
-3. Для архитектуры используйте [границу AIOS](aios_architecture.md) и
-   [архитектуру runtime](architecture.md).
-4. Для запуска используйте [сценарий KT2 demo](KT2_DEMO.md).
-5. Surrogate-команде сначала прочитайте
-   [SURROGATE_TEAM_START_HERE](SURROGATE_TEAM_START_HERE.md).
-6. Перед публикацией проверьте [чек-лист release](repository_release.md) и
-   [чек-лист KT2](KT2_CHECKLIST.md).
-7. Для текущего решения используйте [PROJECT_STATUS](PROJECT_STATUS.md) и
-   [RELEASE_READINESS](RELEASE_READINESS.md); для нового artifact —
-   [VNEXT_INTEGRATION_RUNBOOK](VNEXT_INTEGRATION_RUNBOOK.md).
+| Вопрос | Канонический источник |
+|---|---|
+| Как установить и запустить | [getting-started.md](getting-started.md) |
+| Как устроены границы authority | [architecture.md](architecture.md) и Accepted ADR |
+| Как пользоваться UI | [user-guide.md](user-guide.md) |
+| Как работает strict OPM | [physical-verification.md](physical-verification.md) |
+| Что означает H14-001 | [h14-evidence.md](h14-evidence.md) |
+| Как считается CHDD | [economics-and-chdd.md](economics-and-chdd.md) |
+| Где лежит artifact | [artifacts.md](artifacts.md) |
+| Как воспроизвести результат | [reproducibility.md](reproducibility.md) |
+| Какие API стабильны | [api.md](api.md) |
+| Что делать при сбое | [troubleshooting.md](troubleshooting.md) |
+| Соответствие требованиям Track 2 | [requirements-compliance.md](requirements-compliance.md) |
+| Ограничения и допустимые claims | [limitations.md](limitations.md) |
+| Итог readiness | [release-readiness.md](release-readiness.md) |
 
-## Архитектура и контракты
+Численные claims берутся из [authoritative release manifest](../experiments/final_claim_manifest.json).
+Environment-sensitive readiness проверяется командой <code>aios-track2 status</code>.
+Release-candidate operational checks описаны в [release-readiness.md](release-readiness.md).
 
-- [Слои AIOS и authority](aios_architecture.md)
-- [Архитектура runtime](architecture.md)
-- [Доменная модель](domain.md)
-- [Контракты данных](data_contracts.md)
-- [Контракт TrajectoryProvider](trajectory_provider_contract.md)
-- [Архитектура MAS](mas_architecture.md)
-- [Инструменты MAS и RunResult](mas_tool_contract.md)
-- [LLM runtime и Polza](llm_runtime.md)
-- [Optimizer и SearchPlan](optimizer_search.md)
-- [Интеграция surrogate](surrogate_integration.md)
-- [Аудит upstream surrogate](surrogate_upstream.md)
+## Active documentation
 
-## KT2 и текущий статус
+- [getting-started.md](getting-started.md) — свежая установка, artifact, UI и smoke.
+- [architecture.md](architecture.md) — runtime, MAS, surrogate и physical lane.
+- [user-guide.md](user-guide.md) — рабочий сценарий evaluator и UI.
+- [operator-guide.md](operator-guide.md) — процессы запуска, остановки, outputs и Docker.
+- [physical-verification.md](physical-verification.md) — capability и H14 replay.
+- [h14-evidence.md](h14-evidence.md) — одна human-readable страница H14-001.
+- [economics-and-chdd.md](economics-and-chdd.md) — Official CHDD и границы сравнения.
+- [artifacts.md](artifacts.md) — delivery contract, hashes и установка.
+- [reproducibility.md](reproducibility.md) — provenance и воспроизводимость.
+- [api.md](api.md) — стабильные HTTP endpoints.
+- [troubleshooting.md](troubleshooting.md) — реальные failure modes.
+- [requirements-compliance.md](requirements-compliance.md) — evidence-based matrix.
+- [limitations.md](limitations.md) — что можно и нельзя утверждать.
+- [release-readiness.md](release-readiness.md) — текущий release-candidate receipt.
+- [documentation-map.md](documentation-map.md) — inventory и классификация всей документации.
 
-- [Матрица статуса KT2](KT2_STATUS.md)
-- [Статус surrogate KT2](KT2_SURROGATE_STATUS.md)
-- [START HERE для surrogate-команды](SURROGATE_TEAM_START_HERE.md)
-- [Чек-лист KT2](KT2_CHECKLIST.md)
-- [Сценарий KT2 demo](KT2_DEMO.md)
-- [Текущий итоговый статус](final_status.md)
-- [Текущий источник истины проекта](PROJECT_STATUS.md)
-- [Release readiness](RELEASE_READINESS.md)
-- [Runbook приёма surrogate vNext](VNEXT_INTEGRATION_RUNBOOK.md)
-- [Прогресс](progress.md)
-- [Блокеры](blockers.md)
-- [Backlog до submission](backlog_to_submission.md)
-- [План первых surrogate experiments](first_surrogate_experiments.md)
-- [Журнал экспериментов](experiments.md)
-- [Контракт ограничений](constraints.md)
-- [Воспроизводимость и delivery](reproducibility.md)
+## Accepted decisions
 
-## Release и evidence
+Архитектурные решения находятся в [docs/decisions](decisions/README.md). Они
+фиксируют Official CHDD, отсутствие MARL в critical path, hierarchical action
+space, surrogate boundary, OPM boundary, MAS boundary, routing policy и
+physical verification lane. Изменение смысла принятого решения оформляется
+новым superseding ADR.
 
-- [Исторический release snapshot](release_snapshot.md)
-- [Подготовка repository к release](repository_release.md)
-- [Handoff hard-negative evidence](../experiments/surrogate_handoff/phase9_campaign_01/README.md)
-- [Текущая review](review_current_state.md)
-- [Исходные Accepted ADR](decisions/README.md)
+## История
 
-## Границы источников
-
-- `docs/decisions/` — принятые архитектурные решения. Перевод ниже не меняет
-  их смысл и статус.
-- `docs/internal/` — архивные research, review и prompt notes. Они сохраняются
-  как evidence и могут описывать более раннее состояние; текущий статус нужно
-  брать из документов выше.
-- `external/organizer/` — organizer reference/originals. Их нельзя
-  редактировать или переводить внутри проекта.
+Документы Phase 1–19 в <code>experiments/phase*/</code>, старые reviews и research
+сохранены как evidence или historical record. Они не являются инструкциями для
+нового запуска. Их статус указан в [documentation-map.md](documentation-map.md).

@@ -1,80 +1,103 @@
-# Воспроизводимость и delivery
+# Reproducibility
 
-## Чистый offline запуск
+## Provenance contract
 
-Команды выполняются из корня проекта и не требуют Polza API key:
+A reproducible run must identify:
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\aios-track2.exe status
-.\.venv\Scripts\aios-track2.exe optimize --scenario configs\phase1.known_stub.json
-.\.venv\Scripts\aios-track2.exe full-horizon --provider synthetic_mock --output-root outputs\runs
-```
+- source HEAD and whether the tree was dirty;
+- code diff hash when the tree was dirty;
+- scenario ID, config hash and resolved relative inputs;
+- initial-state identity and hash;
+- provider/artifact ID, checkpoint hash and fidelity;
+- seed, evaluation budget, search width/profile and effective SearchPlan;
+- generated schedule hash;
+- report/manifest hashes;
+- trajectory and replay hashes when present;
+- Official CHDD implementation version;
+- strict OPM image digest and simulator version for physical runs.
 
-Полный acceptance smoke использует Model Z schedule как входной исторический
-контрольный материал, но trajectory остаётся `synthetic_mock`. Он проверяет
-103 wells, 224 monthly steps, 23 072 expected trajectory points, provider
-contract, constraints, один Official CHDD authority, artifacts и supported
-subset parse-back. Это не high-fidelity Model Z verification.
+The run report/manifest are the machine-readable authority for one run. Do not
+copy a mutable run ID into product documentation as a stable claim.
 
-## Provisional artifact
+## Quick deterministic reproduction
 
-Для `team_surrogate` установите `.[surrogate]` и положите текущий provisional
-artifact в:
+No external artifact is needed:
 
-```text
-artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/
-```
+~~~powershell
+.\\.venv\\Scripts\\aios-track2.exe optimize --scenario configs/phase1.known_stub.json --optimization-budget 2 --search-width 2
+~~~
 
-Путь можно заменить через `AIOS_TEAM_SURROGATE_ARTIFACT`. Adapter проверяет
-manifest, schema, hashes, runtime context и well inventory. Предыдущий artifact
-`wellst-v1-48c39a794613` сохраняется в ignored rollback directory. Artifact не должен
-попадать в Git или Docker image без явного решения о delivery.
+This checks the offline provider, constraints, Official CHDD, writer and
+supported-subset parser path.
 
-## Run record
+## Canonical predicted reproduction
 
-```powershell
-.\.venv\Scripts\aios-track2.exe experiment --scenario configs\phase1.known_stub.json --experiment-id smoke --provider known_stub --seed 42 --budget 4 --output-root outputs\experiments
-```
+Install and verify the declared artifact, then run:
 
-Результат: `outputs/experiments/smoke/record.json` и `records.csv`. Запись содержит
-scenario/provider/seed/profile/budget/MAS mode, baseline/optimized NPV и delta,
-candidate counts, rejects, CHDD count, runtime, throughput, fidelity,
-validation state и hashes. Значения доступны для повторного сравнения; timestamp
-не используется как business input.
+~~~powershell
+.\\.venv\\Scripts\\aios-track2.exe artifacts verify
+.\\.venv\\Scripts\\aios-track2.exe optimize --scenario experiments/campaign/configs/baseline_real_initial_state_v1.json --optimization-budget 2 --search-width 2
+~~~
 
-## Submission package
+Frozen values:
 
-```powershell
-.\.venv\Scripts\aios-track2.exe package --output outputs\submission.zip
-```
+~~~text
+scenario = baseline-real-initial-state-v1
+provider = team_surrogate
+artifact = wellst-v1-ec95df7f7c95
+seed = 42
+budget = 2
+search width = 2
+baseline Predicted CHDD = 5185.243088568884
+best Predicted CHDD = 5233.225587624789
+delta = 47.982499055905464
+validation = development_only
+~~~
 
-Пакет собирается deterministic allowlist-ом. В него входят source tree
-`src/aios_track2`, configs, выбранные docs, официальные CHDD Python files и
-неизменённый Model Z schedule. По умолчанию исключены `.env`, `.git`, `.venv`,
-`outputs`, caches, checkpoints, weights и local artifact. Команда добавляет
-`package_manifest.json` и `checksums.sha256`. Артефакт можно включить только
-явным `--include-artifact <path>`.
+The run's parsed schedule is supported-subset parse-back evidence, not strict
+OPM physical verification.
 
-Перед delivery проверьте:
+## H14 physical reproduction
 
-```powershell
-git check-ignore .env
-python -m pytest -q
-python -m compileall -q src tests experiments
-python -m pip check
-git diff --check
-```
+Check capability first:
 
-## Следующий surrogate artifact
+~~~powershell
+.\\.venv\\Scripts\\aios-track2.exe opm-capability
+.\\.venv\\Scripts\\aios-track2.exe verify-golden-physical
+~~~
 
-1. Положить artifact в отдельную ignored directory.
-2. Проверить manifest, schema, hashes и initial-state contract.
-3. Запустить direct inference smoke и provider conformance tests.
-4. Запустить full-horizon smoke.
-5. Сначала сравнить trajectory/CHDD evidence и replay top-K.
-6. Только после надёжного evidence запускать MAS OFF/ON matrix и optimizer tuning.
+The approved H14 lane uses the manifest-approved schedule and does not accept a
+browser-supplied arbitrary schedule path. Expected evidence:
 
-Нельзя подменять отсутствующие initial observations, organizer limits или
-high-fidelity simulator предположениями.
+~~~text
+baseline = 11773.948156824054 M RUB
+candidate = 11918.286708230084 M RUB
+delta = 144.3385514060301 M RUB
+uplift = 1.2259146166052466%
+reproductions = 2
+absolute difference = 0.0
+level = PROVISIONAL_STRICT_OPM
+organizer-native = NOT CONFIRMED
+~~~
+
+This is expensive compared with offline optimization. It is not part of the
+ordinary test suite.
+
+## Release package provenance
+
+The packaging command creates a deterministic allowlisted ZIP with
+<code>package_manifest.json</code> and <code>checksums.sha256</code>:
+
+~~~powershell
+.\\.venv\\Scripts\\aios-track2.exe package --output outputs/submission.zip
+~~~
+
+A package with weights is opt-in:
+
+~~~powershell
+.\\.venv\\Scripts\\aios-track2.exe package --output outputs/submission_with_artifact.zip --include-artifact artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42
+~~~
+
+The package excludes <code>.env</code>, ignored weights by default, caches and
+generated outputs. <code>canonical_package_sha256</code> is the normalized
+deterministic digest used by release receipts.

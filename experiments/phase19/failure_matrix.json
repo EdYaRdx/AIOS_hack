@@ -1,0 +1,112 @@
+{
+  "schema_version": "aios.track2.phase19.failure-matrix.v1",
+  "snapshot_date": "2026-09-06",
+  "scope": "operational release hardening; no numerical or CHDD changes",
+  "policy": {
+    "no_fake_success": true,
+    "no_partial_valid_presentation": true,
+    "no_silent_provider_fallback": true,
+    "no_secret_or_absolute_path_in_public_surfaces": true,
+    "destructive_external_faults_require_isolated_environment": true
+  },
+  "cases": [
+    {
+      "id": "artifact_missing",
+      "injection": "remove the declared artifact directory",
+      "expected": {"cli": "exit 2; required_ready=false", "api": "provider unavailable", "ui": "blocked provider message", "partial_artifacts": "no accepted run"},
+      "actual": "prior_release_evidence",
+      "evidence": "artifacts verify fail-closed check"
+    },
+    {
+      "id": "artifact_wrong_hash",
+      "injection": "replace checkpoint bytes without changing declared identity",
+      "expected": {"cli": "exit 2; hash_mismatch", "api": "provider unavailable", "ui": "blocked provider message", "partial_artifacts": "no accepted run"},
+      "actual": "prior_release_evidence",
+      "evidence": "artifact identity checks"
+    },
+    {
+      "id": "artifact_corrupt_manifest",
+      "injection": "make artifact manifest invalid JSON",
+      "expected": {"cli": "exit 2", "api": "provider unavailable", "ui": "blocked provider message", "logs": "typed error category only"},
+      "actual": "contract_documented_not_injected_in_phase19",
+      "evidence": "artifact boundary contract"
+    },
+    {
+      "id": "cuda_unavailable",
+      "injection": "run artifact on a host without usable CUDA",
+      "expected": {"api": "typed provider failure", "ui": "run failed without success result", "logs": "error type only", "partial_artifacts": "no accepted candidate"},
+      "actual": "contract_documented_not_injected_in_phase19",
+      "evidence": "provider fail-closed boundary"
+    },
+    {
+      "id": "docker_or_opm_unavailable",
+      "injection": "stop Docker or remove the pinned image",
+      "expected": {"cli": "opm-capability exit 2", "api": "physical capability blocked", "ui": "verification action blocked", "partial_artifacts": "no physical success"},
+      "actual": "prior_release_evidence",
+      "evidence": "strict OPM capability contract"
+    },
+    {
+      "id": "missing_opm_input",
+      "injection": "remove a manifest-approved replay input",
+      "expected": {"api": "typed physical verification failure", "ui": "blocked physical evidence", "partial_artifacts": "no accepted physical result"},
+      "actual": "prior_release_evidence",
+      "evidence": "golden manifest identity validation"
+    },
+    {
+      "id": "invalid_scenario",
+      "injection": "POST scenario outside approved catalog",
+      "expected": {"api": "404 SCENARIO_NOT_FOUND", "ui": "approved catalog error", "partial_artifacts": "none"},
+      "actual": "automated_regression",
+      "evidence": "tests/test_phase19_operational.py"
+    },
+    {
+      "id": "invalid_run_id",
+      "injection": "request path containing traversal or unsafe run id",
+      "expected": {"api": "404 RUN_NOT_FOUND", "ui": "no file disclosure", "partial_artifacts": "none"},
+      "actual": "automated_regression",
+      "evidence": "existing API audit plus Phase 19 test"
+    },
+    {
+      "id": "invalid_candidate_or_constraint_rejection",
+      "injection": "submit candidate violating known constraint",
+      "expected": {"runtime": "candidate rejected or repaired with audit", "api": "no success claim for rejected candidate", "ui": "diagnostics retain rejection"},
+      "actual": "prior_release_evidence",
+      "evidence": "constraint and optimizer regression suite"
+    },
+    {
+      "id": "nan_trajectory",
+      "injection": "provider returns non-finite trajectory values",
+      "expected": {"runtime": "trajectory validation failure", "api": "run is not accepted", "ui": "validation blocked", "partial_artifacts": "no accepted schedule"},
+      "actual": "prior_release_evidence",
+      "evidence": "trajectory validation tests"
+    },
+    {
+      "id": "chdd_or_readonly_output_failure",
+      "injection": "make Official CHDD fail or output root non-writable",
+      "expected": {"api": "run failure without fake success", "ui": "technical failure message", "partial_artifacts": "partial output is not reported valid"},
+      "actual": "contract_documented_not_injected_in_phase19",
+      "evidence": "authority and fresh-output boundaries"
+    },
+    {
+      "id": "schedule_hash_or_interrupted_physical",
+      "injection": "alter schedule or terminate isolated physical replay",
+      "expected": {"api": "typed failure; never SUCCEEDED", "ui": "physical evidence remains blocked", "partial_artifacts": "intermediate output is not promoted"},
+      "actual": "prior_release_evidence",
+      "evidence": "PhysicalVerificationService identity and state checks"
+    },
+    {
+      "id": "concurrent_runs",
+      "injection": "submit four offline runs concurrently",
+      "expected": {"runtime": "distinct run ids and directories", "api": "no overwrite", "partial_artifacts": "each run isolated"},
+      "actual": "automated_regression",
+      "evidence": "tests/test_phase19_operational.py"
+    },
+    {
+      "id": "secret_or_path_disclosure",
+      "injection": "inspect status, provider catalog, HTML and errors",
+      "expected": {"api": "no key or absolute repository path", "ui": "no key or absolute repository path", "logs": "no secret"},
+      "actual": "automated_regression",
+      "evidence": "existing API audit and Phase 19 status/UI tests"
+    }
+  ]
+}

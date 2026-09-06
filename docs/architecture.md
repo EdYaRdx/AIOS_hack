@@ -1,121 +1,110 @@
 # Архитектура runtime
 
-## Текущее состояние
+## Назначение
 
-`SearchPlanCompiler` сначала создаёт schema-valid plan, затем runtime
-проверяет, исполнимы ли его event family, role scope, candidate wells, deltas
-и factors для текущего hierarchical generator. Если MAS-план неисполняем,
-runtime применяет один deterministic fallback `rate_plateau_change`.
-Исходный intent, effective plan, причина fallback и typed diagnostic остаются
-в report и trace; второй LLM-вызов не выполняется.
+Система ищет допустимые изменения управления 103 скважинами на заданном
+горизонте. Численный цикл остаётся детерминированным и проверяемым:
+планирование отделено от генерации controls, physical response отделён от
+экономической формулы.
 
-`HistoricalSearchPriors` поставляет evidence из истории Model Z. Профили
-`conservative`, `normal` и `wide` влияют только на coverage/order proposals.
-`ConstraintEngine` остаётся техническим authority, а
-`OfficialChddAdapter` — экономическим authority.
+~~~mermaid
+flowchart TD
+    A[OptimizationScenario] --> B{MAS}
+    B --> C[Production Planner]
+    B --> D[Injection Planner]
+    B --> E[Coordinator]
+    C --> F[Typed intents]
+    D --> F
+    E --> F
+    F --> G[SearchPlanCompiler]
+    G --> H[SearchPlan]
+    H --> I[Sparse hierarchical optimizer]
+    I --> J[ConstraintEngine]
+    J --> K[TrajectoryProvider]
+    K --> L[TrajectoryValidator]
+    L --> M[CandidateEvaluator]
+    M --> N[OfficialChddAdapter]
+    N --> O[RunResult]
+    O --> P[ModelZScheduleWriter]
+    O --> Q[run_report.json / traces / diagnostics]
+    P --> R[wells_schedule.inc]
+    S[PhysicalVerificationService] --> T[Strict OPM Flow]
+    T --> N
+~~~
 
-Дата актуального описания: 2026-09-03.
+## Канонический runtime flow
 
-## Канонический flow
+1. <code>OptimizationScenario</code> содержит baseline schedule, initial state,
+   horizon, constraints, provider, optimizer, risk, MAS, objective и artifact
+   configuration.
+2. В режиме MAS ON typed planners и coordinator формируют bounded intents.
+   В MAS OFF используется deterministic plan.
+3. <code>SearchPlanCompiler</code> проверяет identity, horizon, action families,
+   role scope и candidate wells, затем создаёт executable <code>SearchPlan</code>.
+4. Hierarchical optimizer генерирует sparse candidates: discrete events,
+   regional actions и bounded per-well corrections.
+5. <code>ConstraintEngine</code> отклоняет или ремонтирует controls. Repairs
+   остаются в audit trail.
+6. <code>TrajectoryProvider</code> строит trajectory. <code>TrajectoryValidator</code>
+   проверяет даты, wells, finite/non-negative fields, units, provenance и
+   metadata. При провале CHDD не вызывается.
+7. <code>CandidateEvaluator</code> вызывает immutable organizer CHDD через
+   <code>OfficialChddAdapter</code>. Тот же authority используется для baseline и
+   candidate.
+8. Ranking выбирает лучший допустимый candidate, сохраняет top-K, diagnostics,
+   MAS trace и provenance.
+9. <code>ModelZScheduleWriter</code> пишет supported-subset schedule и выполняет
+   parser semantic validation/parse-back. Это не заменяет physical replay.
 
-```text
-UI / CLI / API
-       |
-       v
-OptimizationScenario
-       |
-       v
-MAS ON/OFF
-       |
-       +--> live MAS: planners/coordinator -> typed intents/decision
-       |
-       +--> offline: OfflineFieldCoordinator
-                     |
-                     v
-             SearchPlanCompiler
-                     |
-                     v
-        Sparse Hierarchical Optimizer
-                     |
-                     v
-              CandidateEvaluator
-                     |
-       +-------------+-------------+
-       v                           v
-ConstraintEngine           TrajectoryProvider
-                                   |
-                            TrajectoryValidator
-                                   |
-                             Official CHDD
-                                   |
-                                RunResult
-                                   |
-                    ModelZScheduleWriter + parse-back
-                                   |
-                         wells_schedule.inc
-```
+## Границы ответственности
 
-Baseline проходит через тот же `CandidateEvaluator`, что и generated
-candidates. Optimizer создаёт numerical controls внутри SearchPlan, provider
-возвращает trajectory на evaluation horizon, а invalid trajectory не доходит
-до CHDD. Report сохраняет baseline, optimized, top-K, diagnostics, traces,
-provenance, repairs и artifact status.
+| Компонент | Делает | Не делает |
+|---|---|---|
+| MAS / LLM | scope, priorities, typed intent, coordination | не задаёт final rates, не считает CHDD |
+| SearchPlanCompiler | bounded, validated executable scope | не оптимизирует и не симулирует |
+| Optimizer | concrete controls и candidate set | не заменяет constraint/economic authority |
+| ConstraintEngine | admissibility и deterministic repairs | не прогнозирует reservoir |
+| TrajectoryProvider | future trajectory + provenance | не считает authoritative NPV |
+| TrajectoryValidator | structural/semantic provider checks | не лечит плохие данные молча |
+| OfficialChddAdapter | organizer CHDD/NPV и decomposition | не моделирует физику |
+| ModelZScheduleWriter | schedule artifact и parse-back | не подтверждает OPM physics |
+| PhysicalVerificationService | approved H14 strict-OPM lane | не участвует в normal optimizer path |
 
-## Управляющий слой
+## MAS boundary
 
-- `OptimizationScenario` — canonical runtime input;
-- `OfflineFieldCoordinator` — deterministic planning;
-- live `Coordinator`, `Production Planner` и `Injection Planner`;
-- typed `ProductionSearchIntent`, `InjectionSearchIntent` и
-  `CoordinatorDecision`;
-- `SearchPlanCompiler` — проверка identifiers, horizon, capabilities, priority
-  и provenance.
+В системе есть Production Planner, Injection Planner и Coordinator. В live
+режиме они используют общий <code>PolzaLlmProvider</code> и typed structured
+outputs. В offline режиме planning traces детерминированы. MAS контролирует
+bounded search intent; <code>SearchPlanCompiler</code> всегда остаётся прослойкой
+между intent и optimizer.
 
-Live LLM выбирает bounded semantic scope и orchestration intent. Он не задаёт
-final rates, не создаёт `Candidate`, не генерирует trajectory, не считает NPV
-и не вызывает CHDD. Output LLM не обходит compiler, constraints, provider или
-evaluator.
+MARL не является primary numerical engine. DeepSeek Harness и MCP не являются
+текущими runtime-зависимостями.
 
-## Численный слой
+## Provider boundary
 
-- `HierarchicalCandidateGenerator` и sparse/beam optimizer;
-- `ConstraintEngine` с hard reject, repair, warning и unknown status;
-- frozen `TrajectoryProvider` contract;
-- `TrajectoryValidator` для shape, coverage, units и provenance;
-- неизменённый organizer CHDD через `OfficialChddAdapter`;
-- `ModelZScheduleWriter` и parser supported-subset parse-back.
+Поддерживаются:
 
-Producer и injector regional actions остаются раздельными capabilities.
+| Provider | Назначение | Физический статус |
+|---|---|---|
+| <code>known_stub</code> | predefined cases | не Model Z physics |
+| <code>synthetic_mock</code> | deterministic development mock | не Model Z physics |
+| <code>team_surrogate</code> | WellST artifact trajectory prediction | provisional pretrain |
+| <code>model_z</code> | fail-closed placeholder | unavailable |
 
-## Интерфейсный слой
+Surrogate решает screening/search problem: <code>FieldState + ControlSchedule ->
+Trajectory</code>. Он не выбирает финальный schedule и не заменяет strict OPM.
 
-CLI предоставляет `status`, `inspect-model-z`, `demo`,
-`optimize --scenario <path>`, `serve` и `llm-smoke`. FastAPI предоставляет
-scenario/provider catalogs, synchronous runs, history, report, trace и
-schedule download. UI показывает metrics, validation badges, provenance,
-traces, top candidates, diagnostics и run history.
+## Physical verification boundary
 
-## Model Z и schedule I/O
+<code>PhysicalVerificationService</code> запускается только явно и только для
+manifest-approved H14-001. Он использует immutable organizer inputs, fresh work
+directory, pinned OPM image и upstream replay pipeline. Его результат имеет
+уровень <code>PROVISIONAL_STRICT_OPM</code> и не перезаписывает predicted
+<code>RunResult</code>. Подробности: [physical-verification.md](physical-verification.md).
 
-`ModelZScheduleParser` поддерживает только `WELSPECS`, `DATES`, `WCONPROD`,
-`WCONINJE` и `WELOPEN`. Каждая поддерживаемая команда попадает в ordered
-`command_events`. Для одной пары date/well effective становится последняя
-команда, а предыдущая получает
-`overwritten_by_later_same_date_command`; поэтому `SHUT` не исчезает из
-аудита. Это supported subset, а не полная Eclipse semantics.
+## Security boundary
 
-## Граница provider
-
-`TrajectoryProvider` скрывает ML framework types и требует typed trajectory,
-verified units, provenance и provider/model/dataset metadata. `known_stub` и
-`synthetic_mock` — development-only. `team_surrogate` загружает локальный
-provisional WellST artifact только после проверки artifact contract и optional
-torch runtime. `model_z` fail-closed до unchanged high-fidelity verification.
-
-## ADR
-
-Accepted ADR фиксируют official CHDD, отсутствие MARL в critical path,
-hierarchical action space, trajectory surrogate boundary, непроверенный OPM
-Flow и transport-neutral MAS boundary. ADR 0007 фиксирует availability-oriented
-LLM routing и provenance. DeepSeek Harness и MCP не являются текущими
-зависимостями и не должны забирать business logic из domain/runtime.
+<code>POLZA_API_KEY</code> читается через единую config boundary и не попадает в
+RunResult, trace, API response, HTML, JS или exception body. Browser clients
+передают только approved scenario id и bounded numeric overrides.
