@@ -1,13 +1,13 @@
 {
   "schema_version": "aios.track2.phase20.release-receipt.v1",
   "purpose": "Documentation-freeze release candidate receipt",
-  "source_head": "c86fa9b16ddd76121b556709be1888c90e1757fb",
+  "source_head": "345428908d2896246911a65e6a5f5206598dd3a2",
   "source_tree": "src/aios_track2",
-  "working_tree_at_audit": "dirty; Phase 19 runtime and Phase 20 documentation changes are intentional",
+  "working_tree_at_audit": "clean product head; receipt files are post-package release metadata",
   "package_path": "outputs/phase20/submission_candidate_final.zip",
   "package_file_count": 216,
-  "package_sha256": "b19b5c879032298b867a46a7d7a0abe03e98e3519ef954fbbfba60f514869cc6",
-  "canonical_package_sha256": "f4b65aac73c8ec651346fc3258d5bb916f6f4f7b338121510079dfce26cf3622",
+  "package_sha256": "078a8f041d339d4001f147a2df5268a19ed7adfe121749b5e75f9892f74c042d",
+  "canonical_package_sha256": "43037a956be371bed1ff5aec9482ae7f29d4f0aeaf413d108517508579f9eb72",
   "artifact_included": false,
   "package_safety": {
     "env_file_included": false,

@@ -1,0 +1,103 @@
+{
+  "schema_version": "aios.track2.final-release-seal.v1",
+  "status": "CURRENT",
+  "starting_head": "ea816b15825f49d5093372a10886f1e341bd0338",
+  "final_source_head": "345428908d2896246911a65e6a5f5206598dd3a2",
+  "seal_metadata_is_post_package": true,
+  "package": {
+    "filename": "outputs/phase20/submission_candidate_final.zip",
+    "source_head": "345428908d2896246911a65e6a5f5206598dd3a2",
+    "raw_sha256": "078a8f041d339d4001f147a2df5268a19ed7adfe121749b5e75f9892f74c042d",
+    "canonical_sha256": "43037a956be371bed1ff5aec9482ae7f29d4f0aeaf413d108517508579f9eb72",
+    "source_file_count": 216,
+    "zip_entry_count": 218,
+    "artifact_included": false
+  },
+  "h14": {
+    "candidate_id": "H14-001-consensus-injector-6-rate-200",
+    "baseline_official_chdd_m": 11773.948156824054,
+    "candidate_official_chdd_m": 11918.286708230084,
+    "delta_chdd_m": 144.3385514060301,
+    "uplift_percent": 1.2259146166052466,
+    "verification_level": "PROVISIONAL_STRICT_OPM",
+    "organizer_native_confirmed": false,
+    "reproduction_count": 2,
+    "reproduction_absolute_diff": 0.0
+  },
+  "canonical_predicted": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "provider": "team_surrogate",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5233.225587624789,
+    "delta_predicted_chdd_m": 47.982499055905464,
+    "validation_status": "development_only"
+  },
+  "artifact": {
+    "required": true,
+    "id": "wellst-v1-ec95df7f7c95",
+    "checkpoint_sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+    "install_path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+    "package_included": false,
+    "missing_status": "missing",
+    "wrong_identity_status": "hash_mismatch",
+    "correct_status": "ready"
+  },
+  "checks": {
+    "manifest_package_head_match": true,
+    "package_sha_verified": true,
+    "extracted_package_reproduced": true,
+    "artifact_fail_closed_verified": true,
+    "docker_release_pass": true,
+    "canonical_run_pass": true,
+    "schedule_parseback_pass": true,
+    "h14_golden_evidence_intact": true,
+    "h14_product_reproduction_valid": true,
+    "official_chdd_authority_preserved": true,
+    "documentation_consistent": true,
+    "ci_ready": true,
+    "tests_pass": true,
+    "new_opm_replay_needed": false
+  },
+  "blockers": {
+    "internal_engineering": 0,
+    "internal_documentation": 0,
+    "external_organizer": 2,
+    "external_artifact": 1,
+    "list": [
+      "Required team_surrogate checkpoint is delivered outside Git and the release package.",
+      "Organizer-native Model Z parity and protected submission labels are unavailable."
+    ]
+  },
+  "flags": {
+    "AUTHORITATIVE_SOURCE_HEAD_FINAL": true,
+    "WORKTREE_CLEAN": true,
+    "CODE_DIRTY": false,
+    "ACTIVE_RELEASE_MANIFEST_SINGLE_SOURCE": true,
+    "ACTIVE_RELEASE_RECEIPT_SINGLE_SOURCE": true,
+    "PACKAGE_REBUILT_FROM_FINAL_HEAD": true,
+    "PACKAGE_SOURCE_HEAD_MATCH": true,
+    "PACKAGE_SHA_VERIFIED": true,
+    "EXTRACTED_PACKAGE_REPRODUCED": true,
+    "ARTIFACT_FAIL_CLOSED_VERIFIED": true,
+    "DOCKER_RELEASE_PASS": true,
+    "CANONICAL_RUN_PASS": true,
+    "SCHEDULE_PARSEBACK_PASS": true,
+    "H14_GOLDEN_EVIDENCE_INTACT": true,
+    "H14_PRODUCT_REPRODUCTION_VALID": true,
+    "LOCAL_STRICT_OPM_UPLIFT_CONFIRMED": true,
+    "ORGANIZER_NATIVE_UPLIFT_CONFIRMED": false,
+    "OFFICIAL_CHDD_AUTHORITY_PRESERVED": true,
+    "DOCUMENTATION_PRODUCTION_READY": true,
+    "CI_READY": true,
+    "TESTS_PASS": true,
+    "INTERNAL_ENGINEERING_BLOCKERS": 0,
+    "INTERNAL_DOCUMENTATION_BLOCKERS": 0,
+    "EXTERNAL_ORGANIZER_BLOCKERS": 2,
+    "PUSHED": false,
+    "PREPRODUCTION_READY": true,
+    "SUBMISSION_FREEZE_READY": true,
+    "SUBMISSION_READY_NOW": false,
+    "DEVELOPMENT_FREEZE_RECOMMENDED": true
+  }
+}
