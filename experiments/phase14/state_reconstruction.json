@@ -1,0 +1,47 @@
+{
+  "schema_version": "aios.track2.phase14.state-reconstruction.v1",
+  "snapshot_date": "2026-09-06",
+  "code_head": "00d9c73afc285085d66c7b24a1dfc29f657ab351",
+  "code_dirty": true,
+  "dirty_reason": "pre-existing untracked user files plus uncommitted Phase 14 evidence tooling",
+  "docker": {
+    "native_flow_available": false,
+    "native_opm_available": false,
+    "native_mpirun_available": false,
+    "image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "strict_opm_executable": true
+  },
+  "canonical_scenario": {
+    "path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "well_count": 103,
+    "start": "2007-01-01",
+    "months": 224,
+    "baseline_schedule": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+    "initial_state": "experiments/campaign/initial_state/initial_state_2007-01-01.csv",
+    "initial_state_metadata": "experiments/campaign/initial_state/initial_state_metadata.json",
+    "provider": "team_surrogate",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "production_defaults": {
+      "max_discrete_candidates": 2,
+      "max_selected_wells": 1,
+      "beam_width": 1,
+      "iterations": 1,
+      "evaluation_budget": 2
+    }
+  },
+  "baseline": {
+    "record": "experiments/campaign/records/BASELINE_REAL_INITIAL_STATE_V1.json",
+    "replay_record": "experiments/campaign/replays/baseline_local_strict_opm.json",
+    "official_chdd_m_rub": 11773.948156824054,
+    "fidelity": "provisional_strict_opm",
+    "high_fidelity_verified": false
+  },
+  "protected_inputs": {
+    "organizer_originals_changed": false,
+    "blind_touched": false,
+    "model_z_schedule_sha256": "1DEBE3FF66CE6EB95293F3C73605FBC77EEB0DFD3531C1888BF0E9C93AA20178",
+    "official_chdd_sha256": "FD74620CA0AE7C013434E235AD8FF36E5D88CD9F456F48ECEA2128B717763D97",
+    "official_chdd_version": "7.0.2-negative-row-filter"
+  }
+}

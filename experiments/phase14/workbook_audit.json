@@ -1,0 +1,44 @@
+{
+  "schema_version": "aios.track2.phase14.workbook-audit.v1",
+  "read_only": true,
+  "purpose": "evidence only; workbook values are not substituted for current strict-OPM economics",
+  "workbooks": [
+    {
+      "file": "Расчет ЧДД через OPM Flow Model_Z.xlsx",
+      "sha256": "26B3DE78E477869EACB87B8794E8B2E7303D2626F8A2F117008BEDD9024D6A4F",
+      "sheets": [{"name": "MODEL_Z_our_platform", "rows": 48, "columns": 37}],
+      "observations": {
+        "years": "1991-2025; 2007+ values were separately summed",
+        "npv_2007_plus": 2583.1678247025857,
+        "discounted_inflow_2007_plus": 12689.068385937093,
+        "discounted_outflow_2007_plus": 10105.900561234508
+      }
+    },
+    {
+      "file": "Расчет ЧДД через OPM Flow Model_Y.xlsx",
+      "sha256": "A1EB91E3445890B2A381FAC8F2EE62213556FD4168F0A76215BA4774FC34C3C0",
+      "sheets": [{"name": "MODEL_Y_our_platform", "rows": 48, "columns": 11}],
+      "observations": {
+        "years": "2007-2015",
+        "npv": 5326.4534655017715,
+        "discounted_inflow": 27935.03799367526,
+        "discounted_outflow": 22608.584528173487
+      }
+    },
+    {
+      "file": "Расчет ЧДД через тНавигатор Model_Y.xlsx",
+      "sha256": "C3F26BB766F0099DD7CE260011C44EDED2DFAD727DFE97950DA2B43A09511236",
+      "sheets": [
+        {"name": "Модель_MODEL_Y_AlenkinDA_годово", "rows": 105, "columns": 22},
+        {"name": "Лист1", "rows": 44, "columns": 21}
+      ],
+      "observations": {
+        "years": "2007-2015",
+        "npv_first_sheet": 5261.158803096246,
+        "discounted_inflow_first_sheet": 27914.7964694926,
+        "discounted_outflow_first_sheet": 22653.637666396364
+      }
+    }
+  ],
+  "limitation": "The workbooks differ in model, horizon and scale; they are contextual evidence, not the canonical strict-OPM baseline."
+}

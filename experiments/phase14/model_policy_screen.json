@@ -1,0 +1,12 @@
+{
+  "schema_version": "aios.track2.phase14.model-policy-screen.v1",
+  "new_surrogate_evaluations": 0,
+  "prior_evidence_only": true,
+  "same_schedule_screen": [
+    {"policy": "EC95", "baseline_predicted_chdd_m": 5185.243088568884, "best_predicted_chdd_m": 5235.051104321841, "predicted_delta_m": 49.808015752957544, "winner": "well 76 stop", "historical_physical_sign": "false-positive on compatible old records"},
+    {"policy": "6D", "baseline_predicted_chdd_m": 11892.600989109638, "best_predicted_chdd_m": 11900.768682640952, "predicted_delta_m": 8.167693531313489, "winner": "well 6 injector rate 200", "historical_physical_sign": "correct sign for well 6; top-1 confirmation previously absent"},
+    {"policy": "aggressive_ensemble", "baseline_predicted_chdd_m": 11884.67196401289, "best_predicted_chdd_m": 11895.251139489848, "predicted_delta_m": 10.579175476957971, "winner": "well 6 injector rate 200", "historical_physical_sign": "correct sign for well 6; disagreement 25.1473713831364"}
+  ],
+  "recommendation": "HOLD",
+  "reason": "The new batch supports an injector-rate direction physically, but the committee evidence is not sufficient to promote a surrogate policy or alter production defaults."
+}

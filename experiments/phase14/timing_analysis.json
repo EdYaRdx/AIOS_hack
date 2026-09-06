@@ -1,0 +1,28 @@
+{
+  "schema_version": "aios.track2.phase14.timing-analysis.v1",
+  "authority": "OfficialChddAdapter",
+  "candidate_id": "H14-001-consensus-injector-6-rate-200",
+  "annual_delta_chdd_m_rub": {
+    "2007": 58.4020609737872,
+    "2008": 63.8764466418943,
+    "2009": 28.0265692465753,
+    "2010": 4.9802851802345,
+    "2011": 1.6275006520474,
+    "2012": 2.3765598329669,
+    "2013": -2.8488310338104,
+    "2014": -2.5580410208956,
+    "2015": 1.1480634895047,
+    "2016": -1.2002554176468,
+    "2017": -0.1040141488819,
+    "2018": -0.8110700548864,
+    "2019": -1.9157319360661,
+    "2020": -2.272089996527,
+    "2021": -0.7621281827828,
+    "2022": -0.6865975566827,
+    "2023": -1.0281380618435,
+    "2024": -0.3862762516927,
+    "2025": -1.5257609502644
+  },
+  "conclusion": "Most positive delta arrives in 2007-2010 and later years are near-flat or negative, consistent with discounting making early control changes economically material.",
+  "policy_status": "evidence for future priors only; not a production hard constraint"
+}

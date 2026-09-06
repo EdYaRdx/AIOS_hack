@@ -1,0 +1,44 @@
+{
+  "schema_version": "aios.track2.phase14.physical-batch.v1",
+  "batch_size": 4,
+  "status": "completed",
+  "scenario": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+  "baseline_official_chdd_m_rub": 11773.948156824054,
+  "opm_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+  "source_schedule_sha256": "1DEBE3FF66CE6EB95293F3C73605FBC77EEB0DFD3531C1888BF0E9C93AA20178",
+  "candidates": [
+    {
+      "candidate_id": "H14-001-consensus-injector-6-rate-200",
+      "event": {"well_id": "6", "role": "injector", "action": "rate", "target_rate": 200.0},
+      "schedule": "outputs/phase14/physical_candidates/H14-001-consensus-injector-6-rate-200.inc",
+      "schedule_sha256": "BCEF2C1F83782C6ED7D8567CBCDDB74F00D99F70157498EED4D44D54D97675DA",
+      "replay_record": "outputs/phase14/physical_replays/H14-001-run1.json",
+      "replay_schedule_sha256": "8C68B9C7F1451E70A68C0EB783BDC727CEFBF74983C685B4B2B2F4F8A5242960"
+    },
+    {
+      "candidate_id": "H14-002-diverse-injector-13-stop",
+      "event": {"well_id": "13", "role": "injector", "action": "stop", "target_rate": 0.0},
+      "schedule": "outputs/phase14/physical_candidates/H14-002-diverse-injector-13-stop.inc",
+      "schedule_sha256": "125A8266C214437C9C9AD8F611D2F0B690674427F2F1F6B9E506DB25B7F63756",
+      "replay_record": "outputs/phase14/physical_replays/H14-002-run1.json",
+      "replay_schedule_sha256": "E9312FF20FCF709ED69B707D85ED229AEEE3697C1A28292A4D18F039C6972B2F"
+    },
+    {
+      "candidate_id": "H14-003-rate-refinement-injector-65-rate-135",
+      "event": {"well_id": "65", "role": "injector", "action": "rate", "target_rate": 135.0},
+      "schedule": "outputs/phase14/physical_candidates/H14-003-rate-refinement-injector-65-rate-135.inc",
+      "schedule_sha256": "3F96AA45AD2CA3C8B402786A471123044025B98706A377A59C12E6FB65657331",
+      "replay_record": "outputs/phase14/physical_replays/H14-003-run1.json",
+      "replay_schedule_sha256": "4CD2A6E17423B296CC719A46D49E016CC60465B1E93DDA731482005EB1E69047"
+    },
+    {
+      "candidate_id": "H14-004-producer-stop-well-1",
+      "event": {"well_id": "1", "role": "producer", "action": "stop", "target_rate": 0.0},
+      "schedule": "outputs/phase14/physical_candidates/H14-004-producer-stop-well-1.inc",
+      "schedule_sha256": "CD47B60C010EED265B82876FA2E36C8AE3591FEC72EF325FC95F90D239355D60",
+      "replay_record": "outputs/phase14/physical_replays/H14-004-run1.json",
+      "replay_schedule_sha256": "19334806A6EA02C788DBC4A9113238C89FCDB98BE709C56D4ABCBD42F61C12FF"
+    }
+  ],
+  "replay_policy": "Existing strict-OPM compatibility boundary; provisional physical evidence only."
+}

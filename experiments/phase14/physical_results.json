@@ -1,0 +1,25 @@
+{
+  "schema_version": "aios.track2.phase14.physical-results.v1",
+  "new_physical_run_count": 4,
+  "baseline_official_chdd_m_rub": 11773.948156824054,
+  "fidelity": "provisional_strict_opm",
+  "evidence_source": "local_strict_opm",
+  "official_chdd_diagnostics": {
+    "ignoredBlankWells": 0,
+    "invalidDates": 0,
+    "negativeDiffRows": 0,
+    "negativeOilRows": 0,
+    "negativeNonOilDiffRows": 0,
+    "duplicateWellMonths": 0,
+    "outOfRangeRates": 0,
+    "warnings": []
+  },
+  "results": [
+    {"candidate_id": "H14-001-consensus-injector-6-rate-200", "official_chdd_m_rub": 11918.286708230084, "delta_m_rub": 144.3385514060301, "uplift_percent": 1.2259146166052466, "runtime_s": 923.1199677000004, "confirmed_improvement": true},
+    {"candidate_id": "H14-002-diverse-injector-13-stop", "official_chdd_m_rub": 11777.580236044127, "delta_m_rub": 3.6320792200731375, "uplift_percent": 0.030848439042667465, "runtime_s": 912.8681769999966, "confirmed_improvement": true},
+    {"candidate_id": "H14-003-rate-refinement-injector-65-rate-135", "official_chdd_m_rub": 11903.354345565003, "delta_m_rub": 129.4061887409498, "uplift_percent": 1.0990891671792131, "runtime_s": 889.8555718999996, "confirmed_improvement": true},
+    {"candidate_id": "H14-004-producer-stop-well-1", "official_chdd_m_rub": 11783.424108649822, "delta_m_rub": 9.475951825768789, "uplift_percent": 0.0804823641106032, "runtime_s": 900.6874259000033, "confirmed_improvement": true}
+  ],
+  "incumbent": "H14-001-consensus-injector-6-rate-200",
+  "interpretation": "4/4 new probes are positive versus the common physical baseline; the incumbent is the largest physical delta. This does not establish high-fidelity Model Z or submission NPV."
+}

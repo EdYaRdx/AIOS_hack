@@ -1,0 +1,72 @@
+{
+  "schema_version": "aios.track2.phase14.npv-sensitivity.v1",
+  "authority": "OfficialChddAdapter",
+  "currency_unit": "M RUB",
+  "physical_decomposition": {
+    "baseline": {
+      "discounted_inflow_m": 57575.085213542254,
+      "discounted_outflow_m": 45801.13705671821,
+      "revenue_m": 102074.64660340986,
+      "capex_m": 29.20794,
+      "opex_m": 3248.767900350016,
+      "deductions_m": 71452.25262238701,
+      "profit_tax_m": 6843.406520168249,
+      "fcf_m": 20501.011620504738,
+      "chdd_m": 11773.948156824054
+    },
+    "H14-001": {
+      "discounted_inflow_m": 58397.35221020712,
+      "discounted_outflow_m": 46479.065501976955,
+      "revenue_m": 102998.09718268453,
+      "capex_m": 31.51191,
+      "opex_m": 3352.525468562223,
+      "deductions_m": 72098.66802787923,
+      "profit_tax_m": 6886.725921560788,
+      "fcf_m": 20628.665854682364,
+      "chdd_m": 11918.286708230084,
+      "delta_chdd_m": 144.3385514060301
+    },
+    "H14-002": {
+      "discounted_inflow_m": 57651.839922571395,
+      "discounted_outflow_m": 45874.25968652729,
+      "revenue_m": 102167.67607731382,
+      "capex_m": 30.01191,
+      "opex_m": 3284.276582586732,
+      "deductions_m": 71517.3732541197,
+      "profit_tax_m": 6841.506560151862,
+      "fcf_m": 20494.507770455577,
+      "chdd_m": 11777.580236044127,
+      "delta_chdd_m": 3.6320792200731375
+    },
+    "H14-003": {
+      "discounted_inflow_m": 58299.89327831416,
+      "discounted_outflow_m": 46396.53893274919,
+      "revenue_m": 102885.88442776214,
+      "capex_m": 30.76191,
+      "opex_m": 3332.8066771656836,
+      "deductions_m": 72020.11909943348,
+      "profit_tax_m": 6883.239662790745,
+      "fcf_m": 20618.957078372245,
+      "chdd_m": 11903.354345565003,
+      "delta_chdd_m": 129.4061887409498
+    },
+    "H14-004": {
+      "discounted_inflow_m": 57736.182181970966,
+      "discounted_outflow_m": 45952.75807332119,
+      "revenue_m": 102089.27794813873,
+      "capex_m": 31.41191,
+      "opex_m": 3311.2467018999628,
+      "deductions_m": 71462.49456369718,
+      "profit_tax_m": 6828.884170635419,
+      "fcf_m": 20455.240601906266,
+      "chdd_m": 11783.424108649822,
+      "delta_chdd_m": 9.475951825768789
+    }
+  },
+  "counterfactual_sensitivity": {
+    "status": "not_run",
+    "reason": "Phase 14 evaluated physical schedule variants and official decomposition; it did not claim causal counterfactuals for individual economic components."
+  },
+  "workbook_evidence": "See workbook_audit.json; workbook values have different scope/horizon and are contextual only.",
+  "conclusion": "The largest uplift is associated with increased discounted inflow and FCF; the decomposition is descriptive, not a causal attribution of reservoir physics."
+}

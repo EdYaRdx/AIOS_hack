@@ -150,3 +150,21 @@ The current dry check reports `STRICT_OPM_DOCKER_AVAILABLE=true` and
 `STRICT_OPM_EXECUTABLE=true` because the pinned image and inputs are present;
 `PHYSICAL_EVIDENCE_READY=false` remains correct because no new Flow replay was
 run. `PUSHED=false`.
+
+# Phase 14 physical search and NPV research (2026-09-06)
+
+Phase 14 is closed as a bounded research pass. Four new sequential strict-OPM
+replays completed in the pinned local compatibility lane and were scored by
+`OfficialChddAdapter`. The best new candidate, injector well 6 at rate 200,
+scored `11918.286708230084` M RUB against the common physical baseline
+`11773.948156824054` M RUB: `+144.3385514060301` M RUB (`+1.2259146166052466%`).
+The other three new candidates were also positive, but H14-001 remains the
+research incumbent.
+
+The structural screen evaluated `CURRENT_ORDER`, `WELL_DIVERSIFIED`,
+`ACTION_BALANCED` and `WELL_AND_ACTION_DIVERSIFIED` at scopes `2/5/8/12`.
+The current admission order becomes stop-heavy as scope grows; this remains a
+research diagnostic and was not promoted to production. The surrogate policy
+remains `HOLD`. Official CHDD decomposition and annual timing analysis are
+recorded in `experiments/phase14/`; causal counterfactual sensitivity was not
+run. Organizer originals and `BLIND` were untouched. `PUSHED=false`.
