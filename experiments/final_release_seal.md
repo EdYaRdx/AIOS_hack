@@ -9,10 +9,10 @@ performed during this seal.
 ## Heads and Package
 
 - Starting head: `ea816b15825f49d5093372a10886f1e341bd0338`
-- Final product/source head: `345428908d2896246911a65e6a5f5206598dd3a2`
+- Final product/source head: `1de48a127b6a7e128e0b5ded21734df8bd08b726`
 - Package: `outputs/phase20/submission_candidate_final.zip`
-- Raw package SHA-256: `078a8f041d339d4001f147a2df5268a19ed7adfe121749b5e75f9892f74c042d`
-- Canonical package SHA-256: `43037a956be371bed1ff5aec9482ae7f29d4f0aeaf413d108517508579f9eb72`
+- Raw package SHA-256: `e95797a3b5b89da2a10045bcf3aa7c15bbbb177ebca91f956e28d24902e616e3`
+- Canonical package SHA-256: `cbc74db2ef1afc5eb86e80a66a02ef525e5e164b9c2121aa4ae136ea3885ecf8`
 - Package contents: 216 source files and 218 ZIP entries
 - Package source tree: `src/aios_track2`
 
@@ -107,4 +107,3 @@ For a later explicit push, use:
 git push origin main
 git push gitlab main
 ```
-

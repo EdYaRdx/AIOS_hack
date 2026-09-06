@@ -2,13 +2,13 @@
   "schema_version": "aios.track2.final-release-seal.v1",
   "status": "CURRENT",
   "starting_head": "ea816b15825f49d5093372a10886f1e341bd0338",
-  "final_source_head": "345428908d2896246911a65e6a5f5206598dd3a2",
+  "final_source_head": "1de48a127b6a7e128e0b5ded21734df8bd08b726",
   "seal_metadata_is_post_package": true,
   "package": {
     "filename": "outputs/phase20/submission_candidate_final.zip",
-    "source_head": "345428908d2896246911a65e6a5f5206598dd3a2",
-    "raw_sha256": "078a8f041d339d4001f147a2df5268a19ed7adfe121749b5e75f9892f74c042d",
-    "canonical_sha256": "43037a956be371bed1ff5aec9482ae7f29d4f0aeaf413d108517508579f9eb72",
+    "source_head": "1de48a127b6a7e128e0b5ded21734df8bd08b726",
+    "raw_sha256": "e95797a3b5b89da2a10045bcf3aa7c15bbbb177ebca91f956e28d24902e616e3",
+    "canonical_sha256": "cbc74db2ef1afc5eb86e80a66a02ef525e5e164b9c2121aa4ae136ea3885ecf8",
     "source_file_count": 216,
     "zip_entry_count": 218,
     "artifact_included": false
