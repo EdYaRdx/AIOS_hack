@@ -8,13 +8,13 @@
     "experiments/phase17/final_claim_manifest.json"
   ],
   "repository": {
-    "starting_head": "2fe58f0333b410ccaf6462c2bd5c5a9225586446",
-    "authoritative_source_head": "af669d440b1cec0638623ded26a70d2c57e54b6f",
+    "starting_head": "ea816b15825f49d5093372a10886f1e341bd0338",
+    "authoritative_source_head": "ea816b15825f49d5093372a10886f1e341bd0338",
     "head_resolution_command": "git rev-parse HEAD",
     "branch": "main",
     "github_remote": "origin/main",
     "gitlab_remote": "gitlab/main",
-    "remote_state_at_phase_start": "both remotes matched starting_head",
+    "remote_state_at_phase_start": "both remotes matched ea816b1",
     "pushed_during_phase": false,
     "organizer_originals_changed": false,
     "blind_touched": false
@@ -79,12 +79,12 @@
     }
   },
   "release_package": {
-    "filename": "outputs/phase18/submission_candidate_final.zip",
-    "source_head": "af669d440b1cec0638623ded26a70d2c57e54b6f",
-    "canonical_sha256": "546daf757f22c71474cec4818acb874b9dfe449330073275bd86a9ce8a94a455",
-    "canonical_sha256_scope": "deterministic ZIP stream with release receipt fields normalized to null; avoids self-reference while remaining reproducible",
-    "source_file_count": 191,
-    "zip_entry_count": 193,
+    "filename": "outputs/phase20/submission_candidate_final.zip",
+    "source_head": "ea816b15825f49d5093372a10886f1e341bd0338",
+    "canonical_sha256": "4863d804417f7793f588baa6ee90fa54fcba30e4d8c8e773f8ad2e8388c71001",
+    "canonical_sha256_scope": "deterministic ZIP stream with authoritative release package fields normalized to null; avoids self-reference while remaining reproducible",
+    "source_file_count": 216,
+    "zip_entry_count": 218,
     "contains_artifact_weights": false,
     "contains_env": false
   },
