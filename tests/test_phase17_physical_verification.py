@@ -149,3 +149,10 @@ def test_artifact_delivery_contract_is_present_and_local_status_is_ready() -> No
     status = check_artifacts(ROOT)
     assert status["required_ready"] is True
     assert status["checks"][0]["artifact_id"] == "wellst-v1-ec95df7f7c95"
+
+
+def test_replay_identity_files_have_cross_platform_line_ending_policy() -> None:
+    attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+    assert "*.csv text eol=lf" in attributes
+    assert "*.json text eol=lf" in attributes
+    assert "*.inc text eol=lf" in attributes
