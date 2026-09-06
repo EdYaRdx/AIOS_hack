@@ -25,7 +25,7 @@
   ],
   "release_package": {
     "filename": "outputs/phase18/submission_candidate_final.zip",
-    "canonical_sha256": null,
+    "canonical_sha256": "546daf757f22c71474cec4818acb874b9dfe449330073275bd86a9ce8a94a455",
     "canonical_sha256_scope": "deterministic ZIP stream with release receipt fields normalized to null",
     "source_file_count": 191,
     "zip_entry_count": 193,
