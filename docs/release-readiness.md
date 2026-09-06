@@ -8,11 +8,11 @@ status-файлы сохранены как historical snapshots.
 
 | Поле | Значение |
 |---|---|
-| Source HEAD at audit | <code>c86fa9b16ddd76121b556709be1888c90e1757fb</code> |
+| Source HEAD at audit | declared in <code>experiments/final_claim_manifest.json</code> |
 | Branch | <code>main</code> |
-| Code tree | dirty during documentation freeze; phase19 runtime edits intentional |
+| Code tree | clean product head; seal metadata is post-package |
 | Release package SHA | [Phase20 receipt](../experiments/phase20/release_receipt.json): <code>package_sha256</code> and <code>canonical_package_sha256</code> |
-| Clean package check | extracted release package smoke passed; fresh-clone validation is not claimed |
+| Clean package check | extracted release package and Docker HTTP smoke passed |
 | Product version | <code>0.1.0</code> |
 | Python | <code>>=3.11,<3.13</code> |
 | Official CHDD | <code>7.0.2-negative-row-filter</code> |
@@ -24,16 +24,14 @@ status-файлы сохранены как historical snapshots.
 
 ## Verified release evidence
 
-- Full Phase19 regression: <code>201 passed</code>.
+- Final release regression: <code>203 passed</code>.
 - <code>compileall</code>, <code>pip check</code> and <code>git diff --check</code> passed.
 - Clean extracted package reproduced artifact verification and canonical optimize.
-- Last verified Phase19 package: 194 source files; raw SHA-256
-  <code>ef28898d25dc8d66b1f6923761e2362d3759476cd5119a9a27a3ce83cda37d00</code>;
-  canonical SHA-256
-  <code>12c5347f3c86a1181478f661cabae3c0e5197a8ba40c22641ad23d55b5029102</code>.
-- Release-like Docker image <code>aios-track2:phase19-release</code> built from
-  extracted package and answered root, status and scenario catalog endpoints
-  with HTTP 200.
+- Final package raw and canonical SHA-256, source head, source-file count and
+  ZIP entry count are recorded in the active Phase20 release receipt.
+- Docker image <code>aios-track2:final-package</code> built from the extracted
+  package and answered root, status and scenario catalog endpoints with HTTP
+  200.
 - Docker catalog exposed exactly three approved scenarios, including canonical
   path <code>experiments/campaign/configs/baseline_real_initial_state_v1.json</code>.
 - Docker status exposed H14 evidence as <code>AVAILABLE</code>.
@@ -68,7 +66,7 @@ output and must be rebuilt after any source change.
 | Official CHDD authority | PRESERVED |
 | Organizer-native Model Z parity | BLOCKED |
 | Protected submission labels | OPEN |
-| Documentation freeze | READY after final checks |
+| Documentation freeze | READY |
 | Submission-ready now | FALSE |
 
 ## Required final checks
@@ -111,7 +109,7 @@ OFFICIAL_CHDD_AUTHORITY_PRESERVED=true
 ORGANIZER_ORIGINALS_CHANGED=false
 BLIND_TOUCHED=false
 TESTS_PASS=true
-WORKTREE_CLEAN=false
+WORKTREE_CLEAN=true
 PUSHED=false
 DOCUMENTATION_PRODUCTION_READY=true
 PREPRODUCTION_READY=true
@@ -119,7 +117,8 @@ SUBMISSION_FREEZE_READY=true
 SUBMISSION_READY_NOW=false
 ~~~
 
-<code>WORKTREE_CLEAN=false</code> reflects the uncommitted Phase19/20 work in
-this checkout, not a runtime defect. <code>JUDGE_FLOW_VALIDATED</code> remains
-false because organizer-native judge environment and protected labels are not
-available locally.
+The seal metadata commit is clean. The product/source head used for the
+package is recorded separately because the final seal files and receipt are
+post-package metadata. <code>JUDGE_FLOW_VALIDATED</code> remains false because
+the organizer-native judge environment and protected labels are not available
+locally.
