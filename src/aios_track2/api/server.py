@@ -21,6 +21,8 @@ from aios_track2.runtime import (
     optimize_scenario,
     trajectory_provider_catalog,
     build_readiness_snapshot,
+    PhysicalVerificationError,
+    PhysicalVerificationService,
 )
 from aios_track2.runtime.explanation import build_scenario_inspector
 from aios_track2.paths import discover_repo_root
@@ -130,6 +132,7 @@ def _html() -> bytes:
 </header>
 <div class='notice'><strong>Predicted result boundary.</strong> Team surrogate and development providers produce predicted CHDD. They do not confirm strict OPM, organizer parity or submission NPV.</div>
 <div class='reference'><strong>Physical evidence boundary.</strong> Canonical physical reference: strict OPM + Official CHDD = 11773.948156824054. <span id='physical-reference-banner'>This is a separately reported provisional physical baseline; a predicted candidate is not a physical replay.</span></div>
+<div class='reference' id='physical-verification-panel'><strong>H14-001 physical verification.</strong> This is an explicit, expensive pinned-Docker Strict OPM replay. <button id='verify-physical' type='button' disabled style='max-width:260px;margin:10px 0 0'>Verify H14-001 with Strict OPM</button><div class='status' id='physical-verification-status'>Checking Strict OPM capability...</div></div>
 <nav class='section-nav' aria-label='Workspace sections'><a href='#overview'>Overview</a><a href='#run'>Run</a><a href='#result'>Results</a><a href='#evidence'>Evidence</a><a href='#history'>History</a></nav>
 
 <section id='overview' class='workspace-section'>
@@ -191,18 +194,21 @@ class ApiError extends Error{constructor(code,message,status){super(message);thi
 async function get(url,options){const r=await fetch(url,options);let p={};try{p=await r.json()}catch(_){p={}}if(!r.ok){const detail=p.detail||{};throw new ApiError(detail.code||'REQUEST_FAILED',detail.message||'Request failed',r.status)}return p}
 function scenarioLabel(x){return x.label||x.id}
 const SEARCH_PRESET_DEFAULTS={benchmark_narrow:{label:'Benchmark / Narrow',width:2},recommended_wide_16:{label:'Recommended Wide-16',width:16}}
-const state={status:null,scenario:null,pending:false}
+const state={status:null,scenario:null,pending:false,physicalPending:false}
 function providerLabel(value){return ({known_stub:'Known stub / development',synthetic_mock:'Synthetic mock / development',team_surrogate:'Team surrogate / provisional',model_z:'Model Z / unavailable'}[value]||value||'-')}
 function valueOr(value,fallback='-'){return value===null||value===undefined||value===''?fallback:value}
 function setStatus(message,error=false){$('status').textContent=message;$('status').className=error?'status error':'status'}
 function errorMessage(error){const copy={SCENARIO_NOT_FOUND:'Scenario is not available in the approved catalog.',PROVIDER_UNAVAILABLE:'Trajectory provider is unavailable. Select a development provider or install the artifact.',TRAJECTORY_PROVIDER_UNAVAILABLE:'Trajectory provider is unavailable. Select a development provider or install the artifact.',LLM_CONFIGURATION_ERROR:'LLM configuration is unavailable. Check the local provider settings or run MAS OFF.',LLM_PROVIDER_UNAVAILABLE:'LLM provider is unavailable. Check the configured route or run MAS OFF.',LLM_OUTPUT_INVALID:'Planner returned invalid structured output. Review the MAS trace and retry.',RUN_FAILED:'Run failed. Technical details were logged on the server.'};return copy[error?.code]||'The run could not be completed. Check the selected provider and configuration.'}
 function gateCard(name,status,reason){const cls=status==='READY'?'ready':status==='PROVISIONAL'?'provisional':status==='BLOCKED'?'blocked':'unknown';return `<article class='gate'><h3>${escapeHtml(name)}</h3><span class='gate-status ${cls}'>${escapeHtml(status)}</span><p>${escapeHtml(reason)}</p></article>`}
 function renderStatus(s){state.status=s;const flags=s.flags||{};const high=s.model_z_high_fidelity||{};const engineering=flags.experiment_api_ready?'READY':'BLOCKED';const model=flags.real_surrogate_inference_ready?'PROVISIONAL':'BLOCKED';const search=flags.experiment_api_ready?'READY':'BLOCKED';const physical=flags.high_fidelity_model_z_verified?'READY':'BLOCKED';const submission=flags.organizer_baseline_parity_verified&&flags.high_fidelity_model_z_verified?'READY':'BLOCKED';$('status-grid').innerHTML=[gateCard('Engineering',engineering,engineering==='READY'?'API and runtime controls available.':'Experiment API is unavailable.'),gateCard('Model runtime',model,model==='PROVISIONAL'?'Team surrogate is available; high-fidelity Model Z is not verified.':(high.detail||'No verified trajectory runtime.')),gateCard('Search',search,search==='READY'?'Scenario catalog, SearchPlan and optimizer boundary available.':'Search runtime is unavailable.'),gateCard('Physical evidence',physical,physical==='READY'?'Physical candidate evidence is verified.':'Strict OPM candidate evidence is not verified.'),gateCard('Submission',submission,submission==='READY'?'Submission evidence gates are satisfied.':'Organizer parity and high-fidelity verification are still blocked.')].join('');const strict=s.readiness?.strict_opm||s.readiness?.opm||{};const strictValue=(keys,fallback)=>{for(const key of keys){if(strict[key]!==undefined)return strict[key]}return fallback};$('opm-status').innerHTML=[['Docker runner',strictValue(['docker_runner_available','docker_available'],'Not exposed by status API')],['Inputs',strictValue(['inputs_available'],'Not exposed by status API')],['OPM executable',strictValue(['executable_available','opm_executable'],high.available?'Available':'Not verified')],['Physical candidate executed',flags.real_surrogate_e2e_ready?'YES':'NO'],['Physical evidence ready',flags.high_fidelity_model_z_verified?'YES':'NO']].map(x=>`<div class='opm-item'><span>${escapeHtml(x[0])}</span><strong>${escapeHtml(x[1])}</strong></div>`).join('');$('app-state').innerHTML=`<strong>${escapeHtml(s.implementation_status||'System status')}</strong>${flags.experiment_ui_ready?'UI/API available':'UI/API blocked'}`;const reference=s.team_surrogate?.artifact_available?'Provisional team artifact is available locally.':'Team surrogate artifact is unavailable.';$('physical-reference-banner').textContent=`This is a separately reported provisional physical baseline. ${reference}`}
+async function loadPhysicalCapability(){try{const p=await get('/api/physical-verifications/capability');const ready=Boolean(p.executable);$('verify-physical').disabled=!ready;$('physical-verification-status').textContent=ready?'Ready: pinned Strict OPM replay is available.':'Blocked: '+((p.reasons||[]).join('; ')||'Strict OPM is unavailable.')}catch(e){$('physical-verification-status').textContent='Blocked: physical verification capability is unavailable.'}}
+function renderPhysicalVerification(p){const passed=p.status==='SUCCEEDED';const controls=p.control_semantics||{};$('physical-verification-status').textContent=`${p.status||'UNKNOWN'} · ${p.verification_level||'unverified'} · CHDD ${fmt(p.official_chdd_m)} M RUB · delta ${fmt(p.delta_chdd_m)} M RUB · changed controls ${valueOr(controls.changed_control_count)}`+ (passed?'':' · '+valueOr(p.failure_reason,'no accepted physical result'));}
+async function verifyPhysical(){if(state.physicalPending)return;state.physicalPending=true;$('verify-physical').disabled=true;$('physical-verification-status').textContent='Running pinned Strict OPM replay. This may take a long time.';try{const p=await get('/api/physical-verifications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incumbent_id:'H14-001'})});renderPhysicalVerification(p)}catch(e){$('physical-verification-status').textContent='Physical verification failed: '+errorMessage(e)}finally{state.physicalPending=false;await loadPhysicalCapability()}}
 function applySearchPreset(id){const preset=SEARCH_PRESET_DEFAULTS[id];if(preset)$('search-width').value=preset.width;updateIntent()}
 function fact(label,value){return `<div class='fact'><span>${escapeHtml(label)}</span><strong>${escapeHtml(valueOr(value))}</strong></div>`}
 function renderScenario(p){state.scenario=p;const opt=p.optimization_horizon||{};const evalH=p.evaluation_horizon||{};const initial=p.initial_state||{};$('scenario-facts').innerHTML=[fact('Wells',p.well_count),fact('Optimization horizon',`${valueOr(opt.months)} months`),fact('Evaluation horizon',`${valueOr(evalH.months)} months`),fact('Initial state',initial.date||'demo initial state'),fact('Provider',providerLabel(p.provider)),fact('Artifact policy',providerLabel(p.provider)),fact('Economic status',p.economic_value_status||p.predicted_chdd?.status||'predicted / provisional'),fact('Physical reference',p.physical_strict_opm_reference?.chdd_m?`${p.physical_strict_opm_reference.chdd_m} M RUB`:'separate / unavailable')].join('');$('scenario-inspector').textContent=jsonText(p);updateIntent()}
 function updateIntent(){const scenario=$('scenario')?.selectedOptions?.[0];const p=state.scenario||{};const horizon=p.optimization_horizon||{};const initial=p.initial_state||{};const provider=$('provider')?.value||p.provider||'-';$('run-intent').innerHTML=`<h3>Pre-run context</h3><p><strong>${escapeHtml(scenario?.textContent||p.scenario_id||'-')}</strong> · ${escapeHtml(valueOr(horizon.months))} months · ${escapeHtml(valueOr(p.well_count))} wells · ${escapeHtml(providerLabel(provider))} · MAS ${escapeHtml($('mas')?.value==='true'?'ON':'OFF')} · budget ${escapeHtml($('budget')?.value||'-')} · width ${escapeHtml($('search-width')?.value||'-')} · initial state ${escapeHtml(initial.date||'demo')}</p>`}
-async function load(){const [status,scenarios,providers]=await Promise.all([get('/api/status'),get('/api/scenarios'),get('/api/providers')]);renderStatus(status);$('scenario').innerHTML=scenarios.map(x=>`<option value='${escapeHtml(x.id)}'>${escapeHtml(scenarioLabel(x))}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${escapeHtml(x.type)}' ${x.available?'':'disabled'}>${escapeHtml(providerLabel(x.type))}${x.available?'':' (unavailable)'}</option>`).join('');$('scenario').onchange=inspector;$('provider').onchange=updateIntent;$('mas').onchange=updateIntent;$('seed').oninput=updateIntent;$('budget').oninput=updateIntent;$('search-profile').onchange=updateIntent;$('search-width').oninput=()=>{if(Object.values(SEARCH_PRESET_DEFAULTS).every(x=>String(x.width)!==String($('search-width').value)))$('search-preset').value='custom';updateIntent()};$('search-preset').onchange=()=>{applySearchPreset($('search-preset').value);updateIntent()};await inspector();await history()}
+async function load(){const [status,scenarios,providers]=await Promise.all([get('/api/status'),get('/api/scenarios'),get('/api/providers')]);renderStatus(status);$('scenario').innerHTML=scenarios.map(x=>`<option value='${escapeHtml(x.id)}'>${escapeHtml(scenarioLabel(x))}</option>`).join('');$('provider').innerHTML=providers.map(x=>`<option value='${escapeHtml(x.type)}' ${x.available?'':'disabled'}>${escapeHtml(providerLabel(x.type))}${x.available?'':' (unavailable)'}</option>`).join('');$('scenario').onchange=inspector;$('provider').onchange=updateIntent;$('mas').onchange=updateIntent;$('seed').oninput=updateIntent;$('budget').oninput=updateIntent;$('search-profile').onchange=updateIntent;$('search-width').oninput=()=>{if(Object.values(SEARCH_PRESET_DEFAULTS).every(x=>String(x.width)!==String($('search-width').value)))$('search-preset').value='custom';updateIntent()};$('search-preset').onchange=()=>{applySearchPreset($('search-preset').value);updateIntent()};$('verify-physical').onclick=verifyPhysical;await inspector();await history();await loadPhysicalCapability()}
 async function inspector(){if(!$('scenario').value)return;const p=await get('/api/scenarios/'+encodeURIComponent($('scenario').value));const providerOption=[...$('provider').options].find(x=>x.value===p.provider&&!x.disabled);if(providerOption)$('provider').value=p.provider;const preset=p.recommended_search_preset||'benchmark_narrow';$('search-preset').value=preset;applySearchPreset(preset);renderScenario(p)}
 function badge(name,value){return `<span class='badge ${value?'ok':'no'}'>${escapeHtml(name)}: ${value?'YES':'NO'}</span>`}
 function renderVerification(p){const replay=p.replay||{};const predicted=p.optimized_economic_value_status||p.optimized?.economic_value_status||'predicted / provisional';$('verification-status').innerHTML=`<strong>Run level:</strong> ${escapeHtml(predicted)}`;$('verification-source').innerHTML=`<strong>Source:</strong> Official CHDD applied to ${escapeHtml(p.trajectory_provider||'provider trajectory')}`;$('surrogate-policy').innerHTML=`<strong>Surrogate policy:</strong> ${escapeHtml(p.provider_status?.fidelity||'provisional; no high-fidelity claim')}`;const physical=replay.physical_replay_verified?'YES':'NO';$('physical-replay').textContent=`Physical candidate replay: ${physical} (${replay.semantic_status||'not physically replayed'})`;const reference=p.scenario_inspector?.physical_strict_opm_reference?.chdd_m||p.economics?.physical?.baseline?.chdd_m;$('physical-reference').textContent=`Reference baseline: ${fmt(reference)} M RUB; candidate physical evidence: ${physical}`;$('economic-authority').textContent=`economic_authority: ${p.economic_authority||p.official_chdd_authority||'OfficialChddAdapter/Official CHDD'}`}
@@ -617,8 +623,10 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
     if output.name != "runs":
         output = output / "runs"
     service = ExperimentService(root, output)
+    physical_service = PhysicalVerificationService(root, output.parent / "physical_verifications")
     app = FastAPI(title="AIOS Track 2 Experiment API", version="1")
     app.state.experiment_service = service
+    app.state.physical_verification_service = physical_service
 
     class RunRequest(BaseModel):
         model_config = ConfigDict(extra="forbid")
@@ -634,6 +642,12 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
         llm_model: str | None = None
         llm_provider: str | None = None
         routing_mode: str | None = None
+
+    class PhysicalVerificationRequestBody(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+
+        incumbent_id: Literal["H14-001"] = "H14-001"
+        timeout_seconds: int | None = Field(default=None, ge=1, le=3 * 60 * 60)
 
     @app.get("/")
     def index() -> Any:
@@ -675,6 +689,30 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
             "allow_fallbacks": polza.allow_fallbacks,
             "configured": polza.api_key_configured,
         }
+
+    @app.get("/api/physical-verifications/capability")
+    def physical_verification_capability() -> dict[str, Any]:
+        return physical_service.capability()
+
+    @app.post("/api/physical-verifications")
+    def create_physical_verification(request: Any = Body(...)) -> dict[str, Any]:
+        try:
+            request = PhysicalVerificationRequestBody.model_validate(request)
+            result = physical_service.verify_golden(
+                timeout_seconds=request.timeout_seconds or 3 * 60 * 60,
+            )
+            return result.public_dict(root)
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail={"code": "REQUEST_INVALID", "message": "invalid physical verification request"}) from exc
+        except PhysicalVerificationError as exc:
+            raise HTTPException(status_code=exc.status_code, detail={"code": exc.code, "message": str(exc)}) from exc
+
+    @app.get("/api/physical-verifications/{verification_id}")
+    def get_physical_verification(verification_id: str) -> dict[str, Any]:
+        try:
+            return physical_service.get(verification_id)
+        except PhysicalVerificationError as exc:
+            raise HTTPException(status_code=exc.status_code, detail={"code": exc.code, "message": str(exc)}) from exc
 
     @app.post("/api/runs")
     def create_run(request: Any = Body(...)) -> dict[str, Any]:

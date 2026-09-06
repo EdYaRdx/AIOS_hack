@@ -1,0 +1,82 @@
+{
+  "schema_version": "aios.track2.golden-physical-incumbent.v1",
+  "incumbent_id": "H14-001",
+  "candidate_id": "H14-001-consensus-injector-6-rate-200",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+  "initial_state_relative_path": "experiments/campaign/initial_state/initial_state_2007-01-01.csv",
+  "initial_state_metadata_relative_path": "experiments/campaign/initial_state/initial_state_metadata.json",
+  "initial_state": {
+    "date": "2007-01-01",
+    "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+    "csv_sha256": "7416BDFEDDD37631BFC18BE8CFA6F510D3B694007622F856A8F7E02AA6126E61",
+    "metadata_sha256": "98EB8ECE111123D76221B86D7B7B77857A27BD32724823EF2B1B665A7BA5B1F6",
+    "state_hash": null,
+    "provenance": "provisional_strict_opm"
+  },
+  "schedule": {
+    "relative_path": "experiments/phase17/golden/H14-001-consensus-injector-6-rate-200.inc",
+    "sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+    "size_bytes": 1063467,
+    "baseline_schedule_relative_path": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+    "baseline_schedule_sha256": "1debe3ff66ce6eb95293f3c73605fbc77eeb0dfd3531c1888bf0e9c93aa20178",
+    "replay_schedule_sha256": "8c68b9c7f1451e70a68c0eb783bdc727cefbf74983c685b4b2b2f4f8a5242960",
+    "semantic_status": "validated_unique_date_segments"
+  },
+  "control_semantics": {
+    "window": {
+      "start": "2007-01-01",
+      "end": "2025-08-01",
+      "date_count": 224
+    },
+    "changed_control_count": 186,
+    "changed_wells": ["6"],
+    "intended_controls": {
+      "well_id": "6",
+      "role": "injector",
+      "control_mode": "RATE",
+      "baseline_rates_observed": [160.0, 180.0],
+      "candidate_rate": 200.0,
+      "action": "rate"
+    },
+    "parsed_controls": {
+      "source": "ModelZScheduleParser parse-back against immutable baseline",
+      "first_date": "2007-01-01",
+      "last_date": "2025-08-01",
+      "same_date_overwritten_events": 10
+    },
+    "effective_controls": {
+      "source": "product_replay_manifest plus strict-OPM trajectory identity",
+      "replaced_block_names": ["WCONPROD", "WCONINJE", "WELOPEN"],
+      "ambiguous_same_date_commands": false,
+      "limitation": "strict OPM does not emit a per-command semantic trace; effective application is supported by replay manifest, schedule hash, and trajectory output identity"
+    }
+  },
+  "expected_result": {
+    "official_chdd_m": 11918.286708230084,
+    "baseline_chdd_m": 11773.948156824054,
+    "delta_chdd_m": 144.3385514060301,
+    "uplift_percent": 1.2259146166052466,
+    "absolute_tolerance": 0.000001
+  },
+  "original_evidence": {
+    "source_record": "outputs/phase14/physical_replays/H14-001-run1.json",
+    "source_record_sha256": "00c55052875966e91f6d7026293a54960cfb21158679e2e51e35da59f3ceb8ec",
+    "evidence_source": "local_strict_opm",
+    "fidelity": "provisional_strict_opm",
+    "simulator_name": "strict-opm-flow",
+    "simulator_version": "2026.04",
+    "opm_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "upstream_repository": "https://github.com/alexeikrivilev-cyber/AIOSHack",
+    "upstream_commit": "1221e3cdfc40e02d3d8e601e22ce8a9ecb5e4eab",
+    "original_runtime_s": 923.1199677000004,
+    "code_head": null,
+    "code_dirty": null
+  },
+  "claim_boundary": {
+    "official_chdd_authority": "OfficialChddAdapter/Official CHDD",
+    "organizer_native_verified": false,
+    "submission_npv": false,
+    "physical_verification_level": "PROVISIONAL_STRICT_OPM"
+  }
+}

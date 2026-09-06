@@ -128,3 +128,18 @@ The Phase 13 gate above is preserved as historical evidence. The current
 consolidated decision is [`phase16_final_review.md`](phase16_final_review.md):
 engineering, provisional model runtime, search runtime, API and UI are ready;
 organizer-native physical fidelity, parity and submission NPV remain blocked.
+
+## Phase 17 physical verification boundary
+
+The H14-001 incumbent is now addressable through the explicit
+`verify-golden-physical` product lane and the corresponding API/UI action. The
+lane uses the existing digest-pinned Strict OPM runner, fresh output
+directories, parser control audit and Official CHDD. It remains
+`PROVISIONAL_STRICT_OPM`; it does not promote organizer-native fidelity or
+submission NPV.
+
+The required external `team_surrogate` checkpoint is declared in
+`experiments/phase17/artifact_manifest.json`. Use `aios-track2 artifacts verify`
+before running the canonical surrogate path. `SUBMISSION_READY_NOW=false`
+remains the conservative release decision until organizer-native evidence is
+available.

@@ -1,0 +1,62 @@
+{
+  "schema_version": "aios.track2.phase17.product-physical-reproduction.v1",
+  "verification_id": "h14-001-4cf5964632",
+  "second_verification_id": "h14-001-7514161808",
+  "second_status": "SUCCEEDED",
+  "second_official_chdd_m": 11918.286708230084,
+  "second_absolute_diff": 0.0,
+  "status": "SUCCEEDED",
+  "verification_level": "PROVISIONAL_STRICT_OPM",
+  "candidate_id": "H14-001-consensus-injector-6-rate-200",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "schedule_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+  "replay_schedule_sha256": "8C68B9C7F1451E70A68C0EB783BDC727CEFBF74983C685B4B2B2F4F8A5242960",
+  "official_chdd_m": 11918.286708230084,
+  "baseline_chdd_m": 11773.948156824054,
+  "delta_chdd_m": 144.3385514060301,
+  "uplift_percent": 1.2259146166052466,
+  "original_expected_chdd_m": 11918.286708230084,
+  "absolute_diff": 0.0,
+  "tolerance": 0.000001,
+  "runtime_s": 866.3539337999973,
+  "flow_runtime_s": 835.9884894999996,
+  "source_max_date": "2025-08-01",
+  "control_audit": {
+    "changed_control_count": 186,
+    "changed_wells": ["6"],
+    "candidate_date_count": 224,
+    "well_id": "6",
+    "mode": "injector",
+    "control_mode": "RATE",
+    "candidate_rate": 200.0,
+    "baseline_rates_observed": [160.0, 180.0],
+    "same_date_overwritten_events": 10,
+    "effective_control_evidence": "product replay manifest plus trajectory identity; no simulator per-command trace"
+  },
+  "checks": {
+    "candidate_identity": true,
+    "schedule_identity": true,
+    "control_semantics": true,
+    "control_target_identity": true,
+    "official_chdd_tolerance": true,
+    "initial_state_identity": true,
+    "pinned_opm_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "official_chdd_authority": "OfficialChddAdapter/Official CHDD"
+  },
+  "trajectory_output_sha256": {
+    "controls.npy": "ccd834a3d9eee0d9dc9b413bf8f4ca8abf9c68187d82c1710d751ea0057b1302",
+    "initial_dynamic_state.npy": "c782fdc54015bb10b68909e34beddb7acee03d36d04096bcf8d151cde9386fef",
+    "native_completion_summary.csv": "1f45b4d4b8e0177e57d189cd4c2741e2850dd1d952f53b978ac5a91ae7be3f8f",
+    "native_summary.csv": "d474c56bfd82762959e0aa319655947dbe5a32b0170e3b10cb9d93375a472aca",
+    "native_summary_full.csv": "c47e11caf327d7f2e8d09abfe14a935b3ad4f827fadc33b8e5c10e2d8f556280",
+    "pre_start_cumulative.npz": "30e4ca518cdf331f111daa100b8e1e556453763022ec7b031dc5b352ae89bc2f",
+    "raw.csv": "116334b14dec52de0893e64ecc80e91e667fc56e3f3bbb212a2765442ace0071",
+    "scenario.json": "d4c1dfcde6e9f1f8decf057589b2977db5073425436ba1d2e580c80640a27c6f",
+    "static_well_features.npy": "3d0ea2eb6972ac900317b6506fb3f0bfaedeb8152bfdb5e408dab98db60fc1bc"
+  },
+  "claim_boundary": {
+    "organizer_native_uplift_confirmed": false,
+    "submission_npv": false,
+    "constraints_rederived": false
+  }
+}

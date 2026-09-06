@@ -65,6 +65,7 @@ _ALLOWLIST = (
     "experiments/chdd_parity",
     "experiments/phase14",
     "experiments/phase16",
+    "experiments/phase17",
     "experiments/pre_model_integration_review",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py",

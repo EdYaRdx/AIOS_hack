@@ -293,3 +293,40 @@ git diff --check
 
 `SUBMISSION_READY=false`, пока не закрыты high-fidelity Model Z, organizer
 parity, validation profile и связанные внешние blockers.
+## Phase 17: physical verification and artifact delivery
+
+The product path remains surrogate-backed: predicted CHDD is calculated by the
+existing provider and `OfficialChddAdapter`. Strict OPM is a separate,
+explicitly requested verification lane and never replaces a predicted run or
+organizer-native validation.
+
+The tracked H14-001 golden incumbent is replayed with the existing digest-pinned
+OPM pipeline:
+
+```powershell
+.\.venv\Scripts\aios-track2.exe verify-golden-physical
+```
+
+This command accepts no filesystem path from the client. It resolves the
+manifest-approved schedule, writes an isolated verification record under
+`outputs/physical_verifications/`, and reports `PROVISIONAL_STRICT_OPM` only.
+The reference result is `11918.286708230084` M RUB versus the local physical
+baseline `11773.948156824054` M RUB; it is not organizer-native Model Z truth.
+
+The UI exposes the same bounded action as **Verify H14-001 with Strict OPM**
+when the pinned Docker capability is available. It is intentionally separate
+from **Run experiment**.
+
+The minimum `team_surrogate` delivery contract is tracked in
+[`experiments/phase17/artifact_manifest.json`](experiments/phase17/artifact_manifest.json).
+Weights remain external and ignored by Git. Check them before a canonical
+team-surrogate run:
+
+```powershell
+.\.venv\Scripts\aios-track2.exe artifacts status
+.\.venv\Scripts\aios-track2.exe artifacts verify
+```
+
+Known limitations and claim boundaries are recorded in
+[`experiments/phase17/README.md`](experiments/phase17/README.md) and the Phase
+17 release review.

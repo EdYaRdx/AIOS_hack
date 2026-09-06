@@ -23,6 +23,18 @@ from .surrogate_acceptance import (
 )
 from .experiments import ExperimentSpec, export_experiment_csv, run_experiment
 from .packaging import PackageResult, build_submission
+from .artifacts import ArtifactCheck, check_artifacts, load_artifact_manifest
+from .physical import (
+    GOLDEN_INCUMBENT_ID,
+    GOLDEN_MANIFEST_RELATIVE,
+    PHYSICAL_CHDD_ABS_TOLERANCE,
+    PhysicalVerificationError,
+    PhysicalVerificationRequest,
+    PhysicalVerificationResult,
+    PhysicalVerificationService,
+    audit_schedule_controls,
+    load_golden_physical_manifest,
+)
 from .economic_audit import audit_report, build_economics_payload, build_submission_claim, load_parity_references
 from .initial_state import INITIAL_FEATURE_ORDER, INITIAL_STATE_COLUMNS, InitialStateValidationError, load_initial_state_csv
 from .campaign import (
@@ -96,6 +108,18 @@ __all__ = [
     "run_experiment",
     "PackageResult",
     "build_submission",
+    "ArtifactCheck",
+    "check_artifacts",
+    "load_artifact_manifest",
+    "GOLDEN_INCUMBENT_ID",
+    "GOLDEN_MANIFEST_RELATIVE",
+    "PHYSICAL_CHDD_ABS_TOLERANCE",
+    "PhysicalVerificationError",
+    "PhysicalVerificationRequest",
+    "PhysicalVerificationResult",
+    "PhysicalVerificationService",
+    "audit_schedule_controls",
+    "load_golden_physical_manifest",
     "audit_report",
     "build_economics_payload",
     "build_submission_claim",

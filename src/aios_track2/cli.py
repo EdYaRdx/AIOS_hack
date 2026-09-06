@@ -21,6 +21,7 @@ from aios_track2.runtime.search_presets import resolve_search_preset
 from aios_track2.runtime import (
     ExperimentSpec,
     build_submission,
+    check_artifacts,
     load_optimization_scenario,
     optimize_scenario,
     record_opm_replay,
@@ -32,6 +33,8 @@ from aios_track2.runtime import (
     check_strict_opm_capability,
     run_strict_opm_replay,
     run_upstream_strict_opm_replay,
+    PhysicalVerificationError,
+    PhysicalVerificationService,
 )
 
 
@@ -105,6 +108,15 @@ def main(argv: list[str] | None = None) -> int:
     serve_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs")
     subparsers.add_parser("llm-smoke", help="Run an optional Polza live integration diagnostic")
     subparsers.add_parser("opm-capability", help="Inspect strict OPM prerequisites without running Flow")
+    physical_parser = subparsers.add_parser(
+        "verify-golden-physical",
+        help="Verify the manifest-approved H14-001 incumbent with pinned strict OPM",
+    )
+    physical_parser.add_argument("--timeout-seconds", type=int, default=3 * 60 * 60)
+    artifacts_parser = subparsers.add_parser("artifacts", help="Check externally delivered surrogate artifacts")
+    artifacts_subparsers = artifacts_parser.add_subparsers(dest="artifact_action", required=True)
+    artifacts_subparsers.add_parser("status", help="Show artifact installation and hash status")
+    artifacts_subparsers.add_parser("verify", help="Verify all required artifact hashes")
     full_horizon_parser = subparsers.add_parser("full-horizon", help="Run the deterministic full Model Z scale acceptance")
     full_horizon_parser.add_argument("--provider", default="synthetic_mock", choices=("synthetic_mock", "team_surrogate"))
     full_horizon_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs" / "runs")
@@ -222,6 +234,22 @@ def main(argv: list[str] | None = None) -> int:
         payload = check_strict_opm_capability(_repo_root()).to_dict()
         print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
         return 0 if payload["STRICT_OPM_EXECUTABLE"] else 2
+    elif args.command == "verify-golden-physical":
+        try:
+            payload = PhysicalVerificationService(_repo_root()).verify_golden(
+                timeout_seconds=args.timeout_seconds,
+            ).to_dict()
+        except PhysicalVerificationError as exc:
+            payload = {"status": "INVALID", "failure_code": exc.code, "failure_reason": str(exc)}
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        return 0 if payload.get("status") == "SUCCEEDED" else 2
+    elif args.command == "artifacts":
+        try:
+            payload = check_artifacts(_repo_root())
+        except ValueError as exc:
+            payload = {"status": "INVALID", "detail": str(exc), "required_ready": False}
+        print(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+        return 0 if payload.get("required_ready", False) else 2
     elif args.command == "full-horizon":
         payload = run_full_horizon_acceptance(output_root=args.output_root, provider_type=args.provider)
     elif args.command == "surrogate-accept":

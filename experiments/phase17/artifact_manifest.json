@@ -1,0 +1,23 @@
+{
+  "schema_version": "aios.track2.artifact-delivery.v1",
+  "manifest_version": 1,
+  "policy": "The product package ships the contract, not ignored model weights. Supply the declared artifact read-only before a team_surrogate run.",
+  "artifacts": [
+    {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "role": "team_surrogate trajectory provider",
+      "required": true,
+      "required_for": ["canonical team_surrogate demo"],
+      "optional_for": ["known_stub", "synthetic_mock"],
+      "checkpoint_sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+      "package_sha256": null,
+      "install_path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+      "size_bytes": 1117761,
+      "prediction_mode": "absolute",
+      "fidelity": "provisional_pretrain",
+      "source": "external local delivery; weights are intentionally ignored by Git and submission package",
+      "license_redistribution": "unknown; verify with artifact owner before redistribution",
+      "manifest_sha256": "d60a3e7223fed58bfa980af0372a5e93bfc18763b71ce84068cff5012e6c8951"
+    }
+  ]
+}

@@ -115,3 +115,14 @@ local strict-OPM incumbent; `SUBMISSION_READY_NOW=false` remains unchanged.
 MAS path функционален, однако promotion не подтверждён: seed 42 дал другой и
 хуже predicted результат, seeds 43/44 дали тот же effective schedule. Текущий
 surrogate не изменён, optimizer не tuned, strict OPM campaign не запускалась.
+## Phase 17 update
+
+The H14-001 incumbent now has a product-owned, manifest-approved physical
+verification boundary and a dedicated API/UI action. Strict OPM remains
+verification-only, with `OfficialChddAdapter/Official CHDD` as the economic
+authority. The incumbent result is still labelled `PROVISIONAL_STRICT_OPM`;
+`ORGANIZER_NATIVE_UPLIFT_CONFIRMED=false` and `SUBMISSION_READY_NOW=false`.
+
+The minimum external surrogate artifact is described by
+`experiments/phase17/artifact_manifest.json` and can be checked with
+`aios-track2 artifacts status` or `aios-track2 artifacts verify`.

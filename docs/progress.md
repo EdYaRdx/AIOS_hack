@@ -196,3 +196,19 @@ scores and schedule hashes. Phase 14 H14-001 remains the provisional local
 strict-OPM physical incumbent; it is not a product-path or organizer-native
 high-fidelity claim. `PREPRODUCTION_READY=true`,
 `SUBMISSION_READY_NOW=false`, and `PUSHED=false`.
+## Phase 17: physical verification productization (2026-09-06)
+
+Phase 17 adds a manifest-approved H14-001 physical verification contract. The
+normal optimizer remains surrogate-backed; `verify-golden-physical` composes
+the existing pinned strict-OPM replay runner in a separate lane and scores
+through Official CHDD. The API/UI expose capability, request and result routes
+without accepting arbitrary schedule paths.
+
+The golden schedule is byte-preserved and the parser audit records 186 changed
+monthly controls for injector well 6. The local incumbent remains
+`PROVISIONAL_STRICT_OPM`: `11918.286708230084` M RUB versus
+`11773.948156824054` M RUB. This is not organizer-native validation.
+
+The external `team_surrogate` artifact now has a machine-readable delivery
+manifest and `artifacts status|verify` checks. The submission package contains
+the contract, not ignored model weights.
