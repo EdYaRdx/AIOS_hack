@@ -17,6 +17,8 @@ from aios_track2.runtime import (
     check_artifacts,
     load_golden_physical_manifest,
 )
+from aios_track2.runtime.physical import _sha256 as physical_hash
+from aios_track2.runtime.packaging import build_submission
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,3 +158,26 @@ def test_replay_identity_files_have_cross_platform_line_ending_policy() -> None:
     assert "*.csv text eol=lf" in attributes
     assert "*.json text eol=lf" in attributes
     assert "*.inc text eol=lf" in attributes
+
+
+def test_text_identity_hash_is_stable_across_line_endings(tmp_path: Path) -> None:
+    path = tmp_path / "schedule.inc"
+    path.write_bytes(b"A\r\nB\r\n")
+    assert physical_hash(path) == hashlib.sha256(b"A\nB\n").hexdigest()
+
+
+def test_phase17_release_evidence_contains_totals_and_decomposition() -> None:
+    payload = json.loads((ROOT / "experiments" / "phase17" / "product_reproduction.json").read_text(encoding="utf-8"))
+    totals = payload["trajectory_totals_comparison"]
+    assert totals["comparison_status"] == "exact_match"
+    assert totals["scored_rows"] == 103
+    assert totals["scored_cumulative_totals"]["oil"] == pytest.approx(5484452.094791)
+    decomposition = payload["economic_decomposition"]
+    assert decomposition["authority"] == "OfficialChddAdapter/Official CHDD"
+    assert decomposition["status"] == "descriptive_official_decomposition_not_causal"
+    assert decomposition["delta"]["chdd_m"] == pytest.approx(144.3385514060301)
+
+
+def test_phase17_package_contains_checkout_identity_policy(tmp_path: Path) -> None:
+    result = build_submission(output=tmp_path / "submission.zip")
+    assert ".gitattributes" in {item["path"] for item in result.manifest["files"]}

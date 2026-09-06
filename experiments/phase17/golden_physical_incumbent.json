@@ -19,7 +19,8 @@
     "sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
     "size_bytes": 1063467,
     "baseline_schedule_relative_path": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
-    "baseline_schedule_sha256": "1debe3ff66ce6eb95293f3c73605fbc77eeb0dfd3531c1888bf0e9c93aa20178",
+    "baseline_schedule_sha256": "ec5f51a61bced93be0fa83a621a814f5ccd612c25f770bd084d9f83626404d87",
+    "baseline_schedule_worktree_sha256": "1debe3ff66ce6eb95293f3c73605fbc77eeb0dfd3531c1888bf0e9c93aa20178",
     "replay_schedule_sha256": "8c68b9c7f1451e70a68c0eb783bdc727cefbf74983c685b4b2b2f4f8a5242960",
     "semantic_status": "validated_unique_date_segments"
   },

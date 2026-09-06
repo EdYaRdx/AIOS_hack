@@ -17,7 +17,9 @@
     "reproduced_chdd_m": 11918.286708230084,
     "reproduction_abs_diff": 0.0,
     "schedule_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
-    "replay_schedule_sha256": "8C68B9C7F1451E70A68C0EB783BDC727CEFBF74983C685B4B2B2F4F8A5242960"
+    "replay_schedule_sha256": "8C68B9C7F1451E70A68C0EB783BDC727CEFBF74983C685B4B2B2F4F8A5242960",
+    "trajectory_totals_comparison": "experiments/phase17/product_reproduction.json#trajectory_totals_comparison",
+    "economic_decomposition": "experiments/phase17/product_reproduction.json#economic_decomposition"
   },
   "physical": {
     "verification_productized": true,
@@ -32,6 +34,8 @@
     "incumbent_chdd_m": 11918.286708230084,
     "uplift_m_rub": 144.3385514060301,
     "uplift_percent": 1.2259146166052466,
+    "trajectory_totals_comparison": "experiments/phase17/product_reproduction.json#trajectory_totals_comparison",
+    "economic_decomposition": "experiments/phase17/product_reproduction.json#economic_decomposition",
     "opm_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
     "simulator_version": "2026.04"
   },
@@ -56,6 +60,8 @@
     "requirements_matrix_complete": true,
     "final_schedule_reproducible": true,
     "final_release_package_ready": true,
+    "release_package_sha256": null,
+    "release_package_sha256_scope": "submission_candidate_final.zip; populated by the final release receipt after the deterministic archive build",
     "organizer_originals_changed": false,
     "blind_touched": false,
     "self_review_completed": true,

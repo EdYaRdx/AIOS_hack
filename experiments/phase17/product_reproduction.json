@@ -54,6 +54,69 @@
     "scenario.json": "d4c1dfcde6e9f1f8decf057589b2977db5073425436ba1d2e580c80640a27c6f",
     "static_well_features.npy": "3d0ea2eb6972ac900317b6506fb3f0bfaedeb8152bfdb5e408dab98db60fc1bc"
   },
+  "trajectory_totals_comparison": {
+    "source": "native_summary_full.csv from original and first product replay",
+    "file_sha256": "c47e11caf327d7f2e8d09abfe14a935b3ad4f827fadc33b8e5c10e2d8f556280",
+    "comparison_status": "exact_match",
+    "rows": 23381,
+    "distinct_dates": 227,
+    "scored_date": "2025-08-01",
+    "scored_rows": 103,
+    "scored_cumulative_totals": {
+      "oil": 5484452.094791,
+      "liquid": 10666473.330387,
+      "injection": 13299228.144531
+    },
+    "terminal_snapshot": {
+      "date": "2025-09-01",
+      "cumulative_totals": {
+        "oil": 5494194.499577,
+        "liquid": 10716728.541325,
+        "injection": 13360606.980469
+      }
+    },
+    "scope_note": "The 224 monthly scored dates end at 2025-08-01; two restart dates and the terminal 2025-09-01 snapshot explain the 227 distinct dates."
+  },
+  "economic_decomposition": {
+    "authority": "OfficialChddAdapter/Official CHDD",
+    "currency_unit": "M RUB",
+    "source": "experiments/phase14/npv_sensitivity.json",
+    "status": "descriptive_official_decomposition_not_causal",
+    "baseline": {
+      "discounted_inflow_m": 57575.085213542254,
+      "discounted_outflow_m": 45801.13705671821,
+      "revenue_m": 102074.64660340986,
+      "capex_m": 29.20794,
+      "opex_m": 3248.767900350016,
+      "deductions_m": 71452.25262238701,
+      "profit_tax_m": 6843.406520168249,
+      "fcf_m": 20501.011620504738,
+      "chdd_m": 11773.948156824054
+    },
+    "H14-001": {
+      "discounted_inflow_m": 58397.35221020712,
+      "discounted_outflow_m": 46479.065501976955,
+      "revenue_m": 102998.09718268453,
+      "capex_m": 31.51191,
+      "opex_m": 3352.525468562223,
+      "deductions_m": 72098.66802787923,
+      "profit_tax_m": 6886.725921560788,
+      "fcf_m": 20628.665854682364,
+      "chdd_m": 11918.286708230084
+    },
+    "delta": {
+      "discounted_inflow_m": 822.2669966648682,
+      "discounted_outflow_m": 677.9284452587453,
+      "revenue_m": 923.450579274664,
+      "capex_m": 2.30397,
+      "opex_m": 103.75756821220693,
+      "deductions_m": 646.4154054922256,
+      "profit_tax_m": 43.31940139253948,
+      "fcf_m": 127.6542341776294,
+      "chdd_m": 144.3385514060301
+    },
+    "interpretation": "The decomposition is an exact report of Official CHDD totals. It does not claim causal attribution of reservoir physics to individual components."
+  },
   "claim_boundary": {
     "organizer_native_uplift_confirmed": false,
     "submission_npv": false,

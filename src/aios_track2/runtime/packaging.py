@@ -30,6 +30,7 @@ class PackageResult:
 _ALLOWLIST = (
     "README.md",
     "AGENTS.md",
+    ".gitattributes",
     ".env.example",
     ".dockerignore",
     "Dockerfile",
