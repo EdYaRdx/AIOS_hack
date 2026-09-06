@@ -9,7 +9,7 @@
   ],
   "repository": {
     "starting_head": "2fe58f0333b410ccaf6462c2bd5c5a9225586446",
-    "authoritative_source_head": "e565c821f03cdf14ad835d731da05472d31c07db",
+    "authoritative_source_head": "af669d440b1cec0638623ded26a70d2c57e54b6f",
     "head_resolution_command": "git rev-parse HEAD",
     "branch": "main",
     "github_remote": "origin/main",
@@ -80,11 +80,11 @@
   },
   "release_package": {
     "filename": "outputs/phase18/submission_candidate_final.zip",
-    "source_head": "e565c821f03cdf14ad835d731da05472d31c07db",
-    "canonical_sha256": "718d63e5177a3e069b2d75e67b11d5a6a34cf8c8e58a413a5de99d64dced56bb",
+    "source_head": "af669d440b1cec0638623ded26a70d2c57e54b6f",
+    "canonical_sha256": null,
     "canonical_sha256_scope": "deterministic ZIP stream with release receipt fields normalized to null; avoids self-reference while remaining reproducible",
-    "source_file_count": 190,
-    "zip_entry_count": 192,
+    "source_file_count": 191,
+    "zip_entry_count": 193,
     "contains_artifact_weights": false,
     "contains_env": false
   },
