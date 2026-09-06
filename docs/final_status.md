@@ -126,3 +126,8 @@ authority. The incumbent result is still labelled `PROVISIONAL_STRICT_OPM`;
 The minimum external surrogate artifact is described by
 `experiments/phase17/artifact_manifest.json` and can be checked with
 `aios-track2 artifacts status` or `aios-track2 artifacts verify`.
+
+The Phase 17 H14-001 golden replay was independently reproduced twice with
+identical Official CHDD (`11918.286708230084` M RUB) and zero reproduction
+difference. The verification lane is productized and remains
+`PROVISIONAL_STRICT_OPM`; it is not organizer-native submission evidence.

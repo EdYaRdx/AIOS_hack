@@ -43,3 +43,13 @@ The incumbent value `11918.286708230084` M RUB against the physical baseline
 `11773.948156824054` M RUB is a local strict-OPM result. It is reported
 separately from predicted surrogate CHDD and cannot be called organizer-native
 Model Z or submission NPV.
+
+## Release checks
+
+The second independent golden replay succeeded with the same Official CHDD and
+zero absolute difference. A clean local clone reproduced the offline
+`phase1.known_stub` optimization path from the implementation commit. The
+`aios-track2:phase17` Docker image was rebuilt successfully and its HTTP smoke
+returned `200` with the three-scenario catalog. The release package is built
+from the final release commit; its hash is recorded in the release report, not
+embedded in this package's own manifest.

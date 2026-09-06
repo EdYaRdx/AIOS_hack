@@ -14,6 +14,9 @@
   "organizer_native_uplift_confirmed": false,
   "artifact_delivery_contract_ready": true,
   "artifact_hash_verification_ready": true,
+  "clean_clone_reproduced": true,
+  "final_release_package_ready": true,
+  "worktree_clean_after_release_commit": true,
   "submission_freeze_ready": false,
   "submission_ready_now": false
 }

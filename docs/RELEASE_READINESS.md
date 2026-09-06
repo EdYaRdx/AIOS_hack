@@ -143,3 +143,11 @@ The required external `team_surrogate` checkpoint is declared in
 before running the canonical surrogate path. `SUBMISSION_READY_NOW=false`
 remains the conservative release decision until organizer-native evidence is
 available.
+
+## Phase 17 release evidence
+
+Implementation commit `4ce88f273c6a3e7b886b7c877068a2a13394d532` passed the
+full regression suite, clean-clone offline smoke, final Docker build and HTTP
+server smoke. The H14-001 strict-OPM verification was repeated independently
+with identical CHDD and explicit provisional boundaries. The package contains
+the artifact contract, while the external checkpoint remains outside Git.

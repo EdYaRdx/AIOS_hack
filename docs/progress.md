@@ -212,3 +212,17 @@ monthly controls for injector well 6. The local incumbent remains
 The external `team_surrogate` artifact now has a machine-readable delivery
 manifest and `artifacts status|verify` checks. The submission package contains
 the contract, not ignored model weights.
+
+## Phase 17 release closeout (2026-09-06)
+
+The H14-001 golden physical verification was independently reproduced twice:
+both runs returned `11918.286708230084` M RUB, with absolute difference `0.0`
+and all identity/control/Official CHDD checks passing. Implementation commit:
+`4ce88f273c6a3e7b886b7c877068a2a13394d532`.
+
+The release package was built from the implementation state, a clean local
+clone reproduced the offline known-stub path, and `aios-track2:phase17` built
+and served the API/UI smoke successfully. The package intentionally contains
+the artifact delivery manifest rather than ignored surrogate weights.
+`SUBMISSION_READY_NOW=false` remains correct because organizer-native parity,
+protected validation and external artifact delivery are still open.
