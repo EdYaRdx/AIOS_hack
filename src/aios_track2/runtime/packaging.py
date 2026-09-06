@@ -131,30 +131,38 @@ def build_submission(
 def canonical_package_sha256(path: str | Path) -> str:
     """Hash a package with its embedded release receipt normalized.
 
-    A release manifest may record this digest without making the ZIP hash
+    Release receipts may record this digest without making the ZIP hash
     circular. The canonical stream preserves every archive entry and ZIP
-    metadata, while normalizing both receipt fields and their manifest/checksum
-    references to the same null-receipt content.
+    metadata, while normalizing receipt fields, the generated commit pointer,
+    and their manifest/checksum references to the same null-receipt content.
     """
 
     archive_path = Path(path)
     with zipfile.ZipFile(archive_path) as archive:
         names = archive.namelist()
         entries = {name: archive.read(name) for name in names}
-    claim = entries.get(_ACTIVE_CLAIM_MANIFEST)
-    if claim is None:
+    receipt_names = {
+        name
+        for name in (_ACTIVE_CLAIM_MANIFEST, "experiments/phase18/final_status.json")
+        if name in entries
+    }
+    if not receipt_names:
         return _sha256(archive_path)
 
-    normalized_claim = _normalized_claim_manifest(claim)
-    entries[_ACTIVE_CLAIM_MANIFEST] = normalized_claim
+    normalized_receipts: dict[str, bytes] = {}
+    for name in receipt_names:
+        normalized_receipts[name] = _normalized_claim_manifest(entries[name])
+        entries[name] = normalized_receipts[name]
     package_manifest_name = "package_manifest.json"
     if package_manifest_name in entries:
         package_manifest = json.loads(entries[package_manifest_name].decode("utf-8"))
-        normalized_claim_hash = hashlib.sha256(normalized_claim).hexdigest()
+        package_manifest["product_commit"] = None
         for item in package_manifest.get("files", []):
-            if item.get("path") == _ACTIVE_CLAIM_MANIFEST:
-                item["sha256"] = normalized_claim_hash
-                item["size"] = len(normalized_claim)
+            name = item.get("path")
+            if name in normalized_receipts:
+                normalized_receipt = normalized_receipts[name]
+                item["sha256"] = hashlib.sha256(normalized_receipt).hexdigest()
+                item["size"] = len(normalized_receipt)
         entries[package_manifest_name] = (
             json.dumps(package_manifest, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8") + b"\n"
         )
