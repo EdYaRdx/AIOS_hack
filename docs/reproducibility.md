@@ -57,6 +57,21 @@ validation = development_only
 The run's parsed schedule is supported-subset parse-back evidence, not strict
 OPM physical verification.
 
+The recommended expanded preset is reproduced with budget `256`,
+`search_preset=recommended_wide_16`, discrete width `16` and
+`max_selected_wells=2`:
+
+~~~text
+baseline Predicted CHDD = 5185.243088568884
+best Predicted CHDD = 5235.051104321841
+delta = 49.808015752957544
+selected well = 76
+validation = development_only
+~~~
+
+This preset widens two search dimensions together. It is evidence for a useful
+bounded policy, not proof that width alone caused the difference.
+
 ## H14 physical reproduction
 
 Check capability first:

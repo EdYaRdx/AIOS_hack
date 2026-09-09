@@ -1,0 +1,38 @@
+{
+  "fixed_policy_run": {
+    "best_observed": {
+      "candidate_id": "baseline-real-initial-state-v1-seed-n0009",
+      "changed_wells": [
+        "6",
+        "66"
+      ],
+      "physical_status": "not_replayed",
+      "predicted_chdd_m": 5218.56446945297,
+      "predicted_delta_m": 33.321380884086466
+    },
+    "multiwell_candidates": 8,
+    "stage_counts": {
+      "exploration": 2,
+      "pair": 6,
+      "single": 6,
+      "triplet": 2
+    }
+  },
+  "physical_benefit_confirmed": false,
+  "research_boundary": {
+    "stage_a": "top 10-20 single actions after committee screening",
+    "stage_b": "50-150 pairs from distinct wells and action families",
+    "stage_c": "20-80 triplets only if pair synergy survives",
+    "strict_opm_policy": "replay diversified Top-K only; cap and evidence gate required"
+  },
+  "schema_version": "aios.track2.multiwell-evidence.v1",
+  "semantics": {
+    "fingerprint_deduplication": true,
+    "numeric_controls_from_optimizer": true,
+    "pair": "two events on distinct wells",
+    "single": "one event on one well",
+    "triplet": "three events on distinct wells"
+  },
+  "status": "GENERATION_READY_PHYSICAL_BENEFIT_UNCONFIRMED",
+  "strict_opm_new_runs": 0
+}

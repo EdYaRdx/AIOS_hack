@@ -1,0 +1,1370 @@
+{
+  "baseline_predicted_chdd_m": 5185.243088568884,
+  "evaluation_cache_size": 108,
+  "fixed_inputs": {
+    "common_surrogate_evaluation": true,
+    "discrete_width_for_pool": 512,
+    "policy_admission_cap": 16,
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "scope_points": [
+      2,
+      5,
+      8,
+      12
+    ],
+    "search_profile": "normal",
+    "seed": 42,
+    "total_evaluation_budget": 16
+  },
+  "generated_at": "2026-09-09T09:09:49.094895+00:00",
+  "interpretation": "Policies are compared on the same generated schedules and the same cached surrogate evaluations within each scope. This isolates admission order from candidate-generation changes; it is predicted CHDD evidence only and does not validate physical ranking.",
+  "limitations": [
+    "One seed, one provisional team-surrogate artifact, and one normal-profile generator.",
+    "The policy variants are research controls, not production implementations.",
+    "No Strict OPM replay was attempted."
+  ],
+  "pool_metadata": {
+    "12": {
+      "fallback_reason": null,
+      "fallback_used": false,
+      "raw_candidates": 108,
+      "raw_event_counts": {
+        "rate_plateau_change": 96,
+        "stop": 12
+      },
+      "returned_at_pool_cap": 108,
+      "scope": 12,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "budget": {
+          "continuous_iterations": 0,
+          "continuous_population": 0,
+          "max_discrete_candidates": 512,
+          "max_regions": 1,
+          "max_selected_wells": 12,
+          "seed": 42,
+          "total_evaluation_budget": 16
+        },
+        "candidate_stage_shares": {
+          "exploration": 0.1,
+          "pair": 0.35,
+          "single": 0.4,
+          "triplet": 0.15
+        },
+        "candidate_wells": [],
+        "diversity_strategy": "legacy",
+        "exploration_intents": 0,
+        "historical_priors_source": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+        "historical_priors_version": "model-z-control-history.v1",
+        "injector_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "injector_delta_candidates": [
+          5.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        "injector_event_scope_configured": true,
+        "injector_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "injector",
+          "source": "outputs/analysis/research_model_z_analysis.json: injector nonzero p95=175 max=365",
+          "supported_max": 365.0,
+          "supported_min": 10.0,
+          "typical_max": 175.0,
+          "typical_min": 10.0
+        },
+        "injector_regional_factors": [],
+        "injector_trust_region": 20.0,
+        "intent_types": [],
+        "multiwell_enabled": false,
+        "priority": {},
+        "producer_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "producer_delta_candidates": [
+          5.0,
+          10.0
+        ],
+        "producer_event_scope_configured": true,
+        "producer_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "producer",
+          "source": "outputs/analysis/research_model_z_analysis.json: producer nonzero p95=70 max=110",
+          "supported_max": 110.0,
+          "supported_min": 5.0,
+          "typical_max": 70.0,
+          "typical_min": 5.0
+        },
+        "producer_regional_factors": [],
+        "producer_trust_region": 10.0,
+        "provenance": "search_plan_compiler:v1;scenario=baseline-real-initial-state-v1;regions=field_wide_fallback;sources=scenario_defaults",
+        "search_profile": "normal",
+        "start_date": "2007-01-01",
+        "target_regions": [],
+        "trust_region": {
+          "max_delta": 10.0,
+          "source": "outputs/analysis/research_model_z_analysis.json: 98.69% same-mode monthly controls unchanged"
+        },
+        "window_months": 224
+      },
+      "selected_wells": [
+        "6",
+        "76",
+        "65",
+        "13",
+        "8",
+        "53",
+        "102",
+        "17",
+        "27",
+        "83",
+        "25",
+        "59"
+      ],
+      "unique_candidates": 108,
+      "unique_event_counts": {
+        "rate_plateau_change": 96,
+        "stop": 12
+      }
+    },
+    "2": {
+      "fallback_reason": null,
+      "fallback_used": false,
+      "raw_candidates": 18,
+      "raw_event_counts": {
+        "rate_plateau_change": 16,
+        "stop": 2
+      },
+      "returned_at_pool_cap": 18,
+      "scope": 2,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "budget": {
+          "continuous_iterations": 0,
+          "continuous_population": 0,
+          "max_discrete_candidates": 512,
+          "max_regions": 1,
+          "max_selected_wells": 2,
+          "seed": 42,
+          "total_evaluation_budget": 16
+        },
+        "candidate_stage_shares": {
+          "exploration": 0.1,
+          "pair": 0.35,
+          "single": 0.4,
+          "triplet": 0.15
+        },
+        "candidate_wells": [],
+        "diversity_strategy": "legacy",
+        "exploration_intents": 0,
+        "historical_priors_source": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+        "historical_priors_version": "model-z-control-history.v1",
+        "injector_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "injector_delta_candidates": [
+          5.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        "injector_event_scope_configured": true,
+        "injector_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "injector",
+          "source": "outputs/analysis/research_model_z_analysis.json: injector nonzero p95=175 max=365",
+          "supported_max": 365.0,
+          "supported_min": 10.0,
+          "typical_max": 175.0,
+          "typical_min": 10.0
+        },
+        "injector_regional_factors": [],
+        "injector_trust_region": 20.0,
+        "intent_types": [],
+        "multiwell_enabled": false,
+        "priority": {},
+        "producer_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "producer_delta_candidates": [
+          5.0,
+          10.0
+        ],
+        "producer_event_scope_configured": true,
+        "producer_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "producer",
+          "source": "outputs/analysis/research_model_z_analysis.json: producer nonzero p95=70 max=110",
+          "supported_max": 110.0,
+          "supported_min": 5.0,
+          "typical_max": 70.0,
+          "typical_min": 5.0
+        },
+        "producer_regional_factors": [],
+        "producer_trust_region": 10.0,
+        "provenance": "search_plan_compiler:v1;scenario=baseline-real-initial-state-v1;regions=field_wide_fallback;sources=scenario_defaults",
+        "search_profile": "normal",
+        "start_date": "2007-01-01",
+        "target_regions": [],
+        "trust_region": {
+          "max_delta": 10.0,
+          "source": "outputs/analysis/research_model_z_analysis.json: 98.69% same-mode monthly controls unchanged"
+        },
+        "window_months": 224
+      },
+      "selected_wells": [
+        "6",
+        "76"
+      ],
+      "unique_candidates": 18,
+      "unique_event_counts": {
+        "rate_plateau_change": 16,
+        "stop": 2
+      }
+    },
+    "5": {
+      "fallback_reason": null,
+      "fallback_used": false,
+      "raw_candidates": 45,
+      "raw_event_counts": {
+        "rate_plateau_change": 40,
+        "stop": 5
+      },
+      "returned_at_pool_cap": 45,
+      "scope": 5,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "budget": {
+          "continuous_iterations": 0,
+          "continuous_population": 0,
+          "max_discrete_candidates": 512,
+          "max_regions": 1,
+          "max_selected_wells": 5,
+          "seed": 42,
+          "total_evaluation_budget": 16
+        },
+        "candidate_stage_shares": {
+          "exploration": 0.1,
+          "pair": 0.35,
+          "single": 0.4,
+          "triplet": 0.15
+        },
+        "candidate_wells": [],
+        "diversity_strategy": "legacy",
+        "exploration_intents": 0,
+        "historical_priors_source": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+        "historical_priors_version": "model-z-control-history.v1",
+        "injector_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "injector_delta_candidates": [
+          5.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        "injector_event_scope_configured": true,
+        "injector_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "injector",
+          "source": "outputs/analysis/research_model_z_analysis.json: injector nonzero p95=175 max=365",
+          "supported_max": 365.0,
+          "supported_min": 10.0,
+          "typical_max": 175.0,
+          "typical_min": 10.0
+        },
+        "injector_regional_factors": [],
+        "injector_trust_region": 20.0,
+        "intent_types": [],
+        "multiwell_enabled": false,
+        "priority": {},
+        "producer_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "producer_delta_candidates": [
+          5.0,
+          10.0
+        ],
+        "producer_event_scope_configured": true,
+        "producer_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "producer",
+          "source": "outputs/analysis/research_model_z_analysis.json: producer nonzero p95=70 max=110",
+          "supported_max": 110.0,
+          "supported_min": 5.0,
+          "typical_max": 70.0,
+          "typical_min": 5.0
+        },
+        "producer_regional_factors": [],
+        "producer_trust_region": 10.0,
+        "provenance": "search_plan_compiler:v1;scenario=baseline-real-initial-state-v1;regions=field_wide_fallback;sources=scenario_defaults",
+        "search_profile": "normal",
+        "start_date": "2007-01-01",
+        "target_regions": [],
+        "trust_region": {
+          "max_delta": 10.0,
+          "source": "outputs/analysis/research_model_z_analysis.json: 98.69% same-mode monthly controls unchanged"
+        },
+        "window_months": 224
+      },
+      "selected_wells": [
+        "6",
+        "76",
+        "65",
+        "13",
+        "8"
+      ],
+      "unique_candidates": 45,
+      "unique_event_counts": {
+        "rate_plateau_change": 40,
+        "stop": 5
+      }
+    },
+    "8": {
+      "fallback_reason": null,
+      "fallback_used": false,
+      "raw_candidates": 72,
+      "raw_event_counts": {
+        "rate_plateau_change": 64,
+        "stop": 8
+      },
+      "returned_at_pool_cap": 72,
+      "scope": 8,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "budget": {
+          "continuous_iterations": 0,
+          "continuous_population": 0,
+          "max_discrete_candidates": 512,
+          "max_regions": 1,
+          "max_selected_wells": 8,
+          "seed": 42,
+          "total_evaluation_budget": 16
+        },
+        "candidate_stage_shares": {
+          "exploration": 0.1,
+          "pair": 0.35,
+          "single": 0.4,
+          "triplet": 0.15
+        },
+        "candidate_wells": [],
+        "diversity_strategy": "legacy",
+        "exploration_intents": 0,
+        "historical_priors_source": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+        "historical_priors_version": "model-z-control-history.v1",
+        "injector_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "injector_delta_candidates": [
+          5.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        "injector_event_scope_configured": true,
+        "injector_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "injector",
+          "source": "outputs/analysis/research_model_z_analysis.json: injector nonzero p95=175 max=365",
+          "supported_max": 365.0,
+          "supported_min": 10.0,
+          "typical_max": 175.0,
+          "typical_min": 10.0
+        },
+        "injector_regional_factors": [],
+        "injector_trust_region": 20.0,
+        "intent_types": [],
+        "multiwell_enabled": false,
+        "priority": {},
+        "producer_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "producer_delta_candidates": [
+          5.0,
+          10.0
+        ],
+        "producer_event_scope_configured": true,
+        "producer_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "producer",
+          "source": "outputs/analysis/research_model_z_analysis.json: producer nonzero p95=70 max=110",
+          "supported_max": 110.0,
+          "supported_min": 5.0,
+          "typical_max": 70.0,
+          "typical_min": 5.0
+        },
+        "producer_regional_factors": [],
+        "producer_trust_region": 10.0,
+        "provenance": "search_plan_compiler:v1;scenario=baseline-real-initial-state-v1;regions=field_wide_fallback;sources=scenario_defaults",
+        "search_profile": "normal",
+        "start_date": "2007-01-01",
+        "target_regions": [],
+        "trust_region": {
+          "max_delta": 10.0,
+          "source": "outputs/analysis/research_model_z_analysis.json: 98.69% same-mode monthly controls unchanged"
+        },
+        "window_months": 224
+      },
+      "selected_wells": [
+        "6",
+        "76",
+        "65",
+        "13",
+        "8",
+        "53",
+        "102",
+        "17"
+      ],
+      "unique_candidates": 72,
+      "unique_event_counts": {
+        "rate_plateau_change": 64,
+        "stop": 8
+      }
+    }
+  },
+  "rows": [
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 18,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "legacy_insertion",
+      "raw_candidates": 18,
+      "scope": 2,
+      "unique_candidates": 18,
+      "unique_wells_admitted": [
+        "6",
+        "76"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "6": 9,
+        "76": 7
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 18,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "round_robin_family",
+      "raw_candidates": 18,
+      "scope": 2,
+      "unique_candidates": 18,
+      "unique_wells_admitted": [
+        "6",
+        "76"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "6": 9,
+        "76": 7
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 10,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 18,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 10,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 2
+      },
+      "feasible_candidates": 10,
+      "h14_well6_recalled": true,
+      "policy": "quota_family",
+      "raw_candidates": 18,
+      "scope": 2,
+      "unique_candidates": 18,
+      "unique_wells_admitted": [
+        "6",
+        "76"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "6": 9,
+        "76": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 18,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "well_action_stratified",
+      "raw_candidates": 18,
+      "scope": 2,
+      "unique_candidates": 18,
+      "unique_wells_admitted": [
+        "6",
+        "76"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "6": 8,
+        "76": 8
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 18,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "diversity_greedy",
+      "raw_candidates": 18,
+      "scope": 2,
+      "unique_candidates": 18,
+      "unique_wells_admitted": [
+        "6",
+        "76"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "6": 9,
+        "76": 7
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 18,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 15,
+        "stop": 1
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "seeded_random",
+      "raw_candidates": 18,
+      "scope": 2,
+      "unique_candidates": 18,
+      "unique_wells_admitted": [
+        "6",
+        "76"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "6": 7,
+        "76": 9
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 45,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 11,
+        "stop": 5
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "legacy_insertion",
+      "raw_candidates": 45,
+      "scope": 5,
+      "unique_candidates": 45,
+      "unique_wells_admitted": [
+        "13",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "13": 1,
+        "6": 9,
+        "65": 1,
+        "76": 4,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 45,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 11,
+        "stop": 5
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "round_robin_family",
+      "raw_candidates": 45,
+      "scope": 5,
+      "unique_candidates": 45,
+      "unique_wells_admitted": [
+        "13",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "13": 1,
+        "6": 9,
+        "65": 1,
+        "76": 4,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 13,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 45,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 13,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 5
+      },
+      "feasible_candidates": 13,
+      "h14_well6_recalled": true,
+      "policy": "quota_family",
+      "raw_candidates": 45,
+      "scope": 5,
+      "unique_candidates": 45,
+      "unique_wells_admitted": [
+        "13",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "13": 1,
+        "6": 9,
+        "65": 1,
+        "76": 1,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 45,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 11,
+        "stop": 5
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "well_action_stratified",
+      "raw_candidates": 45,
+      "scope": 5,
+      "unique_candidates": 45,
+      "unique_wells_admitted": [
+        "13",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "13": 4,
+        "6": 3,
+        "65": 3,
+        "76": 3,
+        "8": 3
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 45,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 11,
+        "stop": 5
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "diversity_greedy",
+      "raw_candidates": 45,
+      "scope": 5,
+      "unique_candidates": 45,
+      "unique_wells_admitted": [
+        "13",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "13": 1,
+        "6": 9,
+        "65": 1,
+        "76": 4,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5227.029498189669,
+      "candidate_pool_size": 45,
+      "delta_predicted_chdd_m": 41.78640962078498,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "seeded_random",
+      "raw_candidates": 45,
+      "scope": 5,
+      "unique_candidates": 45,
+      "unique_wells_admitted": [
+        "13",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "13": 5,
+        "6": 4,
+        "65": 4,
+        "76": 1,
+        "8": 2
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "13"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 72,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 8
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "legacy_insertion",
+      "raw_candidates": 72,
+      "scope": 8,
+      "unique_candidates": 72,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "53",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 9,
+        "65": 1,
+        "76": 1,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 72,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 8
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "round_robin_family",
+      "raw_candidates": 72,
+      "scope": 8,
+      "unique_candidates": 72,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "53",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 9,
+        "65": 1,
+        "76": 1,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 72,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 8
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "quota_family",
+      "raw_candidates": 72,
+      "scope": 8,
+      "unique_candidates": 72,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "53",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 9,
+        "65": 1,
+        "76": 1,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 72,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 8
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "well_action_stratified",
+      "raw_candidates": 72,
+      "scope": 8,
+      "unique_candidates": 72,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "53",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 2,
+        "13": 2,
+        "17": 2,
+        "53": 2,
+        "6": 2,
+        "65": 2,
+        "76": 2,
+        "8": 2
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 72,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 8
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "diversity_greedy",
+      "raw_candidates": 72,
+      "scope": 8,
+      "unique_candidates": 72,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "53",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 8,
+        "65": 1,
+        "76": 2,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5218.962823840167,
+      "candidate_pool_size": 72,
+      "delta_predicted_chdd_m": 33.71973527128375,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "seeded_random",
+      "raw_candidates": 72,
+      "scope": 8,
+      "unique_candidates": 72,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "53",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 2,
+        "17": 1,
+        "53": 3,
+        "6": 1,
+        "65": 1,
+        "76": 3,
+        "8": 4
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "17"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 108,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 4,
+        "stop": 12
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "legacy_insertion",
+      "raw_candidates": 108,
+      "scope": 12,
+      "unique_candidates": 108,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "25",
+        "27",
+        "53",
+        "59",
+        "6",
+        "65",
+        "76",
+        "8",
+        "83"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "25": 1,
+        "27": 1,
+        "53": 1,
+        "59": 1,
+        "6": 5,
+        "65": 1,
+        "76": 1,
+        "8": 1,
+        "83": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 108,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 8
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "round_robin_family",
+      "raw_candidates": 108,
+      "scope": 12,
+      "unique_candidates": 108,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "53",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 9,
+        "65": 1,
+        "76": 1,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 108,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 8,
+        "stop": 8
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "quota_family",
+      "raw_candidates": 108,
+      "scope": 12,
+      "unique_candidates": 108,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "53",
+        "6",
+        "65",
+        "76",
+        "8"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 9,
+        "65": 1,
+        "76": 1,
+        "8": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 108,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 4,
+        "stop": 12
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "well_action_stratified",
+      "raw_candidates": 108,
+      "scope": 12,
+      "unique_candidates": 108,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "25",
+        "27",
+        "53",
+        "59",
+        "6",
+        "65",
+        "76",
+        "8",
+        "83"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 2,
+        "13": 2,
+        "17": 2,
+        "25": 2,
+        "27": 1,
+        "53": 1,
+        "59": 1,
+        "6": 1,
+        "65": 1,
+        "76": 1,
+        "8": 1,
+        "83": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 108,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 4,
+        "stop": 12
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "diversity_greedy",
+      "raw_candidates": 108,
+      "scope": 12,
+      "unique_candidates": 108,
+      "unique_wells_admitted": [
+        "102",
+        "13",
+        "17",
+        "25",
+        "27",
+        "53",
+        "59",
+        "6",
+        "65",
+        "76",
+        "8",
+        "83"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "25": 1,
+        "27": 1,
+        "53": 1,
+        "59": 1,
+        "6": 4,
+        "65": 1,
+        "76": 2,
+        "8": 1,
+        "83": 1
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    },
+    {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_pool_size": 108,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evaluated_candidates": 16,
+      "family_counts": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
+      "feasible_candidates": 16,
+      "h14_well6_recalled": true,
+      "policy": "seeded_random",
+      "raw_candidates": 108,
+      "scope": 12,
+      "unique_candidates": 108,
+      "unique_wells_admitted": [
+        "102",
+        "17",
+        "53",
+        "59",
+        "6",
+        "65",
+        "76",
+        "8",
+        "83"
+      ],
+      "well76_recalled": true,
+      "well_counts": {
+        "102": 3,
+        "17": 1,
+        "53": 1,
+        "59": 2,
+        "6": 1,
+        "65": 2,
+        "76": 2,
+        "8": 1,
+        "83": 3
+      },
+      "winner_action": "stop",
+      "winner_target_rate": 0.0,
+      "winner_well": "76"
+    }
+  ],
+  "schema_version": "aios.track2.deep-research.admission-policy-audit.v1",
+  "status": "COMPLETED_COMMON_POOL_POLICY_COMPARISON"
+}

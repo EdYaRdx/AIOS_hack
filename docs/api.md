@@ -13,7 +13,7 @@ Swagger UI доступен по <http://127.0.0.1:8000/docs>, если FastAPI 
 
 | Method / path | Назначение | Основные поля |
 |---|---|---|
-| GET /api/status | readiness и H14 evidence | official CHDD, providers, flags, H14 status |
+| GET /api/status | readiness и H14 evidence | official CHDD, providers, artifact delivery, flags, H14 status |
 | GET /api/scenarios | approved catalog | id, label, catalog_path, provider, recommended width/preset |
 | GET /api/scenarios/{scenario_id} | scenario inspector | horizons, wells, initial state, provider, artifact, constraints |
 | GET /api/providers | provider catalog | type, availability, sanitized detail/artifact metadata |
@@ -56,8 +56,14 @@ Important rules:
   <code>max_discrete_candidates</code>;
 - <code>search_preset</code> is <code>benchmark_narrow</code> or
   <code>recommended_wide_16</code>;
+- <code>recommended_wide_16</code> changes the tested search scope to width 16
+  and <code>max_selected_wells=2</code>; it is not a width-only ablation;
 - MAS OFF does not require Polza;
 - MAS ON requires configured live LLM settings.
+
+The status payload also includes <code>artifact_delivery</code>. Its checks are
+relative-path, hash-aware delivery results; a required artifact is usable only
+when its check is <code>ready</code>. This is separate from model fidelity.
 
 Response is the stable JSON report described by <code>RunResult</code> /
 <code>OptimizationRunReport</code>. It includes baseline/best/delta, scenario

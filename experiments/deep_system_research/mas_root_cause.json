@@ -1,0 +1,11 @@
+{
+  "constraints_rejected_candidates": 0,
+  "evidence": [
+    "mas_seed_matrix.json",
+    "product_path_parity.json",
+    "scope_and_action_audit.json"
+  ],
+  "root_cause": "planner/SearchPlan behavior in the frozen Phase10 records: MAS ON seed42 requested regional families without executable role factors, causing a different candidate scope/order; seeds43/44 collapsed to OFF. The latest current API MAS attempt did not provide clean provider-specific evidence; inspect its recorded status and diagnostics. These are separate provenance/contract signals, not clean provider-specific MAS evidence.",
+  "status": "SUPPORTED_FOR_PHASE10_BOUNDED_CASE",
+  "surrogate_quality_conclusion": "not established"
+}

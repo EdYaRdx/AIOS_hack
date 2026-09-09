@@ -55,6 +55,31 @@
       "validation_status": "development_only",
       "evidence": "experiments/phase16/final_claim_manifest.json canonical run, superseded snapshot"
     },
+    "canonical_predicted_recommended_wide_16": {
+      "scenario_id": "baseline-real-initial-state-v1",
+      "provider": "team_surrogate",
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "artifact_fidelity": "provisional_pretrain",
+      "seed": 42,
+      "evaluation_budget": 256,
+      "search_preset": "recommended_wide_16",
+      "search_width": 16,
+      "max_selected_wells": 2,
+      "beam_width": 1,
+      "iterations": 1,
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "uplift_percent": 0.9605724341595807,
+      "selected_wells": ["76"],
+      "validation_status": "development_only",
+      "interpretation": "expanded preset evidence; not a width-only causal ablation",
+      "evidence": [
+        "experiments/search_width/phase10_ec95/width_sweep.jsonl",
+        "experiments/search_width/phase10_ec95/recommendation.md",
+        "experiments/campaign/ledger.jsonl"
+      ]
+    },
     "mas": {
       "functional": true,
       "confirmed_objective_benefit": false,

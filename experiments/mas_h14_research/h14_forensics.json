@@ -1,0 +1,88 @@
+{
+  "answer_to_rate_200_hypothesis": {
+    "baseline_rates_observed": [
+      160.0,
+      180.0
+    ],
+    "candidate_rate": 200.0,
+    "hidden_other_control_changes_found_by_current_parser": false,
+    "interpretation": "The 186 monthly control differences are all the same intended well-level change in the materialized canonical comparison. The deck audit still cannot prove simulator command semantics beyond replay identity because strict OPM exposes no command trace.",
+    "rate_200_is_explicit_in_schedule": true,
+    "well_6_only": true
+  },
+  "authoritative_sources": {
+    "golden_manifest": "experiments/phase17/golden_physical_incumbent.json",
+    "golden_schedule": "experiments/phase17/golden/H14-001-consensus-injector-6-rate-200.inc",
+    "original_source_record": "outputs/phase14/physical_replays/H14-001-run1.json",
+    "physical_batch_manifest": "experiments/phase14/physical_batch_manifest.json",
+    "product_reproduction": "experiments/phase17/product_reproduction.json"
+  },
+  "conclusion": "H14-001 is a one-well injector RATE=200 candidate with exact local strict-OPM reproduction; its physical causality is not organizer-native verified.",
+  "control_semantics": {
+    "changed_control_count_manifest": 186,
+    "changed_control_count_recomputed_against_loaded_canonical_window": 186,
+    "changed_wells_recomputed": [
+      "6"
+    ],
+    "intended_controls": {
+      "action": "rate",
+      "baseline_rates_observed": [
+        160.0,
+        180.0
+      ],
+      "candidate_rate": 200.0,
+      "control_mode": "RATE",
+      "role": "injector",
+      "well_id": "6"
+    },
+    "parsed_well6_rate_examples": [
+      "'6' 'WATER' 'OPEN' 'RATE' 200 1* 300 1* 1* /",
+      "'6' 'WATER' 'OPEN' 'RATE' 200 1* 300 1* 1* /",
+      "'6' 'WATER' 'OPEN' 'RATE' 200 1* 300 1* 1* /",
+      "'6' 'WATER' 'OPEN' 'RATE' 200 1* 300 1* 1* /",
+      "'6' 'WATER' 'OPEN' 'RATE' 200 1* 300 1* 1* /",
+      "'6' 'WATER' 'OPEN' 'RATE' 200 1* 300 1* 1* /"
+    ],
+    "parsed_well6_rate_line_count": 224,
+    "same_date_overwritten_events": 10,
+    "semantic_limit": "strict OPM does not emit a per-command semantic trace; effective application is supported by replay manifest, schedule hash, and trajectory output identity",
+    "strict_opm_per_command_trace": false,
+    "window": {
+      "date_count": 224,
+      "end": "2025-08-01",
+      "start": "2007-01-01"
+    }
+  },
+  "identity": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_schedule_sha256_declared": "ec5f51a61bced93be0fa83a621a814f5ccd612c25f770bd084d9f83626404d87",
+    "baseline_schedule_sha256_worktree": "1debe3ff66ce6eb95293f3c73605fbc77eeb0dfd3531c1888bf0e9c93aa20178",
+    "candidate_id": "H14-001-consensus-injector-6-rate-200",
+    "current_golden_schedule_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+    "incumbent_id": "H14-001",
+    "initial_state": {
+      "csv_sha256": "7416BDFEDDD37631BFC18BE8CFA6F510D3B694007622F856A8F7E02AA6126E61",
+      "date": "2007-01-01",
+      "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+      "metadata_sha256": "98EB8ECE111123D76221B86D7B7B77857A27BD32724823EF2B1B665A7BA5B1F6",
+      "provenance": "provisional_strict_opm",
+      "state_hash": null
+    },
+    "product_schedule_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+    "replay_schedule_sha256": "8c68b9c7f1451e70a68c0eb783bdc727cefbf74983c685b4b2b2f4f8a5242960",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json"
+  },
+  "result": {
+    "baseline_official_chdd_m": 11773.948156824054,
+    "delta_m": 144.3385514060301,
+    "h14_official_chdd_m": 11918.286708230084,
+    "organizer_native_confirmation": false,
+    "reproduction_count": 2,
+    "second_absolute_diff": 0.0,
+    "uplift_percent": 1.2259146166052466,
+    "verification_level": "PROVISIONAL_STRICT_OPM"
+  },
+  "schema_version": "aios.track2.mas-h14-forensics.v1",
+  "status": "FULLY_EXPLAINED_WITH_BOUNDARY"
+}

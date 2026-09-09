@@ -79,6 +79,12 @@ For a containerized surrogate run, mount the host artifact read-only:
 docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" -v "$($PWD.Path)\\artifacts:/app/artifacts:ro" --name aios-track2 aios-track2:release
 ~~~
 
+The provider catalog and <code>/api/status</code> expose the same delivery
+contract state. A missing required file or checkpoint hash mismatch makes
+<code>team_surrogate</code> unavailable before the optimizer starts; there is no
+fallback to another checkpoint. Use <code>artifacts status</code> for a concise
+diagnosis and <code>artifacts verify</code> as the fail-closed acceptance check.
+
 The Docker image contains the provider contract and code, not the ignored
 checkpoint weights. Keep the artifact outside the image unless redistribution
 has been approved.

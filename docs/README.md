@@ -1,8 +1,8 @@
 # Документация AIOS Track 2
 
 Это навигация по текущему production-candidate runtime. Для первого знакомства
-достаточно README и четырёх документов: установка, архитектура, пользовательский
-guide и release readiness.
+достаточно README и пяти документов: установка, архитектура, пользовательский
+guide, release-candidate runbook и release readiness.
 
 ## Текущая истина
 
@@ -21,6 +21,11 @@ guide и release readiness.
 | Соответствие требованиям Track 2 | [requirements-compliance.md](requirements-compliance.md) |
 | Ограничения и допустимые claims | [limitations.md](limitations.md) |
 | Итог readiness | [release-readiness.md](release-readiness.md) |
+| Единый evaluator/release путь | [release-candidate-runbook.md](release-candidate-runbook.md) |
+| Что показывать evaluator/tracker | [evaluator-briefing.md](evaluator-briefing.md) |
+| Как проводить demo и защищать claims | [demo-and-defense.md](demo-and-defense.md) |
+| Вопросы судьи и короткие ответы | [judge-qa.md](judge-qa.md) |
+| Карта claims и evidence | [evidence-map.md](evidence-map.md) |
 
 Численные claims берутся из [authoritative release manifest](../experiments/final_claim_manifest.json).
 Environment-sensitive readiness проверяется командой <code>aios-track2 status</code>.
@@ -31,6 +36,7 @@ Release-candidate operational checks описаны в [release-readiness.md](re
 - [getting-started.md](getting-started.md) — свежая установка, artifact, UI и smoke.
 - [architecture.md](architecture.md) — runtime, MAS, surrogate и physical lane.
 - [user-guide.md](user-guide.md) — рабочий сценарий evaluator и UI.
+- [evaluator_ui_runbook.md](evaluator_ui_runbook.md) — короткий UI-путь для evaluator.
 - [operator-guide.md](operator-guide.md) — процессы запуска, остановки, outputs и Docker.
 - [physical-verification.md](physical-verification.md) — capability и H14 replay.
 - [h14-evidence.md](h14-evidence.md) — одна human-readable страница H14-001.
@@ -42,6 +48,8 @@ Release-candidate operational checks описаны в [release-readiness.md](re
 - [requirements-compliance.md](requirements-compliance.md) — evidence-based matrix.
 - [limitations.md](limitations.md) — что можно и нельзя утверждать.
 - [release-readiness.md](release-readiness.md) — текущий release-candidate receipt.
+- [release-candidate-runbook.md](release-candidate-runbook.md) — один happy path от checkout до handoff.
+- [evaluator-briefing.md](evaluator-briefing.md) — demo sequence, claim levels и tracker handoff.
 - [documentation-map.md](documentation-map.md) — inventory и классификация всей документации.
 
 ## Accepted decisions

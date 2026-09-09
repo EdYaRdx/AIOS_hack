@@ -1,0 +1,194 @@
+{
+  "cohort_size": 6,
+  "generated_at": "2026-09-09T10:38:21.515937+00:00",
+  "h14_rank": {
+    "reason": "The stored H14 physical incumbent has no matched EC95 surrogate candidate delta in this ledger cohort.",
+    "status": "NOT_IN_COHORT"
+  },
+  "interpretation": "In this limited same-artifact, same-initial-state historical cohort, EC95 predicted uplift is not aligned with provisional Strict OPM uplift: all six predicted positives are physical non-improvements. This is evidence against using EC95 alone as a physical selector, not a universal model-quality estimate.",
+  "limitations": [
+    "Six historical challenger pairs only; no new OPM run was performed.",
+    "All physical values are labelled provisional_strict_opm and are not organizer-native submission NPV.",
+    "The cohort is campaign-selected and may contain selection bias; it is not an iid validation set.",
+    "No same-candidate 6D/aggressive-ensemble scores are available, so committee recall remains unmeasured."
+  ],
+  "metrics": {
+    "false_positive_rate_among_predicted_positive": 1.0,
+    "kendall": -0.6,
+    "pairwise_ordering_accuracy": 0.2,
+    "positive_recall": null,
+    "sign_agreement": 0.0,
+    "spearman": -0.7714285714285715,
+    "top_k": {
+      "1": {
+        "overlap": 0,
+        "physical_ids": [
+          "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001"
+        ],
+        "predicted_ids": [
+          "HYP-002-EXPLORATION-BREADTH-N0002"
+        ],
+        "recall": 0.0
+      },
+      "3": {
+        "overlap": 0,
+        "physical_ids": [
+          "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001",
+          "HYP-009-TIMED-INJECTOR-STOP-N0001",
+          "HYP-006-PRODUCER-REGIONAL-SCALE-N0001"
+        ],
+        "predicted_ids": [
+          "HYP-002-EXPLORATION-BREADTH-N0002",
+          "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "HYP-010-INJECTOR-REGIONAL-SCALE-N0001"
+        ],
+        "recall": 0.0
+      },
+      "5": {
+        "overlap": 4,
+        "physical_ids": [
+          "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001",
+          "HYP-009-TIMED-INJECTOR-STOP-N0001",
+          "HYP-006-PRODUCER-REGIONAL-SCALE-N0001",
+          "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "HYP-002-EXPLORATION-BREADTH-N0002"
+        ],
+        "predicted_ids": [
+          "HYP-002-EXPLORATION-BREADTH-N0002",
+          "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "HYP-010-INJECTOR-REGIONAL-SCALE-N0001",
+          "HYP-009-TIMED-INJECTOR-STOP-N0001",
+          "HYP-006-PRODUCER-REGIONAL-SCALE-N0001"
+        ],
+        "recall": 0.8
+      }
+    }
+  },
+  "rows": [
+    {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "candidate_id": "HYP-002-EXPLORATION-BREADTH-N0002",
+      "evidence_source": "local_strict_opm",
+      "experiment_id": "HYP-002-OPM",
+      "fidelity": "provisional_strict_opm",
+      "hypothesis_id": "HYP-002",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "physical_chdd_m": 11550.21725398263,
+      "physical_delta_m": -223.7309028414238,
+      "physical_rank_ascending": 2.0,
+      "physical_schedule_hash": null,
+      "surrogate_best_chdd_m": 5235.051104321841,
+      "surrogate_delta_m": 49.808015752957544,
+      "surrogate_rank_ascending": 6.0,
+      "surrogate_record_path": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\campaign\\records\\HYP-002-EXPLORATION_BREADTH.json",
+      "surrogate_schedule_hash": "32ef9a54d27c8b0fe762bfd1afc884b3f064fbbdf44293d30c59af72cecb754a"
+    },
+    {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "candidate_id": "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001",
+      "evidence_source": "local_strict_opm",
+      "experiment_id": "HYP-003-OPM",
+      "fidelity": "provisional_strict_opm",
+      "hypothesis_id": "HYP-003",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "physical_chdd_m": 11755.718362952684,
+      "physical_delta_m": -18.22979387136911,
+      "physical_rank_ascending": 6.0,
+      "physical_schedule_hash": null,
+      "surrogate_best_chdd_m": 5235.785255862038,
+      "surrogate_delta_m": 2.559668237248843,
+      "surrogate_rank_ascending": 1.0,
+      "surrogate_record_path": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\campaign\\records\\HYP-003-INCUMBENT_INJECTOR_REFINEMENT.json",
+      "surrogate_schedule_hash": "cf3147f222c20bd4b8f08125b052560dcbcf3b9dc8a7eed73e1f1690c40c1482"
+    },
+    {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "candidate_id": "HYP-006-PRODUCER-REGIONAL-SCALE-N0001",
+      "evidence_source": "local_strict_opm",
+      "experiment_id": "HYP-006-OPM",
+      "fidelity": "provisional_strict_opm",
+      "hypothesis_id": "HYP-006",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "physical_chdd_m": 11686.582221584827,
+      "physical_delta_m": -87.36593523922602,
+      "physical_rank_ascending": 4.0,
+      "physical_schedule_hash": null,
+      "surrogate_best_chdd_m": 5240.808126479813,
+      "surrogate_delta_m": 7.582538855023813,
+      "surrogate_rank_ascending": 2.0,
+      "surrogate_record_path": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\campaign\\records\\HYP-006-PRODUCER_REGIONAL_SCALE.json",
+      "surrogate_schedule_hash": "c9e9acf54e2bf86ec39f0caeee08876d1111be9da03c5e312b5261ab18092594"
+    },
+    {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "candidate_id": "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+      "evidence_source": "local_strict_opm",
+      "experiment_id": "HYP-007-OPM",
+      "fidelity": "provisional_strict_opm",
+      "hypothesis_id": "HYP-007",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "physical_chdd_m": 11629.505352536962,
+      "physical_delta_m": -144.44280428709135,
+      "physical_rank_ascending": 3.0,
+      "physical_schedule_hash": null,
+      "surrogate_best_chdd_m": 5280.50295254361,
+      "surrogate_delta_m": 47.27736491882115,
+      "surrogate_rank_ascending": 5.0,
+      "surrogate_record_path": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\campaign\\records\\HYP-007-INJECTOR_STOP_SCREEN.json",
+      "surrogate_schedule_hash": "125b57839d2a773ac2742452c2a4f08a069d6c08b5246aeae4dd469fe517a043"
+    },
+    {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "candidate_id": "HYP-009-TIMED-INJECTOR-STOP-N0001",
+      "evidence_source": "local_strict_opm",
+      "experiment_id": "HYP-009-OPM",
+      "fidelity": "provisional_strict_opm",
+      "hypothesis_id": "HYP-009",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "physical_chdd_m": 11754.37763656274,
+      "physical_delta_m": -19.570520261313504,
+      "physical_rank_ascending": 5.0,
+      "physical_schedule_hash": null,
+      "surrogate_best_chdd_m": 5242.315576714967,
+      "surrogate_delta_m": 9.089989090178278,
+      "surrogate_rank_ascending": 3.0,
+      "surrogate_record_path": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\campaign\\records\\HYP-009-TIMED_INJECTOR_STOP.json",
+      "surrogate_schedule_hash": "be33f1e4d0b858a53f9b04000da2437f8c855e8a117e24f0d054386bc928bcd7"
+    },
+    {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "candidate_id": "HYP-010-INJECTOR-REGIONAL-SCALE-N0001",
+      "evidence_source": "local_strict_opm",
+      "experiment_id": "HYP-010-OPM",
+      "fidelity": "provisional_strict_opm",
+      "hypothesis_id": "HYP-010",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "physical_chdd_m": 11450.773607033625,
+      "physical_delta_m": -323.1745497904285,
+      "physical_rank_ascending": 1.0,
+      "physical_schedule_hash": null,
+      "surrogate_best_chdd_m": 5262.2906238074675,
+      "surrogate_delta_m": 29.06503618267834,
+      "surrogate_rank_ascending": 4.0,
+      "surrogate_record_path": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\campaign\\records\\HYP-010-INJECTOR_REGIONAL_SCALE.json",
+      "surrogate_schedule_hash": "718926a80782b30cf09e9ccf541fdf5f3e856a16778b99de25b65016bc884934"
+    }
+  ],
+  "same_basis": {
+    "artifact_ids": [
+      "wellst-v1-ec95df7f7c95"
+    ],
+    "evidence_sources": [
+      "local_strict_opm"
+    ],
+    "fidelity_values": [
+      "provisional_strict_opm"
+    ],
+    "initial_state_hashes": [
+      "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba"
+    ]
+  },
+  "schema_version": "aios.track2.deep-research.historical-physical-ranking.v1",
+  "source": "experiments/campaign/ledger.jsonl",
+  "status": "COMPLETED_LIMITED_HISTORICAL_PAIRED_COHORT"
+}

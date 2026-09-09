@@ -15,6 +15,11 @@ preserved; they are not a second instruction set.
 | <code>docs/getting-started.md</code> | ACTIVE PRODUCT DOC | fresh checkout/install/start |
 | <code>docs/architecture.md</code> | ACTIVE PRODUCT DOC | current runtime architecture |
 | <code>docs/user-guide.md</code> | ACTIVE PRODUCT DOC | evaluator/UI workflow |
+| <code>docs/evaluator_ui_runbook.md</code> | ACTIVE PRODUCT DOC | evaluator-facing UI path and claim boundaries |
+| <code>docs/evaluator-briefing.md</code> | ACTIVE RELEASE DOC | demo sequence, evidence levels and tracker handoff |
+| <code>docs/demo-and-defense.md</code> | ACTIVE RELEASE DOC | five-minute demo, system story and claim boundaries |
+| <code>docs/judge-qa.md</code> | ACTIVE RELEASE DOC | skeptical judge questions and evidence-grounded answers |
+| <code>docs/evidence-map.md</code> | ACTIVE RELEASE DOC | claim-to-source map for defense and handoff |
 | <code>docs/operator-guide.md</code> | ACTIVE PRODUCT DOC | operations, Docker, outputs |
 | <code>docs/physical-verification.md</code> | ACTIVE PRODUCT DOC | strict OPM lane |
 | <code>docs/h14-evidence.md</code> | ACTIVE EVIDENCE DOC | single H14 human-readable page |
@@ -26,6 +31,7 @@ preserved; they are not a second instruction set.
 | <code>docs/requirements-compliance.md</code> | ACTIVE RELEASE DOC | conservative requirement matrix |
 | <code>docs/limitations.md</code> | ACTIVE RELEASE DOC | claims policy and blockers |
 | <code>docs/release-readiness.md</code> | ACTIVE RELEASE DOC | one current readiness document |
+| <code>docs/release-candidate-runbook.md</code> | ACTIVE RELEASE DOC | one evaluator and handoff path |
 | <code>docs/documentation-map.md</code> | ACTIVE RELEASE DOC | complete documentation inventory |
 
 ## Accepted decisions
@@ -49,6 +55,7 @@ a superseding ADR.
 | <code>docs/constraints.md</code> | REFERENCE | constraint reference |
 | <code>docs/llm_runtime.md</code> | REFERENCE | LLM/Polza transport reference |
 | <code>docs/mas_architecture.md</code> | REFERENCE | detailed MAS boundary |
+| <code>docs/mas-search-policy.md</code> | REFERENCE | bounded typed intents and evidence-backed admission policy |
 | <code>docs/mas_tool_contract.md</code> | REFERENCE | tool facade contract |
 | <code>docs/optimizer_search.md</code> | REFERENCE | optimizer/search details |
 | <code>docs/strict_opm_replay.md</code> | REFERENCE | pinned upstream replay details |
@@ -63,6 +70,7 @@ a superseding ADR.
 | <code>experiments/phase16/README.md</code> | HISTORICAL | phase-specific release audit |
 | <code>experiments/phase17/README.md</code> | EVIDENCE | H14/artifact evidence snapshot |
 | <code>experiments/phase19/*.md</code> | EVIDENCE | operational hardening evidence |
+| <code>experiments/final_mas_search/*.json</code>, <code>final_status.md</code> | EVIDENCE | final MAS/search redesign packet and physical boundary |
 
 ## Historical and superseded docs
 

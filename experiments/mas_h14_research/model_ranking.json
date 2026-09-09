@@ -1,0 +1,45 @@
+{
+  "fair_candidate_set": {
+    "6d232": "same frozen candidate set predicted evidence available",
+    "absolute_scores_cross_model": "not comparable",
+    "aggressive_ensemble": "same frozen candidate set predicted evidence available",
+    "ec95": "width-16 and width-32 predicted candidate set evidence available"
+  },
+  "h14_elevation": "H14 can be elevated by a 6D/ensemble research policy screen, but not by EC95 width-16 top-1; this is prior evidence, not a promoted default.",
+  "ranking_metrics": {
+    "kendall": null,
+    "pairwise_accuracy": null,
+    "reason": "There is no common physical score for a sufficiently large identical candidate corpus in the tracked evidence. H14 and the Phase 14 four-candidate physical batch are not a valid complete paired corpus for these metrics.",
+    "spearman": null,
+    "top_k_recall": null
+  },
+  "same_schedule_policy_screen": [
+    {
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "historical_physical_sign": "false-positive on compatible old records",
+      "policy": "EC95",
+      "predicted_delta_m": 49.808015752957544,
+      "winner": "well 76 stop"
+    },
+    {
+      "baseline_predicted_chdd_m": 11892.600989109638,
+      "best_predicted_chdd_m": 11900.768682640952,
+      "historical_physical_sign": "correct sign for well 6; top-1 confirmation previously absent",
+      "policy": "6D",
+      "predicted_delta_m": 8.167693531313489,
+      "winner": "well 6 injector rate 200"
+    },
+    {
+      "baseline_predicted_chdd_m": 11884.67196401289,
+      "best_predicted_chdd_m": 11895.251139489848,
+      "historical_physical_sign": "correct sign for well 6; disagreement 25.1473713831364",
+      "policy": "aggressive_ensemble",
+      "predicted_delta_m": 10.579175476957971,
+      "winner": "well 6 injector rate 200"
+    }
+  ],
+  "schema_version": "aios.track2.model-ranking-research.v1",
+  "status": "PARTIAL_EVIDENCE_NO_VALID_CORRELATION_ESTIMATE",
+  "useful_signal": "EC95 ranks well 76 STOP highest on predicted CHDD, while 6D and aggressive ensemble rank well 6 RATE 200 highest in their own model scales. The divergence is a model-selection risk, not proof that either model is physically correct."
+}

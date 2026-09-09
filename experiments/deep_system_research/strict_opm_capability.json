@@ -1,0 +1,85 @@
+{
+  "fresh": {
+    "STRICT_OPM_DOCKER_AVAILABLE": false,
+    "STRICT_OPM_EXECUTABLE": false,
+    "STRICT_OPM_INPUTS_AVAILABLE": true,
+    "STRICT_OPM_NATIVE_AVAILABLE": false,
+    "STRICT_OPM_PROJECT_RUNNER_AVAILABLE": false,
+    "docker_available": true,
+    "docker_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "docker_image_pinned": true,
+    "docker_image_present": false,
+    "docker_opm_available": false,
+    "docker_version": "29.7.2",
+    "executable": false,
+    "inputs_available": true,
+    "native_available": false,
+    "native_commands": {
+      "flow": false,
+      "mpirun": false,
+      "opm": false
+    },
+    "project_runner_available": false,
+    "project_runner_configured": false,
+    "project_runner_valid": false,
+    "reasons": [
+      "native_flow_or_opm_missing",
+      "pinned_opm_image_not_present",
+      "project_runner_not_configured",
+      "no_executable_strict_opm_path"
+    ],
+    "required_inputs": {
+      "model_z_archive": true,
+      "model_z_data": true,
+      "model_z_grid": true,
+      "model_z_root": true,
+      "model_z_schedule": true,
+      "model_z_summary": true,
+      "pinned_docker_config": true,
+      "pinned_upstream_sources": true,
+      "replay_scripts": true
+    },
+    "schema_version": "aios.track2.strict-opm-capability.v1"
+  },
+  "historical_contradiction": {
+    "STRICT_OPM_DOCKER_AVAILABLE": true,
+    "STRICT_OPM_EXECUTABLE": true,
+    "STRICT_OPM_INPUTS_AVAILABLE": true,
+    "STRICT_OPM_NATIVE_AVAILABLE": false,
+    "STRICT_OPM_PROJECT_RUNNER_AVAILABLE": false,
+    "docker_available": true,
+    "docker_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "docker_image_pinned": true,
+    "docker_image_present": true,
+    "docker_opm_available": true,
+    "docker_version": "29.4.3",
+    "executable": true,
+    "inputs_available": true,
+    "native_available": false,
+    "native_commands": {
+      "flow": false,
+      "mpirun": false,
+      "opm": false
+    },
+    "project_runner_available": false,
+    "project_runner_configured": false,
+    "project_runner_valid": false,
+    "reasons": [
+      "native_flow_or_opm_missing",
+      "project_runner_not_configured"
+    ],
+    "required_inputs": {
+      "model_z_archive": true,
+      "model_z_data": true,
+      "model_z_grid": true,
+      "model_z_root": true,
+      "model_z_schedule": true,
+      "model_z_summary": true,
+      "pinned_docker_config": true,
+      "pinned_upstream_sources": true,
+      "replay_scripts": true
+    },
+    "schema_version": "aios.track2.strict-opm-capability.v1"
+  },
+  "status": "CURRENTLY_BLOCKED"
+}

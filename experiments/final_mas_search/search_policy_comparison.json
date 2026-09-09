@@ -1,0 +1,131 @@
+{
+  "comparisons": {
+    "fixed_typed_policy_offline": {
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_multiwell_observed": {
+        "candidate_id": "baseline-real-initial-state-v1-seed-n0009",
+        "changed_wells": [
+          "6",
+          "66"
+        ],
+        "physical_status": "not_replayed",
+        "predicted_chdd_m": 5218.56446945297,
+        "predicted_delta_m": 33.321380884086466
+      },
+      "best_predicted_chdd_m": 5235.051104321841,
+      "diagnostics": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": false,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "exploration": 2,
+          "pair": 6,
+          "single": 6,
+          "triplet": 2
+        },
+        "candidate_wells_considered": [
+          "105",
+          "16",
+          "3",
+          "6",
+          "63",
+          "65",
+          "66",
+          "76"
+        ],
+        "candidates_admitted_to_evaluation": 16,
+        "effective_evaluation_budget": 256,
+        "evaluated_challengers": 16,
+        "generated_candidates": 50,
+        "iterations": 1,
+        "max_discrete_candidates": 16,
+        "max_regions": 1,
+        "max_selected_wells": 8,
+        "multiwell_candidates": 8,
+        "official_chdd_calls": 17,
+        "requested_evaluation_budget": 256,
+        "search_preset": "evidence_fixed_mas",
+        "surrogate_calls": 17,
+        "unique_candidates_after_dedup": 50
+      },
+      "mas_mode": "offline_deterministic_fixed_policy",
+      "predicted_delta_m": 49.808015752957544,
+      "predicted_uplift_percent": 0.9605724341595807,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "source": "canonical fixed-policy offline run captured during this pass",
+      "winner": {
+        "action": "STOP",
+        "candidate_id": "baseline-real-initial-state-v1-seed-n0015",
+        "changed_wells": [
+          "76"
+        ],
+        "physical_status": "not_replayed"
+      }
+    },
+    "old_mas_off": {
+      "best_predicted_chdd_m": 5233.225587624789,
+      "budget": 2,
+      "changed_wells": [
+        "6"
+      ],
+      "delta_m": 47.982499055905464,
+      "evaluated_challengers": 2,
+      "feasible": 2,
+      "generated": 9,
+      "seed": 42
+    },
+    "old_mas_on": {
+      "best_predicted_chdd_m": 5185.562178235791,
+      "budget": 2,
+      "changed_wells": [
+        "6"
+      ],
+      "delta_m": 0.31908966690753005,
+      "evaluated_challengers": 2,
+      "fallback_used": true,
+      "feasible": 2,
+      "generated": 8,
+      "seed": 42
+    }
+  },
+  "decision": "Keep legacy as default; fixed typed policy is opt-in until live A/B and physical replay gates pass.",
+  "fixed_inputs": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "horizon_months": 224,
+    "initial_state_date": "2007-01-01",
+    "max_discrete_candidates": 2,
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "search_profile": "normal",
+    "total_evaluation_budget": 2
+  },
+  "schema_version": "aios.track2.search-policy-comparison.v1",
+  "width_evidence": {
+    "16": {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "delta_m": 49.808015752957544,
+      "raw_candidates": 18,
+      "unique_candidates": 18,
+      "winner": "well-76 STOP"
+    },
+    "2": {
+      "admitted_candidates": 2,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_m": 47.982499055905464,
+      "raw_candidates": 9,
+      "unique_candidates": 9,
+      "winner": "well-6 STOP"
+    },
+    "32": {
+      "admitted_candidates": 32,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "delta_m": 49.808015752957544,
+      "raw_candidates": 36,
+      "unique_candidates": 36,
+      "winner": "well-76 STOP"
+    }
+  }
+}

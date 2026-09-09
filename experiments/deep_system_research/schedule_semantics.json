@@ -1,0 +1,294 @@
+{
+  "baseline_schedule_source_unchanged": true,
+  "h14": {
+    "baseline_hash_mismatch_kind": "line_ending_only",
+    "baseline_schedule_normalized_sha256": "ec5f51a61bced93be0fa83a621a814f5ccd612c25f770bd084d9f83626404d87",
+    "baseline_schedule_sha256": "1debe3ff66ce6eb95293f3c73605fbc77eeb0dfd3531c1888bf0e9c93aa20178",
+    "baseline_source_matches_manifest": false,
+    "baseline_source_matches_manifest_normalized": true,
+    "baseline_source_matches_manifest_worktree": true,
+    "baseline_steps": 370,
+    "baseline_wells": 103,
+    "baseline_window_controls": 21594,
+    "candidate_schedule_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+    "candidate_source_matches_manifest": true,
+    "candidate_steps": 224,
+    "candidate_wells": 103,
+    "candidate_window_controls": 21594,
+    "changed_control_count_by_parse_back": 186,
+    "changed_control_samples": [
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-01-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-02-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-03-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-04-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-05-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-06-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-07-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-08-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-09-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-10-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-11-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2007-12-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2008-01-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2008-02-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2008-03-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2008-04-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2008-05-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2008-06-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2011-09-01",
+        "well_id": "6"
+      },
+      {
+        "baseline": [
+          "injector",
+          180.0
+        ],
+        "candidate": [
+          "injector",
+          200.0
+        ],
+        "date": "2011-10-01",
+        "well_id": "6"
+      }
+    ],
+    "changed_wells": [
+      "6"
+    ],
+    "comparison_scope": "candidate schedule date window only",
+    "comparison_window": {
+      "date_count": 224,
+      "end": "2025-08-01",
+      "start": "2007-01-01"
+    },
+    "fresh_parse": true,
+    "intended_semantics": {
+      "action": "rate",
+      "baseline_rates_observed": [
+        160.0,
+        180.0
+      ],
+      "candidate_rate": 200.0,
+      "control_mode": "RATE",
+      "role": "injector",
+      "well_id": "6"
+    },
+    "manifest_declared_baseline_sha256": "ec5f51a61bced93be0fa83a621a814f5ccd612c25f770bd084d9f83626404d87",
+    "manifest_declared_baseline_worktree_sha256": "1debe3ff66ce6eb95293f3c73605fbc77eeb0dfd3531c1888bf0e9c93aa20178",
+    "manifest_declared_candidate_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+    "same_date_overwritten_events": 10,
+    "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "schema_version": "aios.track2.deep-research.h14-forensics.v2",
+    "semantic_verification_status": "MATCHES_IMMUTABLE_BASELINE_CONTENT_LINE_ENDING_VARIANT",
+    "status": "COMPLETED_RAW_PARSE",
+    "verdict": "Candidate hash matches the manifest. The current baseline has the same normalized content as the immutable manifest baseline and differs only by CRLF/LF line endings; within the candidate 224-date AIOS window there are 186 changed controls on one well (6), consistent with H14 semantics. Per-command simulator application remains not directly observable."
+  },
+  "same_date_overwrite_events_h14": 10,
+  "status": "COMPLETED_FOR_H14_PARSE_AND_PRODUCT_SCHEDULES"
+}

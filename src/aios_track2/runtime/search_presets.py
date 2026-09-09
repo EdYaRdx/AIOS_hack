@@ -13,12 +13,24 @@ class SearchPreset:
     description: str
     max_selected_wells: int
     max_discrete_candidates: int
+    diversity_strategy: str = "legacy"
+    multiwell_enabled: bool = False
+    single_candidate_share: float = 0.4
+    pair_candidate_share: float = 0.35
+    triplet_candidate_share: float = 0.15
+    exploration_candidate_share: float = 0.1
 
     def apply(self, optimizer: Any) -> Any:
         return replace(
             optimizer,
             max_selected_wells=self.max_selected_wells,
             max_discrete_candidates=self.max_discrete_candidates,
+            diversity_strategy=self.diversity_strategy,
+            multiwell_enabled=self.multiwell_enabled,
+            single_candidate_share=self.single_candidate_share,
+            pair_candidate_share=self.pair_candidate_share,
+            triplet_candidate_share=self.triplet_candidate_share,
+            exploration_candidate_share=self.exploration_candidate_share,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -28,6 +40,14 @@ class SearchPreset:
             "description": self.description,
             "max_selected_wells": self.max_selected_wells,
             "max_discrete_candidates": self.max_discrete_candidates,
+            "diversity_strategy": self.diversity_strategy,
+            "multiwell_enabled": self.multiwell_enabled,
+            "candidate_stage_shares": {
+                "single": self.single_candidate_share,
+                "pair": self.pair_candidate_share,
+                "triplet": self.triplet_candidate_share,
+                "exploration": self.exploration_candidate_share,
+            },
         }
 
 
@@ -45,6 +65,15 @@ SEARCH_PRESETS = (
         "Evidence-backed generator scope and admission cap",
         max_selected_wells=2,
         max_discrete_candidates=16,
+    ),
+    SearchPreset(
+        "evidence_fixed_mas",
+        "Evidence MAS / Balanced Multi-well (experimental)",
+        "Goal-2-backed intent breadth with bounded single/pair/triplet admission",
+        max_selected_wells=8,
+        max_discrete_candidates=16,
+        diversity_strategy="balanced_multiwell",
+        multiwell_enabled=True,
     ),
 )
 _SEARCH_PRESET_BY_ID = {item.preset_id: item for item in SEARCH_PRESETS}

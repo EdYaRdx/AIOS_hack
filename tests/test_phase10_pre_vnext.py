@@ -145,8 +145,11 @@ def test_canonical_scenario_runs_through_api_with_team_surrogate(tmp_path):
 def test_ui_exposes_canonical_and_quick_demo_provenance():
     html = _html().decode("utf-8")
 
-    assert "Canonical physical reference: strict OPM + Official CHDD = 11773.948156824054" in html
-    assert "function scenarioLabel(x){return x.label||x.id}" in html
+    assert "const h=s.h14_evidence||{}" in html
+    assert "strict.candidate_chdd_m" in html
+    assert "renderPhysical(s,cap)" in html
+    assert "function scenarioLabel(x)" in html
+    assert "Канонический сценарий" in html
     assert "$('scenario').onchange=inspector" in html
     assert "x.value===p.provider&&!x.disabled" in html
     assert "$('provider').value=p.provider" in html

@@ -13,6 +13,7 @@ from .intents import (
     CoordinatorDecision,
     InjectionSearchIntent,
     ProductionSearchIntent,
+    SearchIntentKind,
     to_jsonable,
 )
 from .llm import (
@@ -53,7 +54,9 @@ The three available roles are Production Planner (producer search scope),
 Injection Planner (injector search scope), and Coordinator (accept/stop and
 bounded scope selection). Use the shared terminology producer, injector,
 region, well, search window, direction, magnitude_class, priority,
-reason_codes, confidence, and accept/stop.
+reason_codes, confidence, intent_type, exploration, and accept/stop. Use only
+the bounded intent_type vocabulary: exploit, explore, injection_balance,
+production_adjustment, shut_test, regional_coordination.
 Authority rules: the Python optimizer creates numerical controls; the trajectory
 provider predicts trajectories; ConstraintEngine decides feasibility; official
 CHDD is the only economic authority. You may use only the listed bounded tools.
@@ -64,7 +67,8 @@ run_optimization, get_run_result, get_candidate_summary,
 compare_candidate_ids, and export_selected_schedule.
 Typed outputs are ProductionSearchIntent or InjectionSearchIntent with
 target_regions, candidate_wells, start_date, window_months, allowed_events,
-priority, direction, magnitude_class, reason_codes, and confidence; or
+priority, direction, magnitude_class, reason_codes, confidence, intent_type,
+and exploration; or
 CoordinatorDecision with accepted, needs_optimization, continue_planning,
 selected_regions, selected_wells, accept_stop, reason_codes, rationale, and
 confidence. Return only fields from the requested schema.
@@ -128,6 +132,8 @@ class SearchIntentPayload(BaseModel):
     magnitude_class: str = "moderate"
     reason_codes: tuple[str, ...] = ()
     confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    intent_type: SearchIntentKind = SearchIntentKind.EXPLOIT
+    exploration: bool = False
 
     def to_intent(self, intent_type: type[ProductionSearchIntent] | type[InjectionSearchIntent]):
         return intent_type(
@@ -141,6 +147,8 @@ class SearchIntentPayload(BaseModel):
             magnitude_class=self.magnitude_class,
             reason_codes=self.reason_codes,
             confidence=self.confidence,
+            intent_type=self.intent_type,
+            exploration=self.exploration,
         )
 
 
@@ -702,4 +710,6 @@ def _apply_coordinator_scope(
         magnitude_class=intent.magnitude_class,
         reason_codes=intent.reason_codes,
         confidence=intent.confidence,
+        intent_type=intent.intent_type,
+        exploration=intent.exploration,
     )

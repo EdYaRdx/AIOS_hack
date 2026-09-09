@@ -1,0 +1,476 @@
+{
+  "artifacts": {
+    "manifest": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\deep_system_research\\api_outputs\\runs\\baseline-real-initial-state-v1-17ece9ba96\\manifest.json",
+    "report": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\deep_system_research\\api_outputs\\runs\\baseline-real-initial-state-v1-17ece9ba96\\run_report.json",
+    "schedule": "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\deep_system_research\\api_outputs\\runs\\baseline-real-initial-state-v1-17ece9ba96\\wells_schedule.inc"
+  },
+  "code_diff_hash": "96541b9bc2aa3512e6ecfa7b55e49ed37003e965dcd16b1de6f3f4fb55fbf3d7",
+  "code_dirty": true,
+  "code_head": "d73d35127d270ab807f92ae78fd5f7384d3f77fa",
+  "economic_configuration": {
+    "assumptions": {
+      "allowTaxShield": false,
+      "annualDepreciationM": 0.0,
+      "capitalizePumpAssets": false,
+      "chargeInitialPump": false,
+      "clampNegativeDiffs": false,
+      "conversionBaseCostM": 5.0,
+      "deductionsRubT": 19600.0,
+      "downsizeThreshold": 100.0,
+      "existingAssetResidualM": 0.0,
+      "fundAnnualRubWell": 1000000.0,
+      "ignoreTechnicalReset": false,
+      "injectionOpexRubM3": 30.0,
+      "liquidOpexRubT": 100.0,
+      "oilOpexRubT": 40.0,
+      "oilPriceRubT": 28000.0,
+      "otherExcludedEbitdaM": 0.0,
+      "otherIncludedEbitdaM": 0.0,
+      "profitTaxRate": 25.0,
+      "propertyTaxRate": 2.2,
+      "pumpOperationCostM": 1.8,
+      "regimeThreshold": 10.0,
+      "residualEndM": 0.0,
+      "residualStartM": 0.0,
+      "stopStartCostM": 1.0,
+      "waccRate": 10.0
+    },
+    "assumptions_source": "official_defaults",
+    "calculation_start_date": null,
+    "norms_path": null,
+    "official_version": "7.0.2-negative-row-filter",
+    "provenance": "official-organizer-python",
+    "pumps": [
+      {
+        "costM": 0.55,
+        "max": 20,
+        "min": 0,
+        "nominal": 15
+      },
+      {
+        "costM": 0.65,
+        "max": 30,
+        "min": 15,
+        "nominal": 20
+      },
+      {
+        "costM": 0.75,
+        "max": 50,
+        "min": 20,
+        "nominal": 30
+      },
+      {
+        "costM": 0.90397,
+        "max": 80,
+        "min": 30,
+        "nominal": 50
+      },
+      {
+        "costM": 1.85,
+        "max": 100,
+        "min": 50,
+        "nominal": 80
+      },
+      {
+        "costM": 2.3,
+        "max": 125,
+        "min": 80,
+        "nominal": 100
+      },
+      {
+        "costM": 2.75,
+        "max": 160,
+        "min": 100,
+        "nominal": 125
+      },
+      {
+        "costM": 3.35,
+        "max": 210,
+        "min": 125,
+        "nominal": 160
+      },
+      {
+        "costM": 4.1,
+        "max": 250,
+        "min": 160,
+        "nominal": 210
+      },
+      {
+        "costM": 4.75,
+        "max": 320,
+        "min": 210,
+        "nominal": 250
+      },
+      {
+        "costM": 6.0,
+        "max": 400,
+        "min": 250,
+        "nominal": 320
+      },
+      {
+        "costM": 8.05,
+        "max": 500,
+        "min": 320,
+        "nominal": 400
+      }
+    ],
+    "pumps_source": "official_defaults",
+    "source": "official_defaults"
+  },
+  "economics": {
+    "decomposition": {
+      "baseline": {
+        "components": {
+          "capex_m": 19.9,
+          "chdd_m": 5185.243088568884,
+          "deductions_m": 25780.888061856298,
+          "discounted_inflow_m": 28022.149112915322,
+          "discounted_outflow_m": 22836.906024346463,
+          "fcf_m": 6030.269369086613,
+          "opex_m": 2922.513817150363,
+          "profit_tax_m": 2076.268840272866,
+          "revenue_m": 36829.84008836615
+        },
+        "event_counts": {
+          "conversion_to_injection": 9,
+          "pump_up": 30,
+          "start": 15,
+          "stop": 1
+        },
+        "negative_rows_excluded": 0,
+        "periods": 224,
+        "summary_event_counts": {
+          "conversions": 9,
+          "pump_changes": 30.0,
+          "start_stop": 21
+        }
+      },
+      "delta": {
+        "chdd_m": 47.982499055905464,
+        "components": {
+          "capex_m": 0.0,
+          "chdd_m": 47.982499055905464,
+          "deductions_m": 91.77977877516241,
+          "discounted_inflow_m": 109.56302215320466,
+          "discounted_outflow_m": 61.58052309726918,
+          "fcf_m": 81.13158896591085,
+          "opex_m": -61.04594507807542,
+          "profit_tax_m": 19.248547015818076,
+          "revenue_m": 131.11396967881592
+        }
+      },
+      "optimized": {
+        "components": {
+          "capex_m": 19.9,
+          "chdd_m": 5233.225587624789,
+          "deductions_m": 25872.66784063146,
+          "discounted_inflow_m": 28131.712135068527,
+          "discounted_outflow_m": 22898.486547443732,
+          "fcf_m": 6111.4009580525235,
+          "opex_m": 2861.4678720722877,
+          "profit_tax_m": 2095.517387288684,
+          "revenue_m": 36960.95405804497
+        },
+        "event_counts": {
+          "conversion_to_injection": 9,
+          "pump_up": 30,
+          "start": 15,
+          "stop": 1
+        },
+        "negative_rows_excluded": 0,
+        "periods": 224,
+        "summary_event_counts": {
+          "conversions": 9,
+          "pump_changes": 30.0,
+          "start_stop": 21
+        }
+      }
+    },
+    "parity": {
+      "note": "Organizer and local strict-OPM references use different bases unless explicitly labeled.",
+      "register": "experiments/chdd_parity/golden_references.json",
+      "status": "not_verified"
+    },
+    "physical": {
+      "baseline": {
+        "basis": "strict_opm_2007",
+        "candidate": null,
+        "chdd_m": 11773.948156824054,
+        "confirmed_uplift_percent": 0.0,
+        "fidelity": "provisional_strict_opm",
+        "simulator": "strict-opm-flow",
+        "source": "local campaign evidence"
+      },
+      "candidate": null,
+      "reason": "No candidate physical replay was run by the optimization runtime.",
+      "status": "reference_only"
+    },
+    "predicted": {
+      "authority": "OfficialChddAdapter/Official CHDD applied to provider trajectory",
+      "baseline": {
+        "basis": {
+          "authority": "OfficialChddAdapter/Official CHDD",
+          "calculator": "official-organizer-python",
+          "candidate_id": "baseline-real-initial-state-v1-seed",
+          "discounting": {
+            "origin": "calculation_start_year",
+            "start_year_factor": 1.0,
+            "wacc_rate": 10.0
+          },
+          "economic_basis": "optimization_rebased_2007",
+          "official_version": "7.0.2-negative-row-filter",
+          "period": {
+            "calculation_start": "2007-01-01",
+            "source_end": "2025-08-01",
+            "source_start": "2007-01-01"
+          },
+          "provenance": "official-organizer-python",
+          "scenario_config_hash": "f3019f8ada7416be7fd2e7ed53c94e9810c2d018e1297fd0785bb0fb909183a3",
+          "scenario_id": "baseline-real-initial-state-v1",
+          "schedule_hash": "65038d7eb97a23c60cce38f0f772746b7f887c040b17a56b1be9b55ba92464b8",
+          "source_file": "project-owned adapter",
+          "trajectory": {
+            "artifact_id": "wellst-v1-ec95df7f7c95",
+            "dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+            "fidelity": "provisional_pretrain",
+            "model_version": "wellst-v1-ec95df7f7c95",
+            "provenance": "predicted",
+            "provider": "team_surrogate",
+            "provider_version": "team-surrogate-wellst-v1",
+            "replay_id": null,
+            "units": {
+              "bhp": "provider-declared pressure unit",
+              "monthly_injection": "m3/month",
+              "monthly_liquid": "m3/month",
+              "monthly_oil": "organizer-compatible oil-volume unit/month",
+              "thp": "provider-declared pressure unit",
+              "weff": "fraction",
+              "wlpr": "m3/day",
+              "womr": "organizer-compatible oil-rate unit",
+              "wwir": "m3/day"
+            }
+          }
+        },
+        "status": "predicted_unverified_by_model_z",
+        "value_m": 5185.243088568884
+      },
+      "optimized": {
+        "basis": {
+          "authority": "OfficialChddAdapter/Official CHDD",
+          "calculator": "official-organizer-python",
+          "candidate_id": "baseline-real-initial-state-v1-seed-n0001",
+          "discounting": {
+            "origin": "calculation_start_year",
+            "start_year_factor": 1.0,
+            "wacc_rate": 10.0
+          },
+          "economic_basis": "optimization_rebased_2007",
+          "official_version": "7.0.2-negative-row-filter",
+          "period": {
+            "calculation_start": "2007-01-01",
+            "source_end": "2025-08-01",
+            "source_start": "2007-01-01"
+          },
+          "provenance": "official-organizer-python",
+          "scenario_config_hash": "f3019f8ada7416be7fd2e7ed53c94e9810c2d018e1297fd0785bb0fb909183a3",
+          "scenario_id": "baseline-real-initial-state-v1",
+          "schedule_hash": "bfb0f793cc232de5e62602ebb0801b4c5a7ee2b8265057037a0885601c9de91d",
+          "source_file": "project-owned adapter",
+          "trajectory": {
+            "artifact_id": "wellst-v1-ec95df7f7c95",
+            "dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+            "fidelity": "provisional_pretrain",
+            "model_version": "wellst-v1-ec95df7f7c95",
+            "provenance": "predicted",
+            "provider": "team_surrogate",
+            "provider_version": "team-surrogate-wellst-v1",
+            "replay_id": null,
+            "units": {
+              "bhp": "provider-declared pressure unit",
+              "monthly_injection": "m3/month",
+              "monthly_liquid": "m3/month",
+              "monthly_oil": "organizer-compatible oil-volume unit/month",
+              "thp": "provider-declared pressure unit",
+              "weff": "fraction",
+              "wlpr": "m3/day",
+              "womr": "organizer-compatible oil-rate unit",
+              "wwir": "m3/day"
+            }
+          }
+        },
+        "status": "predicted_unverified_by_model_z",
+        "value_m": 5233.225587624789
+      }
+    },
+    "reference": {
+      "model_y_opm": {
+        "basis": "organizer_reference",
+        "chdd_m": 5326.453465501771,
+        "comparison_note": "Primary annual workbook sheet audited independently; compare separately with tNavigator.",
+        "event_metrics": {
+          "conversion_events": 15,
+          "esp_replacements": 58,
+          "stop_start_events": 48
+        },
+        "physical_totals": {
+          "injection": 7852.15504,
+          "liquid": 7530.928903398368,
+          "oil": 1398.1319413767678
+        },
+        "simulator": "Model Y OPM",
+        "source": "workbook_audit_20260905; sha256 a1eb91e3445890b2a381fac8f2ee62213556fd4168f0a76215ba4774fc34c3c0"
+      },
+      "model_y_tnavigator": {
+        "basis": "organizer_reference",
+        "chdd_m": 5261.15880309625,
+        "event_metrics": {
+          "conversion_events": 15,
+          "esp_replacements": 82,
+          "stop_start_events": 49
+        },
+        "physical_totals": {
+          "injection": 7852.220423793319,
+          "liquid": 7531.328793316483,
+          "oil": 1396.9366801291626
+        },
+        "simulator": "tNavigator",
+        "source": "workbook_audit_20260905; sha256 c3f26bb766f0099dd7ce260011c44eded2dfad727dfe97950da2b43a09511236"
+      },
+      "model_z_full_history": {
+        "basis": "full_history_1991_start",
+        "chdd_m": 5157.016329811206,
+        "fcf_sum_m_rub": 27837.574452665278,
+        "period": {
+          "end_year": 2025,
+          "start_year": 1991
+        },
+        "physical_totals": {
+          "injection": 13157.277253,
+          "liquid": 11056.294193349222,
+          "oil": 5011.550060348475
+        },
+        "simulator": "Model Z",
+        "source": "workbook_audit_20260905; sha256 26b3de78e477869eacb87b8794e8b2e7303d2626f8a2f117008bedd9024d6a4f"
+      },
+      "model_z_rebased_2007": {
+        "basis": "rebased_2007",
+        "chdd_m": 11869.58637373553,
+        "fcf_sum_m_rub": 20561.625214458498,
+        "period": {
+          "end_year": 2025,
+          "start_year": 2007
+        },
+        "physical_totals": null,
+        "simulator": "Model Z",
+        "source": "independent 2007 rebase from workbook_audit_20260905"
+      }
+    },
+    "schema_version": "aios.track2.economics.v1"
+  },
+  "evaluation_horizon": {
+    "end": "2025-09-01",
+    "months": 224,
+    "start": "2007-01-01"
+  },
+  "llm_provenance": {},
+  "mas_enabled": false,
+  "official_chdd_modified": false,
+  "optimization_horizon": {
+    "end": "2025-09-01",
+    "months": 224,
+    "start": "2007-01-01"
+  },
+  "organizer_originals_modified": false,
+  "replay": {
+    "actual_controls": 23072,
+    "expected_controls": 23072,
+    "hashes": {
+      "logical_schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "schedule_bytes_sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16"
+    },
+    "overwritten_same_date_commands": [],
+    "physical_replay_verified": false,
+    "readable": true,
+    "realized_controls": {
+      "count": 23072,
+      "preview_first": [
+        {
+          "date": "2007-01-01",
+          "mode": "producer",
+          "target_rate": 45.0,
+          "well_id": "1"
+        },
+        {
+          "date": "2007-01-01",
+          "mode": "producer",
+          "target_rate": 45.0,
+          "well_id": "10"
+        },
+        {
+          "date": "2007-01-01",
+          "mode": "producer",
+          "target_rate": 15.0,
+          "well_id": "100"
+        },
+        {
+          "date": "2007-01-01",
+          "mode": "producer",
+          "target_rate": 15.0,
+          "well_id": "101"
+        },
+        {
+          "date": "2007-01-01",
+          "mode": "injector",
+          "target_rate": 90.0,
+          "well_id": "102"
+        }
+      ],
+      "preview_last": [
+        {
+          "date": "2025-08-01",
+          "mode": "producer",
+          "target_rate": 45.0,
+          "well_id": "95"
+        },
+        {
+          "date": "2025-08-01",
+          "mode": "producer",
+          "target_rate": 25.0,
+          "well_id": "96"
+        },
+        {
+          "date": "2025-08-01",
+          "mode": "producer",
+          "target_rate": 45.0,
+          "well_id": "97"
+        },
+        {
+          "date": "2025-08-01",
+          "mode": "producer",
+          "target_rate": 15.0,
+          "well_id": "98"
+        },
+        {
+          "date": "2025-08-01",
+          "mode": "producer",
+          "target_rate": 15.0,
+          "well_id": "99"
+        }
+      ],
+      "sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd"
+    },
+    "semantic_status": "SUPPORTED_SUBSET_PARSED_NOT_PHYSICALLY_REPLAYED",
+    "source": "ModelZScheduleWriter -> ModelZScheduleParser",
+    "supported_subset_match": true
+  },
+  "report_schema_version": "aios.track2.run-report.v1",
+  "run_id": "baseline-real-initial-state-v1-17ece9ba96",
+  "runtime_ms": null,
+  "scenario_config_hash": "f3019f8ada7416be7fd2e7ed53c94e9810c2d018e1297fd0785bb0fb909183a3",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "schedule_hash": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+  "seed": 42,
+  "source_tree": "src/aios_track2",
+  "timestamp": "",
+  "validation_status": "NOT_VALIDATION_READY"
+}

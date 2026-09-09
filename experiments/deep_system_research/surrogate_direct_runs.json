@@ -1,0 +1,594 @@
+{
+  "fixed_mas_width16_budget256": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5235.051104321841,
+    "candidate_change_count": 224,
+    "delta_predicted_chdd_m": 49.808015752957544,
+    "evidence_kind": "fresh_measurement",
+    "label": "fixed_mas_width16_budget256",
+    "mas_enabled": false,
+    "optimizer_diagnostics": {
+      "budget_accounting": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": false,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "exploration": 2,
+          "pair": 6,
+          "single": 6,
+          "triplet": 2
+        },
+        "candidate_wells_considered": [
+          "105",
+          "16",
+          "3",
+          "6",
+          "63",
+          "65",
+          "66",
+          "76"
+        ],
+        "candidates_admitted_to_evaluation": 16,
+        "effective_evaluation_budget": 256,
+        "evaluated_challengers": 16,
+        "generated_candidates": 50,
+        "iterations": 1,
+        "max_discrete_candidates": 16,
+        "max_regions": 1,
+        "max_selected_wells": 8,
+        "multiwell_candidates": 8,
+        "official_chdd_calls": 17,
+        "requested_evaluation_budget": 256,
+        "search_preset": "evidence_fixed_mas",
+        "surrogate_calls": 17,
+        "unique_candidates_after_dedup": 50
+      },
+      "candidates_admitted_to_evaluation": 16,
+      "chdd_calls": 17,
+      "effective_candidate_wells": [],
+      "effective_search_families": [
+        "injector_regional_scale",
+        "producer_regional_scale",
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluation_budget_used": 17,
+      "feasible_candidates": 17,
+      "generated_candidates": 50,
+      "mas_iterations": 1,
+      "mas_search_intent_policy": "evidence_fixed",
+      "rejected_by_constraints": 0,
+      "requested_candidate_wells": [],
+      "requested_search_families": [
+        "injector_regional_scale",
+        "producer_regional_scale",
+        "rate_plateau_change",
+        "stop"
+      ],
+      "search_intent_types": [
+        "production_adjustment",
+        "injection_balance",
+        "explore",
+        "shut_test",
+        "explore",
+        "shut_test"
+      ],
+      "search_plan_fallback_reason": null,
+      "search_plan_fallback_used": false,
+      "surrogate_calls": 17,
+      "trajectory_rejected": 0,
+      "unique_candidates_after_dedup": 50
+    },
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+    "seed": 42,
+    "selected_regions": [],
+    "selected_wells": [
+      "76"
+    ],
+    "uplift_percent": 0.9605724341595807
+  },
+  "legacy_width16_budget256": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5233.225587624789,
+    "candidate_change_count": 224,
+    "delta_predicted_chdd_m": 47.982499055905464,
+    "evidence_kind": "fresh_measurement",
+    "label": "legacy_width16_budget256",
+    "mas_enabled": false,
+    "optimizer_diagnostics": {
+      "budget_accounting": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": false,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "single": 9
+        },
+        "candidate_wells_considered": [
+          "6"
+        ],
+        "candidates_admitted_to_evaluation": 9,
+        "effective_evaluation_budget": 256,
+        "evaluated_challengers": 9,
+        "generated_candidates": 9,
+        "iterations": 1,
+        "max_discrete_candidates": 16,
+        "max_regions": 1,
+        "max_selected_wells": 1,
+        "multiwell_candidates": 0,
+        "official_chdd_calls": 10,
+        "requested_evaluation_budget": 256,
+        "search_preset": "custom",
+        "surrogate_calls": 10,
+        "unique_candidates_after_dedup": 9
+      },
+      "candidates_admitted_to_evaluation": 9,
+      "chdd_calls": 10,
+      "effective_candidate_wells": [],
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluation_budget_used": 10,
+      "feasible_candidates": 10,
+      "generated_candidates": 9,
+      "mas_iterations": 1,
+      "mas_search_intent_policy": "legacy",
+      "rejected_by_constraints": 0,
+      "requested_candidate_wells": [],
+      "requested_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "search_intent_types": [],
+      "search_plan_fallback_reason": null,
+      "search_plan_fallback_used": false,
+      "surrogate_calls": 10,
+      "trajectory_rejected": 0,
+      "unique_candidates_after_dedup": 9
+    },
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+    "seed": 42,
+    "selected_regions": [],
+    "selected_wells": [
+      "6"
+    ],
+    "uplift_percent": 0.9253664338646952
+  },
+  "scope2_width16_budget16": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5235.051104321841,
+    "candidate_change_count": 224,
+    "delta_predicted_chdd_m": 49.808015752957544,
+    "evidence_kind": "fresh_measurement",
+    "label": "scope2_width16_budget16",
+    "mas_enabled": false,
+    "optimizer_diagnostics": {
+      "budget_accounting": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": true,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "single": 16
+        },
+        "candidate_wells_considered": [
+          "6",
+          "76"
+        ],
+        "candidates_admitted_to_evaluation": 15,
+        "effective_evaluation_budget": 16,
+        "evaluated_challengers": 15,
+        "generated_candidates": 18,
+        "iterations": 1,
+        "max_discrete_candidates": 16,
+        "max_regions": 1,
+        "max_selected_wells": 2,
+        "multiwell_candidates": 0,
+        "official_chdd_calls": 16,
+        "requested_evaluation_budget": 16,
+        "search_preset": "custom",
+        "surrogate_calls": 16,
+        "unique_candidates_after_dedup": 18
+      },
+      "candidates_admitted_to_evaluation": 15,
+      "chdd_calls": 16,
+      "effective_candidate_wells": [],
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluation_budget_used": 16,
+      "feasible_candidates": 16,
+      "generated_candidates": 18,
+      "mas_iterations": 1,
+      "mas_search_intent_policy": "legacy",
+      "rejected_by_constraints": 0,
+      "requested_candidate_wells": [],
+      "requested_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "search_intent_types": [],
+      "search_plan_fallback_reason": null,
+      "search_plan_fallback_used": false,
+      "surrogate_calls": 16,
+      "trajectory_rejected": 0,
+      "unique_candidates_after_dedup": 18
+    },
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+    "seed": 42,
+    "selected_regions": [],
+    "selected_wells": [
+      "76"
+    ],
+    "uplift_percent": 0.9605724341595807
+  },
+  "scope2_width2_budget16": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5235.051104321841,
+    "candidate_change_count": 224,
+    "delta_predicted_chdd_m": 49.808015752957544,
+    "evidence_kind": "fresh_measurement",
+    "label": "scope2_width2_budget16",
+    "mas_enabled": false,
+    "optimizer_diagnostics": {
+      "budget_accounting": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": false,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "single": 2
+        },
+        "candidate_wells_considered": [
+          "6",
+          "76"
+        ],
+        "candidates_admitted_to_evaluation": 2,
+        "effective_evaluation_budget": 16,
+        "evaluated_challengers": 2,
+        "generated_candidates": 18,
+        "iterations": 1,
+        "max_discrete_candidates": 2,
+        "max_regions": 1,
+        "max_selected_wells": 2,
+        "multiwell_candidates": 0,
+        "official_chdd_calls": 3,
+        "requested_evaluation_budget": 16,
+        "search_preset": "custom",
+        "surrogate_calls": 3,
+        "unique_candidates_after_dedup": 18
+      },
+      "candidates_admitted_to_evaluation": 2,
+      "chdd_calls": 3,
+      "effective_candidate_wells": [],
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluation_budget_used": 3,
+      "feasible_candidates": 3,
+      "generated_candidates": 18,
+      "mas_iterations": 1,
+      "mas_search_intent_policy": "legacy",
+      "rejected_by_constraints": 0,
+      "requested_candidate_wells": [],
+      "requested_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "search_intent_types": [],
+      "search_plan_fallback_reason": null,
+      "search_plan_fallback_used": false,
+      "surrogate_calls": 3,
+      "trajectory_rejected": 0,
+      "unique_candidates_after_dedup": 18
+    },
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+    "seed": 42,
+    "selected_regions": [],
+    "selected_wells": [
+      "76"
+    ],
+    "uplift_percent": 0.9605724341595807
+  },
+  "scope2_width32_budget16": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5235.051104321841,
+    "candidate_change_count": 224,
+    "delta_predicted_chdd_m": 49.808015752957544,
+    "evidence_kind": "fresh_measurement",
+    "label": "scope2_width32_budget16",
+    "mas_enabled": false,
+    "optimizer_diagnostics": {
+      "budget_accounting": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": true,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "single": 18
+        },
+        "candidate_wells_considered": [
+          "6",
+          "76"
+        ],
+        "candidates_admitted_to_evaluation": 15,
+        "effective_evaluation_budget": 16,
+        "evaluated_challengers": 15,
+        "generated_candidates": 18,
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "max_regions": 1,
+        "max_selected_wells": 2,
+        "multiwell_candidates": 0,
+        "official_chdd_calls": 16,
+        "requested_evaluation_budget": 16,
+        "search_preset": "custom",
+        "surrogate_calls": 16,
+        "unique_candidates_after_dedup": 18
+      },
+      "candidates_admitted_to_evaluation": 15,
+      "chdd_calls": 16,
+      "effective_candidate_wells": [],
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluation_budget_used": 16,
+      "feasible_candidates": 16,
+      "generated_candidates": 18,
+      "mas_iterations": 1,
+      "mas_search_intent_policy": "legacy",
+      "rejected_by_constraints": 0,
+      "requested_candidate_wells": [],
+      "requested_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "search_intent_types": [],
+      "search_plan_fallback_reason": null,
+      "search_plan_fallback_used": false,
+      "surrogate_calls": 16,
+      "trajectory_rejected": 0,
+      "unique_candidates_after_dedup": 18
+    },
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+    "seed": 42,
+    "selected_regions": [],
+    "selected_wells": [
+      "76"
+    ],
+    "uplift_percent": 0.9605724341595807
+  },
+  "width16_budget2": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5233.225587624789,
+    "candidate_change_count": 224,
+    "delta_predicted_chdd_m": 47.982499055905464,
+    "evidence_kind": "fresh_measurement",
+    "label": "width16_budget2",
+    "mas_enabled": false,
+    "optimizer_diagnostics": {
+      "budget_accounting": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": true,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "single": 9
+        },
+        "candidate_wells_considered": [
+          "6"
+        ],
+        "candidates_admitted_to_evaluation": 1,
+        "effective_evaluation_budget": 2,
+        "evaluated_challengers": 1,
+        "generated_candidates": 9,
+        "iterations": 1,
+        "max_discrete_candidates": 16,
+        "max_regions": 1,
+        "max_selected_wells": 1,
+        "multiwell_candidates": 0,
+        "official_chdd_calls": 2,
+        "requested_evaluation_budget": 2,
+        "search_preset": "custom",
+        "surrogate_calls": 2,
+        "unique_candidates_after_dedup": 9
+      },
+      "candidates_admitted_to_evaluation": 1,
+      "chdd_calls": 2,
+      "effective_candidate_wells": [],
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluation_budget_used": 2,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "mas_iterations": 1,
+      "mas_search_intent_policy": "legacy",
+      "rejected_by_constraints": 0,
+      "requested_candidate_wells": [],
+      "requested_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "search_intent_types": [],
+      "search_plan_fallback_reason": null,
+      "search_plan_fallback_used": false,
+      "surrogate_calls": 2,
+      "trajectory_rejected": 0,
+      "unique_candidates_after_dedup": 9
+    },
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+    "seed": 42,
+    "selected_regions": [],
+    "selected_wells": [
+      "6"
+    ],
+    "uplift_percent": 0.9253664338646952
+  },
+  "width2_budget2": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5233.225587624789,
+    "candidate_change_count": 224,
+    "delta_predicted_chdd_m": 47.982499055905464,
+    "evidence_kind": "fresh_measurement",
+    "label": "width2_budget2",
+    "mas_enabled": false,
+    "optimizer_diagnostics": {
+      "budget_accounting": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": true,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "single": 2
+        },
+        "candidate_wells_considered": [
+          "6"
+        ],
+        "candidates_admitted_to_evaluation": 1,
+        "effective_evaluation_budget": 2,
+        "evaluated_challengers": 1,
+        "generated_candidates": 9,
+        "iterations": 1,
+        "max_discrete_candidates": 2,
+        "max_regions": 1,
+        "max_selected_wells": 1,
+        "multiwell_candidates": 0,
+        "official_chdd_calls": 2,
+        "requested_evaluation_budget": 2,
+        "search_preset": "custom",
+        "surrogate_calls": 2,
+        "unique_candidates_after_dedup": 9
+      },
+      "candidates_admitted_to_evaluation": 1,
+      "chdd_calls": 2,
+      "effective_candidate_wells": [],
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluation_budget_used": 2,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "mas_iterations": 1,
+      "mas_search_intent_policy": "legacy",
+      "rejected_by_constraints": 0,
+      "requested_candidate_wells": [],
+      "requested_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "search_intent_types": [],
+      "search_plan_fallback_reason": null,
+      "search_plan_fallback_used": false,
+      "surrogate_calls": 2,
+      "trajectory_rejected": 0,
+      "unique_candidates_after_dedup": 9
+    },
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+    "seed": 42,
+    "selected_regions": [],
+    "selected_wells": [
+      "6"
+    ],
+    "uplift_percent": 0.9253664338646952
+  },
+  "width32_budget2": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5233.225587624789,
+    "candidate_change_count": 224,
+    "delta_predicted_chdd_m": 47.982499055905464,
+    "evidence_kind": "fresh_measurement",
+    "label": "width32_budget2",
+    "mas_enabled": false,
+    "optimizer_diagnostics": {
+      "budget_accounting": {
+        "baseline_evaluations": 1,
+        "beam_width": 1,
+        "budget_exhausted": true,
+        "cache_hits": 0,
+        "candidate_stage_counts": {
+          "single": 9
+        },
+        "candidate_wells_considered": [
+          "6"
+        ],
+        "candidates_admitted_to_evaluation": 1,
+        "effective_evaluation_budget": 2,
+        "evaluated_challengers": 1,
+        "generated_candidates": 9,
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "max_regions": 1,
+        "max_selected_wells": 1,
+        "multiwell_candidates": 0,
+        "official_chdd_calls": 2,
+        "requested_evaluation_budget": 2,
+        "search_preset": "custom",
+        "surrogate_calls": 2,
+        "unique_candidates_after_dedup": 9
+      },
+      "candidates_admitted_to_evaluation": 1,
+      "chdd_calls": 2,
+      "effective_candidate_wells": [],
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluation_budget_used": 2,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "mas_iterations": 1,
+      "mas_search_intent_policy": "legacy",
+      "rejected_by_constraints": 0,
+      "requested_candidate_wells": [],
+      "requested_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "search_intent_types": [],
+      "search_plan_fallback_reason": null,
+      "search_plan_fallback_used": false,
+      "surrogate_calls": 2,
+      "trajectory_rejected": 0,
+      "unique_candidates_after_dedup": 9
+    },
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+    "seed": 42,
+    "selected_regions": [],
+    "selected_wells": [
+      "6"
+    ],
+    "uplift_percent": 0.9253664338646952
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "fixed_inputs": {
+    "budget": 2,
+    "profile": "normal",
+    "provider": "team_surrogate",
+    "seed": 42,
+    "width": 2
+  },
+  "observed_full_mas": {
+    "best_predicted_chdd_m": 5185.562178235791,
+    "delta_predicted_chdd_m": 0.31908966690753005,
+    "fallback_used": true,
+    "llm_calls": 6,
+    "tool_calls": 18
+  },
+  "promotion_decision": "none; research-only until role ablations are paired and provider provenance is controlled",
+  "reason": "Existing evidence contains full three-role MAS paired runs, not isolated role ablations. No new live calls were made to avoid changing the external evidence surface.",
+  "required_ablations": [
+    "Coordinator only",
+    "Production planner only",
+    "Injection planner only",
+    "Coordinator + Production",
+    "Coordinator + Injection",
+    "All three roles"
+  ],
+  "schema_version": "aios.track2.mas-role-ablation.v1",
+  "status": "NOT_EXECUTED"
+}

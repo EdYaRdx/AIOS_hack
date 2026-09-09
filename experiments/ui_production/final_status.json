@@ -1,0 +1,75 @@
+{
+  "schema_version": "aios.track2.ui-production-status.v1",
+  "review_date": "2026-09-08",
+  "source_head": "d73d35127d270ab807f92ae78fd5f7384d3f77fa",
+  "worktree_clean": false,
+  "pushed": false,
+  "tests": {
+    "pytest": {
+      "status": "passed",
+      "count": 214
+    },
+    "compileall": "passed",
+    "pip_check": "passed",
+    "git_diff_check": "passed",
+    "ui_javascript_node_check": "passed"
+  },
+  "resolved_findings": [
+    "UI-001 provider availability is fail-closed in the UI",
+    "UI-002 durable run status and polling contract",
+    "UI-005 public API run paths are projected to URLs",
+    "UI-006 changed-well denominator comes from the run scenario",
+    "UI-007 history API has an explicit bounded limit",
+    "UI-009 active navigation exposes aria-current"
+  ],
+  "accepted_or_deferred_findings": [
+    "UI-003 browser visual, responsive and screen-reader acceptance",
+    "UI-004 external artifact mount policy",
+    "UI-008 reload-safe hash deep links",
+    "UI-010 unreachable legacy shell retained as historical reference"
+  ],
+  "acceptance": {
+    "visual_reference_match": false,
+    "information_architecture": true,
+    "run_ux": true,
+    "mas_ux": true,
+    "artifact_ux": true,
+    "evidence_ux": true,
+    "accessibility": false,
+    "responsive": false,
+    "security": true,
+    "canonical_api_run": true,
+    "schedule_download": true,
+    "h14_evidence": true,
+    "tests": true,
+    "docker": false
+  },
+  "integrity": {
+    "numerical_core_unchanged": true,
+    "official_chdd_authority_preserved": true,
+    "organizer_originals_changed": false,
+    "blind_touched": false
+  },
+  "readiness": {
+    "review_critical_remaining": 0,
+    "review_high_remaining": 0,
+    "ui_production_ready": false,
+    "preproduction_ready": false,
+    "submission_ready": false
+  },
+  "docker": {
+    "status": "blocked",
+    "attempted": true,
+    "reason": "Docker daemon returned HTTP 500 for dockerDesktopLinuxEngine; no image build or fresh-container run was claimed.",
+    "allowed_artifact_mount": "documented read-only artifacts mount only"
+  },
+  "browser": {
+    "status": "unverified",
+    "reason": "No browser connector was available; no screenshots were fabricated."
+  },
+  "external_blockers": [
+    "Docker Desktop Linux engine is unavailable for fresh build/container acceptance.",
+    "Browser connector is unavailable for visual, responsive and screen-reader acceptance.",
+    "Organizer-native parity and current high-fidelity Model Z replay remain separate external gates."
+  ]
+}

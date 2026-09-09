@@ -1,0 +1,48 @@
+{
+  "schema_version": "aios.track2.tracker-candidate-manifest.v1",
+  "recommendation": "HOLD",
+  "tracker_candidate": null,
+  "reason": "No defensible organizer-native tracker schedule and NPV period were identified in this rehearsal.",
+  "screening_evidence": {
+    "scenario": "baseline-real-initial-state-v1",
+    "provider": "team_surrogate",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "verification_level": "predicted_surrogate",
+    "validation_status": "NOT_VALIDATION_READY",
+    "period": {
+      "start": "2007-01-01",
+      "end": "2025-08-01",
+      "months": 224,
+      "basis": "AIOS-managed provisional screening period"
+    },
+    "baseline_predicted_chdd_mrub": 5185.243088568884,
+    "best_predicted_chdd_mrub": 5233.225587624789,
+    "delta_predicted_chdd_mrub": 47.982499055905464,
+    "schedule_sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+    "schedule_path": "outputs/campaign/baseline_real_initial_state_v1/BASELINE_REAL_INITIAL_STATE_V1/wells_schedule.inc"
+  },
+  "excluded_evidence": [
+    {
+      "name": "wide16_predicted_screening",
+      "reason": "Provisional surrogate and expanded preset; not tracker suitable."
+    },
+    {
+      "name": "h14_strict_opm",
+      "reason": "PROVISIONAL_STRICT_OPM local lane; organizer-native parity is not confirmed."
+    },
+    {
+      "name": "model_z_full_history",
+      "reason": "Historical organizer reference, not an AIOS candidate schedule."
+    },
+    {
+      "name": "model_z_rebased",
+      "reason": "Historical/rebased evidence, not current product evidence."
+    }
+  ],
+  "required_before_tracker_submission": [
+    "authoritative organizer-native evaluation path",
+    "verified tracker NPV period and label",
+    "schedule parity and acceptance evidence",
+    "sealed source/package identity"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "interpretation": "constraints are not the observed Phase10 MAS regression root cause",
+  "rejected_by_constraints": 0,
+  "status": "COMPLETED_FOR_PAIRED_MAS_RECORDS",
+  "trajectory_rejected": 0,
+  "unknown_constraints": "scenario-specific known/unknown fields remain explicit in inspector"
+}

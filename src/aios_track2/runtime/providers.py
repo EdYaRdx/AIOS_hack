@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import hashlib
+import json
 from importlib.util import find_spec
 from pathlib import Path
 
@@ -21,6 +23,7 @@ from aios_track2.surrogate import (
 from aios_track2.simulator.stub import make_trajectory_point
 
 from .scenario import ProviderConfig, _parse_control
+from .artifacts import check_artifacts
 
 
 DEFAULT_TEAM_SURROGATE_ARTIFACT = Path(
@@ -33,13 +36,22 @@ DEFAULT_TEAM_SURROGATE_ENSEMBLE_ROOT = Path(
     "artifacts/team_surrogate/aggressive_vnext_ensemble_20260905"
 )
 _ENSEMBLE_MEMBER_NAMES = ("seed07", "seed17", "seed42")
+_SURROGATE_REQUIRED_FILES = (
+    "manifest.json",
+    "metrics.json",
+    "model_config.json",
+    "model_state_dict.pt",
+    "normalization.json",
+    "runtime_context.json",
+    "runtime_context.npz",
+)
 
 
 def trajectory_provider_catalog(repo_root: str | Path | None = None) -> tuple[dict[str, object], ...]:
     """Registry metadata consumed by the API/UI without creating fake providers."""
     root = Path(repo_root).resolve() if repo_root is not None else Path.cwd().resolve()
     artifact_path = _artifact_path({}, root)
-    artifact_available = artifact_path.is_dir() and (artifact_path / "manifest.json").is_file()
+    artifact_available, artifact_detail = _artifact_readiness(root, artifact_path)
     challenger_path = _artifact_path(
         {"artifact_path": str(DEFAULT_TEAM_SURROGATE_CHALLENGER_ARTIFACT)}, root
     )
@@ -57,9 +69,9 @@ def trajectory_provider_catalog(repo_root: str | Path | None = None) -> tuple[di
             "available": artifact_available and runtime_available,
             "artifact_available": artifact_available,
             "detail": (
-                "provisional WellST artifact is available"
+                artifact_detail
                 if artifact_available
-                else "provisional WellST artifact is not installed under the local artifact path"
+                else artifact_detail
             )
             if runtime_available
             else (
@@ -187,3 +199,41 @@ def _resolve_config_path(value: object, repo_root: str | Path | None = None) -> 
         return path.resolve()
     root = Path(repo_root).resolve() if repo_root is not None else Path.cwd().resolve()
     return (root / path).resolve()
+
+
+def _artifact_readiness(root: Path, artifact_path: Path) -> tuple[bool, str]:
+    """Return a cheap, secret-free preflight for the declared team artifact.
+
+    The full WellST backend still performs its complete schema and tensor
+    validation at construction time. This preflight keeps the catalog honest
+    about missing files and the repository-owned delivery hash before a run is
+    submitted.
+    """
+    missing = [name for name in _SURROGATE_REQUIRED_FILES if not (artifact_path / name).is_file()]
+    if missing:
+        return False, "provisional WellST artifact is missing: " + ", ".join(missing)
+    try:
+        manifest = json.loads((artifact_path / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return False, "provisional WellST artifact manifest is invalid"
+    declared_checkpoint = manifest.get("checkpoint_sha256") if isinstance(manifest, dict) else None
+    if not declared_checkpoint:
+        return False, "provisional WellST artifact manifest has no checkpoint hash"
+    try:
+        digest = hashlib.sha256((artifact_path / "model_state_dict.pt").read_bytes()).hexdigest()
+    except OSError:
+        return False, "provisional WellST artifact checkpoint is unreadable"
+    if digest.lower() != str(declared_checkpoint).lower():
+        return False, "provisional WellST artifact checkpoint hash mismatch"
+
+    declared_path = (root / DEFAULT_TEAM_SURROGATE_ARTIFACT).resolve()
+    if artifact_path == declared_path and os.environ.get("AIOS_TEAM_SURROGATE_ARTIFACT") is None:
+        try:
+            delivery = check_artifacts(root)
+        except ValueError as exc:
+            return False, f"artifact delivery contract is invalid: {exc}"
+        checks = delivery.get("checks", [])
+        check = next((item for item in checks if item.get("install_path") == DEFAULT_TEAM_SURROGATE_ARTIFACT.as_posix()), None)
+        if not isinstance(check, dict) or check.get("status") != "ready":
+            return False, f"artifact delivery contract is not ready: {check.get('status', 'missing') if isinstance(check, dict) else 'missing'}"
+    return True, "provisional WellST artifact is available and its checkpoint hash is valid"

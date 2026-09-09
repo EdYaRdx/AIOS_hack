@@ -1,0 +1,91 @@
+{
+  "bottleneck": {
+    "evidence": [
+      "experiments/phase13/corrective_13_1/search_ordering_diagnostic.md",
+      "experiments/phase13/search_scope_experiment.json",
+      "experiments/search_width/phase10_ec95/top_candidates.json"
+    ],
+    "not_constraints": true,
+    "not_ranking": "Ranking did not see the well 76 STOP or H14 rate-200 candidate when those were outside the admitted set.",
+    "primary": "candidate generation/admission order plus MAS scope"
+  },
+  "paired_phase10_summary": [
+    {
+      "changed_wells": [
+        "6"
+      ],
+      "evaluated_challengers": 2,
+      "feasible": 2,
+      "generated": 9,
+      "generated_candidates_by_family_reported": {
+        "rate_plateau_change": 1,
+        "stop": 1
+      },
+      "mode": "MAS OFF",
+      "note": "Legacy report family counts are the effective/admitted diagnostic, while raw generator distribution is preserved in the width/scope probes."
+    },
+    {
+      "changed_wells": [
+        "6"
+      ],
+      "evaluated_challengers": 2,
+      "feasible": 2,
+      "generated": 8,
+      "generated_candidates_by_family_reported": {
+        "rate_plateau_change": 2
+      },
+      "mode": "MAS ON",
+      "note": "Regional families were requested but not executable; fallback retained RATE search. No evidence of STOP-only search."
+    }
+  ],
+  "schema_version": "aios.track2.action-family-audit.v1",
+  "status": "COMPLETED_FOR_GENERATION_AND_PAIRED_RUNS",
+  "supported_families_in_code": [
+    "start",
+    "stop",
+    "producer_to_injector",
+    "rate_plateau_change",
+    "regional_scale",
+    "producer_regional_scale",
+    "injector_regional_scale"
+  ],
+  "width_16_offline_structural_generation": {
+    "action_counts_from_returned_candidates": {
+      "rate_plateau_change": 14,
+      "stop": 2
+    },
+    "admitted_event_counts": {
+      "rate_plateau_change": 14,
+      "stop": 2
+    },
+    "admitted_well_counts": {
+      "6": 9,
+      "76": 7
+    },
+    "allowed_events": [
+      "rate_plateau_change",
+      "stop"
+    ],
+    "candidate_scope": [
+      "6",
+      "76"
+    ],
+    "injector_allowed_events": [
+      "rate_plateau_change",
+      "stop"
+    ],
+    "producer_allowed_events": [
+      "rate_plateau_change",
+      "stop"
+    ],
+    "raw_event_counts": {
+      "rate_plateau_change": 16,
+      "stop": 2
+    },
+    "stop_only": false,
+    "well_counts_from_returned_candidates": {
+      "6": 9,
+      "76": 7
+    }
+  }
+}

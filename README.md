@@ -133,8 +133,8 @@ baseline <code>160/180</code> в окне <code>2007-01-01</code> — <code>2025
 
 ### Canonical predicted screening
 
-Для artifact <code>wellst-v1-ec95df7f7c95</code> и canonical scenario зафиксирован
-development-only predicted result:
+Для artifact <code>wellst-v1-ec95df7f7c95</code> и canonical scenario зафиксированы
+две search policies. Frozen narrow benchmark:
 
 ~~~text
 baseline Predicted CHDD = 5185.243088568884 M RUB
@@ -142,8 +142,21 @@ best     Predicted CHDD = 5233.225587624789 M RUB
 delta    Predicted CHDD = 47.982499055905464 M RUB
 ~~~
 
-Это не physical replay и не submission NPV. Не сравнивайте эти значения с H14
-как одну uplift-метрику.
+Для recommended expanded preset <code>recommended_wide_16</code> (budget 256,
+width 16, max selected wells 2) strongest predicted result:
+
+~~~text
+baseline Predicted CHDD = 5185.243088568884 M RUB
+best     Predicted CHDD = 5235.051104321841 M RUB
+delta    Predicted CHDD = 49.808015752957544 M RUB
+uplift   Predicted CHDD = 0.9605724341595807%
+winner   well 76
+~~~
+
+Wide-16 is a tested expanded preset, not a pure width-only ablation: it also
+widens the selected-well cap. Neither result is a physical replay or submission
+NPV. Do not compare either predicted uplift with H14 as one metric; see
+[evaluator briefing](docs/evaluator-briefing.md).
 
 ## Артефакты и выход
 
@@ -185,6 +198,7 @@ git diff --check
 - [Physical verification и H14](docs/physical-verification.md)
 - [H14-001 evidence page](docs/h14-evidence.md)
 - [CHDD, NPV и экономика](docs/economics-and-chdd.md)
+- [Evaluator briefing и tracker handoff](docs/evaluator-briefing.md)
 - [Artifacts](docs/artifacts.md)
 - [Reproducibility](docs/reproducibility.md)
 - [API](docs/api.md)

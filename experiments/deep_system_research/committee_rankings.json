@@ -1,0 +1,279 @@
+{
+  "absolute_cross_model_scores_comparable": false,
+  "blocker": "The repository stores per-model historical metrics and selected winners, but not a common candidate-by-model score matrix with compatible candidate IDs; no new model evaluation was run in this research-only pass.",
+  "committee_policy_classes": {
+    "candidate_set_id": "candidate-set-b88b57dfec42af5a",
+    "economic_authority": "OfficialChddAdapter/Official CHDD",
+    "explorer_policy": "AGGRESSIVE_ONLY/HOLD",
+    "frozen_wide16": {
+      "candidate_classes": {
+        "AGGRESSIVE_ONLY": [
+          "baseline-real-initial-state-v1-seed-n0007"
+        ],
+        "CONSENSUS_NEGATIVE": [
+          "baseline-real-initial-state-v1-seed-n0001",
+          "baseline-real-initial-state-v1-seed-n0002",
+          "baseline-real-initial-state-v1-seed-n0003",
+          "baseline-real-initial-state-v1-seed-n0004",
+          "baseline-real-initial-state-v1-seed-n0005",
+          "baseline-real-initial-state-v1-seed-n0006",
+          "baseline-real-initial-state-v1-seed-n0011",
+          "baseline-real-initial-state-v1-seed-n0012",
+          "baseline-real-initial-state-v1-seed-n0013",
+          "baseline-real-initial-state-v1-seed-n0014",
+          "baseline-real-initial-state-v1-seed-n0015",
+          "baseline-real-initial-state-v1-seed-n0016"
+        ],
+        "CONSENSUS_POSITIVE": [
+          "baseline-real-initial-state-v1-seed-n0008",
+          "baseline-real-initial-state-v1-seed-n0009",
+          "baseline-real-initial-state-v1-seed-n0010"
+        ],
+        "CONSERVATIVE_ONLY": []
+      },
+      "interpretation": "Disagreement is a diagnostic acquisition signal, not calibrated uncertainty; policies are screening policies.",
+      "policies": {
+        "AGGRESSIVE_ONLY": [
+          "baseline-real-initial-state-v1-seed-n0010"
+        ],
+        "CONSENSUS_POLICY": [
+          "baseline-real-initial-state-v1-seed-n0010"
+        ],
+        "CONSERVATIVE_ONLY": [
+          "baseline-real-initial-state-v1-seed-n0010"
+        ],
+        "DIVERSIFIED_COMMITTEE": [
+          "baseline-real-initial-state-v1-seed-n0010",
+          "baseline-real-initial-state-v1-seed-n0007"
+        ],
+        "EC95_ONLY": [
+          "baseline-real-initial-state-v1-seed-n0002"
+        ]
+      }
+    },
+    "historical_strict_opm": {
+      "interpretation": "The compatible physical sample contains no positive strict-OPM delta; consensus therefore abstains rather than manufacturing a winner.",
+      "sample_count": 6,
+      "selected_candidate_truth": {
+        "AGGRESSIVE_ONLY": {
+          "candidate_id": "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "strict_opm_delta_m": -144.44280428709135
+        },
+        "CONSENSUS_POLICY": {
+          "candidate_id": null,
+          "strict_opm_delta_m": null
+        },
+        "CONSERVATIVE_ONLY": {
+          "candidate_id": "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "strict_opm_delta_m": -144.44280428709135
+        },
+        "DIVERSIFIED_COMMITTEE": {
+          "candidate_id": null,
+          "strict_opm_delta_m": null
+        },
+        "EC95_ONLY": {
+          "candidate_id": "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "strict_opm_delta_m": -144.44280428709135
+        }
+      }
+    },
+    "physical_schedule_incumbent": "baseline; no positive strict-OPM uplift confirmed",
+    "recommended_policy": "CONSENSUS_POLICY/HOLD",
+    "rollback_policy": "EC95_ONLY",
+    "schema_version": "aios.track2.phase12.committee-policy.v1"
+  },
+  "historical_model_metrics": {
+    "corpus": {
+      "all_records": 10,
+      "all_strict_deltas_non_positive": true,
+      "compatible_strict_opm_records": 6,
+      "independent_evaluation": false,
+      "truth": "historical strict-OPM replay records; not independent test data"
+    },
+    "models": {
+      "6d232": {
+        "false_negative_rate": null,
+        "false_positive_rate": 0.0,
+        "hitrate_at_1": false,
+        "hitrate_at_3": false,
+        "hitrate_at_5": false,
+        "kendall": -0.06666666666666667,
+        "pairwise_ranking_accuracy": 0.4666666666666667,
+        "precision_at_1": 0.0,
+        "precision_at_3": 0.0,
+        "precision_at_5": 0.0,
+        "regret_at_1": 126.21301041572224,
+        "regret_at_3": 0.0,
+        "regret_at_5": 0.0,
+        "sample_count": 6,
+        "sign_accuracy": 1.0,
+        "spearman": -0.2,
+        "top_k_physical_confirmation_rate": 0.0
+      },
+      "aggressive_vnext_ensemble": {
+        "disagreement_error_correlation": 0.43727083713487025,
+        "disagreement_is_not_calibrated_uncertainty": true,
+        "false_negative_rate": null,
+        "false_positive_rate": 0.0,
+        "high_disagreement_mae": 143.44430272180216,
+        "hitrate_at_1": false,
+        "hitrate_at_3": false,
+        "hitrate_at_5": false,
+        "kendall": -0.2,
+        "low_disagreement_mae": 65.13996032453845,
+        "pairwise_ranking_accuracy": 0.4,
+        "precision_at_1": 0.0,
+        "precision_at_3": 0.0,
+        "precision_at_5": 0.0,
+        "regret_at_1": 126.21301041572224,
+        "regret_at_3": 69.13614136785691,
+        "regret_at_5": 0.0,
+        "sample_count": 6,
+        "sign_accuracy": 1.0,
+        "spearman": -0.14285714285714285,
+        "top_k_physical_confirmation_rate": 0.0
+      },
+      "ec95": {
+        "false_negative_rate": null,
+        "false_positive_rate": 1.0,
+        "hitrate_at_1": false,
+        "hitrate_at_3": false,
+        "hitrate_at_5": false,
+        "kendall": -0.2,
+        "pairwise_ranking_accuracy": 0.4,
+        "precision_at_1": 0.0,
+        "precision_at_3": 0.0,
+        "precision_at_5": 0.0,
+        "regret_at_1": 126.21301041572224,
+        "regret_at_3": 1.3407263899443933,
+        "regret_at_5": 0.0,
+        "sample_count": 6,
+        "sign_accuracy": 0.0,
+        "spearman": -0.2571428571428571,
+        "top_k_physical_confirmation_rate": 0.0
+      }
+    },
+    "schema_version": "aios.track2.phase12.ranking-metrics.v1"
+  },
+  "new_evaluations": 0,
+  "prior_screen": {
+    "new_surrogate_evaluations": 0,
+    "prior_evidence_only": true,
+    "reason": "The new batch supports an injector-rate direction physically, but the committee evidence is not sufficient to promote a surrogate policy or alter production defaults.",
+    "recommendation": "HOLD",
+    "same_schedule_screen": [
+      {
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "historical_physical_sign": "false-positive on compatible old records",
+        "policy": "EC95",
+        "predicted_delta_m": 49.808015752957544,
+        "winner": "well 76 stop"
+      },
+      {
+        "baseline_predicted_chdd_m": 11892.600989109638,
+        "best_predicted_chdd_m": 11900.768682640952,
+        "historical_physical_sign": "correct sign for well 6; top-1 confirmation previously absent",
+        "policy": "6D",
+        "predicted_delta_m": 8.167693531313489,
+        "winner": "well 6 injector rate 200"
+      },
+      {
+        "baseline_predicted_chdd_m": 11884.67196401289,
+        "best_predicted_chdd_m": 11895.251139489848,
+        "historical_physical_sign": "correct sign for well 6; disagreement 25.1473713831364",
+        "policy": "aggressive_ensemble",
+        "predicted_delta_m": 10.579175476957971,
+        "winner": "well 6 injector rate 200"
+      }
+    ],
+    "schema_version": "aios.track2.phase14.model-policy-screen.v1"
+  },
+  "same_candidate_rank_metrics": null,
+  "same_schedule_reference": {
+    "candidate_set": {
+      "admitted": 16,
+      "baseline_schedule_sha256": "d99b25697ba2d31843c188244aa9bd655db261741c8c7eccc62486ba9a4392f3",
+      "id": "candidate-set-b88b57dfec42af5a",
+      "raw_generated": 18,
+      "unique": 18
+    },
+    "economic_authority": "OfficialChddAdapter/Official CHDD",
+    "models": {
+      "6d232": {
+        "action": "injector rate 200.0",
+        "artifact_id": "wellst-v1-6d2320a08a0a",
+        "baseline_predicted_chdd_m": 11892.600989109638,
+        "best_predicted_chdd_m": 11900.768682640952,
+        "changed_wells": [
+          "6"
+        ],
+        "delta_m": 8.167693531313489,
+        "provider": "team_surrogate_challenger",
+        "provider_calls": 17,
+        "schedule_sha256": "7ffacc710f2a6ffaca571c78b4fa82f2931a22fae71e3d420e15a765b562f554",
+        "selected_candidate": "baseline-real-initial-state-v1-seed-n0010"
+      },
+      "aggressive_vnext_ensemble": {
+        "action": "injector rate 200.0",
+        "artifact_ids": [
+          "wellst-v1-0a199fcd385f",
+          "wellst-v1-38b3252496f2",
+          "wellst-v1-25fe46193114"
+        ],
+        "baseline_predicted_chdd_m": 11884.67196401289,
+        "best_predicted_chdd_m": 11895.251139489848,
+        "changed_wells": [
+          "6"
+        ],
+        "delta_m": 10.579175476957971,
+        "ensemble_disagreement_m": 25.1473713831364,
+        "member_predicted_chdd_m": [
+          11892.789739923364,
+          11924.602818091818,
+          11895.003137122021
+        ],
+        "provider": "team_surrogate_ensemble",
+        "provider_calls": 17,
+        "schedule_sha256": "7ffacc710f2a6ffaca571c78b4fa82f2931a22fae71e3d420e15a765b562f554",
+        "selected_candidate": "baseline-real-initial-state-v1-seed-n0010"
+      },
+      "ec95": {
+        "action": "stop",
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "changed_wells": [
+          "76"
+        ],
+        "delta_m": 49.808015752957544,
+        "provider": "team_surrogate",
+        "provider_calls": 17,
+        "schedule_sha256": "675753ba8cf0aa9da10d15997635dadcf7638afaa02920462ca9e4ca4daf148f",
+        "selected_candidate": "baseline-real-initial-state-v1-seed-n0002"
+      }
+    },
+    "physical_verification": false,
+    "predicted_physical_separation_clear": true,
+    "scenario": {
+      "allowed_events": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "beam_width": 1,
+      "evaluation_budget": 256,
+      "horizon_months": 224,
+      "id": "baseline-real-initial-state-v1",
+      "initial_state_date": "2007-01-01",
+      "iterations": 1,
+      "mas_enabled": false,
+      "max_discrete_candidates": 16,
+      "max_selected_wells": 2,
+      "search_preset": "recommended_wide_16",
+      "seed": 42,
+      "well_count": 103
+    },
+    "schema_version": "aios.track2.phase12.same-schedule-reference.v1"
+  },
+  "status": "AUDITED_PRIOR_SAME_SET_WITH_HISTORICAL_MODEL_METRICS"
+}

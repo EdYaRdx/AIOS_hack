@@ -62,6 +62,7 @@ class MasConfig:
     max_output_tokens: int = 2048
     timeout_seconds: float = 30.0
     max_retries: int = 1
+    search_intent_policy: str = "legacy"
 
     def __post_init__(self) -> None:
         if self.mode not in {"offline_deterministic", "offline", "live"}:
@@ -78,6 +79,8 @@ class MasConfig:
             raise ValueError("MAS call and output limits must be positive")
         if self.timeout_seconds <= 0 or self.max_retries < 0 or self.max_retries > 1:
             raise ValueError("MAS timeout must be positive and max_retries must be 0 or 1")
+        if self.search_intent_policy not in {"legacy", "evidence_fixed"}:
+            raise ValueError("mas.search_intent_policy must be legacy or evidence_fixed")
 
     @property
     def enabled(self) -> bool:
@@ -224,6 +227,12 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 injector_delta_candidates=tuple(
                     float(item) for item in payload["optimizer"].get("injector_delta_candidates", [])
                 ),
+                diversity_strategy=str(payload["optimizer"].get("diversity_strategy", "legacy")),
+                multiwell_enabled=bool(payload["optimizer"].get("multiwell_enabled", False)),
+                single_candidate_share=float(payload["optimizer"].get("single_candidate_share", 0.4)),
+                pair_candidate_share=float(payload["optimizer"].get("pair_candidate_share", 0.35)),
+                triplet_candidate_share=float(payload["optimizer"].get("triplet_candidate_share", 0.15)),
+                exploration_candidate_share=float(payload["optimizer"].get("exploration_candidate_share", 0.1)),
             ),
             risk=RiskConfig(
                 uncertainty_penalty=float(payload.get("risk", {}).get("uncertainty_penalty", 0.0)),
@@ -244,6 +253,7 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 max_output_tokens=int(mas_payload.get("max_output_tokens", 2048)),
                 timeout_seconds=float(mas_payload.get("timeout_seconds", 30.0)),
                 max_retries=int(mas_payload.get("max_retries", 1)),
+                search_intent_policy=str(mas_payload.get("search_intent_policy", "legacy")),
             ),
             objective=str(payload.get("objective", "maximize_official_chdd_subject_to_constraints")),
             artifacts=ArtifactConfig(

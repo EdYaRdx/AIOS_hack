@@ -12,6 +12,13 @@ def test_phase15_ui_exposes_operator_workflow_and_evidence_boundaries() -> None:
     html = _html().decode("utf-8")
 
     for marker in (
+        "Evaluator snapshot",
+        "Evaluator path",
+        "provider-availability",
+        "Artifact status",
+        "What is ready to share",
+        "Tracker handoff",
+        "PREDICTED_SURROGATE / PROVISIONAL",
         "Readiness gates",
         "Strict OPM evidence status",
         "Pre-run context",
@@ -56,3 +63,14 @@ def test_phase15_ui_status_and_scenario_catalog_are_available(tmp_path: Path) ->
         "kt2-surrogate-demo",
         "baseline-real-initial-state-v1",
     }
+
+
+def test_phase15_ui_uses_product_views_and_keeps_completed_runs_separate() -> None:
+    html = _html().decode("utf-8")
+
+    for view in ("overview", "optimize", "runs", "physical", "setup", "technical"):
+        assert f'id="view-{view}"' in html
+    assert "Previous result" in html or "Предыдущий result" in html
+    assert "неизменяемый отчёт запуска" in html
+    assert "MAS OFF — трасса агентов не запускалась." in html
+    assert "$('search-width').oninput=()=>{$('search-preset').value='custom'" in html

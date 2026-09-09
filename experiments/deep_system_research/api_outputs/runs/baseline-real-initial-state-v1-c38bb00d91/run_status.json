@@ -1,0 +1,15 @@
+{
+  "error_code": "LLM_PROVIDER_UNAVAILABLE",
+  "finished_at": "2026-09-09T11:42:53.863239+00:00",
+  "mas_enabled": true,
+  "optimization_budget": 2,
+  "run_id": "baseline-real-initial-state-v1-c38bb00d91",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "schema_version": "aios.track2.run-status.v1",
+  "search_profile": "normal",
+  "search_width": 2,
+  "seed": 42,
+  "started_at": "2026-09-09T11:40:54.169473+00:00",
+  "state": "failed",
+  "trajectory_provider": "team_surrogate"
+}

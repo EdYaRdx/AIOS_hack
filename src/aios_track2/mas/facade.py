@@ -103,6 +103,7 @@ class AiosAgentTools:
         self,
         production_intent: ProductionSearchIntent | None = None,
         injection_intent: InjectionSearchIntent | None = None,
+        additional_intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...] = (),
         constraint_review: ConstraintReview | None = None,
     ) -> Any:
         from aios_track2.runtime.search_plan import SearchPlanCompiler
@@ -111,6 +112,7 @@ class AiosAgentTools:
             self.scenario,
             production_intent=production_intent,
             injection_intent=injection_intent,
+            additional_intents=additional_intents,
             constraint_review=constraint_review,
             region_map=self.region_map,
         )
@@ -122,6 +124,7 @@ class AiosAgentTools:
         self,
         production_intent: ProductionSearchIntent | None = None,
         injection_intent: InjectionSearchIntent | None = None,
+        additional_intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...] = (),
         constraint_review: ConstraintReview | None = None,
     ) -> Any:
         from aios_track2.runtime.optimize import optimize_scenario
@@ -130,6 +133,7 @@ class AiosAgentTools:
             self.scenario,
             production_intent=production_intent,
             injection_intent=injection_intent,
+            additional_intents=additional_intents,
             constraint_review=constraint_review,
             provider=self.provider,
             evaluator=self.evaluator,

@@ -1,0 +1,102 @@
+{
+  "schema_version": "aios.track2.submission-dry-run.v1",
+  "date": "2026-09-08",
+  "source_head": "d73d35127d270ab807f92ae78fd5f7384d3f77fa",
+  "package_sha256": null,
+  "package_sha256_note": "Report the final archive digest externally to avoid a self-referential receipt.",
+  "black_box": {
+    "reproduced": true,
+    "clean_environment": true,
+    "archive_extracted_without_checkout": true,
+    "install_passed": true,
+    "offline_smoke_passed": true,
+    "canonical_cli_passed": true,
+    "canonical_api_passed": true,
+    "docker_build_passed": true,
+    "ui_api_smoke_passed": true
+  },
+  "artifact": {
+    "provider": "team_surrogate",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "dataset": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+    "fidelity": "provisional_pretrain",
+    "checkpoint_sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+    "checkpoint_size": 1117761,
+    "onboarding_pass": true
+  },
+  "canonical_narrow": {
+    "scenario": "baseline-real-initial-state-v1",
+    "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "provider": "team_surrogate",
+    "mas": "OFF",
+    "seed": 42,
+    "search_preset": "custom",
+    "evaluation_budget": 2,
+    "search_width": 2,
+    "well_count": 103,
+    "months": 224,
+    "initial_state": "2007-01-01",
+    "generated_candidates": 9,
+    "selected_candidate": "baseline-real-initial-state-v1-seed-n0001",
+    "selected_well": "6",
+    "baseline_predicted_chdd_mrub": 5185.243088568884,
+    "best_predicted_chdd_mrub": 5233.225587624789,
+    "delta_predicted_chdd_mrub": 47.982499055905464,
+    "validation": "NOT_VALIDATION_READY",
+    "schedule": {
+      "relative_path": "outputs/campaign/baseline_real_initial_state_v1/BASELINE_REAL_INITIAL_STATE_V1/wells_schedule.inc",
+      "sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+      "size": 1024787,
+      "dates": 224,
+      "controls": 23072,
+      "command_events": 23072,
+      "overwritten_same_date_commands": 0,
+      "cli_api_bytes_identical": true,
+      "supported_subset_parseback": true
+    }
+  },
+  "physical_evidence": {
+    "case": "H14-001",
+    "verification": "PROVISIONAL_STRICT_OPM",
+    "baseline_official_chdd_mrub": 11773.948156824054,
+    "candidate_official_chdd_mrub": 11918.286708230084,
+    "delta_official_chdd_mrub": 144.3385514060301,
+    "uplift_percent": 1.2259146166052466,
+    "reproductions": 2,
+    "absolute_difference_mrub": 0.0,
+    "organizer_native": false
+  },
+  "failure_recovery": {
+    "missing_artifact": "provider disabled and API returned 503",
+    "wrong_hash": "hash_mismatch and required_ready=false",
+    "wrong_folder": "artifact missing and provider disabled",
+    "occupied_port": "bind failure recovered on port 8766",
+    "docker_unavailable": "docker_daemon_unavailable reported",
+    "invalid_scenario": "API returned 404",
+    "unavailable_provider": "model_z API returned 503",
+    "non_writable_output_root": "raw FileExistsError; documented medium usability issue"
+  },
+  "tracker": {
+    "recommendation": "HOLD",
+    "candidate_schedule_identified": false,
+    "npv_identified": false,
+    "npv_period_verified": false,
+    "reason": "Predicted surrogate, historical and local physical evidence are not organizer-native tracker evidence."
+  },
+  "flags": {
+    "BLACK_BOX_REPRODUCED": true,
+    "CLEAN_ENVIRONMENT_PASS": true,
+    "CANONICAL_RUN_REPRODUCED": true,
+    "FINAL_SCHEDULE_IDENTIFIED": false,
+    "TRACKER_NPV_IDENTIFIED": false,
+    "TRACKER_NPV_PERIOD_VERIFIED": false,
+    "PACKAGE_ACCEPTANCE_PASS": true,
+    "ARTIFACT_ONBOARDING_PASS": true,
+    "FAILURE_RECOVERY_ACCEPTABLE": true,
+    "INTERNAL_SUBMISSION_BLOCKERS": 1,
+    "EXTERNAL_SUBMISSION_BLOCKERS": 3,
+    "TESTS_PASS": true,
+    "PUSHED": false,
+    "SUBMISSION_DRY_RUN_PASS": false
+  }
+}

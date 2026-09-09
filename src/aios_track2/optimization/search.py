@@ -177,6 +177,14 @@ class SearchPlan:
     injector_trust_region: float = 20.0
     historical_priors_version: str = "model-z-control-history.v1"
     historical_priors_source: str = "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc"
+    intent_types: tuple[str, ...] = ()
+    exploration_intents: int = 0
+    diversity_strategy: str = "legacy"
+    multiwell_enabled: bool = False
+    single_candidate_share: float = 0.4
+    pair_candidate_share: float = 0.35
+    triplet_candidate_share: float = 0.15
+    exploration_candidate_share: float = 0.1
 
     def __post_init__(self) -> None:
         if self.window_months is not None and self.window_months < 1:
@@ -195,6 +203,20 @@ class SearchPlan:
                 raise ValueError(f"{name} must contain positive deltas")
         if self.producer_trust_region <= 0 or self.injector_trust_region <= 0:
             raise ValueError("role trust regions must be positive")
+        if self.exploration_intents < 0:
+            raise ValueError("exploration_intents must be non-negative")
+        shares = (
+            self.single_candidate_share,
+            self.pair_candidate_share,
+            self.triplet_candidate_share,
+            self.exploration_candidate_share,
+        )
+        if any(value < 0 or value > 1 for value in shares):
+            raise ValueError("candidate shares must be in [0, 1]")
+        if self.diversity_strategy not in {"legacy", "balanced_multiwell"}:
+            raise ValueError("unsupported diversity_strategy")
+        if self.multiwell_enabled and abs(sum(shares) - 1.0) > 1e-6:
+            raise ValueError("multiwell candidate shares must sum to 1")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -249,6 +271,16 @@ class SearchPlan:
             "injector_trust_region": self.injector_trust_region,
             "historical_priors_version": self.historical_priors_version,
             "historical_priors_source": self.historical_priors_source,
+            "intent_types": list(self.intent_types),
+            "exploration_intents": self.exploration_intents,
+            "diversity_strategy": self.diversity_strategy,
+            "multiwell_enabled": self.multiwell_enabled,
+            "candidate_stage_shares": {
+                "single": self.single_candidate_share,
+                "pair": self.pair_candidate_share,
+                "triplet": self.triplet_candidate_share,
+                "exploration": self.exploration_candidate_share,
+            },
             "provenance": self.provenance,
         }
 
@@ -281,6 +313,7 @@ class SearchDiagnostics:
     candidates_admitted_to_evaluation: int = 0
     raw_generated_candidates_by_family: Mapping[str, int] = field(default_factory=dict)
     candidate_wells_considered: tuple[str, ...] = ()
+    candidate_stage_counts: Mapping[str, int] = field(default_factory=dict)
 
 
 def schedule_fingerprint(schedule: ControlSchedule) -> str:

@@ -274,6 +274,7 @@ class SearchPlanCompiler:
         *,
         production_intent: ProductionSearchIntent | None = None,
         injection_intent: InjectionSearchIntent | None = None,
+        additional_intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...] = (),
         constraint_review: ConstraintReview | None = None,
         region_map: RegionMap | None = None,
     ) -> SearchPlan:
@@ -283,7 +284,7 @@ class SearchPlanCompiler:
         resolved = region_map or resolve_region_map(scenario)
         known_wells = set(scenario.baseline_schedule.well_ids)
         known_regions = set(resolved.region_ids) | {"field"}
-        intents = tuple(item for item in (production_intent, injection_intent) if item is not None)
+        intents = tuple(item for item in (production_intent, injection_intent) if item is not None) + tuple(additional_intents)
 
         for intent in intents:
             unknown_wells = (set(intent.candidate_wells) | set(intent.priority)) - known_wells
@@ -294,9 +295,9 @@ class SearchPlanCompiler:
                 raise ValueError(f"search intent contains unknown regions: {sorted(unknown_regions)}")
 
         start, window = self._compile_window(scenario, intents)
-        allowed_events = self._compile_events(scenario, production_intent, injection_intent, review)
+        allowed_events = self._compile_events(scenario, intents, review)
         producer_events, injector_events = self._compile_role_events(
-            scenario, production_intent, injection_intent, review, allowed_events
+            scenario, intents, review, allowed_events
         )
         target_regions = self._compile_regions(intents, resolved)
         candidate_wells = tuple(sorted({well_id for intent in intents for well_id in intent.candidate_wells}))
@@ -311,7 +312,9 @@ class SearchPlanCompiler:
             if SearchEventType.INJECTOR_REGIONAL_SCALE in allowed_events
             else ()
         )
-        intent_sources = "+".join(type(item).__name__ for item in intents) or "scenario_defaults"
+        intent_sources = "+".join(
+            f"{type(item).__name__}:{item.intent_type.value}" for item in intents
+        ) or "scenario_defaults"
         return SearchPlan(
             target_regions=target_regions,
             candidate_wells=candidate_wells,
@@ -331,6 +334,14 @@ class SearchPlanCompiler:
             injector_trust_region=DEFAULT_HISTORICAL_SEARCH_PRIORS.injector_trust_region,
             historical_priors_version="model-z-control-history.v1",
             historical_priors_source=DEFAULT_HISTORICAL_SEARCH_PRIORS.source_path,
+            intent_types=tuple(item.intent_type.value for item in intents),
+            exploration_intents=sum(1 for item in intents if item.exploration),
+            diversity_strategy=scenario.optimizer.diversity_strategy,
+            multiwell_enabled=scenario.optimizer.multiwell_enabled,
+            single_candidate_share=scenario.optimizer.single_candidate_share,
+            pair_candidate_share=scenario.optimizer.pair_candidate_share,
+            triplet_candidate_share=scenario.optimizer.triplet_candidate_share,
+            exploration_candidate_share=scenario.optimizer.exploration_candidate_share,
             provenance=(
                 "search_plan_compiler:v1;"
                 f"scenario={scenario.scenario_id};regions={resolved.provenance};sources={intent_sources}"
@@ -340,11 +351,10 @@ class SearchPlanCompiler:
     def _compile_events(
         self,
         scenario: OptimizationScenario,
-        production: ProductionSearchIntent | None,
-        injection: InjectionSearchIntent | None,
+        intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...],
         review: ConstraintReview,
     ) -> set[SearchEventType]:
-        if production is None and injection is None:
+        if not intents:
             events = {
                 SearchEventType.STOP,
                 SearchEventType.RATE_PLATEAU_CHANGE,
@@ -357,27 +367,28 @@ class SearchPlanCompiler:
                 events.add(SearchEventType.INJECTOR_REGIONAL_SCALE)
         else:
             events = set()
-            if production is not None:
-                events.update(
-                    set(production.allowed_events)
-                    & {
-                        SearchEventType.STOP,
-                        SearchEventType.START,
-                        SearchEventType.RATE_PLATEAU_CHANGE,
-                        SearchEventType.PRODUCER_REGIONAL_SCALE,
-                        SearchEventType.PRODUCER_TO_INJECTOR,
-                    }
-                )
-            if injection is not None:
-                events.update(
-                    set(injection.allowed_events)
-                    & {
-                        SearchEventType.STOP,
-                        SearchEventType.START,
-                        SearchEventType.RATE_PLATEAU_CHANGE,
-                        SearchEventType.INJECTOR_REGIONAL_SCALE,
-                    }
-                )
+            for intent in intents:
+                if isinstance(intent, ProductionSearchIntent):
+                    events.update(
+                        set(intent.allowed_events)
+                        & {
+                            SearchEventType.STOP,
+                            SearchEventType.START,
+                            SearchEventType.RATE_PLATEAU_CHANGE,
+                            SearchEventType.PRODUCER_REGIONAL_SCALE,
+                            SearchEventType.PRODUCER_TO_INJECTOR,
+                        }
+                    )
+                else:
+                    events.update(
+                        set(intent.allowed_events)
+                        & {
+                            SearchEventType.STOP,
+                            SearchEventType.START,
+                            SearchEventType.RATE_PLATEAU_CHANGE,
+                            SearchEventType.INJECTOR_REGIONAL_SCALE,
+                        }
+                    )
         events &= self._supported_events
         review_events = review.allowed_events or review.allowed_event_types
         if review_events:
@@ -392,37 +403,37 @@ class SearchPlanCompiler:
     def _compile_role_events(
         self,
         scenario: OptimizationScenario,
-        production: ProductionSearchIntent | None,
-        injection: InjectionSearchIntent | None,
+        intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...],
         review: ConstraintReview,
         allowed_events: set[SearchEventType],
     ) -> tuple[tuple[SearchEventType, ...], tuple[SearchEventType, ...]]:
-        if production is None and injection is None:
+        if not intents:
             scoped = tuple(sorted(allowed_events, key=lambda item: item.value))
             return scoped, scoped
-        producer_events = (
-            set(production.allowed_events)
-            & {
-                SearchEventType.START,
-                SearchEventType.STOP,
-                SearchEventType.RATE_PLATEAU_CHANGE,
-                SearchEventType.PRODUCER_REGIONAL_SCALE,
-                SearchEventType.PRODUCER_TO_INJECTOR,
-            }
-            if production is not None
-            else set()
-        )
-        injector_events = (
-            set(injection.allowed_events)
-            & {
-                SearchEventType.START,
-                SearchEventType.STOP,
-                SearchEventType.RATE_PLATEAU_CHANGE,
-                SearchEventType.INJECTOR_REGIONAL_SCALE,
-            }
-            if injection is not None
-            else set()
-        )
+        producer_events: set[SearchEventType] = set()
+        injector_events: set[SearchEventType] = set()
+        for intent in intents:
+            if isinstance(intent, ProductionSearchIntent):
+                producer_events.update(
+                    set(intent.allowed_events)
+                    & {
+                        SearchEventType.START,
+                        SearchEventType.STOP,
+                        SearchEventType.RATE_PLATEAU_CHANGE,
+                        SearchEventType.PRODUCER_REGIONAL_SCALE,
+                        SearchEventType.PRODUCER_TO_INJECTOR,
+                    }
+                )
+            else:
+                injector_events.update(
+                    set(intent.allowed_events)
+                    & {
+                        SearchEventType.START,
+                        SearchEventType.STOP,
+                        SearchEventType.RATE_PLATEAU_CHANGE,
+                        SearchEventType.INJECTOR_REGIONAL_SCALE,
+                    }
+                )
         review_events = review.allowed_events or review.allowed_event_types
         if review_events:
             allowed_review = set(review_events)
@@ -494,11 +505,13 @@ def compile_search_plan(
     scenario: OptimizationScenario,
     production_intent: ProductionSearchIntent | None = None,
     injection_intent: InjectionSearchIntent | None = None,
+    additional_intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...] = (),
     constraint_review: ConstraintReview | None = None,
 ) -> SearchPlan:
     return SearchPlanCompiler().compile(
         scenario,
         production_intent=production_intent,
         injection_intent=injection_intent,
+        additional_intents=additional_intents,
         constraint_review=constraint_review,
     )

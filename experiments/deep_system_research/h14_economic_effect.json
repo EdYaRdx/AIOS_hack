@@ -1,0 +1,48 @@
+{
+  "authority": "OfficialChddAdapter/Official CHDD",
+  "causal_claim": false,
+  "delta_chdd_m": 144.3385514060301,
+  "economic_decomposition": {
+    "H14-001": {
+      "capex_m": 31.51191,
+      "chdd_m": 11918.286708230084,
+      "deductions_m": 72098.66802787923,
+      "discounted_inflow_m": 58397.35221020712,
+      "discounted_outflow_m": 46479.065501976955,
+      "fcf_m": 20628.665854682364,
+      "opex_m": 3352.525468562223,
+      "profit_tax_m": 6886.725921560788,
+      "revenue_m": 102998.09718268453
+    },
+    "authority": "OfficialChddAdapter/Official CHDD",
+    "baseline": {
+      "capex_m": 29.20794,
+      "chdd_m": 11773.948156824054,
+      "deductions_m": 71452.25262238701,
+      "discounted_inflow_m": 57575.085213542254,
+      "discounted_outflow_m": 45801.13705671821,
+      "fcf_m": 20501.011620504738,
+      "opex_m": 3248.767900350016,
+      "profit_tax_m": 6843.406520168249,
+      "revenue_m": 102074.64660340986
+    },
+    "currency_unit": "M RUB",
+    "delta": {
+      "capex_m": 2.30397,
+      "chdd_m": 144.3385514060301,
+      "deductions_m": 646.4154054922255,
+      "discounted_inflow_m": 822.2669966648682,
+      "discounted_outflow_m": 677.9284452587453,
+      "fcf_m": 127.6542341776294,
+      "opex_m": 103.75756821220693,
+      "profit_tax_m": 43.31940139253948,
+      "revenue_m": 923.450579274664
+    },
+    "interpretation": "The decomposition is an exact report of Official CHDD totals. It does not claim causal attribution of reservoir physics to individual components.",
+    "source": "experiments/phase14/npv_sensitivity.json",
+    "status": "descriptive_official_decomposition_not_causal"
+  },
+  "h14_chdd_m": 11918.286708230084,
+  "physical_baseline_chdd_m": 11773.948156824054,
+  "status": "AUDITED_FROM_STORED_PRODUCT_REPRODUCTION"
+}

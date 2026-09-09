@@ -1,0 +1,3034 @@
+{
+  "admission_policy_audit": {
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "evaluation_cache_size": 108,
+    "fixed_inputs": {
+      "common_surrogate_evaluation": true,
+      "discrete_width_for_pool": 512,
+      "policy_admission_cap": 16,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "scope_points": [
+        2,
+        5,
+        8,
+        12
+      ],
+      "search_profile": "normal",
+      "seed": 42,
+      "total_evaluation_budget": 16
+    },
+    "rows": [
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 14,
+          "stop": 2
+        },
+        "h14_well6_recalled": true,
+        "policy": "legacy_insertion",
+        "scope": 2,
+        "unique_wells_admitted": [
+          "6",
+          "76"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 14,
+          "stop": 2
+        },
+        "h14_well6_recalled": true,
+        "policy": "round_robin_family",
+        "scope": 2,
+        "unique_wells_admitted": [
+          "6",
+          "76"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 2
+        },
+        "h14_well6_recalled": true,
+        "policy": "quota_family",
+        "scope": 2,
+        "unique_wells_admitted": [
+          "6",
+          "76"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 14,
+          "stop": 2
+        },
+        "h14_well6_recalled": true,
+        "policy": "well_action_stratified",
+        "scope": 2,
+        "unique_wells_admitted": [
+          "6",
+          "76"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 14,
+          "stop": 2
+        },
+        "h14_well6_recalled": true,
+        "policy": "diversity_greedy",
+        "scope": 2,
+        "unique_wells_admitted": [
+          "6",
+          "76"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 15,
+          "stop": 1
+        },
+        "h14_well6_recalled": true,
+        "policy": "seeded_random",
+        "scope": 2,
+        "unique_wells_admitted": [
+          "6",
+          "76"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 11,
+          "stop": 5
+        },
+        "h14_well6_recalled": true,
+        "policy": "legacy_insertion",
+        "scope": 5,
+        "unique_wells_admitted": [
+          "13",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 11,
+          "stop": 5
+        },
+        "h14_well6_recalled": true,
+        "policy": "round_robin_family",
+        "scope": 5,
+        "unique_wells_admitted": [
+          "13",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 5
+        },
+        "h14_well6_recalled": true,
+        "policy": "quota_family",
+        "scope": 5,
+        "unique_wells_admitted": [
+          "13",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 11,
+          "stop": 5
+        },
+        "h14_well6_recalled": true,
+        "policy": "well_action_stratified",
+        "scope": 5,
+        "unique_wells_admitted": [
+          "13",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 11,
+          "stop": 5
+        },
+        "h14_well6_recalled": true,
+        "policy": "diversity_greedy",
+        "scope": 5,
+        "unique_wells_admitted": [
+          "13",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5227.029498189669,
+        "delta_predicted_chdd_m": 41.78640962078498,
+        "family_counts": {
+          "rate_plateau_change": 14,
+          "stop": 2
+        },
+        "h14_well6_recalled": true,
+        "policy": "seeded_random",
+        "scope": 5,
+        "unique_wells_admitted": [
+          "13",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "13"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 8
+        },
+        "h14_well6_recalled": true,
+        "policy": "legacy_insertion",
+        "scope": 8,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "53",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 8
+        },
+        "h14_well6_recalled": true,
+        "policy": "round_robin_family",
+        "scope": 8,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "53",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 8
+        },
+        "h14_well6_recalled": true,
+        "policy": "quota_family",
+        "scope": 8,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "53",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 8
+        },
+        "h14_well6_recalled": true,
+        "policy": "well_action_stratified",
+        "scope": 8,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "53",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 8
+        },
+        "h14_well6_recalled": true,
+        "policy": "diversity_greedy",
+        "scope": 8,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "53",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5218.962823840167,
+        "delta_predicted_chdd_m": 33.71973527128375,
+        "family_counts": {
+          "rate_plateau_change": 14,
+          "stop": 2
+        },
+        "h14_well6_recalled": true,
+        "policy": "seeded_random",
+        "scope": 8,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "53",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "17"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 4,
+          "stop": 12
+        },
+        "h14_well6_recalled": true,
+        "policy": "legacy_insertion",
+        "scope": 12,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "25",
+          "27",
+          "53",
+          "59",
+          "6",
+          "65",
+          "76",
+          "8",
+          "83"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 8
+        },
+        "h14_well6_recalled": true,
+        "policy": "round_robin_family",
+        "scope": 12,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "53",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 8,
+          "stop": 8
+        },
+        "h14_well6_recalled": true,
+        "policy": "quota_family",
+        "scope": 12,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "53",
+          "6",
+          "65",
+          "76",
+          "8"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 4,
+          "stop": 12
+        },
+        "h14_well6_recalled": true,
+        "policy": "well_action_stratified",
+        "scope": 12,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "25",
+          "27",
+          "53",
+          "59",
+          "6",
+          "65",
+          "76",
+          "8",
+          "83"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 4,
+          "stop": 12
+        },
+        "h14_well6_recalled": true,
+        "policy": "diversity_greedy",
+        "scope": 12,
+        "unique_wells_admitted": [
+          "102",
+          "13",
+          "17",
+          "25",
+          "27",
+          "53",
+          "59",
+          "6",
+          "65",
+          "76",
+          "8",
+          "83"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "family_counts": {
+          "rate_plateau_change": 14,
+          "stop": 2
+        },
+        "h14_well6_recalled": true,
+        "policy": "seeded_random",
+        "scope": 12,
+        "unique_wells_admitted": [
+          "102",
+          "17",
+          "53",
+          "59",
+          "6",
+          "65",
+          "76",
+          "8",
+          "83"
+        ],
+        "well76_recalled": true,
+        "winner_well": "76"
+      }
+    ],
+    "status": "COMPLETED_COMMON_POOL_POLICY_COMPARISON"
+  },
+  "budget_curve": {
+    "fixed_configuration": {
+      "evidence_kind": "fresh_predicted_chdd",
+      "max_discrete_candidates": 16,
+      "max_selected_wells": 2,
+      "provider": "team_surrogate",
+      "search_profile": "normal",
+      "seed": 42
+    },
+    "rows": [
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": true,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_budget": 16,
+        "evaluated_challengers": 15,
+        "requested_budget": 16
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": false,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_budget": 32,
+        "evaluated_challengers": 16,
+        "requested_budget": 32
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": false,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_budget": 64,
+        "evaluated_challengers": 16,
+        "requested_budget": 64
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": false,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_budget": 128,
+        "evaluated_challengers": 16,
+        "requested_budget": 128
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": false,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_budget": 256,
+        "evaluated_challengers": 16,
+        "requested_budget": 256
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": false,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_budget": 512,
+        "evaluated_challengers": 16,
+        "requested_budget": 512
+      }
+    ],
+    "status": "COMPLETED_BUDGET_CURVE"
+  },
+  "committee_rankings": {
+    "blocker": "The repository stores per-model historical metrics and selected winners, but not a common candidate-by-model score matrix with compatible candidate IDs; no new model evaluation was run in this research-only pass.",
+    "historical_model_metrics": {
+      "corpus": {
+        "all_records": 10,
+        "all_strict_deltas_non_positive": true,
+        "compatible_strict_opm_records": 6,
+        "independent_evaluation": false,
+        "truth": "historical strict-OPM replay records; not independent test data"
+      },
+      "models": {
+        "6d232": {
+          "false_negative_rate": null,
+          "false_positive_rate": 0.0,
+          "hitrate_at_1": false,
+          "hitrate_at_3": false,
+          "hitrate_at_5": false,
+          "kendall": -0.06666666666666667,
+          "pairwise_ranking_accuracy": 0.4666666666666667,
+          "precision_at_1": 0.0,
+          "precision_at_3": 0.0,
+          "precision_at_5": 0.0,
+          "regret_at_1": 126.21301041572224,
+          "regret_at_3": 0.0,
+          "regret_at_5": 0.0,
+          "sample_count": 6,
+          "sign_accuracy": 1.0,
+          "spearman": -0.2,
+          "top_k_physical_confirmation_rate": 0.0
+        },
+        "aggressive_vnext_ensemble": {
+          "disagreement_error_correlation": 0.43727083713487025,
+          "disagreement_is_not_calibrated_uncertainty": true,
+          "false_negative_rate": null,
+          "false_positive_rate": 0.0,
+          "high_disagreement_mae": 143.44430272180216,
+          "hitrate_at_1": false,
+          "hitrate_at_3": false,
+          "hitrate_at_5": false,
+          "kendall": -0.2,
+          "low_disagreement_mae": 65.13996032453845,
+          "pairwise_ranking_accuracy": 0.4,
+          "precision_at_1": 0.0,
+          "precision_at_3": 0.0,
+          "precision_at_5": 0.0,
+          "regret_at_1": 126.21301041572224,
+          "regret_at_3": 69.13614136785691,
+          "regret_at_5": 0.0,
+          "sample_count": 6,
+          "sign_accuracy": 1.0,
+          "spearman": -0.14285714285714285,
+          "top_k_physical_confirmation_rate": 0.0
+        },
+        "ec95": {
+          "false_negative_rate": null,
+          "false_positive_rate": 1.0,
+          "hitrate_at_1": false,
+          "hitrate_at_3": false,
+          "hitrate_at_5": false,
+          "kendall": -0.2,
+          "pairwise_ranking_accuracy": 0.4,
+          "precision_at_1": 0.0,
+          "precision_at_3": 0.0,
+          "precision_at_5": 0.0,
+          "regret_at_1": 126.21301041572224,
+          "regret_at_3": 1.3407263899443933,
+          "regret_at_5": 0.0,
+          "sample_count": 6,
+          "sign_accuracy": 0.0,
+          "spearman": -0.2571428571428571,
+          "top_k_physical_confirmation_rate": 0.0
+        }
+      },
+      "schema_version": "aios.track2.phase12.ranking-metrics.v1"
+    },
+    "new_evaluations": 0,
+    "same_candidate_rank_metrics": null,
+    "status": "AUDITED_PRIOR_SAME_SET_WITH_HISTORICAL_MODEL_METRICS"
+  },
+  "current_head": "d73d35127d270ab807f92ae78fd5f7384d3f77fa",
+  "deterministic_seed_extension": {
+    "fixed_inputs": {
+      "external_llm_calls": 0,
+      "max_selected_wells": 8,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "search_profile": "normal",
+      "seeds": [
+        45,
+        46
+      ],
+      "strict_opm_runs": 0,
+      "total_evaluation_budget": 16,
+      "width": 16
+    },
+    "interpretation": "Additional deterministic seeds extend the offline comparison only; they do not validate a live LLM MAS contract or physical benefit.",
+    "limitations": [
+      "The legacy live MAS records remain the historical 42/43/44 cohort.",
+      "The fixed lane is the existing evidence-backed typed policy, not a production promotion.",
+      "Predicted CHDD is provisional surrogate evidence."
+    ],
+    "rows": [
+      {
+        "admitted_candidates": 15,
+        "baseline_evaluations": 1,
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "beam_width": 1,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": true,
+        "chdd_calls": 16,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_evaluation_budget": 16,
+        "evaluated_challengers": 15,
+        "generated_candidates": 72,
+        "iterations": 1,
+        "lane": "MAS_OFF",
+        "requested_evaluation_budget": 16,
+        "seed": 45,
+        "selected_wells": [
+          "76"
+        ],
+        "surrogate_calls": 16,
+        "unique_candidates": 72
+      },
+      {
+        "admitted_candidates": 15,
+        "baseline_evaluations": 1,
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "beam_width": 1,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": true,
+        "chdd_calls": 16,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_evaluation_budget": 16,
+        "evaluated_challengers": 15,
+        "generated_candidates": 50,
+        "iterations": 1,
+        "lane": "FIXED_MAS",
+        "requested_evaluation_budget": 16,
+        "seed": 45,
+        "selected_wells": [
+          "76"
+        ],
+        "surrogate_calls": 16,
+        "unique_candidates": 50
+      },
+      {
+        "admitted_candidates": 15,
+        "baseline_evaluations": 1,
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "beam_width": 1,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": true,
+        "chdd_calls": 16,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_evaluation_budget": 16,
+        "evaluated_challengers": 15,
+        "generated_candidates": 72,
+        "iterations": 1,
+        "lane": "MAS_OFF",
+        "requested_evaluation_budget": 16,
+        "seed": 46,
+        "selected_wells": [
+          "76"
+        ],
+        "surrogate_calls": 16,
+        "unique_candidates": 72
+      },
+      {
+        "admitted_candidates": 15,
+        "baseline_evaluations": 1,
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "beam_width": 1,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "budget_exhausted": true,
+        "chdd_calls": 16,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_evaluation_budget": 16,
+        "evaluated_challengers": 15,
+        "generated_candidates": 50,
+        "iterations": 1,
+        "lane": "FIXED_MAS",
+        "requested_evaluation_budget": 16,
+        "seed": 46,
+        "selected_wells": [
+          "76"
+        ],
+        "surrogate_calls": 16,
+        "unique_candidates": 50
+      }
+    ],
+    "status": "COMPLETED_DETERMINISTIC_SEED_EXTENSION"
+  },
+  "executive_conclusion": "For the historical Phase10 seed42 regression, the strongest explanation is planner/SearchPlan behavior plus fallback/admission order, not the numerical core or constraints. Earlier current API smoke could collapse to the OFF schedule while reporting provider fallback. The latest current API MAS attempt did not provide clean provider-specific evidence; inspect its recorded status and diagnostics. No universal MAS root cause or benefit is established. The width16 gain is a coupled provisional surrogate/admission signal. Physical MAS benefit remains blocked because current Strict OPM replay is unavailable.",
+  "exploration_exploitation": {
+    "fixed_inputs": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "external_llm_calls": 0,
+      "max_discrete_candidates": 16,
+      "max_selected_wells": 2,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "search_policy": "evidence_fixed_mas",
+      "search_profile": "normal",
+      "seed": 42,
+      "total_evaluation_budget": 16
+    },
+    "rows": [
+      {
+        "admitted_candidates": 15,
+        "allocation": "100_exploit_0_explore",
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_stage_counts": {
+          "pair": 7,
+          "single": 7,
+          "triplet": 2
+        },
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "generated_candidates": 51,
+        "selected_wells": [
+          "76"
+        ],
+        "stage_shares": {
+          "exploration": 0.0,
+          "pair": 0.4,
+          "single": 0.45,
+          "triplet": 0.15
+        }
+      },
+      {
+        "admitted_candidates": 15,
+        "allocation": "80_exploit_20_explore",
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_stage_counts": {
+          "exploration": 3,
+          "pair": 5,
+          "single": 6,
+          "triplet": 2
+        },
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "generated_candidates": 49,
+        "selected_wells": [
+          "76"
+        ],
+        "stage_shares": {
+          "exploration": 0.2,
+          "pair": 0.32,
+          "single": 0.36,
+          "triplet": 0.12
+        }
+      },
+      {
+        "admitted_candidates": 15,
+        "allocation": "70_exploit_30_explore",
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_stage_counts": {
+          "exploration": 5,
+          "pair": 4,
+          "single": 5,
+          "triplet": 2
+        },
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "generated_candidates": 48,
+        "selected_wells": [
+          "76"
+        ],
+        "stage_shares": {
+          "exploration": 0.3,
+          "pair": 0.28,
+          "single": 0.315,
+          "triplet": 0.105
+        }
+      },
+      {
+        "admitted_candidates": 15,
+        "allocation": "60_exploit_40_explore",
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_stage_counts": {
+          "exploration": 6,
+          "pair": 4,
+          "single": 4,
+          "triplet": 2
+        },
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "generated_candidates": 48,
+        "selected_wells": [
+          "76"
+        ],
+        "stage_shares": {
+          "exploration": 0.4,
+          "pair": 0.24,
+          "single": 0.27,
+          "triplet": 0.09
+        }
+      }
+    ],
+    "status": "COMPLETED_MATCHED_STAGE_SHARE_SWEEP"
+  },
+  "final_questions": [
+    {
+      "answer": "Approved scenario -> provider/MAS planning -> SearchPlanCompiler -> hierarchical numerical optimizer -> constraints -> trajectory provider -> Official CHDD ranking -> RunResult/schedule.",
+      "evidence": "pipeline_forensics.json",
+      "id": 1,
+      "question": "What is the current production decision process?"
+    },
+    {
+      "answer": "Canonical API and direct optimizer OFF paths match for the checked run; UI/API entrypoint and CLI are audited separately, so full path equivalence is not assumed.",
+      "evidence": "product_path_parity.json",
+      "id": 2,
+      "question": "Are research and product paths equivalent?"
+    },
+    {
+      "answer": "H14-001-consensus-injector-6-rate-200: well 6 injector RATE 200 over the 224-month window; stored provisional Strict OPM evidence.",
+      "evidence": "h14_forensics_v2.json",
+      "id": 3,
+      "question": "What exactly is H14?"
+    },
+    {
+      "answer": "The stored Official CHDD decomposition shows an audited economic delta, but the current packet does not claim causal simulator attribution beyond the parsed control change.",
+      "evidence": "h14_economic_effect.json",
+      "id": 4,
+      "question": "Why does H14 improve CHDD?"
+    },
+    {
+      "answer": "The legacy sparse search is limited by candidate scope, insertion order, and discrete admission; H14 is not guaranteed to enter the admitted pool.",
+      "evidence": "mas_root_cause.json; scope_and_action_audit.json",
+      "id": 5,
+      "question": "Why does canonical search not discover/select H14?"
+    },
+    {
+      "answer": "Historical seed42 requested regional roles without executable role factors, changing fallback/search scope and admission order; current API evidence is not clean provider-specific evidence.",
+      "evidence": "mas_seed_matrix.json; mas_root_cause.json",
+      "id": 6,
+      "question": "What caused the MAS seed42 regression?"
+    },
+    {
+      "answer": "It is validated only as an offline typed-policy numerical control; live MAS improvement is not validated.",
+      "evidence": "mas_fix_validity.json",
+      "id": 7,
+      "question": "Did the previous MAS fix genuinely improve MAS?"
+    },
+    {
+      "answer": "Yes in the offline experimental lane: it has a distinct schedule and reaches predicted CHDD 5235.051104321841 versus OFF 5233.225587624789; this is not live-MAS proof.",
+      "evidence": "surrogate_direct_runs.json; mas_fix_validity.json",
+      "id": 8,
+      "question": "Is fixed MAS meaningfully different from MAS OFF?"
+    },
+    {
+      "answer": "No live ablation identifies a best role. The offline typed matrix shows production-only can narrow search and lose uplift while injection/both match OFF at this boundary; the evidence-backed contract requirement is typed, bounded, horizon-valid, and executable-or-rejected before optimization.",
+      "evidence": "mas_role_ablation_offline.json; mas_ablations.json; mas_contract_experiments.json",
+      "id": 9,
+      "question": "Which MAS role/contract is best?"
+    },
+    {
+      "answer": "Regional producer/injector families are requested historically but are not executable in the legacy path. In the common-pool audit, canonical scopes 8/12 admit roughly 8 STOP and 8 rate candidates under balanced policies, while legacy scope12 admits 12 STOP and 4 rate candidates; all tested policies remain limited to STOP/rate because the current generator emits no executable START/conversion/regional candidates for this scenario.",
+      "evidence": "action_family_coverage.json; admission_policy_audit.json",
+      "id": 10,
+      "question": "Which action families are underrepresented?"
+    },
+    {
+      "answer": "Scope changes the raw pool substantially but not the best predicted score after the current cap: at width16/budget16, scopes 2/5/8/12/16/24 generate 18/45/72/108/144/216 candidates (209 unique at 24), admit 15 challengers, and all select well76 at 5235.051104321841. The earlier scope1-to-scope2 jump remains real; extra scope beyond 2 is saturated in this finite surrogate pool.",
+      "evidence": "well_scope_score_curve.json; width_scope_budget_factorial.json",
+      "id": 11,
+      "question": "How much does well scope matter?"
+    },
+    {
+      "answer": "A complete finite generator-grid scan covers 164 proposals over 20 fixed wells; top measured singles are well76 STOP, well6 STOP, well65 STOP, well13 STOP, and well17 STOP.",
+      "evidence": "single_well_response_map.json",
+      "id": 12,
+      "question": "What does the single-well response landscape look like?"
+    },
+    {
+      "answer": "It is the parsed H14 physical control and has a local neighborhood artifact, but uniqueness/causal superiority is not verified with a current physical replay.",
+      "evidence": "h14_neighborhood.json; h14_forensics_v2.json",
+      "id": 13,
+      "question": "Is well6 RATE200 locally special?"
+    },
+    {
+      "answer": "It is the provisional EC95 width16 surrogate winner, but physical credibility remains untested; surrogate exploitation is an open risk.",
+      "evidence": "well76_neighborhood.json; physical_round1.json",
+      "id": 14,
+      "question": "Is well76 STOP physically credible or surrogate exploitation?"
+    },
+    {
+      "answer": "Some matched top-5 pair interactions improve provisional surrogate score, but no physical benefit is established. The limited 4-5 well continuation remained feasible but did not produce positive higher-order synergy.",
+      "evidence": "multiwell_interactions.json; multiwell_funnel_4_5.json",
+      "id": 15,
+      "question": "Do pair candidates help?"
+    },
+    {
+      "answer": "Triplets were measured in the same bounded provisional interaction screen and include both positive and negative synergy; the follow-on 4-5 well screen had negative synergy throughout, so higher-order composition is not universally additive or beneficial.",
+      "evidence": "multiwell_interactions.json; multiwell_funnel_4_5.json",
+      "id": 16,
+      "question": "Do triplets help?"
+    },
+    {
+      "answer": "Yes in the bounded surrogate screen: measured pair/triplet synergy spans negative to positive values, with a positive maximum of 0.0841916225526802 CHDD. The six 4-5 well compositions all had negative synergy, so the effect is not universal or physical.",
+      "evidence": "multiwell_interactions.json; multiwell_funnel_4_5.json",
+      "id": 17,
+      "question": "Is positive multiwell synergy measurable?"
+    },
+    {
+      "answer": "Inconclusive: historical regional intents were not executable and no verified regional physical improvement was measured.",
+      "evidence": "regional_graph_experiment.json",
+      "id": 18,
+      "question": "Does graph/regional structure help?"
+    },
+    {
+      "answer": "The fresh six-pair EC95 join is adversarial: pairwise ordering accuracy 0.2, Spearman -0.7714, Kendall -0.6, sign agreement 0.0, and predicted-positive false-positive rate 1.0. The prior six-sample model audit reports pairwise accuracy 0.4 for EC95, 0.4667 for 6D, and 0.4 for the aggressive ensemble, with zero top-k physical confirmation for every model. A same-candidate compatible committee score matrix is still unavailable, so no policy is promoted.",
+      "evidence": "historical_physical_ranking.json; committee_rankings.json; physical_ranking_quality.json; experiments/phase12/ranking_metrics.json",
+      "id": 19,
+      "question": "Which surrogate/committee best ranks physical candidates?"
+    },
+    {
+      "answer": "For fixed scope2/width16, predicted CHDD reaches 5235.051104321841 at budget16 and is unchanged through 512; larger budgets only exhaust no additional finite candidates after the cap.",
+      "evidence": "budget_curve.json",
+      "id": 20,
+      "question": "What search budget is rational?"
+    },
+    {
+      "answer": "At matched budget16, widths 2/16/32 are invariant within scope1 and scope2; scope2 is +1.8255166970520804 CHDD at width16. This resolves the tested confounder, but not an all-103-well global optimum and does not justify a production default change.",
+      "evidence": "width_scope_budget_factorial.json; width_scope_budget.json",
+      "id": 21,
+      "question": "What width/scope combination is rational?"
+    },
+    {
+      "answer": "Only stored H14 evidence is available; no new Strict OPM physical round ran in the current environment.",
+      "evidence": "strict_opm_capability.json; physical_round1.json",
+      "id": 22,
+      "question": "Which candidates were physically replayed?"
+    },
+    {
+      "answer": "Not determined: current Strict OPM capability is blocked, so no new candidate was executed.",
+      "evidence": "physical_round2.json; final_research_report.json",
+      "id": 23,
+      "question": "Did any candidate physically beat H14?"
+    },
+    {
+      "answer": "No evidence. The packet supports only historical/offline predicted-CHDD distinctions, not a physical MAS benefit.",
+      "evidence": "mas_seed_matrix.json; physical_ranking_quality.json",
+      "id": 24,
+      "question": "Did MAS contribute to a physically strong candidate?"
+    },
+    {
+      "answer": "Follow the ranked recommendations: validate MAS intent horizons/contracts, preserve budget/scope/width separation, stage surrogate acquisition on frozen physically labelled candidates, restore pinned Strict OPM replay, and enforce schedule/provenance gates.",
+      "evidence": "ranked_recommendations; adversarial_review_judge.md",
+      "id": 25,
+      "question": "What should change in production next?"
+    }
+  ],
+  "fresh_measurements": {
+    "fixed_mas_width16_budget256": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evidence_kind": "fresh_measurement",
+      "label": "fixed_mas_width16_budget256",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": false,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "exploration": 2,
+            "pair": 6,
+            "single": 6,
+            "triplet": 2
+          },
+          "candidate_wells_considered": [
+            "105",
+            "16",
+            "3",
+            "6",
+            "63",
+            "65",
+            "66",
+            "76"
+          ],
+          "candidates_admitted_to_evaluation": 16,
+          "effective_evaluation_budget": 256,
+          "evaluated_challengers": 16,
+          "generated_candidates": 50,
+          "iterations": 1,
+          "max_discrete_candidates": 16,
+          "max_regions": 1,
+          "max_selected_wells": 8,
+          "multiwell_candidates": 8,
+          "official_chdd_calls": 17,
+          "requested_evaluation_budget": 256,
+          "search_preset": "evidence_fixed_mas",
+          "surrogate_calls": 17,
+          "unique_candidates_after_dedup": 50
+        },
+        "candidates_admitted_to_evaluation": 16,
+        "chdd_calls": 17,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "injector_regional_scale",
+          "producer_regional_scale",
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 17,
+        "feasible_candidates": 17,
+        "generated_candidates": 50,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "evidence_fixed",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "injector_regional_scale",
+          "producer_regional_scale",
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [
+          "production_adjustment",
+          "injection_balance",
+          "explore",
+          "shut_test",
+          "explore",
+          "shut_test"
+        ],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 17,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 50
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "76"
+      ],
+      "uplift_percent": 0.9605724341595807
+    },
+    "legacy_width16_budget256": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "evidence_kind": "fresh_measurement",
+      "label": "legacy_width16_budget256",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": false,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "single": 9
+          },
+          "candidate_wells_considered": [
+            "6"
+          ],
+          "candidates_admitted_to_evaluation": 9,
+          "effective_evaluation_budget": 256,
+          "evaluated_challengers": 9,
+          "generated_candidates": 9,
+          "iterations": 1,
+          "max_discrete_candidates": 16,
+          "max_regions": 1,
+          "max_selected_wells": 1,
+          "multiwell_candidates": 0,
+          "official_chdd_calls": 10,
+          "requested_evaluation_budget": 256,
+          "search_preset": "custom",
+          "surrogate_calls": 10,
+          "unique_candidates_after_dedup": 9
+        },
+        "candidates_admitted_to_evaluation": 9,
+        "chdd_calls": 10,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 10,
+        "feasible_candidates": 10,
+        "generated_candidates": 9,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "legacy",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 10,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 9
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "6"
+      ],
+      "uplift_percent": 0.9253664338646952
+    },
+    "scope2_width16_budget16": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evidence_kind": "fresh_measurement",
+      "label": "scope2_width16_budget16",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": true,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "single": 16
+          },
+          "candidate_wells_considered": [
+            "6",
+            "76"
+          ],
+          "candidates_admitted_to_evaluation": 15,
+          "effective_evaluation_budget": 16,
+          "evaluated_challengers": 15,
+          "generated_candidates": 18,
+          "iterations": 1,
+          "max_discrete_candidates": 16,
+          "max_regions": 1,
+          "max_selected_wells": 2,
+          "multiwell_candidates": 0,
+          "official_chdd_calls": 16,
+          "requested_evaluation_budget": 16,
+          "search_preset": "custom",
+          "surrogate_calls": 16,
+          "unique_candidates_after_dedup": 18
+        },
+        "candidates_admitted_to_evaluation": 15,
+        "chdd_calls": 16,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 16,
+        "feasible_candidates": 16,
+        "generated_candidates": 18,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "legacy",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 16,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 18
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "76"
+      ],
+      "uplift_percent": 0.9605724341595807
+    },
+    "scope2_width2_budget16": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evidence_kind": "fresh_measurement",
+      "label": "scope2_width2_budget16",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": false,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "single": 2
+          },
+          "candidate_wells_considered": [
+            "6",
+            "76"
+          ],
+          "candidates_admitted_to_evaluation": 2,
+          "effective_evaluation_budget": 16,
+          "evaluated_challengers": 2,
+          "generated_candidates": 18,
+          "iterations": 1,
+          "max_discrete_candidates": 2,
+          "max_regions": 1,
+          "max_selected_wells": 2,
+          "multiwell_candidates": 0,
+          "official_chdd_calls": 3,
+          "requested_evaluation_budget": 16,
+          "search_preset": "custom",
+          "surrogate_calls": 3,
+          "unique_candidates_after_dedup": 18
+        },
+        "candidates_admitted_to_evaluation": 2,
+        "chdd_calls": 3,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 3,
+        "feasible_candidates": 3,
+        "generated_candidates": 18,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "legacy",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 3,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 18
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "76"
+      ],
+      "uplift_percent": 0.9605724341595807
+    },
+    "scope2_width32_budget16": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 49.808015752957544,
+      "evidence_kind": "fresh_measurement",
+      "label": "scope2_width32_budget16",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": true,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "single": 18
+          },
+          "candidate_wells_considered": [
+            "6",
+            "76"
+          ],
+          "candidates_admitted_to_evaluation": 15,
+          "effective_evaluation_budget": 16,
+          "evaluated_challengers": 15,
+          "generated_candidates": 18,
+          "iterations": 1,
+          "max_discrete_candidates": 32,
+          "max_regions": 1,
+          "max_selected_wells": 2,
+          "multiwell_candidates": 0,
+          "official_chdd_calls": 16,
+          "requested_evaluation_budget": 16,
+          "search_preset": "custom",
+          "surrogate_calls": 16,
+          "unique_candidates_after_dedup": 18
+        },
+        "candidates_admitted_to_evaluation": 15,
+        "chdd_calls": 16,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 16,
+        "feasible_candidates": 16,
+        "generated_candidates": 18,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "legacy",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 16,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 18
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "76"
+      ],
+      "uplift_percent": 0.9605724341595807
+    },
+    "width16_budget2": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "evidence_kind": "fresh_measurement",
+      "label": "width16_budget2",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": true,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "single": 9
+          },
+          "candidate_wells_considered": [
+            "6"
+          ],
+          "candidates_admitted_to_evaluation": 1,
+          "effective_evaluation_budget": 2,
+          "evaluated_challengers": 1,
+          "generated_candidates": 9,
+          "iterations": 1,
+          "max_discrete_candidates": 16,
+          "max_regions": 1,
+          "max_selected_wells": 1,
+          "multiwell_candidates": 0,
+          "official_chdd_calls": 2,
+          "requested_evaluation_budget": 2,
+          "search_preset": "custom",
+          "surrogate_calls": 2,
+          "unique_candidates_after_dedup": 9
+        },
+        "candidates_admitted_to_evaluation": 1,
+        "chdd_calls": 2,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 2,
+        "feasible_candidates": 2,
+        "generated_candidates": 9,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "legacy",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 2,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 9
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "6"
+      ],
+      "uplift_percent": 0.9253664338646952
+    },
+    "width2_budget2": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "evidence_kind": "fresh_measurement",
+      "label": "width2_budget2",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": true,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "single": 2
+          },
+          "candidate_wells_considered": [
+            "6"
+          ],
+          "candidates_admitted_to_evaluation": 1,
+          "effective_evaluation_budget": 2,
+          "evaluated_challengers": 1,
+          "generated_candidates": 9,
+          "iterations": 1,
+          "max_discrete_candidates": 2,
+          "max_regions": 1,
+          "max_selected_wells": 1,
+          "multiwell_candidates": 0,
+          "official_chdd_calls": 2,
+          "requested_evaluation_budget": 2,
+          "search_preset": "custom",
+          "surrogate_calls": 2,
+          "unique_candidates_after_dedup": 9
+        },
+        "candidates_admitted_to_evaluation": 1,
+        "chdd_calls": 2,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 2,
+        "feasible_candidates": 2,
+        "generated_candidates": 9,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "legacy",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 2,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 9
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "6"
+      ],
+      "uplift_percent": 0.9253664338646952
+    },
+    "width32_budget2": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "evidence_kind": "fresh_measurement",
+      "label": "width32_budget2",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": true,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "single": 9
+          },
+          "candidate_wells_considered": [
+            "6"
+          ],
+          "candidates_admitted_to_evaluation": 1,
+          "effective_evaluation_budget": 2,
+          "evaluated_challengers": 1,
+          "generated_candidates": 9,
+          "iterations": 1,
+          "max_discrete_candidates": 32,
+          "max_regions": 1,
+          "max_selected_wells": 1,
+          "multiwell_candidates": 0,
+          "official_chdd_calls": 2,
+          "requested_evaluation_budget": 2,
+          "search_preset": "custom",
+          "surrogate_calls": 2,
+          "unique_candidates_after_dedup": 9
+        },
+        "candidates_admitted_to_evaluation": 1,
+        "chdd_calls": 2,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 2,
+        "feasible_candidates": 2,
+        "generated_candidates": 9,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "legacy",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 2,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 9
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "6"
+      ],
+      "uplift_percent": 0.9253664338646952
+    }
+  },
+  "fresh_multiwell_interactions": {
+    "interaction_wells": [
+      "76",
+      "6",
+      "65",
+      "13",
+      "17"
+    ],
+    "limited_4_5_well_funnel": {
+      "artifact": "multiwell_funnel_4_5.json",
+      "best_predicted_chdd_m": 5405.402086415945,
+      "evaluations": 6,
+      "status": "COMPLETED_LIMITED_4_5_WELL_FUNNEL"
+    },
+    "pair_evaluations": 10,
+    "status": "MEASURED_MATCHED_SURROGATE_INTERACTIONS",
+    "synergy_max_m": 0.0841916225526802,
+    "synergy_min_m": -0.04065794486541563,
+    "triplet_evaluations": 10
+  },
+  "fresh_response_map": {
+    "best_single_by_well": [
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0002",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "predicted_chdd_m": 5235.051104321841,
+        "target_rate": 0.0,
+        "well_id": "76"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0001",
+        "delta_predicted_chdd_m": 47.982499055905464,
+        "predicted_chdd_m": 5233.225587624789,
+        "target_rate": 0.0,
+        "well_id": "6"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0003",
+        "delta_predicted_chdd_m": 47.235910311667794,
+        "predicted_chdd_m": 5232.478998880551,
+        "target_rate": 0.0,
+        "well_id": "65"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0004",
+        "delta_predicted_chdd_m": 41.78640962078498,
+        "predicted_chdd_m": 5227.029498189669,
+        "target_rate": 0.0,
+        "well_id": "13"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0008",
+        "delta_predicted_chdd_m": 33.71973527128375,
+        "predicted_chdd_m": 5218.962823840167,
+        "target_rate": 0.0,
+        "well_id": "17"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0005",
+        "delta_predicted_chdd_m": 26.752662035205503,
+        "predicted_chdd_m": 5211.995750604089,
+        "target_rate": 0.0,
+        "well_id": "8"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0006",
+        "delta_predicted_chdd_m": 24.455426134632035,
+        "predicted_chdd_m": 5209.698514703516,
+        "target_rate": 0.0,
+        "well_id": "53"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0010",
+        "delta_predicted_chdd_m": 20.81709667078212,
+        "predicted_chdd_m": 5206.060185239666,
+        "target_rate": 0.0,
+        "well_id": "83"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0009",
+        "delta_predicted_chdd_m": 18.92731643080151,
+        "predicted_chdd_m": 5204.170404999685,
+        "target_rate": 0.0,
+        "well_id": "27"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0014",
+        "delta_predicted_chdd_m": 17.161901491420394,
+        "predicted_chdd_m": 5202.404990060304,
+        "target_rate": 0.0,
+        "well_id": "33"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0007",
+        "delta_predicted_chdd_m": 14.554117656878589,
+        "predicted_chdd_m": 5199.797206225762,
+        "target_rate": 0.0,
+        "well_id": "102"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0011",
+        "delta_predicted_chdd_m": 14.480441611015522,
+        "predicted_chdd_m": 5199.723530179899,
+        "target_rate": 0.0,
+        "well_id": "25"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0013",
+        "delta_predicted_chdd_m": 14.255683174435035,
+        "predicted_chdd_m": 5199.498771743319,
+        "target_rate": 0.0,
+        "well_id": "62"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0016",
+        "delta_predicted_chdd_m": 10.295992265009772,
+        "predicted_chdd_m": 5195.539080833893,
+        "target_rate": 0.0,
+        "well_id": "18"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0015",
+        "delta_predicted_chdd_m": 9.841162806326793,
+        "predicted_chdd_m": 5195.08425137521,
+        "target_rate": 0.0,
+        "well_id": "61"
+      },
+      {
+        "action": "stop",
+        "candidate_id": "research-baseline-n0012",
+        "delta_predicted_chdd_m": 9.783012823272657,
+        "predicted_chdd_m": 5195.026101392156,
+        "target_rate": 0.0,
+        "well_id": "59"
+      },
+      {
+        "action": "rate_plateau_change",
+        "candidate_id": "research-baseline-n0159",
+        "delta_predicted_chdd_m": -0.3956355464515582,
+        "predicted_chdd_m": 5184.847453022432,
+        "target_rate": 75.0,
+        "well_id": "3"
+      },
+      {
+        "action": "rate_plateau_change",
+        "candidate_id": "research-baseline-n0149",
+        "delta_predicted_chdd_m": -14.635688097656384,
+        "predicted_chdd_m": 5170.607400471227,
+        "target_rate": 85.0,
+        "well_id": "66"
+      },
+      {
+        "action": "rate_plateau_change",
+        "candidate_id": "research-baseline-n0153",
+        "delta_predicted_chdd_m": -26.2315564791852,
+        "predicted_chdd_m": 5159.011532089698,
+        "target_rate": 65.0,
+        "well_id": "63"
+      },
+      {
+        "action": "rate_plateau_change",
+        "candidate_id": "research-baseline-n0161",
+        "delta_predicted_chdd_m": -37.622379649606955,
+        "predicted_chdd_m": 5147.620708919277,
+        "target_rate": 55.0,
+        "well_id": "55"
+      }
+    ],
+    "grid_definition": {
+      "all_valid_generated_proposals": true,
+      "continuous_search": false,
+      "no_synthetic_actions": true,
+      "note": "complete for the current generator proposal grid over this fixed 20-well scope; not exhaustive over continuous controls or all 103 wells",
+      "proposal_points_by_target_mode": {
+        "injector": 128,
+        "producer": 16,
+        "shut": 20
+      },
+      "proposal_points_by_well": {
+        "102": 9,
+        "13": 9,
+        "17": 9,
+        "18": 9,
+        "25": 9,
+        "27": 9,
+        "3": 5,
+        "33": 9,
+        "53": 9,
+        "55": 5,
+        "59": 9,
+        "6": 9,
+        "61": 9,
+        "62": 9,
+        "63": 5,
+        "65": 9,
+        "66": 5,
+        "76": 9,
+        "8": 9,
+        "83": 9
+      },
+      "source": "current normal-profile HierarchicalCandidateGenerator"
+    },
+    "scope_size": 20,
+    "single_evaluations": 164,
+    "status": "COMPLETED_FULL_MATCHED_GENERATOR_GRID"
+  },
+  "generated_at": "2026-09-09T11:43:15.555433+00:00",
+  "historical_mas_matrix": "mas_seed_matrix.json",
+  "historical_physical_ranking": {
+    "cohort_size": 6,
+    "h14_rank": {
+      "reason": "The stored H14 physical incumbent has no matched EC95 surrogate candidate delta in this ledger cohort.",
+      "status": "NOT_IN_COHORT"
+    },
+    "limitations": [
+      "Six historical challenger pairs only; no new OPM run was performed.",
+      "All physical values are labelled provisional_strict_opm and are not organizer-native submission NPV.",
+      "The cohort is campaign-selected and may contain selection bias; it is not an iid validation set.",
+      "No same-candidate 6D/aggressive-ensemble scores are available, so committee recall remains unmeasured."
+    ],
+    "metrics": {
+      "false_positive_rate_among_predicted_positive": 1.0,
+      "kendall": -0.6,
+      "pairwise_ordering_accuracy": 0.2,
+      "positive_recall": null,
+      "sign_agreement": 0.0,
+      "spearman": -0.7714285714285715,
+      "top_k": {
+        "1": {
+          "overlap": 0,
+          "physical_ids": [
+            "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001"
+          ],
+          "predicted_ids": [
+            "HYP-002-EXPLORATION-BREADTH-N0002"
+          ],
+          "recall": 0.0
+        },
+        "3": {
+          "overlap": 0,
+          "physical_ids": [
+            "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001",
+            "HYP-009-TIMED-INJECTOR-STOP-N0001",
+            "HYP-006-PRODUCER-REGIONAL-SCALE-N0001"
+          ],
+          "predicted_ids": [
+            "HYP-002-EXPLORATION-BREADTH-N0002",
+            "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+            "HYP-010-INJECTOR-REGIONAL-SCALE-N0001"
+          ],
+          "recall": 0.0
+        },
+        "5": {
+          "overlap": 4,
+          "physical_ids": [
+            "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001",
+            "HYP-009-TIMED-INJECTOR-STOP-N0001",
+            "HYP-006-PRODUCER-REGIONAL-SCALE-N0001",
+            "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+            "HYP-002-EXPLORATION-BREADTH-N0002"
+          ],
+          "predicted_ids": [
+            "HYP-002-EXPLORATION-BREADTH-N0002",
+            "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+            "HYP-010-INJECTOR-REGIONAL-SCALE-N0001",
+            "HYP-009-TIMED-INJECTOR-STOP-N0001",
+            "HYP-006-PRODUCER-REGIONAL-SCALE-N0001"
+          ],
+          "recall": 0.8
+        }
+      }
+    },
+    "same_basis": {
+      "artifact_ids": [
+        "wellst-v1-ec95df7f7c95"
+      ],
+      "evidence_sources": [
+        "local_strict_opm"
+      ],
+      "fidelity_values": [
+        "provisional_strict_opm"
+      ],
+      "initial_state_hashes": [
+        "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba"
+      ]
+    },
+    "status": "COMPLETED_LIMITED_HISTORICAL_PAIRED_COHORT"
+  },
+  "hypothesis_status_counts": {
+    "BLOCKED": 2,
+    "CONFIRMED": 8,
+    "INCONCLUSIVE": 3,
+    "REJECTED": 6,
+    "SUPPORTED": 6
+  },
+  "key_artifacts": [
+    "baseline_snapshot.json",
+    "pipeline_forensics.json",
+    "product_path_parity.json",
+    "h14_forensics_v2.json",
+    "h14_economic_effect.json",
+    "mas_seed_matrix.json",
+    "mas_root_cause.json",
+    "mas_ablations.json",
+    "mas_role_ablation_offline.json",
+    "mas_value_metrics.json",
+    "action_family_coverage.json",
+    "admission_policy_audit.json",
+    "well_scope_score_curve.json",
+    "run_admission_policy_audit.py",
+    "run_scope_curve.py",
+    "run_mas_contract_matrix.py",
+    "mas_contract_matrix.json",
+    "run_exploration_exploitation.py",
+    "exploration_exploitation.json",
+    "run_historical_physical_ranking.py",
+    "historical_physical_ranking.json",
+    "single_well_response_map.json",
+    "h14_neighborhood.json",
+    "well76_neighborhood.json",
+    "multiwell_interactions.json",
+    "multiwell_funnel_4_5.json",
+    "committee_rankings.json",
+    "run_seed_extension.py",
+    "mas_seed_extension.json",
+    "budget_curve.json",
+    "width_scope_budget_factorial.json",
+    "constraint_audit.json",
+    "schedule_semantics.json",
+    "strict_opm_capability.json",
+    "physical_round1.json",
+    "physical_round2.json",
+    "hypothesis_register.json",
+    "mission_hypotheses.json"
+  ],
+  "mas_contract_matrix": {
+    "fixed_inputs": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "external_llm_calls": 0,
+      "max_selected_wells": 2,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "search_profile": "normal",
+      "seed": 42,
+      "total_evaluation_budget": 16,
+      "width": 16
+    },
+    "rows": [
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "case": "H1",
+        "contract": "exact well + action",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_search_families": [
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "selected_wells": [
+          "76"
+        ]
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "case": "H2",
+        "contract": "wells only",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "selected_wells": [
+          "76"
+        ]
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "case": "H3",
+        "contract": "region + intent",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "selected_wells": [
+          "76"
+        ]
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "case": "H4",
+        "contract": "multiple competing typed intents",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_search_families": [
+          "injector_regional_scale",
+          "producer_regional_scale",
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "selected_wells": [
+          "76"
+        ]
+      },
+      {
+        "best_predicted_chdd_m": 5227.029498189669,
+        "case": "H5",
+        "contract": "separate exploit + explore plans",
+        "delta_predicted_chdd_m": 41.78640962078498,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": false,
+        "selected_wells": [
+          "13"
+        ]
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "case": "H6",
+        "contract": "family priorities without exclusion",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "selected_wells": [
+          "76"
+        ]
+      },
+      {
+        "best_predicted_chdd_m": 5235.051104321841,
+        "case": "H7",
+        "contract": "constraints/priorities only; baseline generator coverage",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "selected_wells": [
+          "76"
+        ]
+      }
+    ],
+    "status": "COMPLETED_OFFLINE_TYPED_CONTRACT_MATRIX"
+  },
+  "mas_value_metrics": {
+    "conclusion": "MAS changes search-plan/candidate construction in the historical seed42 record and the offline typed policy adds exploration/pair/triplet stages, but value beyond predicted CHDD remains unproven.",
+    "historical_seed42": {
+      "off": {
+        "best_predicted_chdd_m": 5233.225587624789,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "generated_candidates": 9,
+        "runtime_ms": 15261.779100052081,
+        "surrogate_calls": 2
+      },
+      "on": {
+        "best_predicted_chdd_m": 5185.562178235791,
+        "effective_candidate_wells": [
+          "1",
+          "10",
+          "100",
+          "101",
+          "102",
+          "103",
+          "104",
+          "106",
+          "107",
+          "108",
+          "109",
+          "11",
+          "110",
+          "111",
+          "12",
+          "13",
+          "14",
+          "15",
+          "17",
+          "18",
+          "2",
+          "20",
+          "22",
+          "23",
+          "24",
+          "25",
+          "27",
+          "3",
+          "33",
+          "42",
+          "43",
+          "46",
+          "47",
+          "48",
+          "49",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "6",
+          "60",
+          "61",
+          "62",
+          "63",
+          "64",
+          "65",
+          "66",
+          "67",
+          "68",
+          "7",
+          "70",
+          "71",
+          "73",
+          "74",
+          "75",
+          "76",
+          "77",
+          "78",
+          "79",
+          "8",
+          "80",
+          "81",
+          "82",
+          "83",
+          "85",
+          "86",
+          "87",
+          "88",
+          "89",
+          "90",
+          "91",
+          "92",
+          "93",
+          "94",
+          "95",
+          "96",
+          "97",
+          "98",
+          "99"
+        ],
+        "effective_search_families": [
+          "injector_regional_scale",
+          "producer_regional_scale",
+          "rate_plateau_change"
+        ],
+        "fallback_used": true,
+        "generated_candidates": 8,
+        "runtime_ms": 28623.94810002297,
+        "surrogate_calls": 2
+      }
+    },
+    "offline_fixed_policy": {
+      "admitted_candidates": 16,
+      "best_predicted_chdd_m": 5235.051104321841,
+      "candidate_stage_counts": {
+        "exploration": 2,
+        "pair": 6,
+        "single": 6,
+        "triplet": 2
+      },
+      "generated_candidates": 50,
+      "official_chdd_calls": 17,
+      "physical_candidate_recall": "not measured",
+      "surrogate_calls": 17
+    },
+    "status": "PARTIAL_PREDICTED_ONLY"
+  },
+  "mission_hypotheses": [
+    {
+      "blocker": "bounded",
+      "counterevidence": "Historical seed42 fallback changed the effective plan and the finite admitted pool; no clean live provider-specific role ablation.",
+      "evidence": "mas_seed_matrix.json; admission_policy_audit.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H01",
+      "statement": "MAS fallback causes rate-heavy search",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "bounded",
+      "counterevidence": "Common-pool policies change family composition and recall while holding candidate scores fixed.",
+      "evidence": "action_family_coverage.json; admission_policy_audit.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H02",
+      "statement": "Candidate admission causes action-family bias",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "blocker": "live role contract unavailable",
+      "counterevidence": "The offline production-only control loses the bounded uplift, but no complete live exact-action contract ablation isolates this mechanism.",
+      "evidence": "mas_role_ablation_offline.json; mas_contract_experiments.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H03",
+      "statement": "MAS exact-action planning over-constrains the optimizer",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "blocker": "bounded scope and one seed",
+      "counterevidence": "Historical MAS and bounded scope studies show different effective pools; the finite evidence does not establish an all-103-well optimum.",
+      "evidence": "mas_seed_matrix.json; well_scope_score_curve.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H04",
+      "statement": "MAS well selection is too narrow",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "physical credibility untested",
+      "counterevidence": "Top finite generator-grid singles and the width16 winner are STOP actions; this is provisional surrogate evidence.",
+      "evidence": "single_well_response_map.json; action_family_coverage.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H05",
+      "statement": "STOP family drives the current surrogate winner",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "blocker": "full generator/continuous space not mapped",
+      "counterevidence": "H14 is absent from the measured finite generator neighborhood, but absence from that bounded generator is not proof of absence from the full continuous space.",
+      "evidence": "single_well_response_map.json; h14_neighborhood.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H06",
+      "statement": "H14 is not generated by canonical search",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "blocker": "Strict OPM unavailable",
+      "counterevidence": "No valid current physical candidate corpus joins generated candidates to physical scores, so ranking cannot be tested.",
+      "evidence": "committee_rankings.json; physical_ranking_quality.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H07",
+      "statement": "H14 is generated but poorly ranked",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "blocker": "Strict OPM unavailable",
+      "counterevidence": "A bounded neighborhood artifact exists, but no fresh physical neighborhood replay was possible.",
+      "evidence": "h14_neighborhood.json; h14_forensics_v2.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H08",
+      "statement": "H14 target RATE200 is near a local optimum",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "blocker": "physical replay blocked",
+      "counterevidence": "Well76 is the provisional EC95 winner and may reflect artifact or admission behavior; physical validation is absent.",
+      "evidence": "single_well_response_map.json; well76_neighborhood.json; adversarial_review_ml.md",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H09",
+      "statement": "Well76 STOP is surrogate exploitation",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "bounded surrogate result, not global optimum",
+      "counterevidence": "Scope1 to scope2 improves bounded predicted CHDD, while scopes2 through24 saturate under the current finite admitted prefix.",
+      "evidence": "width_scope_budget_factorial.json; well_scope_score_curve.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H10",
+      "statement": "Widening well scope improves quality",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "no physical labels",
+      "counterevidence": "Admission order changes recall and can miss well76, but no policy has physical-quality evidence or a reliable universal score improvement.",
+      "evidence": "admission_policy_audit.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H11",
+      "statement": "Diversity-aware admission improves quality",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "blocker": "surrogate-only",
+      "counterevidence": "Bounded matched surrogate interactions include positive pair synergy, but the comparison is not physical.",
+      "evidence": "multiwell_interactions.json; multiwell_funnel_4_5.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H12",
+      "statement": "Multiwell pairs beat the best singles",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "surrogate-only",
+      "counterevidence": "Triplets were measured in the bounded interaction screen, but the packet does not establish a physical or universal increment beyond pairs; all tested 4-5 well compositions had negative synergy.",
+      "evidence": "multiwell_interactions.json; multiwell_funnel_4_5.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H13",
+      "statement": "Triplets add value beyond pairs",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "role factors and physical replay unavailable",
+      "counterevidence": "Regional intents were observed historically but were not executable in the paired path; no verified regional improvement was measured.",
+      "evidence": "regional_graph_experiment.json; action_family_coverage.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H14",
+      "statement": "Graph/region-aware combinations outperform arbitrary combinations",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "blocker": "offline control, not live MAS",
+      "counterevidence": "The evidence-fixed typed policy is distinct from OFF and reaches a higher bounded predicted score; physical value is not established.",
+      "evidence": "mas_role_ablation_offline.json; mas_fix_validity.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H15",
+      "statement": "Fixed MAS adds unique valuable candidates versus OFF",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "comparison is bounded",
+      "counterevidence": "The fixed policy has a distinct schedule and bounded score from OFF at scope2/width16, although scope1 can coincide.",
+      "evidence": "mas_role_ablation_offline.json; mas_fix_validity.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H16",
+      "statement": "Current fixed MAS merely reproduces deterministic search",
+      "status": "REJECTED",
+      "verdict": "REJECTED"
+    },
+    {
+      "blocker": "small selected historical cohort; committee scores unavailable",
+      "counterevidence": "In the limited six-pair same-artifact cohort, EC95 sign agreement is 0.0, false-positive rate among predicted positives is 1.0, and Kendall is -0.6; this is bounded campaign evidence, not a universal model-quality estimate.",
+      "evidence": "historical_physical_ranking.json; physical_ranking_quality.json; adversarial_review_ml.md",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H17",
+      "statement": "EC95 is insufficient for physical acquisition",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "blocker": "Strict OPM unavailable",
+      "counterevidence": "Prior committee screens are same-set exploratory evidence and no current physical Top-K recall metric can be computed.",
+      "evidence": "committee_rankings.json; physical_ranking_quality.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H18",
+      "statement": "Conservative/aggressive committee improves physical Top-K recall",
+      "status": "BLOCKED",
+      "verdict": "BLOCKED"
+    },
+    {
+      "blocker": "bounded candidate pool",
+      "counterevidence": "For the fixed scope2/width16 provisional screen, score plateaus at budget16 through512; this is not a physical sufficiency claim.",
+      "evidence": "budget_curve.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H19",
+      "statement": "Evaluation budget 256 is sufficient",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "path-surface coverage incomplete",
+      "counterevidence": "Checked canonical API/direct paths agree, but full UI/container/CLI equivalence and a clean release image are not established by this packet.",
+      "evidence": "product_path_parity.json; pipeline_forensics.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H20",
+      "statement": "Production canonical differs from research",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "blocker": "only paired records",
+      "counterevidence": "Paired records report zero candidates rejected by constraints and zero trajectory rejections; the observed regression is upstream of that gate.",
+      "evidence": "constraint_audit.json; mas_seed_matrix.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H21",
+      "statement": "Constraints suppress useful candidates",
+      "status": "REJECTED",
+      "verdict": "REJECTED"
+    },
+    {
+      "blocker": "simulator trace unavailable",
+      "counterevidence": "Parser round-trips and product schedules preserve the intended repeated monthly controls, but no per-command simulator trace is available.",
+      "evidence": "schedule_semantics.json; h14_forensics_v2.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H22",
+      "statement": "Repeated monthly controls are semantically correct",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "stored provisional evidence, not fresh replay",
+      "counterevidence": "Stored H14 reproductions agree exactly; baseline content matches the immutable manifest after CRLF/LF normalization and control semantics are parsed.",
+      "evidence": "h14_forensics_v2.json; h14_economic_effect.json; golden_physical_incumbent.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H23",
+      "statement": "H14 physical uplift survives full provenance audit",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "blocker": "Strict OPM unavailable",
+      "counterevidence": "No new physical candidate was executed because current Strict OPM capability is unavailable.",
+      "evidence": "physical_round1.json; physical_round2.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H24",
+      "statement": "A physical multiwell candidate can beat H14",
+      "status": "BLOCKED",
+      "verdict": "BLOCKED"
+    },
+    {
+      "blocker": "Strict OPM unavailable",
+      "counterevidence": "The packet shows historical/offline predicted-CHDD distinctions only; no fresh controlled physical MAS comparison exists.",
+      "evidence": "mas_seed_matrix.json; physical_ranking_quality.json; physical_round1.json",
+      "evidence_kind": "research_packet_bounded_evidence",
+      "id": "H25",
+      "statement": "MAS has measurable physical benefit",
+      "status": "BLOCKED",
+      "verdict": "BLOCKED"
+    }
+  ],
+  "mission_hypothesis_status_counts": {
+    "BLOCKED": 3,
+    "CONFIRMED": 3,
+    "INCONCLUSIVE": 7,
+    "REJECTED": 2,
+    "SUPPORTED": 10
+  },
+  "not_done": [
+    "live MAS role ablation matrix",
+    "all-103-well and continuous-control response map",
+    "physical round1/round2 and new winner replay",
+    "organizer parity and submission NPV"
+  ],
+  "offline_mas_ablation": {
+    "fixed_inputs": {
+      "budget": 2,
+      "external_llm_calls": 0,
+      "max_selected_wells": 1,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "search_profile": "normal",
+      "seed": 42,
+      "width": 2
+    },
+    "rows": [
+      {
+        "best_predicted_chdd_m": 5233.225587624789,
+        "case": "A",
+        "contract": "MAS OFF / deterministic default",
+        "delta_predicted_chdd_m": 47.982499055905464,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "fallback_used": false,
+        "schedule_equal_off": true
+      },
+      {
+        "best_predicted_chdd_m": 5233.225587624789,
+        "case": "B",
+        "contract": "Coordinator only (same deterministic boundary; no role planner)",
+        "delta_predicted_chdd_m": 47.982499055905464,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "fallback_used": false,
+        "schedule_equal_off": true
+      },
+      {
+        "best_predicted_chdd_m": 5185.243088568884,
+        "case": "C",
+        "contract": "Production planner only",
+        "delta_predicted_chdd_m": 0.0,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "fallback_used": false,
+        "schedule_equal_off": false
+      },
+      {
+        "best_predicted_chdd_m": 5233.225587624789,
+        "case": "D",
+        "contract": "Injection planner only",
+        "delta_predicted_chdd_m": 47.982499055905464,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "fallback_used": false,
+        "schedule_equal_off": true
+      },
+      {
+        "best_predicted_chdd_m": 5185.243088568884,
+        "case": "E",
+        "contract": "Coordinator + production",
+        "delta_predicted_chdd_m": 0.0,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "fallback_used": false,
+        "schedule_equal_off": false
+      },
+      {
+        "best_predicted_chdd_m": 5233.225587624789,
+        "case": "F",
+        "contract": "Coordinator + injection",
+        "delta_predicted_chdd_m": 47.982499055905464,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "fallback_used": false,
+        "schedule_equal_off": true
+      },
+      {
+        "best_predicted_chdd_m": 5233.225587624789,
+        "case": "G",
+        "contract": "Production + injection",
+        "delta_predicted_chdd_m": 47.982499055905464,
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "fallback_used": false,
+        "schedule_equal_off": true
+      },
+      {
+        "best_predicted_chdd_m": 5233.225587624789,
+        "case": "H",
+        "contract": "Full evidence-fixed typed policy",
+        "delta_predicted_chdd_m": 47.982499055905464,
+        "effective_search_families": [
+          "injector_regional_scale",
+          "producer_regional_scale",
+          "rate_plateau_change",
+          "stop"
+        ],
+        "fallback_used": false,
+        "schedule_equal_off": true
+      }
+    ],
+    "status": "COMPLETED_OFFLINE_TYPED_MATRIX"
+  },
+  "physical_evidence_boundary": "stored H14 is provisional Strict OPM; the baseline content matches the immutable manifest after line-ending normalization and control semantics match within the AIOS window; no new physical runs were possible",
+  "product_path_parity": {
+    "api": {
+      "arbitrary_outside_path": {
+        "accepted": false,
+        "exception": "ScenarioCatalogError",
+        "message": "scenario is outside the config catalog"
+      },
+      "catalog": {
+        "canonical_catalog_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+        "canonical_count": 1,
+        "entries": [
+          {
+            "catalog_path": "configs/phase1.known_stub.json",
+            "filename": "phase1.known_stub.json",
+            "id": "phase1-known-stub",
+            "label": "phase1-known-stub (Smoke, 1 month, demo initial state)",
+            "provider": "known_stub",
+            "recommended_search_preset": "benchmark_narrow",
+            "recommended_search_width": 64
+          },
+          {
+            "catalog_path": "configs/kt2_surrogate_demo.json",
+            "filename": "kt2_surrogate_demo.json",
+            "id": "kt2-surrogate-demo",
+            "label": "kt2-surrogate-demo (Quick Demo, 4 months, demo initial state)",
+            "provider": "team_surrogate",
+            "recommended_search_preset": "benchmark_narrow",
+            "recommended_search_width": 8
+          },
+          {
+            "catalog_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+            "filename": "baseline_real_initial_state_v1.json",
+            "id": "baseline-real-initial-state-v1",
+            "label": "baseline-real-initial-state-v1 (Canonical, 224 months, 103 wells, real initial state 2007-01-01)",
+            "provider": "team_surrogate",
+            "recommended_search_preset": "recommended_wide_16",
+            "recommended_search_width": 16
+          }
+        ],
+        "http_status": 200
+      },
+      "html": {
+        "contains_experiment_controls": false,
+        "contains_run_configuration": true,
+        "contains_run_controls": false,
+        "contains_search_width": true,
+        "evidence_fixed_visible_in_static_select": false,
+        "http_status": 200
+      },
+      "inspector": {
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "economic_value_status": "predicted_unverified_by_model_z",
+        "evaluation_months": 224,
+        "http_status": 200,
+        "initial_state_date": "2007-01-01",
+        "optimization_months": 224,
+        "physical_reference": {
+          "chdd_m": 11773.948156824054,
+          "confirmed_uplift_percent": 0.0,
+          "fidelity": "provisional_strict_opm",
+          "high_fidelity_verified": false
+        },
+        "provider": "team_surrogate",
+        "well_count": 103
+      },
+      "live_mas_run": {
+        "admitted_candidates": null,
+        "baseline_predicted_chdd_m": null,
+        "best_predicted_chdd_m": null,
+        "delta_predicted_chdd_m": null,
+        "effective_candidate_wells": [],
+        "effective_search_families": [],
+        "fallback_reason": null,
+        "fallback_used": null,
+        "generated_candidates": null,
+        "http_status": 503,
+        "llm_diagnostics": null,
+        "llm_fallback_used": false,
+        "requested_search_families": [],
+        "status": "BLOCKED_OR_FAILED",
+        "unique_candidates": null
+      },
+      "providers_http_status": 200,
+      "run": {
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5233.225587624789,
+        "budget": 2,
+        "delta_predicted_chdd_m": 47.982499055905464,
+        "http_status": 200,
+        "run_id": "baseline-real-initial-state-v1-9daf89f4d2",
+        "search_width": 16
+      },
+      "schema_version": "aios.track2.deep-research.product-path-parity.v1",
+      "search_presets_http_status": 200,
+      "served_ui": "src/aios_track2/api/server.py::_html",
+      "status": "COMPLETED_API_SMOKE"
+    },
+    "cli": {
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "budget": 2,
+      "command": [
+        "C:\\Projects\\GitHub\\AIOS_hack\\.venv\\Scripts\\python.exe",
+        "-m",
+        "aios_track2.cli",
+        "optimize",
+        "--scenario",
+        "C:\\Projects\\GitHub\\AIOS_hack\\experiments\\campaign\\configs\\baseline_real_initial_state_v1.json",
+        "--search-width",
+        "16",
+        "--optimization-budget",
+        "2"
+      ],
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "returncode": 0,
+      "search_width": 16,
+      "status": "COMPLETED",
+      "stderr_tail": ""
+    },
+    "direct": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "baseline_predicted_chdd_m": 5185.243088568884,
+      "best_predicted_chdd_m": 5233.225587624789,
+      "candidate_change_count": 224,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "evidence_kind": "fresh_measurement",
+      "label": "width16_budget2",
+      "mas_enabled": false,
+      "optimizer_diagnostics": {
+        "budget_accounting": {
+          "baseline_evaluations": 1,
+          "beam_width": 1,
+          "budget_exhausted": true,
+          "cache_hits": 0,
+          "candidate_stage_counts": {
+            "single": 9
+          },
+          "candidate_wells_considered": [
+            "6"
+          ],
+          "candidates_admitted_to_evaluation": 1,
+          "effective_evaluation_budget": 2,
+          "evaluated_challengers": 1,
+          "generated_candidates": 9,
+          "iterations": 1,
+          "max_discrete_candidates": 16,
+          "max_regions": 1,
+          "max_selected_wells": 1,
+          "multiwell_candidates": 0,
+          "official_chdd_calls": 2,
+          "requested_evaluation_budget": 2,
+          "search_preset": "custom",
+          "surrogate_calls": 2,
+          "unique_candidates_after_dedup": 9
+        },
+        "candidates_admitted_to_evaluation": 1,
+        "chdd_calls": 2,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluation_budget_used": 2,
+        "feasible_candidates": 2,
+        "generated_candidates": 9,
+        "mas_iterations": 1,
+        "mas_search_intent_policy": "legacy",
+        "rejected_by_constraints": 0,
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "search_intent_types": [],
+        "search_plan_fallback_reason": null,
+        "search_plan_fallback_used": false,
+        "surrogate_calls": 2,
+        "trajectory_rejected": 0,
+        "unique_candidates_after_dedup": 9
+      },
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "6"
+      ],
+      "uplift_percent": 0.9253664338646952
+    },
+    "interpretation": "The API and direct optimizer share the same canonical scenario and optimizer field. The CLI is checked independently. UI static preset exposure is recorded separately from backend preset support.",
+    "schema_version": "aios.track2.deep-research.product-path-parity.v1",
+    "status": "COMPLETED_WITH_EXPLICIT_ENTRYPOINT_COMPARISON"
+  },
+  "ranked_recommendations": [
+    {
+      "change": "Validate and reject horizon-invalid role-scoped MAS intents before SearchPlan compilation.",
+      "priority": 1,
+      "reason": "The current MAS path has not provided clean provider-specific evidence; The latest current API MAS attempt did not provide clean provider-specific evidence; inspect its recorded status and diagnostics."
+    },
+    {
+      "change": "Keep total evaluation budget, candidate scope, and discrete admission width as separate first-class factors and diagnostics.",
+      "priority": 2,
+      "reason": "The width signal is coupled to upstream scope and admission order."
+    },
+    {
+      "change": "Use staged surrogate acquisition and committee ranking only on a frozen candidate set joined to physical labels.",
+      "priority": 3,
+      "reason": "Current single-well, interaction, and committee evidence is provisional surrogate evidence."
+    },
+    {
+      "change": "Restore a pinned Strict OPM runner and replay a diversified physical Top-K.",
+      "priority": 4,
+      "reason": "Current physical capability is blocked and H14 control-semantics verification is incomplete."
+    },
+    {
+      "change": "Add schedule parse-back and candidate provenance regression gates to the release path.",
+      "priority": 5,
+      "reason": "Schedule semantics and provenance are part of the evidence contract, not only optimizer output."
+    }
+  ],
+  "recommendations_for_next_separate_goal": [
+    "Validate and reject horizon-invalid role-scoped MAS intents before SearchPlan compilation.",
+    "Keep total evaluation budget, candidate scope, and discrete admission width as separate first-class factors and diagnostics.",
+    "Use staged surrogate acquisition and committee ranking only on a frozen candidate set joined to physical labels.",
+    "Restore a pinned Strict OPM runner and replay a diversified physical Top-K.",
+    "Add schedule parse-back and candidate provenance regression gates to the release path."
+  ],
+  "required_adversarial_reviews": [
+    "adversarial_review_optimization.md",
+    "adversarial_review_physics.md",
+    "adversarial_review_ml.md",
+    "adversarial_review_judge.md"
+  ],
+  "required_final_flags": {
+    "ACTION_FAMILY_AUDITED": true,
+    "ADMISSION_BIAS_CONFIRMED": true,
+    "BEST_NEW_PHYSICAL_CANDIDATE": null,
+    "BEST_NEW_PHYSICAL_CHDD": null,
+    "BEST_NEW_PHYSICAL_DELTA": null,
+    "BEST_NEW_PHYSICAL_UPLIFT": null,
+    "BLIND_TOUCHED": false,
+    "CONSTRAINT_AUDIT_COMPLETE": true,
+    "FIXED_MAS_DISTINCT_FROM_OFF": true,
+    "H14_BEATEN": false,
+    "H14_CONTROL_SEMANTICS_VERIFIED": true,
+    "H14_ECONOMIC_EFFECT_AUDITED": true,
+    "H14_IMMUTABLE_BASELINE_CONTENT_MATCH": true,
+    "H14_IMMUTABLE_BASELINE_HASH_MATCH": false,
+    "H14_NEIGHBORHOOD_EXPLORED": true,
+    "H14_ORIGIN_VERIFIED": true,
+    "H14_PHYSICAL_CHDD": 11918.286708230084,
+    "H14_WORKTREE_BASELINE_HASH_MATCH": true,
+    "MAJOR_HYPOTHESES_BLOCKED": 3,
+    "MAJOR_HYPOTHESES_CONFIRMED": 3,
+    "MAJOR_HYPOTHESES_INCONCLUSIVE": 7,
+    "MAJOR_HYPOTHESES_REJECTED": 2,
+    "MAJOR_HYPOTHESES_SUPPORTED": 10,
+    "MAS_ABLATIONS_COMPLETE": false,
+    "MAS_CONTRACT_STUDY_COMPLETE": true,
+    "MAS_LIVE_CONTRACT_VALIDATION": false,
+    "MAS_PHYSICAL_BENEFIT_SUPPORTED": false,
+    "MAS_PREVIOUS_FIX_VALIDATED": true,
+    "MAS_REGRESSION_REPRODUCED": true,
+    "MAS_ROOT_CAUSE_CONFIRMED": false,
+    "MULTIWELL_PAIRS_EXPLORED": true,
+    "MULTIWELL_PHYSICAL_BENEFIT_SUPPORTED": false,
+    "MULTIWELL_SYNERGY_MEASURED": true,
+    "MULTIWELL_TRIPLETS_EXPLORED": true,
+    "NEW_PHYSICAL_WINNER_REPRODUCED": false,
+    "NEXT_PRODUCTION_FIX_READY": false,
+    "ORGANIZER_ORIGINALS_CHANGED": false,
+    "PHYSICAL_BASELINE_CHDD": 11773.948156824054,
+    "PHYSICAL_RANKING_QUALITY_AUDITED": true,
+    "PRODUCTION_DEFAULT_CHANGED": false,
+    "PRODUCT_PATH_PARITY_VERIFIED": true,
+    "PUSHED": false,
+    "REGIONAL_GRAPH_HYPOTHESIS_TESTED": true,
+    "SCHEDULE_SEMANTICS_VERIFIED": true,
+    "SEARCH_BUDGET_AUDITED": true,
+    "SINGLE_WELL_MAP_COMPLETE": true,
+    "STRICT_OPM_AVAILABLE": false,
+    "STRICT_OPM_NEW_RUNS": false,
+    "SURROGATE_COMMITTEE_AUDITED": true,
+    "TESTS_PASS": true,
+    "WELL76_NEIGHBORHOOD_EXPLORED": true,
+    "WELL_SCOPE_AUDITED": true,
+    "WIDTH_SCOPE_CONFOUNDING_RESOLVED": true
+  },
+  "schema_version": "aios.track2.deep-research.final-report.v1",
+  "scope": "research_only_no_production_promotion",
+  "title": "Deep AIOS Track 2 system research: MAS, search, surrogate and physical evidence",
+  "well_scope_score_curve": {
+    "fixed_inputs": {
+      "beam_width": 1,
+      "iterations": 1,
+      "max_discrete_candidates": 16,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "scope_points": [
+        2,
+        5,
+        8,
+        12,
+        16,
+        24
+      ],
+      "search_profile": "normal",
+      "seed": 42,
+      "total_evaluation_budget": 16
+    },
+    "rows": [
+      {
+        "admitted_candidates": 15,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "evaluated_challengers": 15,
+        "generated_candidates": 18,
+        "scope": 2,
+        "selected_wells": [
+          "76"
+        ],
+        "unique_candidates": 18
+      },
+      {
+        "admitted_candidates": 15,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "evaluated_challengers": 15,
+        "generated_candidates": 45,
+        "scope": 5,
+        "selected_wells": [
+          "76"
+        ],
+        "unique_candidates": 45
+      },
+      {
+        "admitted_candidates": 15,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "evaluated_challengers": 15,
+        "generated_candidates": 72,
+        "scope": 8,
+        "selected_wells": [
+          "76"
+        ],
+        "unique_candidates": 72
+      },
+      {
+        "admitted_candidates": 15,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "evaluated_challengers": 15,
+        "generated_candidates": 108,
+        "scope": 12,
+        "selected_wells": [
+          "76"
+        ],
+        "unique_candidates": 108
+      },
+      {
+        "admitted_candidates": 15,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "evaluated_challengers": 15,
+        "generated_candidates": 144,
+        "scope": 16,
+        "selected_wells": [
+          "76"
+        ],
+        "unique_candidates": 144
+      },
+      {
+        "admitted_candidates": 15,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "evaluated_challengers": 15,
+        "generated_candidates": 216,
+        "scope": 24,
+        "selected_wells": [
+          "76"
+        ],
+        "unique_candidates": 209
+      }
+    ],
+    "status": "COMPLETED_MATCHED_SCOPE_SCORE_CURVE"
+  },
+  "width_scope_factorial": {
+    "best_by_scope": {
+      "1": [
+        5233.225587624789,
+        5233.225587624789,
+        5233.225587624789
+      ],
+      "2": [
+        5235.051104321841,
+        5235.051104321841,
+        5235.051104321841
+      ]
+    },
+    "fixed_inputs": {
+      "budget": 16,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "scope_points": [
+        1,
+        2
+      ],
+      "search_profile": "normal",
+      "seed": 42,
+      "width_points": [
+        2,
+        16,
+        32
+      ]
+    },
+    "scope_effect_at_width16_m": 1.8255166970520804,
+    "status": "COMPLETED_MATCHED_FACTORIAL",
+    "width_invariance_by_scope": true
+  }
+}

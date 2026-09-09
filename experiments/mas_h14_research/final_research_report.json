@@ -1,0 +1,97 @@
+{
+  "canonical_predicted_reference": {
+    "mas_on_width_2": {
+      "baseline": 5185.243088568884,
+      "best": 5185.562178235791,
+      "delta": 0.31908966690753005,
+      "winner": "well 6 RATE 160"
+    },
+    "width_16": {
+      "baseline": 5185.243088568884,
+      "best": 5235.051104321841,
+      "delta": 49.808015752957544,
+      "winner": "well 76 STOP"
+    },
+    "width_2": {
+      "baseline": 5185.243088568884,
+      "best": 5233.225587624789,
+      "delta": 47.982499055905464,
+      "winner": "well 6 STOP"
+    },
+    "width_32": {
+      "baseline": 5185.243088568884,
+      "best": 5235.051104321841,
+      "delta": 49.808015752957544,
+      "winner": "well 76 STOP"
+    }
+  },
+  "critical_answers": {
+    "10_physical_candidate_above_h14": "Not established. No new strict OPM runs were made; H14 remains the best known physical result.",
+    "11_highest_value_changes": [
+      "Add an experimental candidate-set policy that separates well scope from action-family admission and records fair candidate recall.",
+      "Run paired MAS role/scope ablations with deterministic provider provenance and explicit executable intents.",
+      "Screen bounded multiwell pairs/triplets with committee disagreement before any further strict-OPM replay."
+    ],
+    "1_h14_origin": "H14-001 is a historical local strict-OPM candidate built from canonical initial state, changing only injector well 6 to RATE 200 over the 224-month window; two product-level reproductions match exactly.",
+    "2_only_well6": "Yes within the loaded canonical-window parser comparison: 186 changed controls, changed_wells=['6']; strict OPM command-level semantics remain bounded by replay identity because no per-command trace is emitted.",
+    "3_canonical_misses_h14": "At narrow width the generator emits STOP before RATE and admits only the first unique prefix. H14 RATE 200 is later in the well-6 rate sequence and is not admitted at width 2; the physical H14 schedule is not a canonical optimizer output.",
+    "4_mas_on_worse": "Seed 42 MAS requests regional families without executable role factors/wells; fallback keeps broad field scope but the selected-well/admission prefix evaluates well 6 RATE 160, not well 6 STOP. Seeds 43/44 collapse to the same schedule as OFF.",
+    "5_where_well76_stop_lost": "Upstream selected-well scope: max_selected_wells=1 selects well 6 before well 76. With width 2, well 76 is never generated. Width 16 widens scope to wells 6 and 76 and admits well 76 STOP.",
+    "6_where_h14_lost": "Admission prefix/order, not constraints or CHDD: the current generator can represent RATE +20=200 for well 6, but it is after earlier STOP/RATE candidates and width-2 admission.",
+    "7_mas_problem_location": "The strongest evidence points to MAS SearchPlan/compiler/fallback scope and candidate admission. No evidence of a surrogate or Official CHDD authority bypass.",
+    "8_single_well_bottleneck": "Yes: current one-event neighbor generation, selected-well cap, and STOP-first insertion order dominate the screen.",
+    "9_multiwell_value": "Unknown. Current generator does not produce pair/triplet combinations; no honest synergy estimate is available."
+  },
+  "evidence_files": [
+    "h14_forensics.json",
+    "h14_forensics.md",
+    "mas_off_on_audit.json",
+    "candidate_pipeline_audit.json",
+    "action_family_audit.json",
+    "single_well_map.json",
+    "multiwell_search.json",
+    "mas_ablation.json",
+    "model_ranking.json",
+    "physical_topk.json",
+    "final_research_report.json",
+    "final_research_report.md"
+  ],
+  "flags": {
+    "ACTION_FAMILY_BOTTLENECK_IDENTIFIED": true,
+    "ADMISSION_BOTTLENECK_IDENTIFIED": true,
+    "BEST_PHYSICAL_CANDIDATE": "H14-001-consensus-injector-6-rate-200",
+    "BEST_PHYSICAL_CHDD": 11918.286708230084,
+    "BEST_PHYSICAL_DELTA": 144.3385514060301,
+    "BEST_PHYSICAL_UPLIFT": 1.2259146166052466,
+    "BLIND_TOUCHED": false,
+    "H14_BEATEN": false,
+    "H14_CONTROL_SEMANTICS_VERIFIED": true,
+    "H14_ORIGIN_VERIFIED": true,
+    "H14_PIPELINE_LOSS_IDENTIFIED": true,
+    "MAS_OFF_REPRODUCED": true,
+    "MAS_ON_REPRODUCED": true,
+    "MAS_REGRESSION_ROOT_CAUSE_IDENTIFIED": true,
+    "MULTIWELL_SEARCH_COMPLETED": false,
+    "MULTIWELL_SYNERGY_FOUND": false,
+    "ORGANIZER_ORIGINALS_CHANGED": false,
+    "PRODUCTION_DEFAULT_CHANGED": false,
+    "PUSHED": false,
+    "RANKING_BOTTLENECK_IDENTIFIED": false,
+    "STRICT_OPM_NEW_RUNS": 0
+  },
+  "open_questions": [
+    "Role-isolated MAS ablations were not executed.",
+    "A paired common-candidate physical corpus is insufficient for ranking metrics.",
+    "Multiwell synergy remains untested by the current one-event generator."
+  ],
+  "provenance": {
+    "h14_manifest": "experiments/phase17/golden_physical_incumbent.json",
+    "mas_ablation": "experiments/surrogate_benchmark/phase10_pre_vnext/mas_ablation.jsonl",
+    "physical_results": "experiments/phase14/physical_results.json",
+    "scenario": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "width_sweep": "experiments/search_width/phase10_ec95/width_sweep.jsonl"
+  },
+  "schema_version": "aios.track2.mas-h14-final-research.v1",
+  "scope": "Deep MAS/search/H14 decision forensics without production promotion or new strict-OPM runs.",
+  "status": "RESEARCH_COMPLETE_WITH_EXPLICIT_OPEN_EXPERIMENTS"
+}

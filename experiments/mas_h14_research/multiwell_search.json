@@ -1,0 +1,91 @@
+{
+  "completed": false,
+  "next_experiment_design": {
+    "stage_a": "top 10-20 single actions after committee screening",
+    "stage_b": "50-150 pairs from distinct wells and action families",
+    "stage_c": "20-80 triplets only if pair synergy survives",
+    "strict_opm_policy": "replay diversified Top-K only; cap and evidence gate required"
+  },
+  "pair_triplet_results": [],
+  "physical_runs_added": 0,
+  "schema_version": "aios.track2.multiwell-search-research.v1",
+  "status": "NOT_COMPLETED",
+  "structural_scope_evidence": {
+    "scopes": [
+      {
+        "action_distribution": {
+          "rate_plateau_change": 14,
+          "stop": 2
+        },
+        "max_selected_wells": 2,
+        "raw_candidates": 18,
+        "selected_wells": [
+          "6",
+          "76"
+        ],
+        "unique_candidates": 18
+      },
+      {
+        "action_distribution": {
+          "rate_plateau_change": 11,
+          "stop": 5
+        },
+        "max_selected_wells": 5,
+        "raw_candidates": 45,
+        "selected_wells": [
+          "6",
+          "76",
+          "65",
+          "13",
+          "8"
+        ],
+        "unique_candidates": 45
+      },
+      {
+        "action_distribution": {
+          "rate_plateau_change": 8,
+          "stop": 8
+        },
+        "max_selected_wells": 8,
+        "raw_candidates": 72,
+        "selected_wells": [
+          "6",
+          "76",
+          "65",
+          "13",
+          "8",
+          "53",
+          "102",
+          "17"
+        ],
+        "unique_candidates": 72
+      },
+      {
+        "action_distribution": {
+          "rate_plateau_change": 4,
+          "stop": 12
+        },
+        "max_selected_wells": 12,
+        "raw_candidates": 108,
+        "selected_wells": [
+          "6",
+          "76",
+          "65",
+          "13",
+          "8",
+          "53",
+          "102",
+          "17",
+          "27",
+          "83",
+          "25",
+          "59"
+        ],
+        "unique_candidates": 108
+      }
+    ],
+    "source": "experiments/phase13/search_scope_experiment.json"
+  },
+  "synergy_found": false,
+  "why": "The current HierarchicalCandidateGenerator emits one sparse event per neighbor. max_selected_wells widens the upstream candidate scope; it does not create pair/triplet combinations. A pair/triplet generator would be an experimental algorithm change and was intentionally not introduced in this audit."
+}

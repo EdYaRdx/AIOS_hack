@@ -1,0 +1,7 @@
+{
+  "reason": "No verified spatial/regional physical improvement was measured; legacy MAS regional intents fell back due missing role factors.",
+  "status": "INCONCLUSIVE",
+  "target_regions": [
+    "field"
+  ]
+}

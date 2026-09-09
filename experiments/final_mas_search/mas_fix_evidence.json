@@ -1,0 +1,116 @@
+{
+  "authority_preserved": {
+    "constraints_gate_feasibility": true,
+    "official_chdd_scorer": true,
+    "strict_opm_separate": true,
+    "surrogate_only_predicts_trajectory": true
+  },
+  "finding": [
+    "MAS ON requested injector_regional_scale and producer_regional_scale.",
+    "The compiler received no role-specific factors/wells, so both regional families were non-executable.",
+    "The deterministic fallback added rate search but retained the broad field candidate scope.",
+    "With max_selected_wells=1 and the first-insertion candidate order, only a small useful prefix was evaluated.",
+    "Seed 42 selected well 6 rate 160 (+0.319 CHDD), while MAS OFF admitted well 6 STOP (+47.982 CHDD)."
+  ],
+  "fix": {
+    "admission": "balanced_multiwell",
+    "intent_types": [
+      "production_adjustment",
+      "injection_balance",
+      "explore",
+      "shut_test"
+    ],
+    "mas_emits_numeric_controls": false,
+    "policy": "evidence_fixed",
+    "shares": {
+      "exploration": 0.1,
+      "pair": 0.35,
+      "single": 0.4,
+      "triplet": 0.15
+    }
+  },
+  "fixed_policy_run": {
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_multiwell_observed": {
+      "candidate_id": "baseline-real-initial-state-v1-seed-n0009",
+      "changed_wells": [
+        "6",
+        "66"
+      ],
+      "physical_status": "not_replayed",
+      "predicted_chdd_m": 5218.56446945297,
+      "predicted_delta_m": 33.321380884086466
+    },
+    "best_predicted_chdd_m": 5235.051104321841,
+    "diagnostics": {
+      "baseline_evaluations": 1,
+      "beam_width": 1,
+      "budget_exhausted": false,
+      "cache_hits": 0,
+      "candidate_stage_counts": {
+        "exploration": 2,
+        "pair": 6,
+        "single": 6,
+        "triplet": 2
+      },
+      "candidate_wells_considered": [
+        "105",
+        "16",
+        "3",
+        "6",
+        "63",
+        "65",
+        "66",
+        "76"
+      ],
+      "candidates_admitted_to_evaluation": 16,
+      "effective_evaluation_budget": 256,
+      "evaluated_challengers": 16,
+      "generated_candidates": 50,
+      "iterations": 1,
+      "max_discrete_candidates": 16,
+      "max_regions": 1,
+      "max_selected_wells": 8,
+      "multiwell_candidates": 8,
+      "official_chdd_calls": 17,
+      "requested_evaluation_budget": 256,
+      "search_preset": "evidence_fixed_mas",
+      "surrogate_calls": 17,
+      "unique_candidates_after_dedup": 50
+    },
+    "mas_mode": "offline_deterministic_fixed_policy",
+    "predicted_delta_m": 49.808015752957544,
+    "predicted_uplift_percent": 0.9605724341595807,
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "source": "canonical fixed-policy offline run captured during this pass",
+    "winner": {
+      "action": "STOP",
+      "candidate_id": "baseline-real-initial-state-v1-seed-n0015",
+      "changed_wells": [
+        "76"
+      ],
+      "physical_status": "not_replayed"
+    }
+  },
+  "limitations": [
+    "Fixed MAS was exercised offline with deterministic typed intents; no live LLM A/B was run in this pass.",
+    "Predicted CHDD is not physical Strict OPM evidence.",
+    "No new Strict OPM candidate replay was executed."
+  ],
+  "numerical_core_healthy": true,
+  "old_mas_on_seed_42": {
+    "best_predicted_chdd_m": 5185.562178235791,
+    "delta_m": 0.31908966690753005,
+    "fallback_reason": "producer_regional_scale:producer_role_wells_or_factors_missing;injector_regional_scale:injector_role_wells_or_factors_missing",
+    "fallback_used": true
+  },
+  "root_cause_classification": "planner_search_plan_behavior",
+  "schema_version": "aios.track2.final-mas-fix-evidence.v1",
+  "sources": [
+    "experiments/mas_h14_research/mas_off_on_audit.json",
+    "experiments/mas_h14_research/candidate_pipeline_audit.json",
+    "experiments/final_mas_search/redesign_decision_table.md"
+  ],
+  "status": "FIXED_TYPED_POLICY_WITH_SURROGATE_EVIDENCE"
+}

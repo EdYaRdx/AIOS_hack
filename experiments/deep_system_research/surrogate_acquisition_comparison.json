@@ -1,0 +1,10 @@
+{
+  "decision": "HOLD",
+  "policies": [
+    "EC95",
+    "6D",
+    "aggressive_ensemble"
+  ],
+  "reason": "model scales and physical labels are not yet joined on a valid corpus",
+  "status": "RESEARCH_DESIGN_ONLY"
+}

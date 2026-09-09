@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import zipfile
 
+import pytest
+
 from aios_track2.runtime.artifacts import check_artifacts
 from aios_track2.runtime.packaging import build_submission, canonical_package_sha256
 
@@ -43,5 +45,24 @@ def test_phase18_package_contains_current_manifest_and_stable_canonical_hash(tmp
         names = set(archive.namelist())
     assert current["status"] == "CURRENT"
     assert "experiments/phase18/final_status.json" in names
+    assert "experiments/submission_dry_run/final_status.json" in names
     assert package["product_commit"]
+    assert package["worktree_dirty"] is not None
     assert ".env" not in names
+
+
+def test_phase18_package_contains_evaluator_docs_and_release_receipt(tmp_path: Path) -> None:
+    result = build_submission(output=tmp_path / "complete.zip")
+    names = {item["path"] for item in result.manifest["files"]}
+
+    assert "docs/evaluator_ui_runbook.md" in names
+    assert "docs/demo-and-defense.md" in names
+    assert "docs/judge-qa.md" in names
+    assert "docs/evidence-map.md" in names
+    assert "docs/trajectory_provider_contract.md" in names
+    assert "experiments/phase20/release_receipt.json" in names
+
+
+def test_phase18_package_rejects_missing_opt_in_artifact(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="included artifact directory does not exist"):
+        build_submission(output=tmp_path / "invalid.zip", include_artifact=tmp_path / "missing")

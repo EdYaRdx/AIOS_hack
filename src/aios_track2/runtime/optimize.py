@@ -13,7 +13,12 @@ from aios_track2.constraints import ConstraintEngine
 from aios_track2.data import ModelZScheduleParser, ModelZScheduleWriter
 from aios_track2.domain import Candidate, ControlSchedule
 from aios_track2.economics import OfficialChddAdapter
-from aios_track2.mas import CoordinationRequest, NumericalPlanningTools, OfflineFieldCoordinator
+from aios_track2.mas import (
+    CoordinationRequest,
+    NumericalPlanningTools,
+    OfflineFieldCoordinator,
+    build_evidence_fixed_intents,
+)
 from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent, to_jsonable
 from aios_track2.mas.schemas import AgentRole, CandidateSummary, ToolTrace
 from aios_track2.optimization import BeamSearchOptimizer, CandidateEvaluator, HierarchicalCandidateGenerator
@@ -34,6 +39,7 @@ def optimize_scenario(
     *,
     production_intent: ProductionSearchIntent | None = None,
     injection_intent: InjectionSearchIntent | None = None,
+    additional_intents: tuple[Any, ...] = (),
     constraint_review: ConstraintReview | None = None,
     provider: TrajectoryProvider | None = None,
     evaluator: CandidateEvaluator | None = None,
@@ -80,6 +86,10 @@ def optimize_scenario(
     live_mas = None
     live_mas_runner = None
     mas_tools = None
+    additional_intents = tuple(additional_intents)
+    evidence_fixed_policy = (
+        scenario.mas.search_intent_policy == "evidence_fixed" or search_preset == "evidence_fixed_mas"
+    )
     if scenario.mas.enabled:
         from aios_track2.mas.facade import AiosAgentTools
         from aios_track2.mas.live import LiveMasRunner
@@ -93,12 +103,20 @@ def optimize_scenario(
         live_mas = live_mas_runner.run()
         production_intent = live_mas.production_intent
         injection_intent = live_mas.injection_intent
+    if evidence_fixed_policy:
+        fixed_intents = build_evidence_fixed_intents(
+            production_intent or ProductionSearchIntent(),
+            injection_intent or InjectionSearchIntent(),
+        )
+        production_intent, injection_intent = fixed_intents[:2]
+        additional_intents = tuple(fixed_intents[2:])
 
     region_map = resolve_region_map(scenario)
     requested_search_plan = SearchPlanCompiler().compile(
         scenario,
         production_intent=production_intent,
         injection_intent=injection_intent,
+        additional_intents=additional_intents,
         constraint_review=constraint_review,
         region_map=region_map,
     )
@@ -145,6 +163,7 @@ def optimize_scenario(
                 scenario,
                 production_intent=production_intent,
                 injection_intent=injection_intent,
+                additional_intents=additional_intents,
                 constraint_review=constraint_review,
                 region_map=region_map,
             )
@@ -195,6 +214,9 @@ def optimize_scenario(
                 else "no_executable_search_family_after_deterministic_fallback"
             ),
             "mas_iterations": mas_iterations,
+            "mas_search_intent_policy": "evidence_fixed" if evidence_fixed_policy else scenario.mas.search_intent_policy,
+            "search_intent_types": list(search_plan.intent_types),
+            "exploration_intents": search_plan.exploration_intents,
             "mas_review": mas_review_payload,
             "search_preset": search_preset or "custom",
         }
@@ -217,6 +239,12 @@ def optimize_scenario(
         "max_selected_wells": search_plan.budget.max_selected_wells,
         "max_regions": search_plan.budget.max_regions,
         "candidate_wells_considered": list(optimizer_diagnostics.get("candidate_wells_considered", ())),
+        "candidate_stage_counts": dict(optimizer_diagnostics.get("candidate_stage_counts", {})),
+        "multiwell_candidates": sum(
+            value
+            for key, value in optimizer_diagnostics.get("candidate_stage_counts", {}).items()
+            if key in {"pair", "triplet", "region"}
+        ),
         "budget_exhausted": optimizer_diagnostics["budget_exhausted"],
     }
     optimizer_diagnostics["generated_candidates_by_family"] = dict(

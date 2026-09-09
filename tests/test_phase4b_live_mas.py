@@ -389,6 +389,7 @@ def test_experiment_api_runs_and_downloads_backend_artifact(tmp_path: Path) -> N
     assert [(item["id"], item["max_selected_wells"], item["max_discrete_candidates"]) for item in presets.json()] == [
         ("benchmark_narrow", 1, 2),
         ("recommended_wide_16", 2, 16),
+        ("evidence_fixed_mas", 8, 16),
     ]
     response = client.post(
         "/api/runs",

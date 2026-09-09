@@ -1,0 +1,16 @@
+{
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "baseline_physical_chdd_m": 11773.948156824054,
+  "candidate_id": "H14-001-consensus-injector-6-rate-200",
+  "incumbent_id": "H14-001",
+  "organizer_native_confirmation": false,
+  "physical_chdd_m": 11918.286708230084,
+  "physical_delta_m": 144.3385514060301,
+  "physical_uplift_percent": 1.2259146166052466,
+  "reproduction_count": 2,
+  "scenario_id": "baseline-real-initial-state-v1",
+  "schema_version": "aios.track2.physical-incumbent.v1",
+  "second_absolute_diff_m": 0.0,
+  "source": "experiments/phase17/golden_physical_incumbent.json and h14_forensics.json",
+  "verification_level": "PROVISIONAL_STRICT_OPM"
+}

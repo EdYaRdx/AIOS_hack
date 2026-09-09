@@ -1,0 +1,256 @@
+{
+  "generated_at": "2026-09-09T11:43:15.544646+00:00",
+  "hypotheses": [
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "fresh direct runs and ADR-0005",
+      "experiment": "deep_system_research current packet",
+      "id": "H01",
+      "statement": "Optimizer is the numerical authority",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "historical MAS ON traces and fallback diagnostics",
+      "experiment": "deep_system_research current packet",
+      "id": "H02",
+      "statement": "MAS changes requested SearchPlan",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "seed42 requested regional families but fallback generated fewer candidates",
+      "experiment": "deep_system_research current packet",
+      "id": "H03",
+      "statement": "MAS fallback can narrow useful search",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "seeds43/44 are identical to OFF despite MAS trace",
+      "experiment": "deep_system_research current packet",
+      "id": "H04",
+      "statement": "Fallback explains every MAS outcome",
+      "status": "REJECTED",
+      "verdict": "REJECTED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "seed42 schedule hash and score differ; two seeds collapse",
+      "experiment": "deep_system_research current packet",
+      "id": "H05",
+      "statement": "Legacy live MAS is distinct from OFF in the bounded benchmark",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "confidence": "medium",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "fresh fixed-policy run uses typed multiwell policy and reaches width16 winner",
+      "experiment": "deep_system_research current packet",
+      "id": "H06",
+      "statement": "Offline evidence-fixed policy is numerically distinct from legacy OFF",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "fresh width-only scope=1 runs are identical; prior gain is coupled to wider scope/preset",
+      "experiment": "deep_system_research current packet",
+      "id": "H07",
+      "statement": "Increasing width from 2 to 16 improves predicted CHDD by itself",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "width16 and width32 have same predicted winner in frozen evidence",
+      "experiment": "deep_system_research current packet",
+      "id": "H08",
+      "statement": "Width32 improves over width16",
+      "status": "REJECTED",
+      "verdict": "REJECTED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "structural scope audit, common-pool admission-policy comparison, and width reports",
+      "experiment": "deep_system_research current packet",
+      "id": "H09",
+      "statement": "Admission order is a major bottleneck",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "confidence": "medium",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "EC95 width2 and physical H14 history; scales differ",
+      "experiment": "deep_system_research current packet",
+      "id": "H10",
+      "statement": "Well6 STOP is a strong single-well surrogate signal",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "fresh/frozen width16 evidence",
+      "experiment": "deep_system_research current packet",
+      "id": "H11",
+      "statement": "Well76 STOP is the EC95 width16 winner",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "confidence": "medium",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "fresh complete finite generator-grid map exists for 20 wells, but it is not an all-103-well or continuous-control map and is not sufficient for production policy selection",
+      "experiment": "deep_system_research current packet",
+      "id": "H12",
+      "statement": "Current single-well map is complete enough for policy selection",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "confidence": "medium",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "fresh matched top-5 surrogate pair/triplet interactions were measured; the result is bounded provisional surrogate evidence, not physical proof",
+      "experiment": "deep_system_research current packet",
+      "id": "H13",
+      "statement": "Multiwell synergy is established",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "confidence": "low",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "regional actions were requested but not executable in legacy run",
+      "experiment": "deep_system_research current packet",
+      "id": "H14",
+      "statement": "Regional graph search is beneficial",
+      "status": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "no valid common physical corpus for rank metrics",
+      "experiment": "deep_system_research current packet",
+      "id": "H15",
+      "statement": "Committee ranking quality is measured against physical truth",
+      "status": "REJECTED",
+      "verdict": "REJECTED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "EC95 well76 prediction conflicts with historical H14 sign; no physical top-k replay",
+      "experiment": "deep_system_research current packet",
+      "id": "H16",
+      "statement": "EC95 is suitable as a final physical selector",
+      "status": "REJECTED",
+      "verdict": "REJECTED"
+    },
+    {
+      "confidence": "medium",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "prior same-candidate screen ranks well6 RATE200, but no new physical confirmation",
+      "experiment": "deep_system_research current packet",
+      "id": "H17",
+      "statement": "6D/ensemble ranking is physically more aligned",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "fresh capability reports native/docker/project-runner blockers",
+      "experiment": "deep_system_research current packet",
+      "id": "H18",
+      "statement": "Current strict OPM replay is executable",
+      "status": "REJECTED",
+      "verdict": "REJECTED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "two stored reproductions with absolute diff 0",
+      "experiment": "deep_system_research current packet",
+      "id": "H19",
+      "statement": "Stored H14 strict-OPM result is reproducible historical evidence",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "no current executable strict OPM lane",
+      "experiment": "deep_system_research current packet",
+      "id": "H20",
+      "statement": "A new physical candidate beats H14",
+      "status": "BLOCKED",
+      "verdict": "BLOCKED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "fresh parser diff plus manifest; no per-command simulator trace",
+      "experiment": "deep_system_research current packet",
+      "id": "H21",
+      "statement": "H14 control semantics are unique and well6 RATE200",
+      "status": "SUPPORTED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "confidence": "medium",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "paired records report zero rejected_by_constraints",
+      "experiment": "deep_system_research current packet",
+      "id": "H22",
+      "statement": "Constraints cause the MAS regression",
+      "status": "REJECTED",
+      "verdict": "REJECTED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "diagnostics expose separate accounting and scope experiments",
+      "experiment": "deep_system_research current packet",
+      "id": "H23",
+      "statement": "Evaluation budget and width are separate bottlenecks",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "matched budget16 scope1/scope2 width2/16/32 factorial shows width invariance within scope and a scope2 uplift; all-103-well generalization remains open",
+      "experiment": "deep_system_research current packet",
+      "id": "H24",
+      "statement": "Width/scope confounding is resolved",
+      "status": "CONFIRMED",
+      "verdict": "CONFIRMED"
+    },
+    {
+      "confidence": "high",
+      "counterevidence": "See adversarial reviews and explicit blocked/inconclusive fields.",
+      "evidence": "no fresh physical MAS comparison; surrogate claims cannot substitute",
+      "experiment": "deep_system_research current packet",
+      "id": "H25",
+      "statement": "MAS physical benefit is supported",
+      "status": "BLOCKED",
+      "verdict": "BLOCKED"
+    }
+  ],
+  "schema_version": "aios.track2.deep-research.hypothesis-register.v1"
+}

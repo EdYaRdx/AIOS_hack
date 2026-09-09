@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Override total_evaluation_budget",
     )
     optimize_parser.add_argument("--collect-performance", action="store_true")
-    serve_parser = subparsers.add_parser("serve", help="Start the local status and synthetic demo UI")
+    serve_parser = subparsers.add_parser("serve", help="Start the local experiment UI and API")
     serve_parser.add_argument("--host", default="127.0.0.1")
     serve_parser.add_argument("--port", type=int, default=8000)
     serve_parser.add_argument("--output-root", type=Path, default=_repo_root() / "outputs")

@@ -43,6 +43,11 @@ _ALLOWLIST = (
     "docs/README.md",
     "docs/getting-started.md",
     "docs/user-guide.md",
+    "docs/evaluator_ui_runbook.md",
+    "docs/evaluator-briefing.md",
+    "docs/demo-and-defense.md",
+    "docs/judge-qa.md",
+    "docs/evidence-map.md",
     "docs/operator-guide.md",
     "docs/physical-verification.md",
     "docs/h14-evidence.md",
@@ -54,6 +59,7 @@ _ALLOWLIST = (
     "docs/limitations.md",
     "docs/release-readiness.md",
     "docs/documentation-map.md",
+    "docs/release-candidate-runbook.md",
     "docs/decisions",
     "docs/KT2_STATUS.md",
     "docs/KT2_SURROGATE_STATUS.md",
@@ -78,6 +84,13 @@ _ALLOWLIST = (
     "docs/phase16_requirements_matrix.md",
     "docs/VNEXT_INTEGRATION_RUNBOOK.md",
     "docs/CHDD_AND_REPLAY.md",
+    "docs/trajectory_provider_contract.md",
+    "docs/llm_runtime.md",
+    "docs/mas_architecture.md",
+    "docs/mas_tool_contract.md",
+    "docs/optimizer_search.md",
+    "docs/surrogate_integration.md",
+    "docs/surrogate_upstream.md",
     "experiments/campaign",
     "experiments/final_claim_manifest.json",
     "experiments/chdd_parity",
@@ -86,6 +99,8 @@ _ALLOWLIST = (
     "experiments/phase17",
     "experiments/phase18",
     "experiments/phase19",
+    "experiments/phase20",
+    "experiments/submission_dry_run",
     "experiments/pre_model_integration_review",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py",
     "external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py",
@@ -116,14 +131,22 @@ def build_submission(
         artifact = Path(include_artifact)
         if not artifact.is_absolute():
             artifact = (root / artifact).resolve()
+        _validate_included_artifact(artifact)
         files.extend((path, Path("artifact") / path.relative_to(artifact)) for path in sorted(artifact.rglob("*")) if path.is_file())
     files = sorted(files, key=lambda item: item[1].as_posix())
     for source, name in files:
         _scan_file(source, name, allow_example=name.as_posix() == ".env.example")
     commit = _git_value(root, "rev-parse", "HEAD")
+    worktree_status = _git_value(root, "status", "--porcelain=v1")
     manifest = {
         "schema_version": "aios.track2.submission-manifest.v1",
         "product_commit": commit,
+        "worktree_dirty": None if worktree_status is None else bool(worktree_status),
+        "worktree_status_sha256": (
+            None
+            if worktree_status is None
+            else hashlib.sha256(worktree_status.encode("utf-8")).hexdigest()
+        ),
         "artifact_included": bool(include_artifact),
         "files": [
             {"path": name.as_posix(), "sha256": _sha256(source), "size": source.stat().st_size}
@@ -143,6 +166,18 @@ def build_submission(
         _write_zip_entry(archive, "package_manifest.json", manifest_bytes)
         _write_zip_entry(archive, "checksums.sha256", checksums.encode("utf-8"))
     return PackageResult(target, len(files), _sha256(target), manifest)
+
+
+def _validate_included_artifact(path: Path) -> None:
+    """Reject an empty or incomplete opt-in artifact package before writing ZIP metadata."""
+    if not path.is_dir():
+        raise ValueError(f"included artifact directory does not exist: {path}")
+    required = ("manifest.json", "model_state_dict.pt")
+    missing = [name for name in required if not (path / name).is_file()]
+    if missing:
+        raise ValueError(
+            "included artifact is incomplete; missing required files: " + ", ".join(missing)
+        )
 
 
 def canonical_package_sha256(path: str | Path) -> str:

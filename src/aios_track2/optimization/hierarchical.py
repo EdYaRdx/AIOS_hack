@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from itertools import count
+from itertools import combinations, count, product
 from math import inf
 from time import perf_counter
 from typing import Mapping, Sequence
@@ -49,6 +49,12 @@ class BeamSearchConfig:
     search_profile: SearchProfile | str = SearchProfile.NORMAL
     producer_delta_candidates: tuple[float, ...] = ()
     injector_delta_candidates: tuple[float, ...] = ()
+    diversity_strategy: str = "legacy"
+    multiwell_enabled: bool = False
+    single_candidate_share: float = 0.4
+    pair_candidate_share: float = 0.35
+    triplet_candidate_share: float = 0.15
+    exploration_candidate_share: float = 0.1
 
     def __post_init__(self) -> None:
         if self.beam_width < 1 or self.iterations < 1 or self.rate_step <= 0:
@@ -63,6 +69,18 @@ class BeamSearchConfig:
             seed=self.seed,
         )
         object.__setattr__(self, "search_profile", resolve_search_profile(self.search_profile))
+        if self.diversity_strategy not in {"legacy", "balanced_multiwell"}:
+            raise ValueError("unsupported diversity_strategy")
+        shares = (
+            self.single_candidate_share,
+            self.pair_candidate_share,
+            self.triplet_candidate_share,
+            self.exploration_candidate_share,
+        )
+        if any(value < 0 or value > 1 for value in shares):
+            raise ValueError("candidate shares must be in [0, 1]")
+        if self.multiwell_enabled and abs(sum(shares) - 1.0) > 1e-6:
+            raise ValueError("multiwell candidate shares must sum to 1")
         for name, values in (
             ("producer_delta_candidates", self.producer_delta_candidates),
             ("injector_delta_candidates", self.injector_delta_candidates),
@@ -137,6 +155,12 @@ class HierarchicalCandidateGenerator:
                 injector_delta_candidates=self.config.proposal_delta_candidates(WellMode.INJECTOR),
                 historical_priors_version=DEFAULT_HISTORICAL_SEARCH_PRIORS.version,
                 historical_priors_source=DEFAULT_HISTORICAL_SEARCH_PRIORS.source_path,
+                diversity_strategy=self.config.diversity_strategy,
+                multiwell_enabled=self.config.multiwell_enabled,
+                single_candidate_share=self.config.single_candidate_share,
+                pair_candidate_share=self.config.pair_candidate_share,
+                triplet_candidate_share=self.config.triplet_candidate_share,
+                exploration_candidate_share=self.config.exploration_candidate_share,
                 budget=self.config.to_search_budget(),
             )
         else:
@@ -149,6 +173,8 @@ class HierarchicalCandidateGenerator:
         self.last_raw_event_counts: dict[str, int] = {}
         self.last_admitted_well_counts: dict[str, int] = {}
         self.last_raw_well_counts: dict[str, int] = {}
+        self.last_stage_counts: dict[str, int] = {}
+        self._stage_by_fingerprint: dict[str, str] = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
         self.last_selected_wells: tuple[str, ...] = ()
@@ -161,6 +187,8 @@ class HierarchicalCandidateGenerator:
         self.last_raw_event_counts = {}
         self.last_admitted_well_counts = {}
         self.last_raw_well_counts = {}
+        self.last_stage_counts = {}
+        self._stage_by_fingerprint = {}
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
         self.last_selected_wells = ()
@@ -287,6 +315,9 @@ class HierarchicalCandidateGenerator:
                     )
                     generated.append((self._apply_control(candidate.schedule, indices, control.well_id, mode, target), (event,)))
 
+        if self.config.diversity_strategy == "balanced_multiwell" and self.config.multiwell_enabled:
+            generated = self._order_balanced_candidates(candidate.schedule, indices, generated)
+
         unique: dict[str, tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = {}
         for schedule, events in generated:
             unique[schedule_fingerprint(schedule)] = (schedule, events)
@@ -305,6 +336,9 @@ class HierarchicalCandidateGenerator:
         self.last_selected_well_refinements = 0
         candidates: list[Candidate] = []
         for schedule, events in list(unique.values())[: self.search_plan.budget.max_discrete_candidates]:
+            fingerprint = schedule_fingerprint(schedule)
+            stage = self._stage_by_fingerprint.get(fingerprint, "single")
+            self.last_stage_counts[stage] = self.last_stage_counts.get(stage, 0) + 1
             for event in events:
                 self.last_event_counts[event.event_type.value] = self.last_event_counts.get(event.event_type.value, 0) + 1
                 if event.well_id is not None:
@@ -329,10 +363,218 @@ class HierarchicalCandidateGenerator:
                         "search_profile": self.search_plan.search_profile,
                         "proposal_delta_policy": "historical_prior_ordering_only;technical_constraints_separate",
                         "research_priors_are_constraints": False,
+                        "candidate_stage": stage,
                     },
                 )
             )
         return tuple(candidates)
+
+    def _order_balanced_candidates(
+        self,
+        baseline: ControlSchedule,
+        step_indices: Sequence[int],
+        generated: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]],
+    ) -> list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]:
+        """Build a bounded, deterministic single/pair/triplet admission order.
+
+        The legacy generator remains the source of valid one-event proposals.
+        This policy only composes distinct-well proposals and reorders admission;
+        numeric rates still come from the optimizer event generator.
+        """
+        cap = self.search_plan.budget.max_discrete_candidates
+        shares = (
+            self.search_plan.single_candidate_share,
+            self.search_plan.pair_candidate_share,
+            self.search_plan.triplet_candidate_share,
+            self.search_plan.exploration_candidate_share,
+        )
+        targets = self._allocate_stage_targets(cap, shares)
+        unique_singles: dict[str, tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = {}
+        for schedule, events in generated:
+            if len(events) != 1:
+                continue
+            unique_singles.setdefault(schedule_fingerprint(schedule), (schedule, events))
+
+        singles = list(unique_singles.values())
+        core_singles = self._select_balanced_singles(singles, targets[0])
+        selected_fingerprints = {schedule_fingerprint(item[0]) for item in core_singles}
+        remaining_singles = [item for item in singles if schedule_fingerprint(item[0]) not in selected_fingerprints]
+        exploration = self._select_balanced_singles(remaining_singles, targets[3])
+
+        pair_sources = self._representative_well_proposals(singles)
+        pairs = self._compose_multiwell_candidates(baseline, step_indices, pair_sources, 2, targets[1])
+        triplets = self._compose_multiwell_candidates(baseline, step_indices, pair_sources, 3, targets[2])
+
+        ordered = self._mark_stage(core_singles, "single")
+        ordered.extend(self._mark_stage(pairs, "pair"))
+        ordered.extend(self._mark_stage(triplets, "triplet"))
+        ordered.extend(self._mark_stage(exploration, "exploration"))
+
+        seen = {schedule_fingerprint(schedule) for schedule, _ in ordered}
+        for item in singles:
+            fingerprint = schedule_fingerprint(item[0])
+            if fingerprint not in seen:
+                self._stage_by_fingerprint.setdefault(fingerprint, "single")
+                ordered.append(item)
+                seen.add(fingerprint)
+        # Keep the full bounded pool for diagnostics; the caller applies the cap.
+        return ordered
+
+    @staticmethod
+    def _allocate_stage_targets(cap: int, shares: tuple[float, ...]) -> tuple[int, ...]:
+        raw = [cap * share for share in shares]
+        targets = [int(value) for value in raw]
+        for index in sorted(range(len(raw)), key=lambda item: (-(raw[item] - targets[item]), item))[: cap - sum(targets)]:
+            targets[index] += 1
+        return tuple(targets)
+
+    def _select_balanced_singles(
+        self,
+        records: Sequence[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]],
+        quota: int,
+    ) -> list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]:
+        if quota <= 0:
+            return []
+        family_buckets: dict[
+            str,
+            dict[str, list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]],
+        ] = {}
+        for record in records:
+            event = record[1][0]
+            well_key = event.well_id or f"region:{event.region_id}"
+            family_buckets.setdefault(event.event_type.value, {}).setdefault(well_key, []).append(record)
+        families: dict[str, list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]] = {}
+        for family, buckets in family_buckets.items():
+            well_rank = {well_id: index for index, well_id in enumerate(self.last_selected_wells)}
+            ordered_wells = sorted(
+                buckets,
+                key=lambda well_id: (well_rank.get(well_id, len(well_rank)), well_id),
+            )
+            values: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
+            while ordered_wells:
+                next_wells: list[str] = []
+                for well_key in ordered_wells:
+                    well_values = buckets[well_key]
+                    values.append(well_values.pop(0))
+                    if well_values:
+                        next_wells.append(well_key)
+                ordered_wells = next_wells
+            families[family] = values
+        family_order = sorted(
+            families,
+            key=lambda value: (
+                {"stop": 0, "start": 1, "rate_plateau_change": 2}.get(value, 3),
+                value,
+            ),
+        )
+        cursors = {family: 0 for family in family_order}
+        selected: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
+        while family_order and len(selected) < quota:
+            next_families: list[str] = []
+            for family in family_order:
+                values = families[family]
+                cursor = cursors[family]
+                if cursor < len(values):
+                    selected.append(values[cursor])
+                    cursors[family] = cursor + 1
+                    if len(selected) >= quota:
+                        break
+                if cursors[family] < len(values):
+                    next_families.append(family)
+            family_order = next_families
+        return selected
+
+    def _representative_well_proposals(
+        self,
+        records: Sequence[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]],
+    ) -> tuple[tuple[SparseSearchEvent, ...], ...]:
+        by_well: dict[str, list[SparseSearchEvent]] = {}
+        for _, events in records:
+            event = events[0]
+            if event.well_id is None:
+                continue
+            values = by_well.setdefault(event.well_id, [])
+            if event.event_type is SearchEventType.STOP:
+                values.insert(0, event)
+            elif len(values) < 2:
+                values.append(event)
+        well_rank = {well_id: index for index, well_id in enumerate(self.last_selected_wells)}
+        return tuple(
+            tuple(by_well[well_id][:2])
+            for well_id in sorted(by_well, key=lambda item: (well_rank.get(item, len(well_rank)), item))
+            if by_well[well_id]
+        )
+
+    def _compose_multiwell_candidates(
+        self,
+        baseline: ControlSchedule,
+        step_indices: Sequence[int],
+        sources: Sequence[tuple[SparseSearchEvent, ...]],
+        order: int,
+        quota: int,
+    ) -> list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]:
+        if quota <= 0 or len(sources) < order:
+            return []
+        records: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
+        choices = list(combinations(sources, order))
+        for choice in choices:
+            for variant_indexes in product(*(range(min(len(source), 2)) for source in choice)):
+                events = tuple(
+                    source[variant_index]
+                    for source, variant_index in zip(choice, variant_indexes)
+                )
+                well_ids = [event.well_id for event in events]
+                if len(set(well_ids)) != len(well_ids):
+                    continue
+                schedule = baseline
+                for event in events:
+                    schedule = self._apply_event(schedule, step_indices, event)
+                fingerprint = schedule_fingerprint(schedule)
+                if any(schedule_fingerprint(item[0]) == fingerprint for item in records):
+                    continue
+                records.append((schedule, events))
+                if len(records) >= quota:
+                    break
+            if len(records) >= quota:
+                break
+        return records
+
+    def _mark_stage(
+        self,
+        records: Sequence[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]],
+        stage: str,
+    ) -> list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]:
+        for schedule, _ in records:
+            self._stage_by_fingerprint.setdefault(schedule_fingerprint(schedule), stage)
+        return list(records)
+
+    def _apply_event(
+        self,
+        schedule: ControlSchedule,
+        step_indices: Sequence[int],
+        event: SparseSearchEvent,
+    ) -> ControlSchedule:
+        if event.event_type in (
+            SearchEventType.REGIONAL_SCALE,
+            SearchEventType.PRODUCER_REGIONAL_SCALE,
+            SearchEventType.INJECTOR_REGIONAL_SCALE,
+        ):
+            return self._scale_region(
+                schedule,
+                step_indices,
+                str(event.region_id),
+                float(event.target_rate or 1.0),
+                event_type=event.event_type,
+            )
+        if event.well_id is None or event.target_mode is None or event.target_rate is None:
+            return schedule
+        return self._apply_control(
+            schedule,
+            step_indices,
+            event.well_id,
+            event.target_mode,
+            float(event.target_rate),
+        )
 
     def _window_indices(self, schedule: ControlSchedule) -> tuple[int, ...]:
         start_index = len(schedule.steps) - 1
@@ -362,7 +604,26 @@ class HierarchicalCandidateGenerator:
                 item.well_id,
             )
         )
-        return tuple(controls[: self.search_plan.budget.max_selected_wells])
+        limit = self.search_plan.budget.max_selected_wells
+        if self.config.diversity_strategy != "balanced_multiwell" or not self.config.multiwell_enabled:
+            return tuple(controls[:limit])
+        by_role: dict[WellMode, list[WellControl]] = {}
+        for control in controls:
+            by_role.setdefault(control.mode, []).append(control)
+        role_order = [mode for mode in (WellMode.PRODUCER, WellMode.INJECTOR, WellMode.SHUT) if mode in by_role]
+        selected: list[WellControl] = []
+        while role_order and len(selected) < limit:
+            next_roles: list[WellMode] = []
+            for mode in role_order:
+                values = by_role[mode]
+                if values:
+                    selected.append(values.pop(0))
+                    if len(selected) >= limit:
+                        break
+                if values:
+                    next_roles.append(mode)
+            role_order = next_roles
+        return tuple(selected)
 
     def _rate_deltas(self, mode: WellMode) -> tuple[float, ...]:
         configured = (
@@ -513,6 +774,7 @@ class BeamSearchOptimizer:
         selected_refinements = 0
         event_counts: dict[str, int] = {}
         raw_event_counts: dict[str, int] = {}
+        candidate_stage_counts: dict[str, int] = {}
         candidate_wells_considered: set[str] = set()
         best_scores: list[float] = []
 
@@ -554,6 +816,8 @@ class BeamSearchOptimizer:
                     event_counts[key] = event_counts.get(key, 0) + value
                 for key, value in self.generator.last_raw_event_counts.items():
                     raw_event_counts[key] = raw_event_counts.get(key, 0) + value
+                for key, value in self.generator.last_stage_counts.items():
+                    candidate_stage_counts[key] = candidate_stage_counts.get(key, 0) + value
             if not candidates:
                 break
 
@@ -607,6 +871,7 @@ class BeamSearchOptimizer:
             candidates_admitted_to_evaluation=self._admitted_candidates,
             raw_generated_candidates_by_family=dict(sorted(raw_event_counts.items())),
             candidate_wells_considered=tuple(sorted(candidate_wells_considered)),
+            candidate_stage_counts=dict(sorted(candidate_stage_counts.items())),
             phase_timings={
                 **self._phase_timings,
                 "optimizer_total_ms": (perf_counter() - optimizer_started) * 1000.0,

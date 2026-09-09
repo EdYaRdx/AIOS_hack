@@ -1,0 +1,1196 @@
+{
+  "interpretation": {
+    "candidate_pool_is_single_event": true,
+    "numerical_constraints_not_changed": true,
+    "scope_bottleneck": "max_selected_wells changes upstream selected controls; max_discrete_candidates truncates unique insertion-ordered schedules"
+  },
+  "scenario_id": "baseline-real-initial-state-v1",
+  "schema_version": "aios.track2.deep-research.scope.v1",
+  "scope_values": [
+    {
+      "admitted_event_counts": {
+        "rate_plateau_change": 8,
+        "stop": 1
+      },
+      "admitted_well_counts": {
+        "6": 9
+      },
+      "candidate_stage_counts": {
+        "single": 9
+      },
+      "event_samples": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 160.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 165.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 170.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 175.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 185.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 190.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 195.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 200.0,
+          "well_id": "6",
+          "window_months": 224
+        }
+      ],
+      "max_selected_wells": 1,
+      "raw_candidates": 9,
+      "raw_event_counts": {
+        "rate_plateau_change": 8,
+        "stop": 1
+      },
+      "raw_well_counts": {
+        "6": 9
+      },
+      "returned_candidates": 9,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "beam_width": 1,
+        "candidate_wells": [],
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "target_regions": []
+      },
+      "unique_candidates": 9
+    },
+    {
+      "admitted_event_counts": {
+        "rate_plateau_change": 16,
+        "stop": 2
+      },
+      "admitted_well_counts": {
+        "6": 9,
+        "76": 9
+      },
+      "candidate_stage_counts": {
+        "single": 18
+      },
+      "event_samples": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "76",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 160.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 165.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 170.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 175.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 185.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 190.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 195.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 200.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 160.0,
+          "well_id": "76",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 165.0,
+          "well_id": "76",
+          "window_months": 224
+        }
+      ],
+      "max_selected_wells": 2,
+      "raw_candidates": 18,
+      "raw_event_counts": {
+        "rate_plateau_change": 16,
+        "stop": 2
+      },
+      "raw_well_counts": {
+        "6": 9,
+        "76": 9
+      },
+      "returned_candidates": 18,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "beam_width": 1,
+        "candidate_wells": [],
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "target_regions": []
+      },
+      "unique_candidates": 18
+    },
+    {
+      "admitted_event_counts": {
+        "rate_plateau_change": 27,
+        "stop": 5
+      },
+      "admitted_well_counts": {
+        "13": 4,
+        "6": 9,
+        "65": 9,
+        "76": 9,
+        "8": 1
+      },
+      "candidate_stage_counts": {
+        "single": 32
+      },
+      "event_samples": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "76",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "65",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "13",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "8",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 160.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 165.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 170.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 175.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 185.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 190.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 195.0,
+          "well_id": "6",
+          "window_months": 224
+        }
+      ],
+      "max_selected_wells": 5,
+      "raw_candidates": 45,
+      "raw_event_counts": {
+        "rate_plateau_change": 40,
+        "stop": 5
+      },
+      "raw_well_counts": {
+        "13": 9,
+        "6": 9,
+        "65": 9,
+        "76": 9,
+        "8": 9
+      },
+      "returned_candidates": 32,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "beam_width": 1,
+        "candidate_wells": [],
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "target_regions": []
+      },
+      "unique_candidates": 45
+    },
+    {
+      "admitted_event_counts": {
+        "rate_plateau_change": 24,
+        "stop": 8
+      },
+      "admitted_well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "53": 1,
+        "6": 9,
+        "65": 9,
+        "76": 9,
+        "8": 1
+      },
+      "candidate_stage_counts": {
+        "single": 32
+      },
+      "event_samples": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "76",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "65",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "13",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "8",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "53",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "102",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "17",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 160.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 165.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 170.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 175.0,
+          "well_id": "6",
+          "window_months": 224
+        }
+      ],
+      "max_selected_wells": 8,
+      "raw_candidates": 72,
+      "raw_event_counts": {
+        "rate_plateau_change": 64,
+        "stop": 8
+      },
+      "raw_well_counts": {
+        "102": 9,
+        "13": 9,
+        "17": 9,
+        "53": 9,
+        "6": 9,
+        "65": 9,
+        "76": 9,
+        "8": 9
+      },
+      "returned_candidates": 32,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "beam_width": 1,
+        "candidate_wells": [],
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "target_regions": []
+      },
+      "unique_candidates": 72
+    },
+    {
+      "admitted_event_counts": {
+        "rate_plateau_change": 20,
+        "stop": 12
+      },
+      "admitted_well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "25": 1,
+        "27": 1,
+        "53": 1,
+        "59": 1,
+        "6": 9,
+        "65": 5,
+        "76": 9,
+        "8": 1,
+        "83": 1
+      },
+      "candidate_stage_counts": {
+        "single": 32
+      },
+      "event_samples": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "76",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "65",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "13",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "8",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "53",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "102",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "17",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "27",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "83",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "25",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "59",
+          "window_months": 224
+        }
+      ],
+      "max_selected_wells": 12,
+      "raw_candidates": 108,
+      "raw_event_counts": {
+        "rate_plateau_change": 96,
+        "stop": 12
+      },
+      "raw_well_counts": {
+        "102": 9,
+        "13": 9,
+        "17": 9,
+        "25": 9,
+        "27": 9,
+        "53": 9,
+        "59": 9,
+        "6": 9,
+        "65": 9,
+        "76": 9,
+        "8": 9,
+        "83": 9
+      },
+      "returned_candidates": 32,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "beam_width": 1,
+        "candidate_wells": [],
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "target_regions": []
+      },
+      "unique_candidates": 108
+    },
+    {
+      "admitted_event_counts": {
+        "rate_plateau_change": 16,
+        "stop": 16
+      },
+      "admitted_well_counts": {
+        "102": 1,
+        "13": 1,
+        "17": 1,
+        "18": 1,
+        "25": 1,
+        "27": 1,
+        "33": 1,
+        "53": 1,
+        "59": 1,
+        "6": 9,
+        "61": 1,
+        "62": 1,
+        "65": 1,
+        "76": 9,
+        "8": 1,
+        "83": 1
+      },
+      "candidate_stage_counts": {
+        "single": 32
+      },
+      "event_samples": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "76",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "65",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "13",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "8",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "53",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "102",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "17",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "27",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "83",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "25",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "59",
+          "window_months": 224
+        }
+      ],
+      "max_selected_wells": 16,
+      "raw_candidates": 144,
+      "raw_event_counts": {
+        "rate_plateau_change": 128,
+        "stop": 16
+      },
+      "raw_well_counts": {
+        "102": 9,
+        "13": 9,
+        "17": 9,
+        "18": 9,
+        "25": 9,
+        "27": 9,
+        "33": 9,
+        "53": 9,
+        "59": 9,
+        "6": 9,
+        "61": 9,
+        "62": 9,
+        "65": 9,
+        "76": 9,
+        "8": 9,
+        "83": 9
+      },
+      "returned_candidates": 32,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "beam_width": 1,
+        "candidate_wells": [],
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "target_regions": []
+      },
+      "unique_candidates": 144
+    },
+    {
+      "admitted_event_counts": {
+        "rate_plateau_change": 13,
+        "stop": 19
+      },
+      "admitted_well_counts": {
+        "102": 1,
+        "110": 1,
+        "12": 1,
+        "13": 1,
+        "17": 1,
+        "18": 1,
+        "20": 1,
+        "22": 1,
+        "25": 1,
+        "27": 1,
+        "33": 1,
+        "46": 1,
+        "49": 1,
+        "53": 1,
+        "59": 1,
+        "6": 9,
+        "61": 1,
+        "62": 1,
+        "65": 1,
+        "73": 1,
+        "76": 1,
+        "8": 1,
+        "83": 1,
+        "87": 1
+      },
+      "candidate_stage_counts": {
+        "single": 32
+      },
+      "event_samples": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "76",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "65",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "13",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "8",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "53",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "102",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "17",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "27",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "83",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "25",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "59",
+          "window_months": 224
+        }
+      ],
+      "max_selected_wells": 24,
+      "raw_candidates": 216,
+      "raw_event_counts": {
+        "rate_plateau_change": 192,
+        "stop": 24
+      },
+      "raw_well_counts": {
+        "102": 9,
+        "110": 9,
+        "12": 9,
+        "13": 9,
+        "17": 9,
+        "18": 9,
+        "20": 9,
+        "22": 9,
+        "25": 9,
+        "27": 9,
+        "33": 9,
+        "46": 9,
+        "49": 9,
+        "53": 9,
+        "59": 9,
+        "6": 9,
+        "61": 9,
+        "62": 9,
+        "65": 9,
+        "73": 9,
+        "76": 9,
+        "8": 9,
+        "83": 9,
+        "87": 9
+      },
+      "returned_candidates": 32,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "beam_width": 1,
+        "candidate_wells": [],
+        "iterations": 1,
+        "max_discrete_candidates": 32,
+        "target_regions": []
+      },
+      "unique_candidates": 209
+    }
+  ],
+  "status": "COMPLETED_STRUCTURAL_PROBE"
+}

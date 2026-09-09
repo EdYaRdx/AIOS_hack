@@ -1,0 +1,77 @@
+{
+  "cohort_size": 6,
+  "limitations": [
+    "Six historical challenger pairs only; no new OPM run was performed.",
+    "All physical values are labelled provisional_strict_opm and are not organizer-native submission NPV.",
+    "The cohort is campaign-selected and may contain selection bias; it is not an iid validation set.",
+    "No same-candidate 6D/aggressive-ensemble scores are available, so committee recall remains unmeasured."
+  ],
+  "metrics": {
+    "false_positive_rate_among_predicted_positive": 1.0,
+    "kendall": -0.6,
+    "pairwise_ordering_accuracy": 0.2,
+    "positive_recall": null,
+    "sign_agreement": 0.0,
+    "spearman": -0.7714285714285715,
+    "top_k": {
+      "1": {
+        "overlap": 0,
+        "physical_ids": [
+          "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001"
+        ],
+        "predicted_ids": [
+          "HYP-002-EXPLORATION-BREADTH-N0002"
+        ],
+        "recall": 0.0
+      },
+      "3": {
+        "overlap": 0,
+        "physical_ids": [
+          "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001",
+          "HYP-009-TIMED-INJECTOR-STOP-N0001",
+          "HYP-006-PRODUCER-REGIONAL-SCALE-N0001"
+        ],
+        "predicted_ids": [
+          "HYP-002-EXPLORATION-BREADTH-N0002",
+          "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "HYP-010-INJECTOR-REGIONAL-SCALE-N0001"
+        ],
+        "recall": 0.0
+      },
+      "5": {
+        "overlap": 4,
+        "physical_ids": [
+          "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001",
+          "HYP-009-TIMED-INJECTOR-STOP-N0001",
+          "HYP-006-PRODUCER-REGIONAL-SCALE-N0001",
+          "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "HYP-002-EXPLORATION-BREADTH-N0002"
+        ],
+        "predicted_ids": [
+          "HYP-002-EXPLORATION-BREADTH-N0002",
+          "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+          "HYP-010-INJECTOR-REGIONAL-SCALE-N0001",
+          "HYP-009-TIMED-INJECTOR-STOP-N0001",
+          "HYP-006-PRODUCER-REGIONAL-SCALE-N0001"
+        ],
+        "recall": 0.8
+      }
+    }
+  },
+  "same_basis": {
+    "artifact_ids": [
+      "wellst-v1-ec95df7f7c95"
+    ],
+    "evidence_sources": [
+      "local_strict_opm"
+    ],
+    "fidelity_values": [
+      "provisional_strict_opm"
+    ],
+    "initial_state_hashes": [
+      "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba"
+    ]
+  },
+  "source": "historical_physical_ranking.json",
+  "status": "LIMITED_HISTORICAL_COHORT_METRICS"
+}

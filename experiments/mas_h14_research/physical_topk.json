@@ -1,0 +1,97 @@
+{
+  "best_physical_candidate": "H14-001-consensus-injector-6-rate-200",
+  "best_physical_chdd_m": 11918.286708230084,
+  "best_physical_delta_m": 144.3385514060301,
+  "best_physical_uplift_percent": 1.2259146166052466,
+  "historical_batch": [
+    {
+      "candidate_id": "H14-001-consensus-injector-6-rate-200",
+      "event": {
+        "action": "rate",
+        "role": "injector",
+        "target_rate": 200.0,
+        "well_id": "6"
+      },
+      "replay_record": "outputs/phase14/physical_replays/H14-001-run1.json",
+      "replay_schedule_sha256": "8C68B9C7F1451E70A68C0EB783BDC727CEFBF74983C685B4B2B2F4F8A5242960",
+      "schedule": "outputs/phase14/physical_candidates/H14-001-consensus-injector-6-rate-200.inc",
+      "schedule_sha256": "BCEF2C1F83782C6ED7D8567CBCDDB74F00D99F70157498EED4D44D54D97675DA"
+    },
+    {
+      "candidate_id": "H14-002-diverse-injector-13-stop",
+      "event": {
+        "action": "stop",
+        "role": "injector",
+        "target_rate": 0.0,
+        "well_id": "13"
+      },
+      "replay_record": "outputs/phase14/physical_replays/H14-002-run1.json",
+      "replay_schedule_sha256": "E9312FF20FCF709ED69B707D85ED229AEEE3697C1A28292A4D18F039C6972B2F",
+      "schedule": "outputs/phase14/physical_candidates/H14-002-diverse-injector-13-stop.inc",
+      "schedule_sha256": "125A8266C214437C9C9AD8F611D2F0B690674427F2F1F6B9E506DB25B7F63756"
+    },
+    {
+      "candidate_id": "H14-003-rate-refinement-injector-65-rate-135",
+      "event": {
+        "action": "rate",
+        "role": "injector",
+        "target_rate": 135.0,
+        "well_id": "65"
+      },
+      "replay_record": "outputs/phase14/physical_replays/H14-003-run1.json",
+      "replay_schedule_sha256": "4CD2A6E17423B296CC719A46D49E016CC60465B1E93DDA731482005EB1E69047",
+      "schedule": "outputs/phase14/physical_candidates/H14-003-rate-refinement-injector-65-rate-135.inc",
+      "schedule_sha256": "3F96AA45AD2CA3C8B402786A471123044025B98706A377A59C12E6FB65657331"
+    },
+    {
+      "candidate_id": "H14-004-producer-stop-well-1",
+      "event": {
+        "action": "stop",
+        "role": "producer",
+        "target_rate": 0.0,
+        "well_id": "1"
+      },
+      "replay_record": "outputs/phase14/physical_replays/H14-004-run1.json",
+      "replay_schedule_sha256": "19334806A6EA02C788DBC4A9113238C89FCDB98BE709C56D4ABCBD42F61C12FF",
+      "schedule": "outputs/phase14/physical_candidates/H14-004-producer-stop-well-1.inc",
+      "schedule_sha256": "CD47B60C010EED265B82876FA2E36C8AE3591FEC72EF325FC95F90D239355D60"
+    }
+  ],
+  "historical_physical_reference": {
+    "baseline_chdd_m": 11773.948156824054,
+    "h14_beaten": false,
+    "h14_chdd_m": 11918.286708230084,
+    "h14_delta_m": 144.3385514060301,
+    "h14_uplift_percent": 1.2259146166052466
+  },
+  "schema_version": "aios.track2.physical-topk-research.v1",
+  "screened_candidates_for_future_replay": [
+    {
+      "basis": "predicted width-16 winner",
+      "candidate_id": "width16-ec95-well76-stop",
+      "physical_status": "not_replayed",
+      "predicted_chdd_m": 5235.051104321841
+    },
+    {
+      "basis": "predicted single-well response point",
+      "candidate_id": "width16-ec95-well76-rate160",
+      "physical_status": "not_replayed",
+      "predicted_chdd_m": 5186.987690087962
+    },
+    {
+      "basis": "historical physical incumbent",
+      "candidate_id": "H14-001-consensus-injector-6-rate-200",
+      "physical_chdd_m": 11918.286708230084,
+      "physical_status": "reproduced twice"
+    },
+    {
+      "basis": "historical positive physical evidence",
+      "candidate_id": "H14-003-rate-refinement-injector-65-rate-135",
+      "physical_chdd_m": 11903.354345565003,
+      "physical_status": "replayed in Phase 14"
+    }
+  ],
+  "selection_policy": "Surrogate/structural screening only in this pass; historical physical records are retained and not silently extended.",
+  "status": "NO_NEW_STRICT_OPM_RUNS",
+  "strict_opm_new_runs": 0
+}

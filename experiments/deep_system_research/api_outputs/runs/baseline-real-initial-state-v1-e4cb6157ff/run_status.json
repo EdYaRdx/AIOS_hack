@@ -1,0 +1,21 @@
+{
+  "error_code": null,
+  "finished_at": "2026-09-09T11:18:28.801231+00:00",
+  "mas_enabled": true,
+  "metrics": {
+    "baseline_npv_m": 5185.243088568884,
+    "delta_npv_m": 47.982499055905464,
+    "optimized_npv_m": 5233.225587624789,
+    "runtime_ms": 41528.17060000962
+  },
+  "optimization_budget": 2,
+  "run_id": "baseline-real-initial-state-v1-e4cb6157ff",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "schema_version": "aios.track2.run-status.v1",
+  "search_profile": "normal",
+  "search_width": 2,
+  "seed": 42,
+  "started_at": "2026-09-09T11:17:47.179002+00:00",
+  "state": "completed",
+  "trajectory_provider": "team_surrogate"
+}

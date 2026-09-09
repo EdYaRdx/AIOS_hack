@@ -1,0 +1,113 @@
+{
+  "aggregate_claims": {
+    "MAS_CHANGES_EFFECTIVE_SEARCH_SPACE": true,
+    "MAS_CHANGES_GENERATED_CANDIDATES": true,
+    "MAS_CHANGES_REQUESTED_PLAN": true,
+    "MAS_CHANGES_SELECTED_SCHEDULE": true,
+    "MAS_CONFIRMED_BENEFICIAL": false,
+    "MAS_FUNCTIONAL": true,
+    "MAS_IMPROVES_PREDICTED_OBJECTIVE": false
+  },
+  "fixed_inputs": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "horizon_months": 224,
+    "initial_state_date": "2007-01-01",
+    "max_discrete_candidates": 2,
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "search_profile": "normal",
+    "total_evaluation_budget": 2
+  },
+  "paired_seeds": [
+    {
+      "baseline_equal": true,
+      "delta_gap_on_minus_off": -47.663409388997934,
+      "off_best": 5233.225587624789,
+      "off_changed_wells": [
+        "6"
+      ],
+      "off_delta": 47.982499055905464,
+      "off_evaluated_challengers": 2,
+      "off_feasible": 2,
+      "off_generated": 9,
+      "on_best": 5185.562178235791,
+      "on_changed_wells": [
+        "6"
+      ],
+      "on_delta": 0.31908966690753005,
+      "on_effective_candidate_well_count": 84,
+      "on_evaluated_challengers": 2,
+      "on_fallback_used": true,
+      "on_feasible": 2,
+      "on_generated": 8,
+      "on_search_plan_fallback": "producer_regional_scale:producer_role_wells_or_factors_missing;injector_regional_scale:injector_role_wells_or_factors_missing",
+      "seed": 42
+    },
+    {
+      "baseline_equal": true,
+      "delta_gap_on_minus_off": 0.0,
+      "off_best": 5233.225587624789,
+      "off_changed_wells": [
+        "6"
+      ],
+      "off_delta": 47.982499055905464,
+      "off_evaluated_challengers": 2,
+      "off_feasible": 2,
+      "off_generated": 9,
+      "on_best": 5233.225587624789,
+      "on_changed_wells": [
+        "6"
+      ],
+      "on_delta": 47.982499055905464,
+      "on_effective_candidate_well_count": 0,
+      "on_evaluated_challengers": 2,
+      "on_fallback_used": true,
+      "on_feasible": 2,
+      "on_generated": 9,
+      "on_search_plan_fallback": null,
+      "seed": 43
+    },
+    {
+      "baseline_equal": true,
+      "delta_gap_on_minus_off": 0.0,
+      "off_best": 5233.225587624789,
+      "off_changed_wells": [
+        "6"
+      ],
+      "off_delta": 47.982499055905464,
+      "off_evaluated_challengers": 2,
+      "off_feasible": 2,
+      "off_generated": 9,
+      "on_best": 5233.225587624789,
+      "on_changed_wells": [
+        "6"
+      ],
+      "on_delta": 47.982499055905464,
+      "on_effective_candidate_well_count": 0,
+      "on_evaluated_challengers": 2,
+      "on_fallback_used": true,
+      "on_feasible": 2,
+      "on_generated": 9,
+      "on_search_plan_fallback": null,
+      "seed": 44
+    }
+  ],
+  "root_cause": {
+    "classification": "planner_search_plan_behavior",
+    "confidence": "high_for_seed_42; medium_for_generalization",
+    "mechanism": [
+      "MAS ON requested injector_regional_scale and producer_regional_scale.",
+      "The compiler received no role-specific factors/wells, so both regional families were non-executable.",
+      "The deterministic fallback added rate search but retained the broad field candidate scope.",
+      "With max_selected_wells=1 and the first-insertion candidate order, only a small useful prefix was evaluated.",
+      "Seed 42 selected well 6 rate 160 (+0.319 CHDD), while MAS OFF admitted well 6 STOP (+47.982 CHDD)."
+    ],
+    "not_a_numerical_core_failure": "The paired MAS OFF path produces the established uplift with the same provider, scenario, constraints and Official CHDD."
+  },
+  "schema_version": "aios.track2.mas-off-on-research.v1",
+  "sources": [
+    "experiments/surrogate_benchmark/phase10_pre_vnext/mas_ablation.jsonl",
+    "experiments/surrogate_benchmark/phase10_pre_vnext/mas_pairwise_analysis.json"
+  ],
+  "status": "REPRODUCED_FROM_PAIRED_RUN_RECORDS"
+}

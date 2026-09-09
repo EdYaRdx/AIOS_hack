@@ -1,0 +1,311 @@
+{
+  "blind_touched": false,
+  "generated_at": "2026-09-09T11:39:44.532736+00:00",
+  "git_branch": "main",
+  "git_diff_stat": "Dockerfile                                   |   1 +\n README.md                                    |  22 +-\n docs/README.md                               |  12 +-\n docs/api.md                                  |   8 +-\n docs/artifacts.md                            |   6 +\n docs/documentation-map.md                    |   8 +\n docs/economics-and-chdd.md                   |  35 ++++\n docs/release-readiness.md                    |  84 +++++---\n docs/reproducibility.md                      |  15 ++\n experiments/final_claim_manifest.json        |  25 +++\n src/aios_track2/api/server.py                | 294 +++++++++++++++++++++++++--\n src/aios_track2/cli.py                       |   2 +-\n src/aios_track2/mas/__init__.py              |   4 +\n src/aios_track2/mas/facade.py                |   4 +\n src/aios_track2/mas/intents.py               |  16 +-\n src/aios_track2/mas/live.py                  |  14 +-\n src/aios_track2/optimization/hierarchical.py | 269 +++++++++++++++++++++++-\n src/aios_track2/optimization/search.py       |  33 +++\n src/aios_track2/runtime/optimize.py          |  30 ++-\n src/aios_track2/runtime/packaging.py         |  35 ++++\n src/aios_track2/runtime/providers.py         |  56 ++++-\n src/aios_track2/runtime/scenario.py          |  10 +\n src/aios_track2/runtime/search_plan.py       | 121 ++++++-----\n src/aios_track2/runtime/search_presets.py    |  29 +++\n tests/test_phase10_pre_vnext.py              |   7 +-\n tests/test_phase15_ui.py                     |  18 ++\n tests/test_phase18_release.py                |  21 ++\n tests/test_phase19_operational.py            |  60 ++++++\n tests/test_phase20_documentation.py          |   2 +\n tests/test_phase4b_live_mas.py               |   1 +\n 30 files changed, 1128 insertions(+), 114 deletions(-)",
+  "git_head": "d73d35127d270ab807f92ae78fd5f7384d3f77fa",
+  "git_status_short": [
+    "M Dockerfile",
+    " M README.md",
+    " M docs/README.md",
+    " M docs/api.md",
+    " M docs/artifacts.md",
+    " M docs/documentation-map.md",
+    " M docs/economics-and-chdd.md",
+    " M docs/release-readiness.md",
+    " M docs/reproducibility.md",
+    " M experiments/final_claim_manifest.json",
+    " M src/aios_track2/api/server.py",
+    " M src/aios_track2/cli.py",
+    " M src/aios_track2/mas/__init__.py",
+    " M src/aios_track2/mas/facade.py",
+    " M src/aios_track2/mas/intents.py",
+    " M src/aios_track2/mas/live.py",
+    " M src/aios_track2/optimization/hierarchical.py",
+    " M src/aios_track2/optimization/search.py",
+    " M src/aios_track2/runtime/optimize.py",
+    " M src/aios_track2/runtime/packaging.py",
+    " M src/aios_track2/runtime/providers.py",
+    " M src/aios_track2/runtime/scenario.py",
+    " M src/aios_track2/runtime/search_plan.py",
+    " M src/aios_track2/runtime/search_presets.py",
+    " M tests/test_phase10_pre_vnext.py",
+    " M tests/test_phase15_ui.py",
+    " M tests/test_phase18_release.py",
+    " M tests/test_phase19_operational.py",
+    " M tests/test_phase20_documentation.py",
+    " M tests/test_phase4b_live_mas.py",
+    "?? docs/demo-and-defense.md",
+    "?? docs/evaluator-briefing.md",
+    "?? docs/evaluator_ui_runbook.md",
+    "?? docs/evidence-map.md",
+    "?? docs/judge-qa.md",
+    "?? docs/mas-search-policy.md",
+    "?? docs/release-candidate-runbook.md",
+    "?? docs/ui-production-review.md",
+    "?? docs/ui-production-status.md",
+    "?? experiments/deep_system_research/",
+    "?? experiments/final_mas_search/",
+    "?? experiments/mas_h14_research/",
+    "?? experiments/submission_dry_run/",
+    "?? experiments/ui_production/",
+    "?? experiments/ui_review/",
+    "?? src/aios_track2/api/ui.py",
+    "?? src/aios_track2/mas/policy.py",
+    "?? tests/test_final_mas_search.py",
+    "?? tests/test_ui_corrective.py"
+  ],
+  "organizer_originals_changed": false,
+  "production_defaults_changed_by_packet": false,
+  "runtime_status": {
+    "artifact_delivery": {
+      "all_ready": true,
+      "checks": [
+        {
+          "artifact_id": "wellst-v1-ec95df7f7c95",
+          "checkpoint_sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+          "detail": "artifact identity and checkpoint hash verified",
+          "install_path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+          "required": true,
+          "size_bytes": 1117761,
+          "status": "ready"
+        }
+      ],
+      "manifest": "experiments/phase17/artifact_manifest.json",
+      "required_ready": true,
+      "schema_version": "aios.track2.artifact-status.v1"
+    },
+    "demo": "SYNTHETIC/MOCK only",
+    "flags": {
+      "experiment_api_ready": true,
+      "experiment_ui_ready": true,
+      "high_fidelity_model_z_verified": false,
+      "live_llm_provider_ready": true,
+      "organizer_baseline_parity_verified": false,
+      "polza_live_smoke_passed": false,
+      "real_llm_mas_ready": false,
+      "real_surrogate_e2e_ready": false,
+      "real_surrogate_inference_ready": true,
+      "team_surrogate_provider_ready": true,
+      "team_surrogate_slot_ready": true
+    },
+    "h14_evidence": {
+      "candidate_id": "H14-001-consensus-injector-6-rate-200",
+      "control_summary": {
+        "action": "rate",
+        "baseline_rates_observed": [
+          160.0,
+          180.0
+        ],
+        "candidate_rate": 200.0,
+        "changed_control_count": 186,
+        "changed_wells": [
+          "6"
+        ],
+        "control_mode": "RATE",
+        "role": "injector",
+        "same_date_overwritten_events": 10,
+        "well_id": "6",
+        "window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        }
+      },
+      "economic_effect": {
+        "authority": "OfficialChddAdapter/Official CHDD",
+        "currency_unit": "M RUB",
+        "delta": {
+          "capex_m": 2.30397,
+          "chdd_m": 144.3385514060301,
+          "deductions_m": 646.4154054922255,
+          "discounted_inflow_m": 822.2669966648682,
+          "discounted_outflow_m": 677.9284452587453,
+          "fcf_m": 127.6542341776294,
+          "opex_m": 103.75756821220693,
+          "profit_tax_m": 43.31940139253948,
+          "revenue_m": 923.450579274664
+        },
+        "status": "descriptive_official_decomposition_not_causal"
+      },
+      "incumbent_id": "H14-001",
+      "organizer_reference": {
+        "label": "ORGANIZER_REFERENCE",
+        "organizer_native_confirmed": false,
+        "status": "NOT_CONFIRMED"
+      },
+      "predicted_surrogate": {
+        "label": "PREDICTED_SURROGATE",
+        "status": "NOT_APPLICABLE_TO_H14_PHYSICAL_EVIDENCE"
+      },
+      "provisional_strict_opm": {
+        "baseline_chdd_m": 11773.948156824054,
+        "candidate_chdd_m": 11918.286708230084,
+        "delta_chdd_m": 144.3385514060301,
+        "label": "PROVISIONAL_STRICT_OPM",
+        "reproduction_absolute_diff": 0.0,
+        "reproduction_count": 2,
+        "uplift_percent": 1.2259146166052466
+      },
+      "sources": [
+        "experiments/phase17/golden_physical_incumbent.json",
+        "experiments/phase17/product_reproduction.json"
+      ],
+      "status": "AVAILABLE"
+    },
+    "implementation_status": "COMPLETE_WITH_EXTERNAL_BLOCKERS",
+    "kt2_demo": "provisional surrogate available when the local artifact is installed; not Model Z verified",
+    "live_llm": {
+      "allow_fallbacks": true,
+      "configured": true,
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "provider": "polza",
+      "provider_route": "fireworks",
+      "routing_mode": "auto"
+    },
+    "model_z_high_fidelity": {
+      "authoritative": false,
+      "available": false,
+      "blocker_id": "BLK-001",
+      "detail": "No unchanged-Model-Z simulator path has been verified. OPM Flow/PINCHREG compatibility remains unverified."
+    },
+    "official_chdd": {
+      "available": true,
+      "version": "7.0.2-negative-row-filter"
+    },
+    "physical_verification": {
+      "current_replay_executable": false,
+      "current_replay_reasons": [
+        "native_flow_or_opm_missing",
+        "pinned_opm_image_not_present",
+        "project_runner_not_configured",
+        "no_executable_strict_opm_path"
+      ],
+      "stored_h14_evidence_available": true,
+      "stored_h14_status": "AVAILABLE"
+    },
+    "project": "AIOS Hackathon Track 2",
+    "readiness": {
+      "flags": {
+        "experiment_api_ready": true,
+        "experiment_ui_ready": true,
+        "high_fidelity_model_z_verified": false,
+        "live_llm_provider_ready": true,
+        "organizer_baseline_parity_verified": false,
+        "polza_live_smoke_passed": false,
+        "real_llm_mas_ready": false,
+        "real_surrogate_e2e_ready": false,
+        "real_surrogate_inference_ready": true,
+        "team_surrogate_provider_ready": true,
+        "team_surrogate_slot_ready": true
+      },
+      "generated_at": "2026-09-09T11:39:44.709340+00:00",
+      "live_llm": {
+        "available": true,
+        "implemented": true,
+        "last_result": "not_tested_in_current_process",
+        "last_tested_at": null,
+        "reason": "External live acceptance evidence is not persisted as current runtime availability.",
+        "scope": "current_process",
+        "status": "available_not_currently_verified",
+        "tested": false,
+        "verified": false
+      },
+      "model_z_high_fidelity": {
+        "available": false,
+        "implemented": true,
+        "last_result": "not_verified",
+        "last_tested_at": null,
+        "reason": "No unchanged-Model-Z simulator path has been verified. OPM Flow/PINCHREG compatibility remains unverified.",
+        "scope": "unchanged_model_z_opm_flow",
+        "status": "blocked",
+        "tested": false,
+        "verified": false
+      },
+      "official_chdd": {
+        "available": true,
+        "implemented": true,
+        "last_result": "7.0.2-negative-row-filter",
+        "last_tested_at": null,
+        "reason": null,
+        "scope": "official_python_adapter",
+        "status": "verified_implementation",
+        "tested": true,
+        "verified": true
+      },
+      "schema_version": "aios.track2.readiness.v1",
+      "team_surrogate": {
+        "available": true,
+        "implemented": true,
+        "last_result": "provisional_artifact_available",
+        "last_tested_at": null,
+        "reason": "provisional WellST artifact is available and its checkpoint hash is valid",
+        "scope": "local_artifact",
+        "status": "available_provisional",
+        "tested": true,
+        "verified": false
+      }
+    },
+    "team_surrogate": {
+      "artifact_available": true,
+      "artifact_path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+      "available": true,
+      "detail": "provisional WellST artifact is available and its checkpoint hash is valid",
+      "type": "team_surrogate"
+    }
+  },
+  "scenario": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "evaluation_months": 224,
+    "initial_state_date": "2007-01-01",
+    "optimization_months": 224,
+    "path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "provider": "team_surrogate",
+    "scenario_id": "baseline-real-initial-state-v1",
+    "sha256": "e983c85955907a5e60c85bda5f428fb62666de8016277a2e4c39c9c8f074d0e0",
+    "well_count": 103
+  },
+  "schema_version": "aios.track2.deep-research.baseline-snapshot.v1",
+  "strict_opm_current_capability": {
+    "STRICT_OPM_DOCKER_AVAILABLE": false,
+    "STRICT_OPM_EXECUTABLE": false,
+    "STRICT_OPM_INPUTS_AVAILABLE": true,
+    "STRICT_OPM_NATIVE_AVAILABLE": false,
+    "STRICT_OPM_PROJECT_RUNNER_AVAILABLE": false,
+    "docker_available": true,
+    "docker_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "docker_image_pinned": true,
+    "docker_image_present": false,
+    "docker_opm_available": false,
+    "docker_version": "29.7.2",
+    "executable": false,
+    "inputs_available": true,
+    "native_available": false,
+    "native_commands": {
+      "flow": false,
+      "mpirun": false,
+      "opm": false
+    },
+    "project_runner_available": false,
+    "project_runner_configured": false,
+    "project_runner_valid": false,
+    "reasons": [
+      "native_flow_or_opm_missing",
+      "pinned_opm_image_not_present",
+      "project_runner_not_configured",
+      "no_executable_strict_opm_path"
+    ],
+    "required_inputs": {
+      "model_z_archive": true,
+      "model_z_data": true,
+      "model_z_grid": true,
+      "model_z_root": true,
+      "model_z_schedule": true,
+      "model_z_summary": true,
+      "pinned_docker_config": true,
+      "pinned_upstream_sources": true,
+      "replay_scripts": true
+    },
+    "schema_version": "aios.track2.strict-opm-capability.v1"
+  }
+}

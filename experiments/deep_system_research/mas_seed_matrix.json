@@ -1,0 +1,174 @@
+{
+  "fresh_current_api": {
+    "admitted_candidates": null,
+    "baseline_predicted_chdd_m": null,
+    "best_predicted_chdd_m": null,
+    "delta_predicted_chdd_m": null,
+    "effective_candidate_wells": [],
+    "effective_search_families": [],
+    "fallback_reason": null,
+    "fallback_used": null,
+    "generated_candidates": null,
+    "http_status": 503,
+    "llm_diagnostics": null,
+    "llm_fallback_used": false,
+    "requested_search_families": [],
+    "status": "BLOCKED_OR_FAILED",
+    "unique_candidates": null
+  },
+  "fresh_current_api_interpretation": "The latest current API MAS attempt did not provide clean provider-specific evidence; inspect its recorded status and diagnostics. This is not clean provider-specific MAS evidence.",
+  "fresh_live_mas_run": false,
+  "interpretation": "Seed 42 is a distinct lower-scoring fallback schedule; seeds 43 and 44 collapse to the MAS OFF schedule. This supports a planner/search-path effect, not a surrogate-quality conclusion.",
+  "reason": "Current process status does not provide a fresh verified live MAS smoke; prior records are retained and explicitly labelled historical.",
+  "rows": [
+    {
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluated_candidates": 2,
+      "evidence_kind": "historical_record",
+      "fallback_reason": null,
+      "fallback_used": false,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "mas": "OFF",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 42,
+      "selected_regions": [],
+      "selected_wells": [
+        "6"
+      ]
+    },
+    {
+      "best_predicted_chdd_m": 5185.562178235791,
+      "delta_predicted_chdd_m": 0.31908966690753005,
+      "effective_search_families": [
+        "injector_regional_scale",
+        "producer_regional_scale",
+        "rate_plateau_change"
+      ],
+      "evaluated_candidates": 2,
+      "evidence_kind": "historical_record",
+      "fallback_reason": "producer_regional_scale:producer_role_wells_or_factors_missing;injector_regional_scale:injector_role_wells_or_factors_missing",
+      "fallback_used": true,
+      "feasible_candidates": 2,
+      "generated_candidates": 8,
+      "mas": "ON",
+      "schedule_sha256": "78d943d8b9f34dab88bc5465fd873a8ad26338cbc84c3bb7371e81d7d4a8f8c7",
+      "seed": 42,
+      "selected_regions": [
+        "field"
+      ],
+      "selected_wells": [
+        "6"
+      ]
+    },
+    {
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluated_candidates": 2,
+      "evidence_kind": "historical_record",
+      "fallback_reason": null,
+      "fallback_used": false,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "mas": "OFF",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 43,
+      "selected_regions": [],
+      "selected_wells": [
+        "6"
+      ]
+    },
+    {
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "effective_search_families": [
+        "injector_regional_scale",
+        "producer_regional_scale",
+        "rate_plateau_change",
+        "start",
+        "stop"
+      ],
+      "evaluated_candidates": 2,
+      "evidence_kind": "historical_record",
+      "fallback_reason": null,
+      "fallback_used": true,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "mas": "ON",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 43,
+      "selected_regions": [
+        "field"
+      ],
+      "selected_wells": [
+        "6"
+      ]
+    },
+    {
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "effective_search_families": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "evaluated_candidates": 2,
+      "evidence_kind": "historical_record",
+      "fallback_reason": null,
+      "fallback_used": false,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "mas": "OFF",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 44,
+      "selected_regions": [],
+      "selected_wells": [
+        "6"
+      ]
+    },
+    {
+      "best_predicted_chdd_m": 5233.225587624789,
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "effective_search_families": [
+        "injector_regional_scale",
+        "producer_regional_scale",
+        "rate_plateau_change",
+        "start",
+        "stop"
+      ],
+      "evaluated_candidates": 2,
+      "evidence_kind": "historical_record",
+      "fallback_reason": null,
+      "fallback_used": true,
+      "feasible_candidates": 2,
+      "generated_candidates": 9,
+      "mas": "ON",
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "seed": 44,
+      "selected_regions": [
+        "field"
+      ],
+      "selected_wells": [
+        "6"
+      ]
+    }
+  ],
+  "same_inputs": {
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "budget": 2,
+    "profile": "normal",
+    "provider": "team_surrogate",
+    "scenario": "baseline-real-initial-state-v1",
+    "width": 2
+  },
+  "schema_version": "aios.track2.deep-research.mas-seed-matrix.v1",
+  "status": "COMPLETED_FROM_FROZEN_PHASE10_RECORDS"
+}

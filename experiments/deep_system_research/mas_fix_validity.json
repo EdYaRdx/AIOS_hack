@@ -1,0 +1,7 @@
+{
+  "fixed_policy": "evidence_fixed_mas",
+  "interpretation": "The fixed typed policy is numerically distinct in the offline experimental lane; this does not validate a live external MAS contract.",
+  "live_mas_fix_validated": false,
+  "offline_fixed_distinct_from_off": true,
+  "status": "PARTIAL_OFFLINE_VALIDATION"
+}

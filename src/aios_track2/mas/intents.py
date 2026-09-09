@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, fields, is_dataclass
 from datetime import date
-from enum import Enum
+from enum import Enum, StrEnum
 import json
 import math
 from typing import Any, Mapping
@@ -44,6 +44,17 @@ class SearchTimeWindow:
         return to_jsonable(self)
 
 
+class SearchIntentKind(StrEnum):
+    """Bounded intent vocabulary; intent metadata never contains numeric controls."""
+
+    EXPLOIT = "exploit"
+    EXPLORE = "explore"
+    INJECTION_BALANCE = "injection_balance"
+    PRODUCTION_ADJUSTMENT = "production_adjustment"
+    SHUT_TEST = "shut_test"
+    REGIONAL_COORDINATION = "regional_coordination"
+
+
 @dataclass(frozen=True, slots=True)
 class _SearchIntent:
     target_regions: tuple[str, ...] = ()
@@ -57,6 +68,8 @@ class _SearchIntent:
     magnitude_class: str = "moderate"
     reason_codes: tuple[str, ...] = ()
     confidence: float = 0.0
+    intent_type: SearchIntentKind = SearchIntentKind.EXPLOIT
+    exploration: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "allowed_events", tuple(SearchEventType(item) for item in self.allowed_events))
@@ -75,6 +88,7 @@ class _SearchIntent:
             raise ValueError("intent targets must not be blank")
         if any(not math.isfinite(float(value)) for value in self.priority.values()):
             raise ValueError("intent priorities must be finite")
+        object.__setattr__(self, "intent_type", SearchIntentKind(self.intent_type))
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)

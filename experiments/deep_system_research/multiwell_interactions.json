@@ -1,0 +1,355 @@
+{
+  "baseline_predicted_chdd_m": 5185.243088568884,
+  "evidence_kind": "fresh_measurement",
+  "interaction_wells": [
+    "76",
+    "6",
+    "65",
+    "13",
+    "17"
+  ],
+  "interpretation": "Synergy is surrogate-space delta(composed) minus the sum of matched single-well deltas; it is not a physical or organizer-native claim.",
+  "limitations": [
+    "Interactions are evaluated only for the top five wells from the bounded single-well screen.",
+    "The composed schedules use the best measured single action per component.",
+    "Strict OPM is unavailable in the current environment."
+  ],
+  "pairs": [
+    {
+      "candidate_id": "research-2-76-6",
+      "delta_predicted_chdd_m": 97.82936141250502,
+      "error": null,
+      "predicted_chdd_m": 5283.072449981389,
+      "schedule_sha256": "cd625ddff8725cc0a2f55549a756215b2ef6f11635d63369484dc1a6e332c831",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 97.79051480886301,
+      "synergy_m": 0.03884660364201409,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "6"
+      ]
+    },
+    {
+      "candidate_id": "research-2-76-65",
+      "delta_predicted_chdd_m": 97.07457865050401,
+      "error": null,
+      "predicted_chdd_m": 5282.317667219388,
+      "schedule_sha256": "17ed44be1b42c259a7c1bda90dce8453566fb0e311212940d0c704924341c949",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 97.04392606462534,
+      "synergy_m": 0.030652585878669925,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "65"
+      ]
+    },
+    {
+      "candidate_id": "research-2-76-13",
+      "delta_predicted_chdd_m": 91.6220766838751,
+      "error": null,
+      "predicted_chdd_m": 5276.865165252759,
+      "schedule_sha256": "57809c056f1e33a74a58cb7323a209adcd0df6942b833af29f4550df84464418",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 91.59442537374252,
+      "synergy_m": 0.02765131013256905,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "13"
+      ]
+    },
+    {
+      "candidate_id": "research-2-76-17",
+      "delta_predicted_chdd_m": 83.56753841695809,
+      "error": null,
+      "predicted_chdd_m": 5268.810626985842,
+      "schedule_sha256": "e3b92b48a246bc8db235004781cee1cef4f8823f49a67db80af9a54daa4f635f",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 83.5277510242413,
+      "synergy_m": 0.03978739271678933,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "17"
+      ]
+    },
+    {
+      "candidate_id": "research-2-6-65",
+      "delta_predicted_chdd_m": 95.25986397472661,
+      "error": null,
+      "predicted_chdd_m": 5280.50295254361,
+      "schedule_sha256": "a4cd56e760d88a878358b0ea8fa6c7286f820a877273b5fe8694264c4a3c237c",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 95.21840936757326,
+      "synergy_m": 0.04145460715335503,
+      "trajectory_validated": true,
+      "well_ids": [
+        "6",
+        "65"
+      ]
+    },
+    {
+      "candidate_id": "research-2-6-13",
+      "delta_predicted_chdd_m": 89.8063945540116,
+      "error": null,
+      "predicted_chdd_m": 5275.049483122895,
+      "schedule_sha256": "5f788c62f7ec294659fab99fb489a814fdc66317cbe069e2ff2fe0d1fc4f4738",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 89.76890867669044,
+      "synergy_m": 0.03748587732115993,
+      "trajectory_validated": true,
+      "well_ids": [
+        "6",
+        "13"
+      ]
+    },
+    {
+      "candidate_id": "research-2-6-17",
+      "delta_predicted_chdd_m": 81.74052010452579,
+      "error": null,
+      "predicted_chdd_m": 5266.983608673409,
+      "schedule_sha256": "d4d8ceee09e62c8a3ec40e8e63df5dd70b7f0c2506674af1ea45495493c26c51",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 81.70223432718922,
+      "synergy_m": 0.03828577733656857,
+      "trajectory_validated": true,
+      "well_ids": [
+        "6",
+        "17"
+      ]
+    },
+    {
+      "candidate_id": "research-2-65-13",
+      "delta_predicted_chdd_m": 89.0508043405689,
+      "error": null,
+      "predicted_chdd_m": 5274.293892909453,
+      "schedule_sha256": "ecae47ed1491c7b6f5be31e9f74e4aebb16988ba9dcf58b3ce0946ce5e53dccd",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 89.02231993245277,
+      "synergy_m": 0.02848440811612818,
+      "trajectory_validated": true,
+      "well_ids": [
+        "65",
+        "13"
+      ]
+    },
+    {
+      "candidate_id": "research-2-65-17",
+      "delta_predicted_chdd_m": 80.98246364104489,
+      "error": null,
+      "predicted_chdd_m": 5266.2255522099285,
+      "schedule_sha256": "32357deee6d5f1f7ee9ebab17fff95fc9d992c3fb86c601f985c777e912a34d8",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 80.95564558295155,
+      "synergy_m": 0.02681805809334037,
+      "trajectory_validated": true,
+      "well_ids": [
+        "65",
+        "17"
+      ]
+    },
+    {
+      "candidate_id": "research-2-13-17",
+      "delta_predicted_chdd_m": 75.52431325896214,
+      "error": null,
+      "predicted_chdd_m": 5260.767401827846,
+      "schedule_sha256": "6299d88061af4daa90ef6cfd7b23ef55f497694d4184b539c7114ea5dd6ee3a4",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 75.50614489206873,
+      "synergy_m": 0.01816836689340562,
+      "trajectory_validated": true,
+      "well_ids": [
+        "13",
+        "17"
+      ]
+    }
+  ],
+  "provider": "team_surrogate",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "schema_version": "aios.track2.multiwell-interactions.v2",
+  "status": "MEASURED_MATCHED_SURROGATE_INTERACTIONS",
+  "triplets": [
+    {
+      "candidate_id": "research-3-76-6-65",
+      "delta_predicted_chdd_m": 144.9857671756654,
+      "error": null,
+      "predicted_chdd_m": 5330.228855744549,
+      "schedule_sha256": "44c80d06cd28be064230fff24b33325863425761f03fbac387c2b63176d04dad",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 145.0264251205308,
+      "synergy_m": -0.04065794486541563,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "6",
+        "65"
+      ]
+    },
+    {
+      "candidate_id": "research-3-76-6-13",
+      "delta_predicted_chdd_m": 139.54049613650932,
+      "error": null,
+      "predicted_chdd_m": 5324.783584705393,
+      "schedule_sha256": "898300204a99f4281a3382eda5e4f6733707a92c8c1717e10b880b03e1cc31f9",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 139.576924429648,
+      "synergy_m": -0.03642829313866969,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "6",
+        "13"
+      ]
+    },
+    {
+      "candidate_id": "research-3-76-6-17",
+      "delta_predicted_chdd_m": 131.59104404633217,
+      "error": null,
+      "predicted_chdd_m": 5316.834132615216,
+      "schedule_sha256": "85eefe28022ef535dd4fba3dbc5a837f418a7b5df32c15ecf0b1ff3196bfb3b6",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 131.51025008014676,
+      "synergy_m": 0.08079396618541068,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "6",
+        "17"
+      ]
+    },
+    {
+      "candidate_id": "research-3-76-65-13",
+      "delta_predicted_chdd_m": 138.79093612607812,
+      "error": null,
+      "predicted_chdd_m": 5324.034024694962,
+      "schedule_sha256": "4c26765ddd9e213030dbf753c0a05d29e19ec525c8e7c656d9c54117fb06e1e5",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 138.83033568541032,
+      "synergy_m": -0.03939955933219608,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "65",
+        "13"
+      ]
+    },
+    {
+      "candidate_id": "research-3-76-65-17",
+      "delta_predicted_chdd_m": 130.8388956404242,
+      "error": null,
+      "predicted_chdd_m": 5316.081984209308,
+      "schedule_sha256": "32a0305160bdd4ca4f5b458b529b19f958f7a826907758ab719b16963b0b728b",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 130.7636613359091,
+      "synergy_m": 0.07523430451510649,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "65",
+        "17"
+      ]
+    },
+    {
+      "candidate_id": "research-3-76-13-17",
+      "delta_predicted_chdd_m": 125.38905177765355,
+      "error": null,
+      "predicted_chdd_m": 5310.632140346537,
+      "schedule_sha256": "98b842659a1f7be5a658b4b5c14eb9243d5e147b4005c2085df2a6c48be63430",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 125.31416064502628,
+      "synergy_m": 0.07489113262727187,
+      "trajectory_validated": true,
+      "well_ids": [
+        "76",
+        "13",
+        "17"
+      ]
+    },
+    {
+      "candidate_id": "research-3-6-65-13",
+      "delta_predicted_chdd_m": 136.98557331841403,
+      "error": null,
+      "predicted_chdd_m": 5322.228661887298,
+      "schedule_sha256": "2379bbe151dda829f14d3c4d1890686873643d5d39f2c6a384c263c8293da545",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 137.00481898835824,
+      "synergy_m": -0.01924566994421184,
+      "trajectory_validated": true,
+      "well_ids": [
+        "6",
+        "65",
+        "13"
+      ]
+    },
+    {
+      "candidate_id": "research-3-6-65-17",
+      "delta_predicted_chdd_m": 129.0223362614097,
+      "error": null,
+      "predicted_chdd_m": 5314.265424830293,
+      "schedule_sha256": "b8795ba64777676703e46478bcc8a98744972b8d14ab4ee22890a62d57b3ad85",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 128.938144638857,
+      "synergy_m": 0.0841916225526802,
+      "trajectory_validated": true,
+      "well_ids": [
+        "6",
+        "65",
+        "17"
+      ]
+    },
+    {
+      "candidate_id": "research-3-6-13-17",
+      "delta_predicted_chdd_m": 123.57136777099277,
+      "error": null,
+      "predicted_chdd_m": 5308.814456339876,
+      "schedule_sha256": "797c68d307ed901ef4c1cdaa1f79100533f1779625bffe9c965bcf6096272d7d",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 123.4886439479742,
+      "synergy_m": 0.08272382301856851,
+      "trajectory_validated": true,
+      "well_ids": [
+        "6",
+        "13",
+        "17"
+      ]
+    },
+    {
+      "candidate_id": "research-3-65-13-17",
+      "delta_predicted_chdd_m": 122.81522921142914,
+      "error": null,
+      "predicted_chdd_m": 5308.058317780313,
+      "schedule_sha256": "6c2dbb4b7f031661fb9e7804a398bef53e8838f386c5eb32fd6580e61be5db25",
+      "search_feasible": true,
+      "status": "scored",
+      "sum_individual_deltas_m": 122.74205520373653,
+      "synergy_m": 0.0731740076926144,
+      "trajectory_validated": true,
+      "well_ids": [
+        "65",
+        "13",
+        "17"
+      ]
+    }
+  ]
+}

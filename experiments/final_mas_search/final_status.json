@@ -1,0 +1,42 @@
+{
+  "flags": {
+    "ACTION_FAMILY_BIAS_FIXED": true,
+    "BEST_NEW_CHDD": 5235.051104321841,
+    "BEST_NEW_DELTA": 49.808015752957544,
+    "BEST_NEW_UPLIFT": 0.9605724341595807,
+    "BLIND_TOUCHED": false,
+    "DOCKER_PASS": true,
+    "FINAL_PHYSICAL_INCUMBENT": "H14-001",
+    "H14_RECALL_SUPPORTED": false,
+    "MAS_PHYSICAL_BENEFIT_CONFIRMED": false,
+    "MAS_ROOT_CAUSE_FIXED": true,
+    "MAS_SEARCH_INTENT_IMPROVED": true,
+    "MULTIWELL_GENERATION_READY": true,
+    "MULTIWELL_PHYSICAL_BENEFIT_CONFIRMED": false,
+    "NEW_PHYSICAL_WINNER_FOUND": false,
+    "OFFICIAL_CHDD_AUTHORITY_PRESERVED": true,
+    "OLD_H14_CHDD": 11918.286708230084,
+    "ORGANIZER_ORIGINALS_CHANGED": false,
+    "PHYSICAL_BASELINE_CHDD": 11773.948156824054,
+    "PREPRODUCTION_READY": false,
+    "PRODUCTION_SEARCH_POLICY_READY": false,
+    "PUSHED": false,
+    "REPLAY_REPEATABLE": true,
+    "SEARCH_DIVERSITY_READY": true,
+    "TESTS_PASS": true
+  },
+  "interpretation": {
+    "physical_decision": "H14-001 remains the only promoted physical incumbent; no new physical winner is claimed.",
+    "predicted_best": "The fixed typed policy reproduces the width-16 predicted winner on the team surrogate.",
+    "production_decision": "Keep legacy default and retain evidence_fixed_mas as opt-in pending live A/B and physical replay."
+  },
+  "schema_version": "aios.track2.final-mas-search-status.v1",
+  "status": "COMPLETE_WITH_PHYSICAL_AND_LIVE_MAS_GATES_OPEN",
+  "validation": {
+    "compile_command": "python -m compileall -q src tests",
+    "diff_check_command": "git diff --check",
+    "pip_check_command": "python -m pip check",
+    "strict_opm_run_in_this_pass": false,
+    "tests_command": "python -m pytest -q"
+  }
+}

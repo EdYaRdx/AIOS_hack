@@ -1,0 +1,582 @@
+{
+  "candidate_order_example_width_16": [
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0001",
+      "date": null,
+      "event_type": "stop",
+      "generation_rank": 1,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "shut",
+      "target_rate": 0.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0002",
+      "date": null,
+      "event_type": "stop",
+      "generation_rank": 2,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "shut",
+      "target_rate": 0.0,
+      "well_id": "76",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0003",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 3,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 160.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0004",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 4,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 165.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0005",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 5,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 170.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0006",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 6,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 175.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0007",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 7,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 185.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0008",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 8,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 190.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0009",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 9,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 195.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0010",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 10,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 200.0,
+      "well_id": "6",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0011",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 11,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 160.0,
+      "well_id": "76",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0012",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 12,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 165.0,
+      "well_id": "76",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0013",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 13,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 170.0,
+      "well_id": "76",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0014",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 14,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 175.0,
+      "well_id": "76",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0015",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 15,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 185.0,
+      "well_id": "76",
+      "window_months": 224
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-structural-seed-n0016",
+      "date": null,
+      "event_type": "rate_plateau_change",
+      "generation_rank": 16,
+      "generator": "evidence_based_sparse_hierarchical",
+      "parent_id": "baseline-real-initial-state-v1-structural-seed",
+      "region_id": null,
+      "target_mode": "injector",
+      "target_rate": 190.0,
+      "well_id": "76",
+      "window_months": 224
+    }
+  ],
+  "conclusion": "The current pipeline can score only candidates that survive MAS scope, selected-well truncation, family ordering and discrete admission. Ranking is downstream of the main observed loss.",
+  "layers": [
+    {
+      "authority": "scenario JSON plus Model Z parser / initial-state loader",
+      "bottleneck": "none observed",
+      "filter_or_loss": "relative paths resolve from the scenario directory; no search candidate exists yet",
+      "input": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+      "layer": "scenario",
+      "output": "OptimizationScenario: 103 wells, 224-month mutation/evaluation window, initial state 2007-01-01"
+    },
+    {
+      "authority": "MAS may select scope and event intent, never final numerical rates",
+      "bottleneck": "MAS ON plan quality / fallback scope, not CHDD",
+      "filter_or_loss": "live fallback and typed scope can widen candidate wells while making regional families non-executable",
+      "input": "field brief, region summaries, bounded LLM typed intents",
+      "layer": "MAS",
+      "output": "ProductionSearchIntent, InjectionSearchIntent, CoordinatorPayload"
+    },
+    {
+      "authority": "compiler contract and SearchPlan executability check",
+      "bottleneck": "observed in MAS ON seed 42",
+      "filter_or_loss": "role-specific regional events require matching role wells/factors; fallback may add RATE but does not invent regional factors",
+      "input": "scenario plus optional intents/review",
+      "layer": "SearchPlanCompiler",
+      "output": "allowed events, candidate wells, regions, priorities, delta candidates, budgets"
+    },
+    {
+      "authority": "HierarchicalCandidateGenerator",
+      "bottleneck": "admission ordering and selected-well scope",
+      "filter_or_loss": "STOP events are emitted before RATE events; selected-well cap is upstream of width; insertion order is preserved",
+      "input": "baseline schedule + SearchPlan",
+      "layer": "candidate generator",
+      "output": "STOP/RATE sparse neighbors; first unique schedules admitted under max_discrete_candidates"
+    },
+    {
+      "authority": "ConstraintEngine + TrajectoryConstraintEngine",
+      "bottleneck": "not identified",
+      "filter_or_loss": "no hard/trajectory rejections in the paired Phase 10 records",
+      "input": "candidate schedule",
+      "layer": "constraints",
+      "output": "repaired/rejected schedule and constraint report"
+    },
+    {
+      "authority": "team_surrogate artifact wellst-v1-ec95df7f7c95",
+      "bottleneck": "physical generalization remains unverified",
+      "filter_or_loss": "single artifact has no uncertainty/OOD estimate; trajectory is not strict-OPM truth",
+      "input": "field state + candidate schedule",
+      "layer": "trajectory provider",
+      "output": "validated provisional WellST trajectory"
+    },
+    {
+      "authority": "OfficialChddAdapter / Official CHDD",
+      "bottleneck": "not the MAS regression root cause",
+      "filter_or_loss": "ranking is only over candidates that survive upstream admission",
+      "input": "provider trajectory records",
+      "layer": "Official CHDD",
+      "output": "predicted CHDD for each accepted trajectory"
+    },
+    {
+      "authority": "deterministic score ordering",
+      "bottleneck": "candidate-set recall / search policy",
+      "filter_or_loss": "H14-like schedules absent from the admitted set cannot be selected",
+      "input": "scored CandidateEvaluation history",
+      "layer": "ranking and artifact",
+      "output": "selected candidate, wells_schedule.inc, report, provenance"
+    }
+  ],
+  "schema_version": "aios.track2.candidate-pipeline-audit.v1",
+  "status": "OBSERVED_AND_STRUCTURALLY_PROBED",
+  "structural_probes": {
+    "width_16": {
+      "admitted_event_counts": {
+        "rate_plateau_change": 14,
+        "stop": 2
+      },
+      "admitted_well_counts": {
+        "6": 9,
+        "76": 7
+      },
+      "deduplicated_candidates": 0,
+      "max_discrete_candidates": 16,
+      "max_selected_wells": 2,
+      "raw_candidates": 18,
+      "raw_event_counts": {
+        "rate_plateau_change": 16,
+        "stop": 2
+      },
+      "returned_candidates": 16,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "budget": {
+          "continuous_iterations": 0,
+          "continuous_population": 0,
+          "max_discrete_candidates": 16,
+          "max_regions": 1,
+          "max_selected_wells": 2,
+          "seed": 42,
+          "total_evaluation_budget": 17
+        },
+        "candidate_wells": [],
+        "historical_priors_source": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+        "historical_priors_version": "model-z-control-history.v1",
+        "injector_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "injector_delta_candidates": [
+          5.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        "injector_event_scope_configured": true,
+        "injector_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "injector",
+          "source": "outputs/analysis/research_model_z_analysis.json: injector nonzero p95=175 max=365",
+          "supported_max": 365.0,
+          "supported_min": 10.0,
+          "typical_max": 175.0,
+          "typical_min": 10.0
+        },
+        "injector_regional_factors": [],
+        "injector_trust_region": 20.0,
+        "priority": {},
+        "producer_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "producer_delta_candidates": [
+          5.0,
+          10.0
+        ],
+        "producer_event_scope_configured": true,
+        "producer_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "producer",
+          "source": "outputs/analysis/research_model_z_analysis.json: producer nonzero p95=70 max=110",
+          "supported_max": 110.0,
+          "supported_min": 5.0,
+          "typical_max": 70.0,
+          "typical_min": 5.0
+        },
+        "producer_regional_factors": [],
+        "producer_trust_region": 10.0,
+        "provenance": "search_plan_compiler:v1;scenario=baseline-real-initial-state-v1;regions=field_wide_fallback;sources=scenario_defaults",
+        "search_profile": "normal",
+        "start_date": "2007-01-01",
+        "target_regions": [],
+        "trust_region": {
+          "max_delta": 10.0,
+          "source": "outputs/analysis/research_model_z_analysis.json: 98.69% same-mode monthly controls unchanged"
+        },
+        "window_months": 224
+      },
+      "selected_wells": [
+        "6",
+        "76"
+      ],
+      "total_evaluation_budget": 17,
+      "unique_candidates": 18
+    },
+    "width_2": {
+      "admitted_event_counts": {
+        "rate_plateau_change": 1,
+        "stop": 1
+      },
+      "admitted_well_counts": {
+        "6": 2
+      },
+      "deduplicated_candidates": 0,
+      "max_discrete_candidates": 2,
+      "max_selected_wells": 1,
+      "raw_candidates": 9,
+      "raw_event_counts": {
+        "rate_plateau_change": 8,
+        "stop": 1
+      },
+      "returned_candidates": 2,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "budget": {
+          "continuous_iterations": 0,
+          "continuous_population": 0,
+          "max_discrete_candidates": 2,
+          "max_regions": 1,
+          "max_selected_wells": 1,
+          "seed": 42,
+          "total_evaluation_budget": 2
+        },
+        "candidate_wells": [],
+        "historical_priors_source": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+        "historical_priors_version": "model-z-control-history.v1",
+        "injector_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "injector_delta_candidates": [
+          5.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        "injector_event_scope_configured": true,
+        "injector_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "injector",
+          "source": "outputs/analysis/research_model_z_analysis.json: injector nonzero p95=175 max=365",
+          "supported_max": 365.0,
+          "supported_min": 10.0,
+          "typical_max": 175.0,
+          "typical_min": 10.0
+        },
+        "injector_regional_factors": [],
+        "injector_trust_region": 20.0,
+        "priority": {},
+        "producer_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "producer_delta_candidates": [
+          5.0,
+          10.0
+        ],
+        "producer_event_scope_configured": true,
+        "producer_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "producer",
+          "source": "outputs/analysis/research_model_z_analysis.json: producer nonzero p95=70 max=110",
+          "supported_max": 110.0,
+          "supported_min": 5.0,
+          "typical_max": 70.0,
+          "typical_min": 5.0
+        },
+        "producer_regional_factors": [],
+        "producer_trust_region": 10.0,
+        "provenance": "search_plan_compiler:v1;scenario=baseline-real-initial-state-v1;regions=field_wide_fallback;sources=scenario_defaults",
+        "search_profile": "normal",
+        "start_date": "2007-01-01",
+        "target_regions": [],
+        "trust_region": {
+          "max_delta": 10.0,
+          "source": "outputs/analysis/research_model_z_analysis.json: 98.69% same-mode monthly controls unchanged"
+        },
+        "window_months": 224
+      },
+      "selected_wells": [
+        "6"
+      ],
+      "total_evaluation_budget": 2,
+      "unique_candidates": 9
+    },
+    "width_32": {
+      "admitted_event_counts": {
+        "rate_plateau_change": 28,
+        "stop": 4
+      },
+      "admitted_well_counts": {
+        "13": 5,
+        "6": 9,
+        "65": 9,
+        "76": 9
+      },
+      "deduplicated_candidates": 0,
+      "max_discrete_candidates": 32,
+      "max_selected_wells": 4,
+      "raw_candidates": 36,
+      "raw_event_counts": {
+        "rate_plateau_change": 32,
+        "stop": 4
+      },
+      "returned_candidates": 32,
+      "search_plan": {
+        "allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "budget": {
+          "continuous_iterations": 0,
+          "continuous_population": 0,
+          "max_discrete_candidates": 32,
+          "max_regions": 1,
+          "max_selected_wells": 4,
+          "seed": 42,
+          "total_evaluation_budget": 33
+        },
+        "candidate_wells": [],
+        "historical_priors_source": "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+        "historical_priors_version": "model-z-control-history.v1",
+        "injector_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "injector_delta_candidates": [
+          5.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        "injector_event_scope_configured": true,
+        "injector_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "injector",
+          "source": "outputs/analysis/research_model_z_analysis.json: injector nonzero p95=175 max=365",
+          "supported_max": 365.0,
+          "supported_min": 10.0,
+          "typical_max": 175.0,
+          "typical_min": 10.0
+        },
+        "injector_regional_factors": [],
+        "injector_trust_region": 20.0,
+        "priority": {},
+        "producer_allowed_events": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "producer_delta_candidates": [
+          5.0,
+          10.0
+        ],
+        "producer_event_scope_configured": true,
+        "producer_prior": {
+          "aggressive_max": 500.0,
+          "aggressive_min": 0.0,
+          "kind": "search_prior",
+          "mode": "producer",
+          "source": "outputs/analysis/research_model_z_analysis.json: producer nonzero p95=70 max=110",
+          "supported_max": 110.0,
+          "supported_min": 5.0,
+          "typical_max": 70.0,
+          "typical_min": 5.0
+        },
+        "producer_regional_factors": [],
+        "producer_trust_region": 10.0,
+        "provenance": "search_plan_compiler:v1;scenario=baseline-real-initial-state-v1;regions=field_wide_fallback;sources=scenario_defaults",
+        "search_profile": "normal",
+        "start_date": "2007-01-01",
+        "target_regions": [],
+        "trust_region": {
+          "max_delta": 10.0,
+          "source": "outputs/analysis/research_model_z_analysis.json: 98.69% same-mode monthly controls unchanged"
+        },
+        "window_months": 224
+      },
+      "selected_wells": [
+        "6",
+        "76",
+        "65",
+        "13"
+      ],
+      "total_evaluation_budget": 33,
+      "unique_candidates": 36
+    }
+  }
+}

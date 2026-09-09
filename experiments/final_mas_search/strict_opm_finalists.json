@@ -1,0 +1,46 @@
+{
+  "finalists": [
+    {
+      "candidate_id": "baseline-real-initial-state-v1-seed-n0015",
+      "controls": "well 76 STOP",
+      "physical_chdd_m": null,
+      "physical_delta_m": null,
+      "predicted_delta_m": 49.808015752957544,
+      "uplift_percent": null,
+      "verification": "not_replayed",
+      "wells": [
+        "76"
+      ]
+    },
+    {
+      "candidate_id": "baseline-real-initial-state-v1-seed-n0009",
+      "controls": "bounded pair candidate",
+      "physical_chdd_m": null,
+      "physical_delta_m": null,
+      "predicted_delta_m": 33.321380884086466,
+      "uplift_percent": null,
+      "verification": "not_replayed",
+      "wells": [
+        "6",
+        "66"
+      ]
+    },
+    {
+      "candidate_id": "H14-001-consensus-injector-6-rate-200",
+      "controls": "well 6 RATE=200",
+      "physical_chdd_m": 11918.286708230084,
+      "physical_delta_m": 144.3385514060301,
+      "predicted_delta_m": null,
+      "uplift_percent": 1.2259146166052466,
+      "verification": "PROVISIONAL_STRICT_OPM",
+      "wells": [
+        "6"
+      ]
+    }
+  ],
+  "new_physical_winner_found": false,
+  "physical_authority": "Official CHDD under Strict OPM replay; no new replay in this pass.",
+  "policy": "Replay only after predicted committee screening; do not treat predicted ranking as physical ranking.",
+  "schema_version": "aios.track2.strict-opm-finalists.v1",
+  "status": "DIVERSIFIED_SCREENING_SET_NOT_REPLAYED"
+}

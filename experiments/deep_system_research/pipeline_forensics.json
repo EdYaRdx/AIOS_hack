@@ -1,0 +1,19 @@
+{
+  "authority_boundaries": {
+    "constraints": "feasibility",
+    "mas": "bounded planning/search intent",
+    "official_chdd": "economic score",
+    "optimizer": "candidate generation, budget, admission, numerical control mutation",
+    "strict_opm": "physical validation only",
+    "trajectory_provider": "trajectory prediction"
+  },
+  "critical_observation": "The API accepts evidence_fixed_mas but served UI static select exposes only benchmark/recommended/custom; legacy markup below _html is unreachable because _html delegates to api/ui.py.",
+  "entrypoints": {
+    "browser": "/ -> _html -> /api/scenarios -> /api/scenarios/{id} -> /api/runs POST",
+    "cli": "aios_track2.cli optimize -> load_optimization_scenario -> optimize_scenario",
+    "direct": "load_optimization_scenario -> optimize_scenario"
+  },
+  "schema_version": "aios.track2.deep-research.pipeline-forensics.v1",
+  "served_ui": "src/aios_track2/api/server.py::_html -> src/aios_track2/api/ui.py::render_ui",
+  "status": "COMPLETED_STATIC_AND_RUNTIME_TRACE"
+}

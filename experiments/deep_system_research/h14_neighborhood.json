@@ -1,0 +1,199 @@
+{
+  "baseline_predicted_chdd_m": 5185.243088568884,
+  "evidence_kind": "fresh_measurement_with_reused_prior_points",
+  "limitations": [
+    "Finite current generator grid, not continuous local optimization.",
+    "No direct predicted-vs-physical comparability is assumed."
+  ],
+  "physical_h14_reference": {
+    "available": true,
+    "note": "stored provisional H14 reference is separate from this surrogate neighborhood",
+    "strict_opm_delta_m": 144.3385514060301
+  },
+  "provider": "team_surrogate",
+  "records": [
+    {
+      "action": "stop",
+      "candidate_id": "research-baseline-n0001",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": 47.982499055905464,
+      "error": null,
+      "predicted_chdd_m": 5233.225587624789,
+      "schedule_sha256": "cd39238ad434c4bf62bf27a363f4099028260eeb58d2de3ef120aefaefba8bbd",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        0.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    },
+    {
+      "action": "rate_plateau_change",
+      "candidate_id": "research-baseline-n0021",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": 0.31908966690753005,
+      "error": null,
+      "predicted_chdd_m": 5185.562178235791,
+      "schedule_sha256": "78d943d8b9f34dab88bc5465fd873a8ad26338cbc84c3bb7371e81d7d4a8f8c7",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        160.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    },
+    {
+      "action": "rate_plateau_change",
+      "candidate_id": "research-baseline-n0022",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": -0.10311423497660144,
+      "error": null,
+      "predicted_chdd_m": 5185.139974333907,
+      "schedule_sha256": "6b311a8d0a90580f8118931fdd52a9ae6b4358ab576c928c5a971b6b8490cd27",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        165.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    },
+    {
+      "action": "rate_plateau_change",
+      "candidate_id": "research-baseline-n0023",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": -0.44706602731730527,
+      "error": null,
+      "predicted_chdd_m": 5184.796022541566,
+      "schedule_sha256": "e77e0ac903581d60c21af53a11c4e6ff28950045a64bf161e3d7947f5cbd5c11",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        170.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    },
+    {
+      "action": "rate_plateau_change",
+      "candidate_id": "research-baseline-n0024",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": -0.7164073823205399,
+      "error": null,
+      "predicted_chdd_m": 5184.526681186563,
+      "schedule_sha256": "3381207daec4dcf929da53990eeb80416a9fe3e936cf673793cb3f6aed9e1a12",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        175.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    },
+    {
+      "action": "rate_plateau_change",
+      "candidate_id": "research-baseline-n0025",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": -1.1262881346337963,
+      "error": null,
+      "predicted_chdd_m": 5184.11680043425,
+      "schedule_sha256": "e56556cdd8651334d58a3332381ee9789b129c2179e1aae6efe2d36b4da93eea",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        185.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    },
+    {
+      "action": "rate_plateau_change",
+      "candidate_id": "research-baseline-n0026",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": -1.3402543175643586,
+      "error": null,
+      "predicted_chdd_m": 5183.902834251319,
+      "schedule_sha256": "08fb642ff2ce2bfbbcb4b793a6d606622a055340cac2c0cc506efbdba05badc7",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        190.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    },
+    {
+      "action": "rate_plateau_change",
+      "candidate_id": "research-baseline-n0027",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": -1.593289849382927,
+      "error": null,
+      "predicted_chdd_m": 5183.649798719501,
+      "schedule_sha256": "71a1866e2894ca9c06b0d5950de379e1e8e1e2fd32f3330f68af8eb7f414e6db",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        195.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    },
+    {
+      "action": "rate_plateau_change",
+      "candidate_id": "research-baseline-n0028",
+      "changed_wells": [
+        "6"
+      ],
+      "delta_predicted_chdd_m": -1.8878383888441022,
+      "error": null,
+      "predicted_chdd_m": 5183.35525018004,
+      "schedule_sha256": "09c6f5d3b672f209e2a0317efec98ec8710240030cb30a8b419753920edb3add",
+      "search_feasible": true,
+      "status": "scored",
+      "target_rates": [
+        200.0
+      ],
+      "trajectory_validated": true,
+      "well_ids": [
+        "6"
+      ]
+    }
+  ],
+  "schema_version": "aios.track2.single-well-neighborhood.v3",
+  "status": "MEASURED_FULL_GENERATOR_NEIGHBORHOOD",
+  "well_id": "6"
+}

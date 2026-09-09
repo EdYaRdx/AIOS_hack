@@ -1,0 +1,464 @@
+{
+  "hypotheses": [
+    {
+      "evidence": "requested regional roles lack executable role factors",
+      "id": "H1",
+      "name": "role scoped producer/injector intents",
+      "status": "SUPPORTED"
+    },
+    {
+      "evidence": "effective MAS seed42 scope is field-wide while fallback returns a bounded sparse pool",
+      "id": "H2",
+      "name": "well-level candidate scope",
+      "status": "SUPPORTED"
+    },
+    {
+      "evidence": "historical trace has review/iterations but no isolated ablation",
+      "id": "H3",
+      "name": "coordinator continuation",
+      "status": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "seed42 differs; seeds43/44 collapse",
+      "id": "H4",
+      "name": "live LLM output variability",
+      "status": "SUPPORTED"
+    },
+    {
+      "evidence": "fresh evidence_fixed_mas run",
+      "id": "H5",
+      "name": "fixed typed intent policy",
+      "status": "MEASURED_OFFLINE"
+    },
+    {
+      "evidence": "not executable in paired run",
+      "id": "H6",
+      "name": "regional actions improve score",
+      "status": "INCONCLUSIVE"
+    },
+    {
+      "evidence": "mas_contract_matrix.json H7",
+      "id": "H7",
+      "name": "metadata-only MAS preserves deterministic generator coverage",
+      "status": "MEASURED_OFFLINE"
+    }
+  ],
+  "live_validation_status": "BLOCKED_NO_VERIFIED_LIVE_ROLE_ABLATION",
+  "offline_matrix": {
+    "fixed_inputs": {
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "external_llm_calls": 0,
+      "max_selected_wells": 2,
+      "provider": "team_surrogate",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "search_profile": "normal",
+      "seed": 42,
+      "total_evaluation_budget": 16,
+      "width": 16
+    },
+    "rows": [
+      {
+        "admitted_candidates": 1,
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_id_jaccard_vs_wells_only": 0.16666666666666666,
+        "candidate_ids": [
+          "baseline-real-initial-state-v1-seed-n0001",
+          "baseline-real-initial-state-v1-seed"
+        ],
+        "candidate_stage_counts": {
+          "single": 1
+        },
+        "case": "H1",
+        "contract": "exact well + action",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_candidate_wells": [
+          "76"
+        ],
+        "effective_search_families": [
+          "stop"
+        ],
+        "evaluated_challengers": 1,
+        "evidence_kind": "offline_no_llm",
+        "fallback_reason": null,
+        "fallback_used": false,
+        "generated_candidates": 1,
+        "limitation": "Typed event and well restriction approximate exact-action planning; numeric rate remains optimizer-owned.",
+        "requested_candidate_wells": [
+          "76"
+        ],
+        "requested_search_families": [
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+        "search_intent_types": [
+          "shut_test"
+        ],
+        "selected_wells": [
+          "76"
+        ],
+        "status": "MEASURED_OFFLINE_TYPED_CONTRACT",
+        "unique_candidates": 1
+      },
+      {
+        "admitted_candidates": 14,
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_id_jaccard_vs_wells_only": 1.0,
+        "candidate_ids": [
+          "baseline-real-initial-state-v1-seed-n0001",
+          "baseline-real-initial-state-v1-seed-n0011",
+          "baseline-real-initial-state-v1-seed-n0012",
+          "baseline-real-initial-state-v1-seed-n0003",
+          "baseline-real-initial-state-v1-seed-n0004",
+          "baseline-real-initial-state-v1-seed-n0005",
+          "baseline-real-initial-state-v1-seed-n0006",
+          "baseline-real-initial-state-v1-seed-n0007",
+          "baseline-real-initial-state-v1-seed-n0008",
+          "baseline-real-initial-state-v1-seed-n0009",
+          "baseline-real-initial-state-v1-seed-n0010",
+          "baseline-real-initial-state-v1-seed"
+        ],
+        "candidate_stage_counts": {
+          "single": 14
+        },
+        "case": "H2",
+        "contract": "wells only",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_candidate_wells": [
+          "1",
+          "76"
+        ],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluated_challengers": 14,
+        "evidence_kind": "offline_no_llm",
+        "fallback_reason": null,
+        "fallback_used": false,
+        "generated_candidates": 14,
+        "limitation": "MAS restricts wells while optimizer retains STOP/rate action choice.",
+        "requested_candidate_wells": [
+          "1",
+          "76"
+        ],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+        "search_intent_types": [
+          "exploit",
+          "exploit"
+        ],
+        "selected_wells": [
+          "76"
+        ],
+        "status": "MEASURED_OFFLINE_TYPED_CONTRACT",
+        "unique_candidates": 14
+      },
+      {
+        "admitted_candidates": 15,
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_id_jaccard_vs_wells_only": 0.5,
+        "candidate_ids": [
+          "baseline-real-initial-state-v1-seed-n0002",
+          "baseline-real-initial-state-v1-seed-n0001",
+          "baseline-real-initial-state-v1-seed-n0011",
+          "baseline-real-initial-state-v1-seed-n0012",
+          "baseline-real-initial-state-v1-seed-n0013",
+          "baseline-real-initial-state-v1-seed-n0014",
+          "baseline-real-initial-state-v1-seed-n0015",
+          "baseline-real-initial-state-v1-seed-n0003",
+          "baseline-real-initial-state-v1-seed",
+          "baseline-real-initial-state-v1-seed-n0004",
+          "baseline-real-initial-state-v1-seed-n0005",
+          "baseline-real-initial-state-v1-seed-n0006"
+        ],
+        "candidate_stage_counts": {
+          "single": 16
+        },
+        "case": "H3",
+        "contract": "region + intent",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluated_challengers": 15,
+        "evidence_kind": "offline_no_llm",
+        "fallback_reason": null,
+        "fallback_used": false,
+        "generated_candidates": 18,
+        "limitation": "Field is the only available region factor; no regional physical claim is made.",
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+        "search_intent_types": [
+          "regional_coordination",
+          "regional_coordination"
+        ],
+        "selected_wells": [
+          "76"
+        ],
+        "status": "MEASURED_OFFLINE_TYPED_CONTRACT",
+        "unique_candidates": 18
+      },
+      {
+        "admitted_candidates": 15,
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_id_jaccard_vs_wells_only": 0.5,
+        "candidate_ids": [
+          "baseline-real-initial-state-v1-seed-n0002",
+          "baseline-real-initial-state-v1-seed-n0001",
+          "baseline-real-initial-state-v1-seed-n0011",
+          "baseline-real-initial-state-v1-seed-n0012",
+          "baseline-real-initial-state-v1-seed-n0013",
+          "baseline-real-initial-state-v1-seed-n0014",
+          "baseline-real-initial-state-v1-seed-n0015",
+          "baseline-real-initial-state-v1-seed-n0003",
+          "baseline-real-initial-state-v1-seed",
+          "baseline-real-initial-state-v1-seed-n0004",
+          "baseline-real-initial-state-v1-seed-n0005",
+          "baseline-real-initial-state-v1-seed-n0006"
+        ],
+        "candidate_stage_counts": {
+          "single": 16
+        },
+        "case": "H4",
+        "contract": "multiple competing typed intents",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "injector_regional_scale",
+          "producer_regional_scale",
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluated_challengers": 15,
+        "evidence_kind": "offline_no_llm",
+        "fallback_reason": null,
+        "fallback_used": false,
+        "generated_candidates": 18,
+        "limitation": "Uses the existing evidence-fixed expansion, including explore/shut-test intents.",
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "injector_regional_scale",
+          "producer_regional_scale",
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+        "search_intent_types": [
+          "production_adjustment",
+          "injection_balance",
+          "explore",
+          "shut_test",
+          "explore",
+          "shut_test"
+        ],
+        "selected_wells": [
+          "76"
+        ],
+        "status": "MEASURED_OFFLINE_TYPED_CONTRACT",
+        "unique_candidates": 18
+      },
+      {
+        "admitted_candidates": 15,
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5227.029498189669,
+        "candidate_id_jaccard_vs_wells_only": 0.8461538461538461,
+        "candidate_ids": [
+          "baseline-real-initial-state-v1-seed-n0001",
+          "baseline-real-initial-state-v1-seed-n0002",
+          "baseline-real-initial-state-v1-seed",
+          "baseline-real-initial-state-v1-seed-n0003",
+          "baseline-real-initial-state-v1-seed-n0004",
+          "baseline-real-initial-state-v1-seed-n0005",
+          "baseline-real-initial-state-v1-seed-n0006",
+          "baseline-real-initial-state-v1-seed-n0007",
+          "baseline-real-initial-state-v1-seed-n0008",
+          "baseline-real-initial-state-v1-seed-n0009",
+          "baseline-real-initial-state-v1-seed-n0010",
+          "baseline-real-initial-state-v1-seed-n0011"
+        ],
+        "candidate_stage_counts": {
+          "single": 16
+        },
+        "case": "H5",
+        "contract": "separate exploit + explore plans",
+        "delta_predicted_chdd_m": 41.78640962078498,
+        "effective_candidate_wells": [
+          "1",
+          "102",
+          "110",
+          "12",
+          "13",
+          "17",
+          "18",
+          "20",
+          "22"
+        ],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluated_challengers": 15,
+        "evidence_kind": "offline_no_llm",
+        "fallback_reason": null,
+        "fallback_used": false,
+        "generated_candidates": 18,
+        "limitation": "One typed exploit and one typed exploration intent share the same optimizer boundary.",
+        "requested_candidate_wells": [
+          "1",
+          "102",
+          "110",
+          "12",
+          "13",
+          "17",
+          "18",
+          "20",
+          "22"
+        ],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": false,
+        "schedule_sha256": "fd9a87da6cf42a0fe4e46026a18b5dec02e1cb329d3d8d62130a68b44faf1112",
+        "search_intent_types": [
+          "exploit",
+          "explore"
+        ],
+        "selected_wells": [
+          "13"
+        ],
+        "status": "MEASURED_OFFLINE_TYPED_CONTRACT",
+        "unique_candidates": 18
+      },
+      {
+        "admitted_candidates": 14,
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_id_jaccard_vs_wells_only": 0.6,
+        "candidate_ids": [
+          "baseline-real-initial-state-v1-seed-n0002",
+          "baseline-real-initial-state-v1-seed-n0003",
+          "baseline-real-initial-state-v1-seed-n0004",
+          "baseline-real-initial-state-v1-seed-n0007",
+          "baseline-real-initial-state-v1-seed-n0008",
+          "baseline-real-initial-state-v1-seed-n0009",
+          "baseline-real-initial-state-v1-seed-n0010",
+          "baseline-real-initial-state-v1-seed-n0011",
+          "baseline-real-initial-state-v1-seed-n0012",
+          "baseline-real-initial-state-v1-seed-n0013",
+          "baseline-real-initial-state-v1-seed-n0014",
+          "baseline-real-initial-state-v1-seed"
+        ],
+        "candidate_stage_counts": {
+          "single": 14
+        },
+        "case": "H6",
+        "contract": "family priorities without exclusion",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluated_challengers": 14,
+        "evidence_kind": "offline_no_llm",
+        "fallback_reason": null,
+        "fallback_used": false,
+        "generated_candidates": 14,
+        "limitation": "Priority metadata changes ordering only; the valid STOP/rate families remain allowed.",
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+        "search_intent_types": [
+          "exploit",
+          "exploit"
+        ],
+        "selected_wells": [
+          "76"
+        ],
+        "status": "MEASURED_OFFLINE_TYPED_CONTRACT",
+        "unique_candidates": 14
+      },
+      {
+        "admitted_candidates": 15,
+        "artifact_id": "wellst-v1-ec95df7f7c95",
+        "baseline_predicted_chdd_m": 5185.243088568884,
+        "best_predicted_chdd_m": 5235.051104321841,
+        "candidate_id_jaccard_vs_wells_only": 0.5,
+        "candidate_ids": [
+          "baseline-real-initial-state-v1-seed-n0002",
+          "baseline-real-initial-state-v1-seed-n0001",
+          "baseline-real-initial-state-v1-seed-n0011",
+          "baseline-real-initial-state-v1-seed-n0012",
+          "baseline-real-initial-state-v1-seed-n0013",
+          "baseline-real-initial-state-v1-seed-n0014",
+          "baseline-real-initial-state-v1-seed-n0015",
+          "baseline-real-initial-state-v1-seed-n0003",
+          "baseline-real-initial-state-v1-seed",
+          "baseline-real-initial-state-v1-seed-n0004",
+          "baseline-real-initial-state-v1-seed-n0005",
+          "baseline-real-initial-state-v1-seed-n0006"
+        ],
+        "candidate_stage_counts": {
+          "single": 16
+        },
+        "case": "H7",
+        "contract": "constraints/priorities only; baseline generator coverage",
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "effective_candidate_wells": [],
+        "effective_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "evaluated_challengers": 15,
+        "evidence_kind": "offline_no_llm",
+        "fallback_reason": null,
+        "fallback_used": false,
+        "generated_candidates": 18,
+        "limitation": "No role-scoped intent is applied; this is the deterministic generator control for a MAS contract that only proposes metadata outside the optimizer boundary.",
+        "requested_candidate_wells": [],
+        "requested_search_families": [
+          "rate_plateau_change",
+          "stop"
+        ],
+        "schedule_equal_wells_only": true,
+        "schedule_sha256": "1a5f46e80ea12ec957156916e7c87ad7291f261bb6b2deb8a54298014825223c",
+        "search_intent_types": [],
+        "selected_wells": [
+          "76"
+        ],
+        "status": "MEASURED_OFFLINE_TYPED_CONTRACT",
+        "unique_candidates": 18
+      }
+    ],
+    "status": "COMPLETED_OFFLINE_TYPED_CONTRACT_MATRIX"
+  },
+  "status": "COMPLETED_OFFLINE_TYPED_MATRIX_LIVE_BLOCKED"
+}

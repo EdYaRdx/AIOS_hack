@@ -1,0 +1,211 @@
+{
+  "schema_version": "aios.track2.ui-production-review.v1",
+  "review_metadata": {
+    "date": "2026-09-08",
+    "mode": "read_only_review",
+    "repository": "AIOS_hack",
+    "head": "d73d351",
+    "runtime_ui_code_changed": false,
+    "commit_or_push_performed": false,
+    "review_scope": [
+      "information architecture",
+      "visual/product UX",
+      "run isolation",
+      "MAS truthfulness",
+      "provider and artifact UX",
+      "evidence semantics",
+      "API/runtime contract",
+      "accessibility",
+      "robustness",
+      "test quality"
+    ]
+  },
+  "issues": [
+    {
+      "ID": "UI-001",
+      "CATEGORY": "provider UX / fail-closed interaction",
+      "SEVERITY": "HIGH",
+      "SCREEN": "Optimize / Run configuration",
+      "OBSERVED": "renderProviders disables unavailable options, but renderInspector checks !x.disabled instead of x.available; an unavailable scenario provider can remain selected.",
+      "EXPECTED": "Unavailable provider is visibly blocked and cannot be the apparent runnable selection; a usable provider or explicit preflight state is shown.",
+      "ROOT_CAUSE": "src/aios_track2/api/ui.py:131-132 mixes API availability metadata with DOM disabled state.",
+      "REPRODUCTION": "Run without the declared team surrogate artifact, load canonical inspector, observe disabled team_surrogate selected, then submit and receive PROVIDER_UNAVAILABLE.",
+      "RECOMMENDED_FIX": "Check x.available === true, choose a valid provider or explicit blocked state, and show the reason before submit.",
+      "REGRESSION_RISK": "High first-run failure and misleading artifact readiness."
+    },
+    {
+      "ID": "UI-002",
+      "CATEGORY": "run UX / runtime observability",
+      "SEVERITY": "HIGH",
+      "SCREEN": "Optimize -> Runs",
+      "OBSERVED": "state.pending is tab-local; one long POST is awaited; no durable in-progress run, status endpoint or polling exists.",
+      "EXPECTED": "A run has queued/running/completed/failed state, request provenance, reload recovery and explicit separation from previous results.",
+      "ROOT_CAUSE": "src/aios_track2/api/ui.py:139 and synchronous ExperimentService.run in src/aios_track2/api/server.py:550-621 persist history only after completion.",
+      "REPRODUCTION": "Start a long canonical run, refresh or open a second tab during execution; the UI cannot recover or identify the running run.",
+      "RECOMMENDED_FIX": "Persist run state before optimization and expose status polling or SSE.",
+      "REGRESSION_RISK": "Stale/blank result, duplicate submissions and weak operator confidence."
+    },
+    {
+      "ID": "UI-003",
+      "CATEGORY": "verification / release gate",
+      "SEVERITY": "HIGH",
+      "SCREEN": "All views and supported viewports",
+      "OBSERVED": "Tests assert HTML markers and API behavior but do not exercise a real browser, responsive layout, focus order or screen-reader semantics.",
+      "EXPECTED": "Browser smoke covers desktop/mobile, transitions, loading/error/empty states, focus and disabled controls.",
+      "ROOT_CAUSE": "tests/test_phase15_ui.py and tests/test_phase19_operational.py are source/API tests; browser connector was unavailable.",
+      "REPRODUCTION": "CUA browser startup returned No browser is available; visual and responsive checks remain unverified.",
+      "RECOMMENDED_FIX": "Add Playwright/browser smoke to the release gate or execute the equivalent manual checklist.",
+      "REGRESSION_RISK": "Visual or accessibility regressions can ship despite green unit/API tests."
+    },
+    {
+      "ID": "UI-004",
+      "CATEGORY": "deployment / provider availability",
+      "SEVERITY": "MEDIUM",
+      "SCREEN": "Setup, Optimize, Docker deployment",
+      "OBSERVED": ".dockerignore excludes artifacts/ and Dockerfile does not copy checkpoint weights; team surrogate requires an external read-only mount.",
+      "EXPECTED": "The artifact delivery requirement and resulting provider availability are explicit and consistent in the container preflight.",
+      "ROOT_CAUSE": "Weights are intentionally external to Git/package, so readiness depends on launch environment.",
+      "REPRODUCTION": "A clean image without -v <repo>/artifacts:/app/artifacts:ro cannot provide the team artifact; Docker daemon was unavailable for repeat smoke.",
+      "RECOMMENDED_FIX": "Keep the external artifact policy, but make mount preflight and blocked canonical state explicit.",
+      "REGRESSION_RISK": "Host and container demos show different provider matrices."
+    },
+    {
+      "ID": "UI-005",
+      "CATEGORY": "API contract / portability",
+      "SEVERITY": "MEDIUM",
+      "SCREEN": "Results technical details / raw JSON",
+      "OBSERVED": "RunResult exposes absolute schedule_path, report_path and manifest_path values.",
+      "EXPECTED": "Public report exposes run-relative names or download URLs and keeps internal filesystem paths private.",
+      "ROOT_CAUSE": "src/aios_track2/runtime/optimize.py:413 and src/aios_track2/runtime/report.py:181-184 serialize resolved paths.",
+      "REPRODUCTION": "Offline POST /api/runs in a temporary output root returns absolute artifact paths in the JSON payload.",
+      "RECOMMENDED_FIX": "Project internal paths away from public RunResult; return run_id, relative artifact names and API URLs.",
+      "REGRESSION_RISK": "Non-portable reports and environment structure leakage."
+    },
+    {
+      "ID": "UI-006",
+      "CATEGORY": "result semantics / copy",
+      "SEVERITY": "MEDIUM",
+      "SCREEN": "Runs -> Result",
+      "OBSERVED": "The changed-well metric contains static text 'Из 103 / фактический run report' for every scenario.",
+      "EXPECTED": "The denominator is derived from the current run scenario or omitted from non-canonical runs.",
+      "ROOT_CAUSE": "Hardcoded copy in src/aios_track2/api/ui.py:79.",
+      "REPRODUCTION": "Run phase1-known-stub and inspect the result card; it still references 103 wells.",
+      "RECOMMENDED_FIX": "Carry well_count into the result view and render the current scenario count.",
+      "REGRESSION_RISK": "Evaluator may confuse a one-well smoke result with the canonical benchmark."
+    },
+    {
+      "ID": "UI-007",
+      "CATEGORY": "operational robustness",
+      "SEVERITY": "MEDIUM",
+      "SCREEN": "Runs -> History / GET /api/runs",
+      "OBSERVED": "History is append-only JSONL and the entire file is loaded and sorted on every request; no retention or pagination exists.",
+      "EXPECTED": "Long-running campaigns have bounded/paginated history or an explicit archive policy.",
+      "ROOT_CAUSE": "src/aios_track2/api/server.py:644-690.",
+      "REPRODUCTION": "Accumulate many campaign runs and reload history; each request rereads the complete journal.",
+      "RECOMMENDED_FIX": "Add pagination/retention or an indexed store with an archive boundary.",
+      "REGRESSION_RISK": "History latency and memory use grow with autonomous campaigns."
+    },
+    {
+      "ID": "UI-008",
+      "CATEGORY": "navigation / evaluator workflow",
+      "SEVERITY": "LOW",
+      "SCREEN": "History / Results",
+      "OBSERVED": "URL hash identifies only the view, not the selected run ID; result selection is held in JS state.",
+      "EXPECTED": "A copied URL restores a specific immutable run report and handles an invalid run ID.",
+      "ROOT_CAUSE": "nav/loadHistory in src/aios_track2/api/ui.py:122,138 only use #runs.",
+      "REPRODUCTION": "Open a history row, copy the URL and reload in a new tab; the run view is not selected.",
+      "RECOMMENDED_FIX": "Add a safe run deep-link such as #runs/<run_id> or a query parameter.",
+      "REGRESSION_RISK": "Weaker evidence handoff and judge review by link."
+    },
+    {
+      "ID": "UI-009",
+      "CATEGORY": "accessibility",
+      "SEVERITY": "LOW",
+      "SCREEN": "Sidebar navigation",
+      "OBSERVED": "Active navigation is represented by CSS class active; aria-current is not synchronized.",
+      "EXPECTED": "Assistive technology receives the active page state and the behavior is verified by keyboard/screen-reader smoke.",
+      "ROOT_CAUSE": "nav in src/aios_track2/api/ui.py:122 changes classes only.",
+      "REPRODUCTION": "Source inspection; live screen-reader behavior was not available.",
+      "RECOMMENDED_FIX": "Set aria-current on the active nav item and clear it from others.",
+      "REGRESSION_RISK": "Low functional risk; improves non-visual navigation."
+    },
+    {
+      "ID": "UI-010",
+      "CATEGORY": "maintainability / release hygiene",
+      "SEVERITY": "LOW",
+      "SCREEN": "Server-rendered entry point",
+      "OBSERVED": "_html returns render_ui immediately while a large legacy HTML return remains unreachable below it.",
+      "EXPECTED": "There is one active shell source of truth; obsolete markup is removed or isolated as a fixture.",
+      "ROOT_CAUSE": "src/aios_track2/api/server.py:191-199.",
+      "REPRODUCTION": "Source inspection; the second return is unreachable.",
+      "RECOMMENDED_FIX": "Remove the dead markup after a separate regression check.",
+      "REGRESSION_RISK": "Low now; future copy/ID drift can reintroduce confusion."
+    }
+  ],
+  "scores": {
+    "information_architecture": 8,
+    "visual_design": 8,
+    "ease_of_use": 7,
+    "evaluator_clarity": 8,
+    "run_ux": 6,
+    "mas_ux": 6,
+    "evidence_clarity": 8,
+    "artifact_ux": 7,
+    "technical_ux": 7,
+    "accessibility": 6,
+    "robustness": 5,
+    "production_readiness": 5,
+    "visual_and_responsive_confidence": "unverified"
+  },
+  "verdict": {
+    "UI_REVIEW_PASS": false,
+    "PRODUCTION_UI_READY": false,
+    "reason": "High-severity provider preselection, missing durable in-progress run state and unexecuted browser/Docker release checks remain.",
+    "external_blockers": [
+      "browser connector unavailable",
+      "Docker daemon unavailable",
+      "live Polza/MAS ON was outside this read-only review"
+    ]
+  },
+  "top_10_fixes": [
+    "Fix provider preselection to use availability metadata.",
+    "Add durable run lifecycle state and polling/reload recovery.",
+    "Run real browser desktop/mobile smoke and accessibility checks.",
+    "Make Docker artifact mount preflight explicit.",
+    "Remove absolute local filesystem paths from public RunResult.",
+    "Remove the hardcoded 103-well denominator from the result card.",
+    "Bound or paginate autonomous run history.",
+    "Add deep links to immutable run reports.",
+    "Synchronize aria-current and complete keyboard/screen-reader audit.",
+    "Remove unreachable legacy HTML after regression verification."
+  ],
+  "evidence": {
+    "api_checks": [
+      "GET /api/status -> 200",
+      "GET /api/scenarios -> 200; canonical exact catalog path verified",
+      "GET /api/providers -> 200; availability and artifact metadata verified",
+      "GET /api/physical-verifications/capability -> 200; current Strict OPM executable false",
+      "POST /api/runs known_stub MAS OFF -> 200",
+      "GET /api/runs/<id>, /trace, /schedule -> 200",
+      "invalid run and schedule IDs -> typed 404 RUN_NOT_FOUND",
+      "two sequential offline runs -> distinct run IDs and history rows"
+    ],
+    "security_checks": [
+      "POLZA_API_KEY absent from HTML",
+      "POLZA_API_KEY absent from status payload",
+      "scenario outside approved catalog rejected",
+      "run ID and schedule path traversal rejected"
+    ],
+    "static_checks": [
+      "node --check extracted UI script -> passed",
+      "existing full regression previously observed at 208 passed",
+      "Docker image smoke -> not run because Docker daemon unavailable",
+      "browser visual/responsive smoke -> not run because browser unavailable"
+    ],
+    "reference_screenshots": "Compared conceptually to the five supplied reference screenshots; pixel-level live confirmation is unverified."
+  },
+  "changed_files": [
+    "docs/ui-production-review.md",
+    "experiments/ui_review/final_review.json"
+  ]
+}

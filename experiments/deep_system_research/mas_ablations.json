@@ -1,0 +1,53 @@
+{
+  "rows": [
+    {
+      "case": "A",
+      "contract": "MAS OFF",
+      "reason": "A true role ablation requires controlled live MAS responses; no current verified live smoke was used in this research packet.",
+      "status": "MEASURED_OFFLINE"
+    },
+    {
+      "case": "B",
+      "contract": "coordinator only",
+      "reason": "A true role ablation requires controlled live MAS responses; no current verified live smoke was used in this research packet.",
+      "status": "BLOCKED_LIVE_LLM"
+    },
+    {
+      "case": "C",
+      "contract": "production only",
+      "reason": "A true role ablation requires controlled live MAS responses; no current verified live smoke was used in this research packet.",
+      "status": "BLOCKED_LIVE_LLM"
+    },
+    {
+      "case": "D",
+      "contract": "injection only",
+      "reason": "A true role ablation requires controlled live MAS responses; no current verified live smoke was used in this research packet.",
+      "status": "BLOCKED_LIVE_LLM"
+    },
+    {
+      "case": "E",
+      "contract": "coordinator+production",
+      "reason": "A true role ablation requires controlled live MAS responses; no current verified live smoke was used in this research packet.",
+      "status": "BLOCKED_LIVE_LLM"
+    },
+    {
+      "case": "F",
+      "contract": "coordinator+injection",
+      "reason": "A true role ablation requires controlled live MAS responses; no current verified live smoke was used in this research packet.",
+      "status": "BLOCKED_LIVE_LLM"
+    },
+    {
+      "case": "G",
+      "contract": "production+injection",
+      "reason": "A true role ablation requires controlled live MAS responses; no current verified live smoke was used in this research packet.",
+      "status": "BLOCKED_LIVE_LLM"
+    },
+    {
+      "case": "H",
+      "contract": "full MAS",
+      "reason": "A true role ablation requires controlled live MAS responses; no current verified live smoke was used in this research packet.",
+      "status": "BLOCKED_LIVE_LLM"
+    }
+  ],
+  "status": "NOT_COMPLETE_LIVE"
+}
