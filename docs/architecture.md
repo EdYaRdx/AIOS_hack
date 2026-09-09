@@ -7,6 +7,16 @@
 планирование отделено от генерации controls, physical response отделён от
 экономической формулы.
 
+## Production boundary update
+
+MAS may propose regions, wells, roles, action families, and
+exploration/exploitation intent. `SearchPlanCompiler` validates the typed
+intent and records safe repairs before numerical compilation. The optimizer
+admits a deterministic STOP/RATE DOWN/RATE UP coverage floor when the cap
+allows it. Surrogate committee diagnostics use same-candidate within-model
+rank/sign evidence only; Official CHDD and the trajectory provider boundaries
+are unchanged.
+
 ~~~mermaid
 flowchart TD
     A[OptimizationScenario] --> B{MAS}

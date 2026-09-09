@@ -45,3 +45,13 @@ physics или CHDD validation и не превращаются в hard constrai
 
 Technical feasibility владеет `ConstraintEngine`; official economic scoring
 владеет `OfficialChddAdapter`.
+
+## Production admission policy
+
+The production numerical path applies a deterministic coverage-first admission
+order when the bounded cap permits it: STOP, RATE DOWN, and RATE UP are kept
+visible before repeating a single action family. The policy only reorders
+already generated actions; it does not widen rate bounds, change constraints,
+or select the final schedule. Diagnostics expose requested/admitted coverage
+families and the admission strategy. Balanced pair/triplet composition remains
+experimental and is physical-verification gated.

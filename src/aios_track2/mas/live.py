@@ -295,8 +295,6 @@ class LiveMasRunner:
                     "routing_mode": self.scenario.mas.routing_mode,
                     "requested_provider": (
                         self.scenario.mas.llm_provider
-                        if self.scenario.mas.routing_mode == "strict"
-                        else None
                     ),
                     "configured_provider": self.scenario.mas.llm_provider,
                     "reported_provider": response.reported_provider_route,
@@ -304,6 +302,7 @@ class LiveMasRunner:
                     "fallback_allowed": self.scenario.mas.allow_fallbacks,
                     "fallback_used": response.fallback_used,
                     "provider_match_status": response.provider_match_status,
+                    "fallback_reason": response.fallback_reason,
                     "usage": response.usage.to_dict(),
                     "latency_ms": response.latency_ms,
                     "retry_count": retry_count,
@@ -324,13 +323,9 @@ class LiveMasRunner:
             "configured_provider": self.scenario.mas.llm_provider,
             "requested_provider": (
                 self.scenario.mas.llm_provider
-                if self.scenario.mas.routing_mode == "strict"
-                else None
             ),
             "requested_provider_route": (
                 self.scenario.mas.llm_provider
-                if self.scenario.mas.routing_mode == "strict"
-                else None
             ),
             "actual_provider_routes": actual_routes,
             "reported_provider": reported_routes[-1] if reported_routes else None,
@@ -339,6 +334,10 @@ class LiveMasRunner:
             "provider_match_statuses": provider_statuses,
             "fallback_allowed": self.scenario.mas.allow_fallbacks,
             "fallback_used": fallback_used,
+            "fallback_reason": next(
+                (response.fallback_reason for response in self._responses if response.fallback_reason),
+                None,
+            ),
             "allow_fallbacks": self.scenario.mas.allow_fallbacks,
             "reasoning": {"production_planner": "none", "injection_planner": "none", "coordinator": "none"},
             "network_retry_count": sum(response.network_retry_count for response in self._responses),
@@ -520,8 +519,6 @@ class LiveMasRunner:
             "routing_mode": self.scenario.mas.routing_mode,
             "requested_provider_route": (
                 self.scenario.mas.llm_provider
-                if self.scenario.mas.routing_mode == "strict"
-                else None
             ),
             "configured_provider": self.scenario.mas.llm_provider,
             "reported_provider": self._responses[-1].reported_provider_route,
@@ -529,6 +526,10 @@ class LiveMasRunner:
             "provider_match_status": self._responses[-1].provider_match_status,
             "fallback_allowed": self.scenario.mas.allow_fallbacks,
             "fallback_used": any(response.fallback_used for response in agent_responses),
+            "fallback_reason": next(
+                (response.fallback_reason for response in agent_responses if response.fallback_reason),
+                None,
+            ),
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "tools_requested": requested_tools,
             "bounded_tool_result_summary": tool_summaries,

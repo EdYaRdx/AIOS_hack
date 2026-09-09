@@ -233,6 +233,7 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 pair_candidate_share=float(payload["optimizer"].get("pair_candidate_share", 0.35)),
                 triplet_candidate_share=float(payload["optimizer"].get("triplet_candidate_share", 0.15)),
                 exploration_candidate_share=float(payload["optimizer"].get("exploration_candidate_share", 0.1)),
+                coverage_floor=bool(payload["optimizer"].get("coverage_floor", True)),
             ),
             risk=RiskConfig(
                 uncertainty_penalty=float(payload.get("risk", {}).get("uncertainty_penalty", 0.0)),

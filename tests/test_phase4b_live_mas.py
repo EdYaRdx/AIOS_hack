@@ -123,6 +123,10 @@ def test_live_mas_uses_three_typed_roles_and_same_numerical_path(tmp_path: Path)
     assert result.report.llm_provenance["provider"] == "fake-llm"
     assert result.report.mas_decision["selected_wells"] == ["P1"]
     assert len(result.report.agent_trace) == 8
+    contract = result.report.agent_trace[0]["details"]["mas_contract"]
+    assert contract["requested_provider"] == "fireworks"
+    assert contract["agent_roles"] == ["production_planner", "injection_planner", "coordinator"]
+    assert contract["compiled_search_plan"]["budget"]["total_evaluation_budget"] == 32
     assert result.report.economic_authority == "official-organizer-python"
 
 

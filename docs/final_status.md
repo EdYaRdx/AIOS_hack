@@ -3,6 +3,21 @@
 Дата: 2026-09-05. Эта страница supersede-ит противоречивые Phase 7 snapshots
 и фиксирует состояние после закрытия autonomous NPV campaign.
 
+## Current productionization addendum
+
+The active physical incumbent is `R1-W6-RATE195` at
+`11919.928708790138` M RUB, delta `+145.98055196608402` M RUB, with an
+independent replay absolute difference of `0.0`. MAS remains optional/advisory:
+physical value support is not established, multiwell production is not ready,
+and EC95/challenger artifacts are not promoted to the trajectory path.
+
+```text
+MAS_PHYSICAL_VALUE_SUPPORTED              = false
+MULTIWELL_PRODUCTION_READY                = false
+PHYSICALLY_CALIBRATED_ACQUISITION_READY   = false
+PRODUCTION_SEARCH_READY                   = true
+```
+
 ## Readiness
 
 ```text

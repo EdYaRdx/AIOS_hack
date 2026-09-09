@@ -15,6 +15,7 @@ from aios_track2.domain import Candidate, ControlSchedule
 from aios_track2.economics import OfficialChddAdapter
 from aios_track2.mas import (
     CoordinationRequest,
+    DEFAULT_PHYSICAL_ACQUISITION_POLICY,
     NumericalPlanningTools,
     OfflineFieldCoordinator,
     build_evidence_fixed_intents,
@@ -119,6 +120,7 @@ def optimize_scenario(
         additional_intents=additional_intents,
         constraint_review=constraint_review,
         region_map=region_map,
+        allow_horizon_clamp=live_mas is not None,
     )
     search_plan_resolution = ensure_executable_search_plan(scenario, requested_search_plan)
     search_plan = search_plan_resolution.effective_plan
@@ -217,6 +219,13 @@ def optimize_scenario(
             "mas_search_intent_policy": "evidence_fixed" if evidence_fixed_policy else scenario.mas.search_intent_policy,
             "search_intent_types": list(search_plan.intent_types),
             "exploration_intents": search_plan.exploration_intents,
+            "intent_validation_status": search_plan.intent_validation_status,
+            "intent_repairs": list(search_plan.intent_repairs),
+            "intent_validation_issues": list(search_plan.intent_validation_issues),
+            "coverage_floor_requested": list(optimizer_diagnostics.get("coverage_floor_requested", ())),
+            "coverage_floor_admitted": list(optimizer_diagnostics.get("coverage_floor_admitted", ())),
+            "admission_strategy": optimizer_diagnostics.get("admission_strategy", "legacy"),
+            "physical_acquisition_policy": DEFAULT_PHYSICAL_ACQUISITION_POLICY.to_dict(),
             "mas_review": mas_review_payload,
             "search_preset": search_preset or "custom",
         }
@@ -240,6 +249,9 @@ def optimize_scenario(
         "max_regions": search_plan.budget.max_regions,
         "candidate_wells_considered": list(optimizer_diagnostics.get("candidate_wells_considered", ())),
         "candidate_stage_counts": dict(optimizer_diagnostics.get("candidate_stage_counts", {})),
+        "coverage_floor_requested": list(optimizer_diagnostics.get("coverage_floor_requested", ())),
+        "coverage_floor_admitted": list(optimizer_diagnostics.get("coverage_floor_admitted", ())),
+        "admission_strategy": optimizer_diagnostics.get("admission_strategy", "legacy"),
         "multiwell_candidates": sum(
             value
             for key, value in optimizer_diagnostics.get("candidate_stage_counts", {}).items()
@@ -379,6 +391,25 @@ def optimize_scenario(
     trace_objects = (live_mas.traces if live_mas is not None else ()) + mas_review_trace + decision.traces
     if search_plan_resolution.fallback_used:
         trace_objects += (fallback_trace,)
+    if live_mas is not None:
+        mas_contract = {
+            "requested_provider": scenario.mas.llm_provider,
+            "resolved_provider": live_mas.provenance.get("reported_provider") or live_mas.provenance.get("provider"),
+            "fallback_used": bool(live_mas.provenance.get("fallback_used", False)),
+            "fallback_reason": live_mas.provenance.get("fallback_reason"),
+            "agent_roles": ["production_planner", "injection_planner", "coordinator"],
+            "intent_validation": search_plan.to_dict().get("intent_validation", {}),
+            "compiled_search_plan": search_plan.to_dict(),
+        }
+        trace_objects = tuple(
+            ToolTrace(
+                trace.role,
+                trace.tool,
+                trace.outcome,
+                {**trace.details, "mas_contract": mas_contract},
+            )
+            for trace in trace_objects
+        )
     all_traces = tuple(trace.to_dict() for trace in trace_objects)
     mas_decision_payload = live_mas.coordinator.to_dict() if live_mas is not None else {}
     if mas_review_payload:
@@ -468,6 +499,10 @@ def optimize_scenario(
             "real_surrogate_e2e_ready": provider.name == "team_surrogate" and selected_evaluation.trajectory_validated and decision.accepted,
             "polza_live_smoke_passed": False,
             "submission_feasible": selected_evaluation.constraint_report.submission_feasible,
+            "MAS_PHYSICAL_VALUE_SUPPORTED": DEFAULT_PHYSICAL_ACQUISITION_POLICY.mas_physical_value_supported,
+            "MULTIWELL_PRODUCTION_READY": DEFAULT_PHYSICAL_ACQUISITION_POLICY.multiwell_production_ready,
+            "PHYSICALLY_CALIBRATED_ACQUISITION_READY": DEFAULT_PHYSICAL_ACQUISITION_POLICY.physically_calibrated_acquisition_ready,
+            "PRODUCTION_SEARCH_READY": DEFAULT_PHYSICAL_ACQUISITION_POLICY.production_search_ready,
         },
         limitations=(
             "Run is not high-fidelity verified unless high_fidelity_verified is true.",

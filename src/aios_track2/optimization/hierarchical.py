@@ -55,6 +55,7 @@ class BeamSearchConfig:
     pair_candidate_share: float = 0.35
     triplet_candidate_share: float = 0.15
     exploration_candidate_share: float = 0.1
+    coverage_floor: bool = True
 
     def __post_init__(self) -> None:
         if self.beam_width < 1 or self.iterations < 1 or self.rate_step <= 0:
@@ -161,6 +162,7 @@ class HierarchicalCandidateGenerator:
                 pair_candidate_share=self.config.pair_candidate_share,
                 triplet_candidate_share=self.config.triplet_candidate_share,
                 exploration_candidate_share=self.config.exploration_candidate_share,
+                coverage_floor=self.config.coverage_floor,
                 budget=self.config.to_search_budget(),
             )
         else:
@@ -178,6 +180,9 @@ class HierarchicalCandidateGenerator:
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
         self.last_selected_wells: tuple[str, ...] = ()
+        self.last_coverage_floor_requested: tuple[str, ...] = ()
+        self.last_coverage_floor_admitted: tuple[str, ...] = ()
+        self.last_admission_strategy = "legacy"
 
     def neighbors(self, candidate: Candidate) -> tuple[Candidate, ...]:
         self.last_generated_count = 0
@@ -192,6 +197,9 @@ class HierarchicalCandidateGenerator:
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
         self.last_selected_wells = ()
+        self.last_coverage_floor_requested = ()
+        self.last_coverage_floor_admitted = ()
+        self.last_admission_strategy = "legacy"
         if not candidate.schedule.steps:
             return ()
         generated: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
@@ -312,11 +320,16 @@ class HierarchicalCandidateGenerator:
                         self.search_plan.window_months,
                         target_rate=target,
                         target_mode=mode,
+                        rate_direction="down" if delta < 0 else "up",
                     )
                     generated.append((self._apply_control(candidate.schedule, indices, control.well_id, mode, target), (event,)))
 
         if self.config.diversity_strategy == "balanced_multiwell" and self.config.multiwell_enabled:
             generated = self._order_balanced_candidates(candidate.schedule, indices, generated)
+            self.last_admission_strategy = "balanced_multiwell"
+        elif self.search_plan.coverage_floor:
+            generated = self._order_coverage_floor(generated)
+            self.last_admission_strategy = "coverage_first"
 
         unique: dict[str, tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = {}
         for schedule, events in generated:
@@ -364,10 +377,57 @@ class HierarchicalCandidateGenerator:
                         "proposal_delta_policy": "historical_prior_ordering_only;technical_constraints_separate",
                         "research_priors_are_constraints": False,
                         "candidate_stage": stage,
+                        "planning_source": "mas_intent" if self.search_plan.intent_types else "deterministic_baseline",
+                        "exploration": bool(stage == "exploration" or self.search_plan.exploration_intents),
                     },
                 )
             )
         return tuple(candidates)
+
+    def _order_coverage_floor(
+        self,
+        generated: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]],
+    ) -> list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]:
+        """Admit bounded baseline coverage before repeating one family."""
+        buckets: dict[str, list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]] = {
+            "stop": [],
+            "rate_down": [],
+            "rate_up": [],
+            "other": [],
+        }
+        for record in generated:
+            events = record[1]
+            event = events[0] if len(events) == 1 else None
+            if event is not None and event.event_type is SearchEventType.STOP:
+                key = "stop"
+            elif event is not None and event.event_type is SearchEventType.RATE_PLATEAU_CHANGE:
+                key = "rate_down" if event.rate_direction == "down" else "rate_up"
+            else:
+                key = "other"
+            buckets[key].append(record)
+        requested = tuple(key for key in ("stop", "rate_down", "rate_up") if buckets[key])
+        ordered: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
+        seen: set[str] = set()
+        for key in requested:
+            record = buckets[key].pop(0)
+            ordered.append(record)
+            seen.add(schedule_fingerprint(record[0]))
+        while any(buckets.values()):
+            for key in ("stop", "rate_down", "rate_up", "other"):
+                if not buckets[key]:
+                    continue
+                record = buckets[key].pop(0)
+                fingerprint = schedule_fingerprint(record[0])
+                if fingerprint not in seen:
+                    ordered.append(record)
+                    seen.add(fingerprint)
+        self.last_coverage_floor_requested = requested
+        cap = self.search_plan.budget.max_discrete_candidates
+        self.last_coverage_floor_admitted = tuple(
+            key for index, key in enumerate(requested)
+            if index < cap
+        )
+        return ordered
 
     def _order_balanced_candidates(
         self,
@@ -872,6 +932,9 @@ class BeamSearchOptimizer:
             raw_generated_candidates_by_family=dict(sorted(raw_event_counts.items())),
             candidate_wells_considered=tuple(sorted(candidate_wells_considered)),
             candidate_stage_counts=dict(sorted(candidate_stage_counts.items())),
+            coverage_floor_requested=tuple(self.generator.last_coverage_floor_requested),
+            coverage_floor_admitted=tuple(self.generator.last_coverage_floor_admitted),
+            admission_strategy=self.generator.last_admission_strategy,
             phase_timings={
                 **self._phase_timings,
                 "optimizer_total_ms": (perf_counter() - optimizer_started) * 1000.0,

@@ -3,6 +3,7 @@ from __future__ import annotations
 from calendar import monthrange
 from dataclasses import dataclass, replace
 from datetime import date
+import math
 from typing import Any
 
 from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent
@@ -76,6 +77,158 @@ class SearchPlanResolution:
                 item.value for item in self.effective_plan.injector_allowed_events or ()
             ],
         }
+
+
+@dataclass(frozen=True, slots=True)
+class IntentValidationResult:
+    intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...]
+    status: str
+    repairs: tuple[str, ...] = ()
+    issues: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "repairs": list(self.repairs),
+            "issues": list(self.issues),
+            "intent_count": len(self.intents),
+        }
+
+
+def validate_search_intents(
+    scenario: OptimizationScenario,
+    intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...],
+    *,
+    region_map: RegionMap,
+    allow_horizon_clamp: bool = False,
+) -> IntentValidationResult:
+    """Validate MAS scope before it can become a numerical SearchPlan.
+
+    Missing dates/events are repaired to the existing scenario contract and
+    recorded. Unknown wells, role-incompatible action families, invalid
+    windows, and invalid semantic magnitude values fail closed. Numerical rate
+    bounds remain owned by BeamSearchConfig and ConstraintEngine.
+    """
+    horizon_start = scenario.optimization_horizon.start
+    horizon_end = add_months(horizon_start, scenario.optimization_horizon.months)
+    known_wells = set(scenario.baseline_schedule.well_ids)
+    known_regions = set(region_map.region_ids) | {"field"}
+    repairs: list[str] = []
+    issues: list[str] = []
+    normalized: list[ProductionSearchIntent | InjectionSearchIntent] = []
+    if not intents:
+        return IntentValidationResult((), "not_applicable")
+    allowed_magnitudes = {"small", "moderate", "large", "wide", "conservative", "aggressive"}
+    direction_aliases = {
+        "up": "increase",
+        "down": "decrease",
+        "maximize": "increase",
+        "minimize": "decrease",
+        "maintain": "hold",
+        "stable": "hold",
+        "no_change": "hold",
+        "unchanged": "hold",
+        "maintain_rate": "hold",
+        "raise": "increase",
+        "lower": "decrease",
+        "boost": "increase",
+        "reduce": "decrease",
+        "increase_producer_liquid_rate": "increase",
+        "decrease_producer_liquid_rate": "decrease",
+        "increase_injection_rate": "increase",
+        "decrease_injection_rate": "decrease",
+        "increase_rate": "increase",
+        "decrease_rate": "decrease",
+    }
+    magnitude_aliases = {
+        "low": "small",
+        "typical": "moderate",
+        "standard": "moderate",
+        "nominal": "moderate",
+        "maintain": "moderate",
+        "high": "large",
+    }
+    for index, intent in enumerate(intents):
+        label = f"intent[{index}]"
+        unknown_wells = (set(intent.candidate_wells) | set(intent.priority)) - known_wells
+        if unknown_wells:
+            issues.append(f"{label}:unknown wells={sorted(unknown_wells)}")
+        unknown_regions = set(intent.target_regions) - known_regions
+        if unknown_regions:
+            issues.append(f"{label}:unknown regions={sorted(unknown_regions)}")
+        direction = direction_aliases.get(intent.direction, intent.direction)
+        magnitude_class = magnitude_aliases.get(intent.magnitude_class, intent.magnitude_class)
+        if direction != intent.direction:
+            repairs.append(f"{label}:direction_alias_normalized:{intent.direction}->{direction}")
+        if magnitude_class != intent.magnitude_class:
+            repairs.append(f"{label}:magnitude_alias_normalized:{intent.magnitude_class}->{magnitude_class}")
+        if direction not in {"increase", "decrease", "hold", "both"}:
+            issues.append(f"{label}:unsupported_direction={intent.direction!r}")
+        if magnitude_class not in allowed_magnitudes:
+            issues.append(f"{label}:unsupported_magnitude_class={intent.magnitude_class!r}")
+        if any(not math.isfinite(float(value)) for value in intent.priority.values()):
+            issues.append(f"{label}:non_finite_priority")
+        start = intent.start_date or horizon_start
+        months = intent.window_months or scenario.optimization_horizon.months
+        if start < horizon_start or start >= horizon_end:
+            issues.append(f"{label}:start_date must fall inside scenario horizon")
+        elif add_months(start, months) > horizon_end:
+            if allow_horizon_clamp:
+                months = (horizon_end.year - start.year) * 12 + horizon_end.month - start.month
+                repairs.append(f"{label}:window_clamped_to_scenario_horizon:{months}_months")
+            else:
+                issues.append(f"{label}:time window exceeds scenario horizon")
+        allowed = tuple(intent.allowed_events)
+        if not allowed:
+            allowed = type(intent)().allowed_events
+            repairs.append(f"{label}:empty_action_family_repaired_to_role_defaults")
+        if isinstance(intent, ProductionSearchIntent):
+            role_events = {
+                SearchEventType.STOP,
+                SearchEventType.START,
+                SearchEventType.RATE_PLATEAU_CHANGE,
+                SearchEventType.PRODUCER_REGIONAL_SCALE,
+                SearchEventType.PRODUCER_TO_INJECTOR,
+            }
+        else:
+            role_events = {
+                SearchEventType.STOP,
+                SearchEventType.START,
+                SearchEventType.RATE_PLATEAU_CHANGE,
+                SearchEventType.INJECTOR_REGIONAL_SCALE,
+            }
+        invalid_events = set(allowed) - role_events
+        if invalid_events:
+            issues.append(f"{label}:role_incompatible_action_families={sorted(item.value for item in invalid_events)}")
+        if (
+            intent.start_date is None
+            or intent.window_months is None
+            or not intent.allowed_events
+            or direction != intent.direction
+            or magnitude_class != intent.magnitude_class
+            or months != intent.window_months
+        ):
+            normalized.append(
+                replace(
+                    intent,
+                    start_date=start,
+                    window_months=months,
+                    allowed_events=allowed,
+                    direction=direction,
+                    magnitude_class=magnitude_class,
+                )
+            )
+            if intent.start_date is None or intent.window_months is None:
+                repairs.append(f"{label}:missing_window_bound_to_scenario_horizon")
+        else:
+            normalized.append(intent)
+    if issues:
+        raise ValueError("MAS intent validation failed: " + "; ".join(issues))
+    return IntentValidationResult(
+        tuple(normalized),
+        "repaired" if repairs else "valid",
+        tuple(repairs),
+    )
 
 
 def assess_search_plan_executability(
@@ -277,22 +430,20 @@ class SearchPlanCompiler:
         additional_intents: tuple[ProductionSearchIntent | InjectionSearchIntent, ...] = (),
         constraint_review: ConstraintReview | None = None,
         region_map: RegionMap | None = None,
+        allow_horizon_clamp: bool = False,
     ) -> SearchPlan:
         review = constraint_review or ConstraintReview()
         if not review.approved:
             raise ValueError("constraint review does not approve a search plan")
         resolved = region_map or resolve_region_map(scenario)
-        known_wells = set(scenario.baseline_schedule.well_ids)
-        known_regions = set(resolved.region_ids) | {"field"}
         intents = tuple(item for item in (production_intent, injection_intent) if item is not None) + tuple(additional_intents)
-
-        for intent in intents:
-            unknown_wells = (set(intent.candidate_wells) | set(intent.priority)) - known_wells
-            if unknown_wells:
-                raise ValueError(f"search intent contains unknown wells: {sorted(unknown_wells)}")
-            unknown_regions = set(intent.target_regions) - known_regions
-            if unknown_regions:
-                raise ValueError(f"search intent contains unknown regions: {sorted(unknown_regions)}")
+        intent_validation = validate_search_intents(
+            scenario,
+            intents,
+            region_map=resolved,
+            allow_horizon_clamp=allow_horizon_clamp,
+        )
+        intents = intent_validation.intents
 
         start, window = self._compile_window(scenario, intents)
         allowed_events = self._compile_events(scenario, intents, review)
@@ -342,6 +493,10 @@ class SearchPlanCompiler:
             pair_candidate_share=scenario.optimizer.pair_candidate_share,
             triplet_candidate_share=scenario.optimizer.triplet_candidate_share,
             exploration_candidate_share=scenario.optimizer.exploration_candidate_share,
+            coverage_floor=scenario.optimizer.coverage_floor,
+            intent_validation_status=intent_validation.status,
+            intent_repairs=intent_validation.repairs,
+            intent_validation_issues=intent_validation.issues,
             provenance=(
                 "search_plan_compiler:v1;"
                 f"scenario={scenario.scenario_id};regions={resolved.provenance};sources={intent_sources}"

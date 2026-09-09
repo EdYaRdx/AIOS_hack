@@ -14,6 +14,13 @@ from .intents import (
     to_jsonable,
 )
 from .policy import build_evidence_fixed_intents
+from .production import (
+    AcquisitionVote,
+    DEFAULT_PHYSICAL_ACQUISITION_POLICY,
+    PhysicalAcquisitionPolicy,
+    physical_positive_recall,
+    rank_same_candidate_committee,
+)
 from .tools import NumericalPlanningTools
 from .llm import (
     CoordinatorAction,
@@ -89,6 +96,11 @@ __all__ = [
     "ProductionSearchIntent",
     "SearchIntentKind",
     "build_evidence_fixed_intents",
+    "AcquisitionVote",
+    "DEFAULT_PHYSICAL_ACQUISITION_POLICY",
+    "PhysicalAcquisitionPolicy",
+    "physical_positive_recall",
+    "rank_same_candidate_committee",
     "SearchTimeWindow",
     "stable_json",
     "to_jsonable",

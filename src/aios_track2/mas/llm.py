@@ -205,6 +205,7 @@ class LlmResponse:
     provider_match_status: str = "unverified"
     network_retry_count: int = 0
     finish_reason: str | None = None
+    fallback_reason: str | None = None
 
 
 class LlmProvider(Protocol):
@@ -348,6 +349,11 @@ class PolzaLlmProvider:
             provider_match_status=provider_match_status,
             network_retry_count=network_retry_count,
             finish_reason=str(choices[0].get("finish_reason")) if choices[0].get("finish_reason") else None,
+            fallback_reason=(
+                "resolved_provider_differs_from_requested_provider"
+                if fallback_used
+                else None
+            ),
         )
 
     def list_models(self, *, timeout_seconds: float = 15.0) -> Mapping[str, Any]:

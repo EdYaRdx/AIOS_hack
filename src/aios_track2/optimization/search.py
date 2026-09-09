@@ -81,6 +81,7 @@ class SparseSearchEvent:
     target_rate: float | None = None
     target_mode: WellMode | None = None
     region_id: str | None = None
+    rate_direction: str | None = None
     provenance: str = "evidence_based_sparse_hierarchical_optimizer"
 
     def to_metadata(self) -> dict[str, Any]:
@@ -92,6 +93,7 @@ class SparseSearchEvent:
             "target_rate": self.target_rate,
             "target_mode": self.target_mode.value if self.target_mode else None,
             "region_id": self.region_id,
+            "rate_direction": self.rate_direction,
             "provenance": self.provenance,
         }
 
@@ -185,6 +187,10 @@ class SearchPlan:
     pair_candidate_share: float = 0.35
     triplet_candidate_share: float = 0.15
     exploration_candidate_share: float = 0.1
+    coverage_floor: bool = True
+    intent_validation_status: str = "not_applicable"
+    intent_repairs: tuple[str, ...] = ()
+    intent_validation_issues: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.window_months is not None and self.window_months < 1:
@@ -281,6 +287,12 @@ class SearchPlan:
                 "triplet": self.triplet_candidate_share,
                 "exploration": self.exploration_candidate_share,
             },
+            "coverage_floor": self.coverage_floor,
+            "intent_validation": {
+                "status": self.intent_validation_status,
+                "repairs": list(self.intent_repairs),
+                "issues": list(self.intent_validation_issues),
+            },
             "provenance": self.provenance,
         }
 
@@ -314,6 +326,9 @@ class SearchDiagnostics:
     raw_generated_candidates_by_family: Mapping[str, int] = field(default_factory=dict)
     candidate_wells_considered: tuple[str, ...] = ()
     candidate_stage_counts: Mapping[str, int] = field(default_factory=dict)
+    coverage_floor_requested: tuple[str, ...] = ()
+    coverage_floor_admitted: tuple[str, ...] = ()
+    admission_strategy: str = "legacy"
 
 
 def schedule_fingerprint(schedule: ControlSchedule) -> str:

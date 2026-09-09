@@ -1,5 +1,17 @@
 # Physical verification
 
+## Current campaign state
+
+The active provisional incumbent is `R1-W6-RATE195`, not a hardcoded H14
+winner. Its recorded Strict OPM result is `11919.928708790138` M RUB with
+delta `+145.98055196608402` M RUB and an independent replay absolute
+difference of `0.0`. The historical H14 result remains stored evidence, while
+organizer-native high-fidelity parity remains unconfirmed.
+
+Surrogate and committee rankings are acquisition evidence only. A challenger,
+EC95 model, or multiwell candidate cannot replace the Official CHDD/Strict OPM
+verification lane without a separate promotion decision.
+
 ## Что проверяет strict OPM
 
 Strict OPM — отдельный, явно запрашиваемый physical verification lane. Для
@@ -78,7 +90,7 @@ campaign/replay работы; она не является обычным optimi
 может получить compatibility transform, но organizer original остаётся
 read-only и не изменяется.
 
-## H14-001 result
+## Historical H14-001 result
 
 - candidate: <code>H14-001-consensus-injector-6-rate-200</code>;
 - scenario: <code>baseline-real-initial-state-v1</code>;
@@ -91,4 +103,5 @@ read-only и не изменяется.
 - status: <code>PROVISIONAL_STRICT_OPM</code>;
 - organizer-native uplift: <code>NOT CONFIRMED</code>.
 
-Манифесты и control audit находятся в [h14-evidence.md](h14-evidence.md).
+This is retained historical evidence, not the active campaign incumbent.
+Manifests and the control audit are in [h14-evidence.md](h14-evidence.md).

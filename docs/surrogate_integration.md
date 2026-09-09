@@ -57,6 +57,16 @@ fidelity, feature schema, units, well ordering/hash, state hash и
 initial state; он не выдаётся за verified dynamic Model Z observation. Provider
 должен fail-closed, если новый artifact требует отсутствующие признаки.
 
+## Physical calibration boundary
+
+The current 15-candidate physical corpus is sufficient for acquisition
+diagnostics, not for surrogate promotion. EC95 is not a sole selector, and
+challenger artifacts are same-candidate committee voters only. Committee
+aggregation uses within-model rank, delta sign, and agreement; absolute CHDD
+is not averaged across model families. The production trajectory provider and
+Official CHDD authority remain unchanged until independent physical evidence
+supports a promotion.
+
 ## Full-horizon smoke
 
 ```powershell

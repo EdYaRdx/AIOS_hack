@@ -63,9 +63,11 @@ from .search_plan import (
     SearchPlanCompiler,
     SearchPlanExecutabilityResult,
     SearchPlanResolution,
+    IntentValidationResult,
     assess_search_plan_executability,
     compile_search_plan,
     ensure_executable_search_plan,
+    validate_search_intents,
 )
 from .candidate_set import CandidateSet
 
@@ -89,9 +91,11 @@ __all__ = [
     "SearchPlanCompiler",
     "SearchPlanExecutabilityResult",
     "SearchPlanResolution",
+    "IntentValidationResult",
     "assess_search_plan_executability",
     "ensure_executable_search_plan",
     "compile_search_plan",
+    "validate_search_intents",
     "CandidateSet",
     "EvidenceStatus",
     "ReadinessSnapshot",

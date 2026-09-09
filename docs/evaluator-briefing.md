@@ -9,6 +9,15 @@ For oral defense use [demo-and-defense.md](demo-and-defense.md),
 briefing remains the short evaluator path; the defense pack contains expanded
 answers and claim sources.
 
+## Productionization truth
+
+The production search path is ready as a bounded numerical workflow with
+coverage-first admission, typed MAS validation, Official CHDD, traceable
+provenance, and schedule parse-back. MAS physical superiority, multiwell
+production readiness, and physically calibrated acquisition are still false.
+The active provisional physical incumbent is `R1-W6-RATE195` at
+`11919.928708790138` M RUB; this is separate from predicted surrogate CHDD.
+
 ## One-minute truth
 
 | Поверхность | Текущий статус | Корректная формулировка |

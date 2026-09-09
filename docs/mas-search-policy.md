@@ -1,5 +1,25 @@
 # MAS / Search Policy
 
+## Current production boundary
+
+The current physical campaign does not support MAS as a physically better
+default. MAS is therefore optional/advisory: it proposes typed scope, while
+the deterministic optimizer preserves a bounded coverage floor and remains the
+source of numerical controls. The runtime records requested and resolved LLM
+provider routes, fallback reason, intent validation, and the compiled
+`SearchPlan`.
+
+The production acquisition boundary uses within-model rank and delta sign for
+same-candidate committee diagnostics. It never averages absolute CHDD across
+model families, never promotes a challenger artifact to the trajectory path,
+and never treats EC95 as a sole selector. Multiwell composition remains an
+experimental, physical-verification-gated preset.
+
+The current physical incumbent is `R1-W6-RATE195` at
+`11919.928708790138` M RUB (`+145.98055196608402` M RUB, `+1.2398606654427577%`)
+with independent replay absolute difference `0.0`. This does not promote the
+surrogate or establish organizer-native high-fidelity parity.
+
 ## Authority boundaries
 
 The MAS produces bounded typed search intents. It does not emit final rates,
@@ -63,6 +83,7 @@ selected scope, stage counts, raw/unique/admitted counts, provider calls,
 constraint results, and budget exhaustion. Predicted CHDD is not Strict OPM
 evidence and cannot replace the physical incumbent.
 
-H14-001 remains the physical incumbent from the existing evidence packet:
-`11918.286708230084` M RUB, reproduced twice with zero absolute difference.
-No new physical winner is promoted by this redesign.
+The active physical incumbent is `R1-W6-RATE195` from the current campaign:
+`11919.928708790138` M RUB, independently replayed with zero absolute
+difference. Historical H14-001 remains stored evidence; no surrogate or
+challenger is promoted by this redesign.
