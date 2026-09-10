@@ -7,13 +7,13 @@
 *.inc text eol=lf
 
 # Keep the repository-owned surrogate bytes opaque and byte-stable.
-artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/manifest.json binary
-artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/metrics.json binary
-artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/model_config.json binary
-artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/model_state_dict.pt binary
-artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/normalization.json binary
-artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/runtime_context.json binary
-artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/runtime_context.npz binary
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/manifest.json -text -eol -diff -merge
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/metrics.json -text -eol -diff -merge
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/model_config.json -text -eol -diff -merge
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/model_state_dict.pt -text -eol -diff -merge
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/normalization.json -text -eol -diff -merge
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/runtime_context.json -text -eol -diff -merge
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/runtime_context.npz -text -eol -diff -merge
 
 # Preserve the approved final schedule as an opaque evidence file.
-experiments/final_submission/wells_schedule.inc binary
+experiments/final_submission/wells_schedule.inc -text -eol -diff -merge
