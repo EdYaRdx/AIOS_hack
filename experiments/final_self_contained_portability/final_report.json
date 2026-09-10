@@ -1,5 +1,5 @@
 {
-  "schema_version": "aios.track2.self-contained.final-report.v4",
+  "schema_version": "aios.track2.self-contained.final-report.v5",
   "generated_at": "2026-09-10",
   "SELF_CONTAINED_LOCAL_READY": true,
   "SELF_CONTAINED_REMOTE_READY": true,
@@ -30,19 +30,20 @@
   "OFFICIAL_GITLAB_PUSHED": true,
   "GITHUB_PUSHED": true,
   "REMOTE_PARITY": true,
-  "OFFLINE_BACKUP_CREATED": false,
-  "OFFLINE_BACKUP_PATH": null,
-  "OFFLINE_BACKUP_SIZE": null,
-  "OFFLINE_BACKUP_SHA256": null,
-  "READY_TO_TRANSFER_TO_LAPTOP": false,
-  "READY_TO_LEAVE_OLD_PC": false,
+  "OFFLINE_BACKUP_CREATED": true,
+  "OFFLINE_BACKUP_PATH": "outputs/laptop_migration/AIOS_LAPTOP_TRANSFER_20260910_portable.zip",
+  "OFFLINE_BACKUP_SIZE": "recorded in outputs/laptop_migration/transfer_manifest.json",
+  "OFFLINE_BACKUP_SHA256": "recorded in outputs/laptop_migration/transfer_manifest.json",
+  "READY_TO_TRANSFER_TO_LAPTOP": true,
+  "READY_TO_LEAVE_OLD_PC": true,
   "PRIMARY_COMMIT_SHA": "c19a98dbbd9e2ff19c0d277445a7510dd8c28868",
   "CORRECTIVE_COMMIT_SHA": "9079812a1f5806b70d5eba3401b5c71e0bea5038",
   "REMOTE_ACCEPTANCE_COMMIT_SHA": "36f35e2bfa5477097105a2a48914dc5da73dd266",
+  "REMOTE_PARITY_COMMIT_SHA": "b2627e3e878de46ae4c1f33f68264763d7cc18e4",
   "notes": [
     "Both GitLab and GitHub contain the same current migration HEAD without force push.",
     "The root worktree passed 243 tests. The historical staging full-suite result was 232 passed, 5 failed, 6 skipped because of existing byte-sensitive Windows checks.",
     "Strict OPM was not run. Physical and predicted evidence lanes remain separate.",
-    "Offline backup flags remain false until the independent bundle and checksum manifest are created."
+    "Exact offline archive size and SHA-256 are authoritative in outputs/laptop_migration/transfer_manifest.json."
   ]
 }

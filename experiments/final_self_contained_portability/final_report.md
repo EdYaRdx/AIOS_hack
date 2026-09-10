@@ -42,7 +42,7 @@ from that clone passed artifact verification, known-stub, canonical
 reported 103 wells, 224/224 months, initial state 2007-01-01,
 `team_surrogate`, and artifact `wellst-v1-ec95df7f7c95`.
 
-Both GitLab and GitHub now contain the same HEAD and the corrective artifact
+Both GitLab and GitHub contain the same HEAD and the corrective artifact
 byte-preservation commit. The GitHub clone supplied the full runtime acceptance;
 GitLab parity was verified from the same commit SHA.
 
@@ -70,10 +70,13 @@ unchanged.
 
 `outputs/laptop_migration/` contains `LAPTOP_START_HERE.md`,
 `SECRETS_TO_TRANSFER.md`, a generated file manifest, checksums, and the
-portable offline bundle. The bundle excludes `.git`, virtual environments,
-caches, Docker images/cache, temporary runs, raw unnecessary OPM outputs, and
-actual secrets. Its final path, size, and SHA256 are recorded in
+portable offline bundle directory. The final portable ZIP is
+`outputs/laptop_migration/AIOS_LAPTOP_TRANSFER_20260910_portable.zip`; its
+exact size and SHA256 are recorded in
 `outputs/laptop_migration/transfer_manifest.json`.
+
+The portable archive excludes `.git`, virtual environments, caches, Docker
+images/cache, temporary runs, raw generated CHDD output, and actual secrets.
 
 ## Git state
 
@@ -82,6 +85,8 @@ The migration chain is:
 - `c19a98dbbd9e2ff19c0d277445a7510dd8c28868` — `Make AIOS Track 2 self-contained for deployment`
 - `9079812a1f5806b70d5eba3401b5c71e0bea5038` — `Preserve canonical artifact bytes across clones`
 - `36f35e2bfa5477097105a2a48914dc5da73dd266` — `Record remote acceptance for laptop migration`
+- `b2627e3e878de46ae4c1f33f68264763d7cc18e4` — `Record remote parity for laptop migration`
 
-Both remotes contain the same current HEAD without force push. Final backup
-flags are set only after the independent bundle and checksum manifest exist.
+Both remotes contain the same current HEAD without force push. The final
+ready-to-leave flag is set only after the independent bundle directory and
+checksum manifest were created and verified.

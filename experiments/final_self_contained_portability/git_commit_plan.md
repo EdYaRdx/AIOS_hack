@@ -53,7 +53,9 @@ Executed commits:
 
 - `c19a98dbbd9e2ff19c0d277445a7510dd8c28868` — `Make AIOS Track 2 self-contained for deployment`
 - `9079812a1f5806b70d5eba3401b5c71e0bea5038` — `Preserve canonical artifact bytes across clones`
+- `36f35e2bfa5477097105a2a48914dc5da73dd266` — `Record remote acceptance for laptop migration`
+- `b2627e3e878de46ae4c1f33f68264763d7cc18e4` — `Record remote parity for laptop migration`
 
-The corrective commit is present on GitHub. Official GitLab accepted the first
-commit but closed SSH access before the corrective push; this is recorded as
-the sole remote parity blocker.
+The corrective and receipt commits are present on both remotes. Both remote
+branches were verified at `b2627e3e878de46ae4c1f33f68264763d7cc18e4` before
+the offline bundle was sealed. No force push was used.
