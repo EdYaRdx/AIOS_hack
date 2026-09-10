@@ -1,0 +1,58 @@
+{
+  "schema_version": "aios.track2.final-production-red-team.v1",
+  "coverage_floor": {
+    "omit_stop": {
+      "floor_generated": 18,
+      "floor_admitted": 8,
+      "coverage_requested": ["stop", "rate_down", "rate_up"],
+      "coverage_admitted": ["stop", "rate_down", "rate_up"],
+      "admitted_count": 16,
+      "bounded_by_cap": true
+    },
+    "omit_rate": {
+      "floor_generated": 18,
+      "floor_admitted": 8,
+      "coverage_requested": ["stop", "rate_down", "rate_up"],
+      "coverage_admitted": ["stop", "rate_down", "rate_up"],
+      "admitted_count": 16,
+      "bounded_by_cap": true
+    },
+    "omit_all_mas_families": {
+      "floor_generated": 18,
+      "floor_admitted": 3,
+      "coverage_requested": ["stop", "rate_down", "rate_up"],
+      "coverage_admitted": ["stop", "rate_down", "rate_up"],
+      "admitted_count": 3,
+      "bounded_by_cap": true
+    }
+  },
+  "intent_validation": {
+    "oversized_horizon": {"status": "repaired", "repair": "window_clamped_to_scenario_horizon"},
+    "direction_mixed": {"status": "repaired", "repair": "direction_alias_normalized:mixed->both"},
+    "invalid_well": {"status": "failed_closed", "error": "unknown wells"},
+    "invalid_action_family": {"status": "failed_closed", "error": "role_incompatible_action_families"},
+    "second_iteration": {"status": "passed", "evidence": "tests/test_phase6_hardening.py"}
+  },
+  "committee": {
+    "same_candidate_set": "accepted",
+    "missing_candidate": "failed_closed: CommitteeCandidateSetMismatch",
+    "absolute_scale_shift": "ranking unchanged",
+    "authority": "advisory_only; final_winner_authority=false"
+  },
+  "fallback": {
+    "cli_smoke_status": "PASSED",
+    "requested_route": "fireworks",
+    "resolved_route": "openrouter",
+    "provider_match_status": "fallback",
+    "fallback_used": true,
+    "provider_specific_evidence_counted": false,
+    "secret_exposed": false
+  },
+  "defect_found_and_fixed": {
+    "severity": "HIGH",
+    "symptom": "balanced_multiwell discarded all deterministic floor records when MAS generated an empty pool",
+    "fix": "reserve up to one STOP/RATE_DOWN/RATE_UP floor representative before balanced admission",
+    "regression_test": "test_balanced_coverage_floor_survives_empty_mas_pool",
+    "status": "fixed_and_verified"
+  }
+}

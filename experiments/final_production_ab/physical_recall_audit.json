@@ -1,0 +1,45 @@
+{
+  "schema_version": "aios.track2.final-production-physical-recall.v1",
+  "status": "EVALUATION_ONLY_NO_NEW_OPM",
+  "corpus": {
+    "path": "experiments/physical_calibration/physical_candidate_corpus.json",
+    "size": 15,
+    "positive_count": 8,
+    "negative_count": 7,
+    "fidelity": "provisional_strict_opm",
+    "economic_authority": "OfficialChddAdapter/Official CHDD",
+    "selection_bias_note": "campaign-selected calibration corpus; not iid validation"
+  },
+  "known_families": {
+    "R1-W6-RATE195": {"label": "positive", "well_ids": ["6"], "action_family": "rate"},
+    "H14-001-consensus-injector-6-rate-200": {"label": "positive", "well_ids": ["6"], "action_family": "rate"},
+    "R1-W65-RATE140": {"label": "positive", "well_ids": ["65"], "action_family": "rate"},
+    "H14-003-rate-refinement-injector-65-rate-135": {"label": "positive", "well_ids": ["65"], "action_family": "rate"},
+    "R1-EC95-STOP-5W": {"label": "negative", "well_ids": ["13", "17", "6", "65", "76"], "action_family": "multiwell_stop"}
+  },
+  "modes": {
+    "MAS_OFF": {
+      "scope_well_exposure_recall": "3/3",
+      "admitted_family_representation_recall": "2/3",
+      "exact_candidate_id_recall": "0/3",
+      "top_k_exact_positive_recall": null,
+      "top_k_note": "not comparable: search candidate IDs are generated schedules, not corpus candidate IDs",
+      "known_negative_exact_promotion": false,
+      "negative_component_well_overlap": "2/5",
+      "admitted_unique_wells": ["6", "63", "66", "76"],
+      "physical_positive_claim_supported": false
+    },
+    "MAS_ON": {
+      "scope_well_exposure_recall": "3/3",
+      "admitted_family_representation_recall": "2/3",
+      "exact_candidate_id_recall": "0/3",
+      "top_k_exact_positive_recall": null,
+      "top_k_note": "not comparable: search candidate IDs are generated schedules, not corpus candidate IDs",
+      "known_negative_exact_promotion": false,
+      "negative_component_well_overlap": "2/5",
+      "admitted_unique_wells": ["6", "63", "66", "76"],
+      "physical_positive_claim_supported": false
+    }
+  },
+  "conclusion": "MAS does not improve known physical-positive recall in the controlled fixed-policy A/B. Well 6 is represented at rate-family level, well 65 is exposed in scope but not admitted, and no exact physical schedule identity is recovered. This supports MAS_PHYSICAL_VALUE_SUPPORTED=false."
+}

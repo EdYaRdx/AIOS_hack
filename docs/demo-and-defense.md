@@ -26,9 +26,9 @@ reject invalid candidates; the team surrogate predicts trajectories; and the
 same Official CHDD implementation scores baseline and candidates.
 
 The product produces an auditable RunResult and wells_schedule.inc, with
-provenance, diagnostics and parse-back evidence. The strongest local physical
-evidence is H14-001: +144.3385514060301 M RUB, or +1.2259146166052466%, in two
-identical local strict-OPM reproductions. That result is labelled
+provenance, diagnostics and parse-back evidence. The current local physical
+evidence is R1-W6-RATE195: +145.98055196608402 M RUB, or +1.2398606654427577%,
+in two identical local strict-OPM reproductions. That result is labelled
 PROVISIONAL_STRICT_OPM; organizer-native parity and submission NPV are not
 confirmed.
 
@@ -40,7 +40,7 @@ confirmed.
 | 00:30-01:15 | Architecture section and UI Overview | MAS proposes search scope; optimizer owns numeric controls; provider owns trajectories; Official CHDD owns economics. |
 | 01:15-02:00 | UI Run controls and Scenario inspector | Select baseline-real-initial-state-v1, verify 103 wells, 224 months, initial state 2007-01-01, and team_surrogate artifact identity. |
 | 02:00-03:00 | Stored canonical result or a prepared UI run | Show MAS OFF, seed 42, Normal, Recommended Wide-16, budget 256, width 16, baseline 5185.243089, best 5235.051104 and winner well 76. |
-| 03:00-04:00 | H14-001 evidence page | Show well 6 injector RATE 200, the two strict-OPM reproductions, Official CHDD values and zero reproduction difference. |
+| 03:00-04:00 | Current physical evidence page | Show R1-W6-RATE195, well 6 injector RATE 195, the two strict-OPM reproductions, Official CHDD values and zero reproduction difference. Mention H14-001 only as historical evidence. |
 | 04:00-04:40 | Evidence badges, diagnostics and claim boundary | Predicted and physical values use different trajectory surfaces. Local strict OPM is not organizer-native validation. |
 | 04:40-05:00 | Schedule download and run report | The deliverable is a schedule plus economic result, provenance, diagnostics and reproducibility metadata. |
 
@@ -83,8 +83,9 @@ The story is:
    baseline and candidate trajectories.
 10. Candidate ranking selects the best feasible result and the schedule writer
     produces wells_schedule.inc.
-11. PhysicalVerificationService may replay the manifest-approved H14-001
-    schedule through pinned strict OPM. This path is explicit and separate.
+11. PhysicalVerificationService may replay an approved current-incumbent
+    schedule through pinned strict OPM. This path is explicit and separate;
+    H14-001 remains a historical compatibility record.
 
 Authority boundaries:
 
@@ -99,8 +100,9 @@ Authority boundaries:
 
 ## E. H14-001 explanation
 
-H14-001 is the manifest-approved local physical incumbent, not a claim that
-every optimizer run rediscovers the same candidate.
+H14-001 is a historical manifest-approved local physical incumbent, not the
+current product winner and not a claim that every optimizer run rediscovers the
+same candidate.
 
 The golden manifest records:
 
@@ -220,7 +222,7 @@ If Docker, network or Polza fails:
 1. Use the stored Smoke result to prove the offline pipeline.
 2. Open the canonical inspector screenshot or stored canonical report.
 3. Show the canonical result register and schedule hash.
-4. Open H14-001 golden evidence and product reproduction JSON.
+4. Open current R1 physical evidence and product reproduction JSON; keep H14-001 historical.
 5. Show package manifest, artifact manifest and the exact commands in the
    submission-day checklist.
 6. Say explicitly which step was unavailable rather than simulating a green
@@ -245,7 +247,7 @@ Fallback artifacts:
 - Official CHDD is the shared economic authority for baseline and candidates.
 - Canonical predicted screening values are reproducible under their declared
   policy and provisional label.
-- H14-001 has two identical local strict-OPM reproductions.
+- R1-W6-RATE195 has two identical local strict-OPM reproductions; H14-001 is historical evidence.
 - The package, API/UI path and schedule parse-back are reproducible.
 
 ## L. Claims we must not make

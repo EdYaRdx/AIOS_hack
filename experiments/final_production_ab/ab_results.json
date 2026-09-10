@@ -1,0 +1,141 @@
+{
+  "schema_version": "aios.track2.final-production-ab.v1",
+  "audit_date": "2026-09-10",
+  "scope": "final production search and MAS A/B validation; no Strict OPM replay",
+  "scenario": {
+    "id": "baseline-real-initial-state-v1",
+    "catalog_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "initial_state": "2007-01-01",
+    "optimization_months": 224,
+    "evaluation_months": 224,
+    "well_count": 103,
+    "trajectory_provider": "team_surrogate",
+    "economic_authority": "OfficialChddAdapter/Official CHDD",
+    "seed": 42,
+    "evaluation_budget": 256,
+    "search_width": 16,
+    "search_profile": "normal",
+    "beam_width": 1,
+    "iterations": 1,
+    "constraints_unchanged": true
+  },
+  "authoritative_physical_incumbent": {
+    "candidate_id": "R1-W6-RATE195",
+    "chdd_m_rub": 11919.928708790138,
+    "delta_m_rub": 145.98055196608402,
+    "uplift_percent": 1.2398606654427577,
+    "reproductions": 2,
+    "absolute_diff_m_rub": 0.0,
+    "fidelity": "provisional_strict_opm",
+    "organizer_native_confirmed": false
+  },
+  "fair_comparison": {
+    "basis": "same canonical scenario, initial state, provider, budget, cap, constraints, beam and iterations; evidence_fixed_mas typed policy applied to both modes",
+    "modes": [
+      {
+        "mode": "MAS_OFF",
+        "mas_enabled": false,
+        "reasoner": "none; offline deterministic typed policy",
+        "baseline_predicted_chdd": 5185.243088568884,
+        "best_predicted_chdd": 5235.051104321841,
+        "delta_predicted_chdd": 49.808015752957544,
+        "selected_candidate": "baseline-real-initial-state-v1-seed-n0016",
+        "generated": 16,
+        "unique": 16,
+        "admitted": 16,
+        "floor_generated": 18,
+        "floor_admitted": 8,
+        "mas_generated": 42,
+        "mas_unique_additions": 24,
+        "evaluated_challengers": 16,
+        "surrogate_calls": 17,
+        "official_chdd_calls": 17,
+        "budget_exhausted": false,
+        "agent_trace_count": 0
+      },
+      {
+        "mode": "MAS_ON",
+        "mas_enabled": true,
+        "reasoner": "typed audit reasoner; live orchestration path exercised without provider-specific claim",
+        "baseline_predicted_chdd": 5185.243088568884,
+        "best_predicted_chdd": 5235.051104321841,
+        "delta_predicted_chdd": 49.808015752957544,
+        "selected_candidate": "baseline-real-initial-state-v1-seed-n0016",
+        "generated": 16,
+        "unique": 16,
+        "admitted": 16,
+        "floor_generated": 18,
+        "floor_admitted": 8,
+        "mas_generated": 42,
+        "mas_unique_additions": 24,
+        "evaluated_challengers": 16,
+        "surrogate_calls": 17,
+        "official_chdd_calls": 17,
+        "budget_exhausted": false,
+        "agent_trace_count": 8,
+        "llm_provider_specific_evidence": false
+      }
+    ],
+    "result_delta_between_modes": 0.0,
+    "pool_delta_between_modes": 0,
+    "fair_conclusion": "MAS is functional and traceable, but the fixed typed policy makes the numerical candidate pool identical in this controlled A/B. No MAS uplift beyond the deterministic floor is demonstrated."
+  },
+  "secondary_api_smoke": {
+    "mode": "MAS_ON",
+    "scenario": "baseline-real-initial-state-v1",
+    "budget": 2,
+    "search_width": 2,
+    "best_predicted_chdd": 5233.225587624789,
+    "delta_predicted_chdd": 47.982499055905464,
+    "mas_iterations": 2,
+    "api_status": 200,
+    "trace_count": 9,
+    "requested_provider": "fireworks",
+    "resolved_provider": "openrouter",
+    "fallback_used": true,
+    "fallback_reason": "resolved_provider_differs_from_requested_provider",
+    "provider_specific_evidence": false
+  },
+  "historical_width_evidence": {
+    "width_2_best_predicted_chdd": 5233.225588,
+    "width_16_best_predicted_chdd": 5235.051104,
+    "width_32_best_predicted_chdd": 5235.051104,
+    "source": "prior canonical search-width evidence; no strict OPM run"
+  },
+  "docker_smoke": {
+    "image": "aios-track2:final-ab-20260910",
+    "ui_http_status": 200,
+    "scenario_catalog_count": 3,
+    "canonical_inspector": {
+      "well_count": 103,
+      "optimization_months": 224,
+      "evaluation_months": 224,
+      "trajectory_provider": "team_surrogate"
+    },
+    "physical_capability_http_status": 200,
+    "mas_off": {
+      "http_status": 200,
+      "baseline_predicted_chdd": 5185.243088568884,
+      "best_predicted_chdd": 5233.225587624793,
+      "delta_predicted_chdd": 47.9824990559091,
+      "schedule_http_status": 200
+    },
+    "mas_on_live_llm": {
+      "http_status": 200,
+      "best_predicted_chdd": 5197.368280530012,
+      "delta_predicted_chdd": 12.125191961128621,
+      "trace_count": 9,
+      "provider_specific_evidence": false,
+      "interpretation": "Operational live-LLM smoke only; not comparable to the deterministic typed-policy A/B and not evidence of MAS value."
+    }
+  },
+  "verification": {
+    "pytest": "235 passed",
+    "compileall": "passed",
+    "pip_check": "No broken requirements found",
+    "git_diff_check": "passed with LF/CRLF normalization warnings only",
+    "docker_build": "passed",
+    "strict_opm_replay_executed": false,
+    "pushed": false
+  }
+}

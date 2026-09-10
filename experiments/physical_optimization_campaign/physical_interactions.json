@@ -1,0 +1,13 @@
+{
+  "baseline_chdd_m": 11773.948156824054,
+  "classification": "negative_interaction",
+  "interpretation": "Interaction is a diagnostic relative to independent H14 deltas, not an expected pair outcome.",
+  "pair_candidate_id": "R1-W6-W65-RATE200-135",
+  "pair_chdd_m": 11915.112954068012,
+  "pair_delta_m": 141.16479724395867,
+  "pair_interaction_m": -132.57994290302122,
+  "schema_version": "aios.track2.physical-optimization.interactions.v1",
+  "sum_individual_deltas_m": 273.7447401469799,
+  "well65_h14_delta_m": 129.4061887409498,
+  "well6_h14_delta_m": 144.3385514060301
+}

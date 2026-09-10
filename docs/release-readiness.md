@@ -57,16 +57,19 @@ causal ablation.
 The Phase20 receipt records an earlier sealed snapshot. The current candidate
 ZIP is generated output and must be rebuilt after any source change.
 
-## H14 physical evidence
+## Current R1 physical evidence
 
 | Claim | Value |
 |---|---:|
 | Baseline Official CHDD | 11773.948156824054 M RUB |
-| H14-001 Official CHDD | 11918.286708230084 M RUB |
-| Delta | +144.3385514060301 M RUB |
-| Uplift | +1.2259146166052466% |
+| R1-W6-RATE195 Official CHDD | 11919.928708790138 M RUB |
+| Delta | +145.98055196608402 M RUB |
+| Uplift | +1.2398606654427577% |
 | Verification | PROVISIONAL_STRICT_OPM |
 | Organizer-native uplift | NOT CONFIRMED |
+
+Historical H14-001 evidence remains available in
+[h14-evidence.md](h14-evidence.md) and is not the current incumbent.
 
 ## Release gates
 

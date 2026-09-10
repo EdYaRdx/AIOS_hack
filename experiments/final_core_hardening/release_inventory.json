@@ -1,0 +1,51 @@
+﻿{
+    "schema_version":  "aios.track2.final-core-hardening.release-inventory.v1",
+    "audit_date":  "2026-09-10",
+    "staging":  "release_staging_final",
+    "included":  [
+                     "README.md",
+                     "AGENTS.md",
+                     ".env.example",
+                     ".dockerignore",
+                     "Dockerfile",
+                     "pyproject.toml",
+                     "src/",
+                     "configs/",
+                     "selected docs/",
+                     "campaign canonical scenario and initial state",
+                     "phase17 manifests",
+                     "R1 physical incumbent registry/materialization/schedule",
+                     "official CHDD/Model Z runtime inputs",
+                     "outputs/final_submission/",
+                     "experiments/final_core_hardening/"
+                 ],
+    "excluded":  [
+                     ".env",
+                     "provider tokens",
+                     "artifacts/model weights",
+                     "BLIND/private inputs",
+                     "venv",
+                     "pycache",
+                     "pytest cache",
+                     "raw OPM outputs",
+                     "temporary research archives",
+                     "developer absolute paths"
+                 ],
+    "current_physical_incumbent":  "R1-W6-RATE195",
+    "final_schedule":  "outputs/final_submission/wells_schedule.inc",
+    "final_schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "final_schedule_bytes":  1063391,
+    "organizer_native_status":  "NOT_CONFIRMED",
+    "package_sha256":  "896300bd54a2b8ded7ed859398a8a697cf04048fff03260a39b6aae601a73e65",
+    "package_size_bytes":  36444108,
+    "package_filename":  "outputs/aios-track2-release-candidate-20260910.zip",
+    "package_top_level":  [
+                              "configs",
+                              "docs",
+                              "experiments",
+                              "external",
+                              "outputs",
+                              "src"
+                          ],
+    "final_staging_exclusion_scan":  "PASS"
+}

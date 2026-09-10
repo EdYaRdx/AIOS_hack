@@ -1,0 +1,74 @@
+{
+  "schema_version": "aios.track2.final-independent-review.release-readiness.v1",
+  "review_date": "2026-09-10",
+  "implementation_status": "COMPLETE_WITH_EXTERNAL_BLOCKERS",
+  "flags": {
+    "CRITICAL_OPEN": 0,
+    "HIGH_OPEN": 0,
+    "MEDIUM_OPEN": 0,
+    "CORE_RUNTIME_READY": true,
+    "API_READY": true,
+    "UI_READY": true,
+    "DOCUMENTATION_READY": true,
+    "CURRENT_PHYSICAL_INCUMBENT_VERIFIED": true,
+    "FINAL_SCHEDULE_VERIFIED": true,
+    "SECURITY_READY": true,
+    "PORTABILITY_READY": true,
+    "DOCKER_READY": true,
+    "MAS_POLICY_CORRECT": true,
+    "MAS_PHYSICAL_VALUE_SUPPORTED": false,
+    "COMMITTEE_ADVISORY_BOUNDARY_CORRECT": true,
+    "MULTIWELL_PRODUCTION_READY": false,
+    "CLEAN_ENVIRONMENT_PASS": true,
+    "FINAL_RELEASE_PACKAGE_READY": true,
+    "TESTS_PASS": true,
+    "PREPRODUCTION_READY": true,
+    "SUBMISSION_FREEZE_READY": false,
+    "READY_TO_COMMIT": true,
+    "PUSHED": false,
+    "COMMITTED": false
+  },
+  "external_blockers": [
+    "Organizer-native Model Z parity is not confirmed.",
+    "High-fidelity Model Z verification is not confirmed.",
+    "Current Strict OPM replay capability is environment-dependent and was not rerun in this audit.",
+    "Live browser/mobile/accessibility smoke was unavailable because the browser connector was unavailable."
+  ],
+  "physical_incumbent": {
+    "id": "R1-W6-RATE195",
+    "candidate_chdd_m_rub": 11919.928708790138,
+    "baseline_chdd_m_rub": 11773.948156824054,
+    "delta_chdd_m_rub": 145.98055196608402,
+    "uplift_percent": 1.2398606654427577,
+    "reproduction_count": 2,
+    "reproduction_absolute_diff_m_rub": 0.0,
+    "fidelity": "provisional_strict_opm",
+    "organizer_native_confirmed": false
+  },
+  "final_schedule": {
+    "path": "outputs/final_submission/wells_schedule.inc",
+    "sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "bytes": 1063391,
+    "date_count": 224,
+    "semantic_wells": 103,
+    "changed_wells": ["6"],
+    "candidate_rate": 195.0
+  },
+  "release_package": {
+    "path": "outputs/aios-track2-release-candidate-20260910.zip",
+    "sha256": "245c9c70338d1983c2b790502281c19bb943d6c3b68f3f6e07714ad746d20f54",
+    "entries": 154,
+    "overlap_hash_mismatches": 0,
+    "secret_hits": 0,
+    "forbidden_entries": 0
+  },
+  "validation": {
+    "pytest": "236 passed in 154.73s before final test-only assertion; targeted assertion 1 passed",
+    "compileall": "passed",
+    "pip_check": "No broken requirements found",
+    "git_diff_check": "passed",
+    "docker_build": "passed",
+    "docker_http_smoke": {"root": 200, "api_status": 200, "scenario_count": 3},
+    "clean_staging_smoke": {"root": 200, "api_status": 200, "offline_smoke_run": 200, "mas_on_without_key": 400}
+  }
+}

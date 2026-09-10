@@ -1,0 +1,76 @@
+{
+  "schema_version": "aios.track2.final-ui-docs-polish.ui-audit.v1",
+  "date": "2026-09-10",
+  "active_shell": "src/aios_track2/api/ui.py",
+  "api_smoke": {
+    "http_root": 200,
+    "status": "COMPLETE_WITH_EXTERNAL_BLOCKERS",
+    "scenarios": [
+      "phase1-known-stub",
+      "kt2-surrogate-demo",
+      "baseline-real-initial-state-v1"
+    ],
+    "current_physical_incumbent": "R1-W6-RATE195",
+    "current_control": {
+      "well_id": "6",
+      "role": "injector",
+      "control_mode": "RATE",
+      "candidate_rate": 195.0,
+      "window": "2007-01-01..2025-08-01"
+    },
+    "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "fidelity": "provisional_strict_opm",
+    "replay_capability": "blocked_by_environment",
+    "replay_reasons": [
+      "native_flow_or_opm_missing",
+      "project_runner_not_configured"
+    ]
+  },
+  "surfaces": {
+    "overview": {
+      "status": "PASS",
+      "evidence": "Current physical incumbent, predicted surrogate lane, organizer boundary and evaluator path are visible."
+    },
+    "run_controls": {
+      "status": "PASS",
+      "evidence": "Approved scenario catalog, provider preflight, MAS ON/OFF, seed, evaluation budget, search width and profile are exposed."
+    },
+    "scenario_inspector": {
+      "status": "PASS",
+      "evidence": "Canonical inspector exposes 103 wells, 224/224 months, initial state, provider, artifact, predicted status and physical reference."
+    },
+    "results": {
+      "status": "PASS",
+      "evidence": "Predicted CHDD, physical reference, value status, search accounting, MAS trace, diagnostics and schedule download remain separate."
+    },
+    "mas": {
+      "status": "PASS_ADVISORY",
+      "evidence": "UI describes MAS as planning/prioritization; numerical optimizer remains authority and no benefit claim is made."
+    },
+    "physical_verification": {
+      "status": "PASS_WITH_EXTERNAL_BLOCKER",
+      "evidence": "R1 identity, control, window, schedule hash, CHDD, delta, uplift, replay count, absolute diff and fidelity are exposed. Unavailable environment is not rendered as candidate failure."
+    },
+    "responsive": {
+      "status": "UNVERIFIED",
+      "evidence": "Responsive CSS exists for 1180px, 820px and 520px breakpoints; browser connector was unavailable for live viewport smoke."
+    },
+    "accessibility": {
+      "status": "PARTIAL",
+      "evidence": "Labels, focus styles, live status regions and aria-current are present; real keyboard/screen-reader smoke was not available."
+    }
+  },
+  "critical_defects": 0,
+  "high_defects": 0,
+  "browser_connector_available": false,
+  "docker_ui_smoke": {
+    "status": "PASS",
+    "image": "aios-track2:ui-polish-20260910",
+    "root_http": 200,
+    "status_http": 200,
+    "scenarios": 3,
+    "container_removed": true
+  },
+  "pushed": false,
+  "committed": false
+}

@@ -1,7 +1,8 @@
 """Product-owned boundary for bounded physical verification.
 
-The normal optimizer remains surrogate-backed.  This module exposes only the
-approved H14-001 evidence lane and composes the existing strict-OPM runner.
+The normal optimizer remains surrogate-backed. Physical verification accepts
+only identities from the approved incumbent registry and composes the existing
+strict-OPM runner without accepting arbitrary schedules from API callers.
 """
 
 from __future__ import annotations
@@ -31,6 +32,10 @@ from .opm import (
 PHYSICAL_SCHEMA = "aios.track2.physical-verification.v1"
 GOLDEN_MANIFEST_SCHEMA = "aios.track2.golden-physical-incumbent.v1"
 GOLDEN_INCUMBENT_ID = "H14-001"
+CURRENT_PHYSICAL_INCUMBENT_ID = "R1-W6-RATE195"
+CURRENT_PHYSICAL_INCUMBENT_RELATIVE = Path("experiments/physical_optimization_campaign/physical_incumbent.json")
+CURRENT_MATERIALIZATION_RELATIVE = Path("experiments/physical_optimization_campaign/candidate_materialization.json")
+CURRENT_SCHEDULE_RELATIVE = Path("experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc")
 GOLDEN_MANIFEST_RELATIVE = Path("experiments/phase17/golden_physical_incumbent.json")
 PHYSICAL_OUTPUT_RELATIVE = Path("outputs/physical_verifications")
 BASELINE_REPLAY_RELATIVE = Path("experiments/campaign/replays/baseline_local_strict_opm.json")
@@ -190,6 +195,127 @@ def load_golden_physical_manifest(repo_root: str | Path | None = None) -> dict[s
     return payload
 
 
+def _load_json(path: Path, *, code: str, message: str) -> dict[str, Any]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise PhysicalVerificationError(code, message) from exc
+    if not isinstance(payload, dict):
+        raise PhysicalVerificationError(code, message)
+    return payload
+
+
+def load_current_physical_incumbent(repo_root: str | Path | None = None) -> dict[str, Any]:
+    """Resolve the current provisional physical incumbent from campaign evidence."""
+
+    root = Path(repo_root or discover_repo_root()).resolve()
+    evidence = _load_json(
+        root / CURRENT_PHYSICAL_INCUMBENT_RELATIVE,
+        code="PHYSICAL_INCUMBENT_UNAVAILABLE",
+        message="current physical incumbent evidence is unavailable",
+    )
+    if evidence.get("schema_version") != "aios.track2.physical-optimization.incumbent.v1":
+        raise PhysicalVerificationError("PHYSICAL_INCUMBENT_INVALID", "unsupported physical incumbent evidence")
+    winner = evidence.get("candidate_round1_winner")
+    if not isinstance(winner, dict) or evidence.get("final_physical_incumbent") != CURRENT_PHYSICAL_INCUMBENT_ID:
+        raise PhysicalVerificationError("PHYSICAL_INCUMBENT_INVALID", "current physical incumbent identity is invalid")
+    materialization = _load_json(
+        root / CURRENT_MATERIALIZATION_RELATIVE,
+        code="PHYSICAL_INCUMBENT_UNAVAILABLE",
+        message="current physical materialization evidence is unavailable",
+    )
+    candidate = next(
+        (
+            item for item in materialization.get("candidates", ())
+            if isinstance(item, dict) and item.get("candidate_id") == CURRENT_PHYSICAL_INCUMBENT_ID
+        ),
+        None,
+    )
+    if not isinstance(candidate, dict):
+        raise PhysicalVerificationError("PHYSICAL_INCUMBENT_INVALID", "current incumbent materialization is missing")
+    materializer = candidate.get("materializer")
+    if not isinstance(materializer, dict):
+        raise PhysicalVerificationError("PHYSICAL_INCUMBENT_INVALID", "current incumbent schedule identity is missing")
+    schedule_relative = str(candidate.get("schedule") or CURRENT_SCHEDULE_RELATIVE.as_posix())
+    schedule = _inside(root, schedule_relative, code="PHYSICAL_INCUMBENT_PATH_INVALID")
+    schedule_hash = str(candidate.get("raw_sha256") or "").lower()
+    if not schedule.is_file() or not schedule_hash:
+        raise PhysicalVerificationError("PHYSICAL_INCUMBENT_SCHEDULE_HASH_MISMATCH", "current incumbent schedule identity does not match")
+    actual_hash = _sha256(schedule).lower()
+    if actual_hash != schedule_hash:
+        raise PhysicalVerificationError("PHYSICAL_INCUMBENT_SCHEDULE_HASH_MISMATCH", "current incumbent schedule identity does not match")
+    baseline_relative = Path("external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc")
+    baseline = _inside(root, baseline_relative.as_posix(), code="PHYSICAL_INCUMBENT_PATH_INVALID")
+    baseline_hash = _sha256(baseline).lower() if baseline.is_file() else ""
+    if not baseline.is_file() or not baseline_hash:
+        raise PhysicalVerificationError("PHYSICAL_INCUMBENT_BASELINE_HASH_MISMATCH", "current incumbent baseline identity does not match")
+    typed_events = candidate.get("typed_events")
+    if not isinstance(typed_events, list) or not typed_events:
+        raise PhysicalVerificationError("PHYSICAL_INCUMBENT_INVALID", "current incumbent semantic events are missing")
+    reproduction = evidence.get("independent_reproduction") or {}
+    return {
+        "schema_version": "aios.track2.approved-physical-incumbent.v1",
+        "incumbent_id": CURRENT_PHYSICAL_INCUMBENT_ID,
+        "candidate_id": CURRENT_PHYSICAL_INCUMBENT_ID,
+        "scenario_id": "baseline-real-initial-state-v1",
+        "schedule": {
+            "relative_path": schedule_relative,
+            "sha256": actual_hash,
+            "baseline_schedule_relative_path": baseline_relative.as_posix(),
+            "baseline_schedule_sha256": baseline_hash,
+        },
+        "control_semantics": {
+            "window": {"start": "2007-01-01", "end": "2025-08-01", "date_count": 224},
+            "changed_control_count": int(materializer.get("changed_control_count", 0)),
+            "changed_wells": list(candidate.get("changed_wells", ())),
+            "intended_controls": {
+                "well_id": "6",
+                "role": "injector",
+                "control_mode": "RATE",
+                "candidate_rate": float(typed_events[0].get("target_rate")),
+                "mode": str(typed_events[0].get("target_mode", "injector")),
+            },
+            "typed_events": typed_events,
+        },
+        "expected_result": {
+            "official_chdd_m": float(winner["chdd_m"]),
+            "baseline_chdd_m": float(winner["chdd_m"] - winner["delta_m"]),
+            "delta_chdd_m": float(winner["delta_m"]),
+            "uplift_percent": float(winner["uplift_percent"]),
+            "absolute_tolerance": 1e-6,
+        },
+        "independent_reproduction": {
+            "reproduction_count": 2 if reproduction.get("passed") else 0,
+            "absolute_diff_m": float(reproduction.get("absolute_diff_m", 0.0)),
+        },
+        "claim_boundary": {
+            "physical_verification_level": "PROVISIONAL_STRICT_OPM",
+            "organizer_native_verified": False,
+        },
+        "verification_source": "current_physical_incumbent_registry",
+        "fidelity": evidence.get("fidelity", "provisional_strict_opm"),
+        "sources": [CURRENT_PHYSICAL_INCUMBENT_RELATIVE.as_posix(), CURRENT_MATERIALIZATION_RELATIVE.as_posix()],
+    }
+
+
+def load_approved_physical_incumbent(
+    repo_root: str | Path | None = None,
+    incumbent_id: str | None = None,
+) -> dict[str, Any]:
+    """Resolve only current or explicitly historical approved identities."""
+
+    requested = incumbent_id or CURRENT_PHYSICAL_INCUMBENT_ID
+    if requested == CURRENT_PHYSICAL_INCUMBENT_ID:
+        return load_current_physical_incumbent(repo_root)
+    if requested == GOLDEN_INCUMBENT_ID:
+        return load_golden_physical_manifest(repo_root)
+    raise PhysicalVerificationError(
+        "PHYSICAL_INCUMBENT_NOT_APPROVED",
+        f"physical incumbent is not approved: {requested}",
+        status_code=422,
+    )
+
+
 def _control_dict(control: Any) -> dict[str, Any]:
     return {
         "well_id": control.well_id,
@@ -249,7 +375,9 @@ def audit_schedule_controls(
             "control_mode": "RATE",
             "baseline_rates_observed": before_rates,
             "candidate_rates_observed": after_rates,
-            "requested_candidate_rate": 200.0,
+        # Keep this diagnostic derived from the parsed candidate.  The current
+        # R1 incumbent uses RATE195; the historical H14 schedule uses RATE200.
+        "requested_candidate_rate": after_rates[0] if len(after_rates) == 1 else None,
         },
         "parsed_controls": {
             "changed_control_count": len(changes),
@@ -290,7 +418,7 @@ def _redact_paths(value: Any, root: Path, key: str | None = None) -> Any:
 
 
 class PhysicalVerificationService:
-    """Run only the approved, bounded H14-001 strict-OPM verification."""
+    """Run only an approved, bounded strict-OPM verification."""
 
     def __init__(self, repo_root: str | Path | None = None, output_root: str | Path | None = None) -> None:
         self.repo_root = Path(repo_root or discover_repo_root()).resolve()
@@ -299,7 +427,25 @@ class PhysicalVerificationService:
         self._lock = Lock()
 
     def capability(self) -> dict[str, Any]:
-        return check_strict_opm_capability(self.repo_root).to_dict()
+        capability = check_strict_opm_capability(self.repo_root).to_dict()
+        try:
+            approved = load_approved_physical_incumbent(self.repo_root)
+            capability["current_incumbent_id"] = CURRENT_PHYSICAL_INCUMBENT_ID
+            capability["approved_incumbent"] = {
+                "incumbent_id": approved["incumbent_id"],
+                "candidate_id": approved["candidate_id"],
+                "scenario_id": approved["scenario_id"],
+                "official_chdd_m": approved["expected_result"]["official_chdd_m"],
+                "delta_chdd_m": approved["expected_result"]["delta_chdd_m"],
+                "uplift_percent": approved["expected_result"]["uplift_percent"],
+                "schedule_sha256": approved["schedule"]["sha256"],
+                "fidelity": approved.get("fidelity", "provisional_strict_opm"),
+                "historical": approved["incumbent_id"] == GOLDEN_INCUMBENT_ID,
+            }
+        except PhysicalVerificationError as exc:
+            capability["current_incumbent_id"] = CURRENT_PHYSICAL_INCUMBENT_ID
+            capability["approved_incumbent"] = {"status": "UNAVAILABLE", "code": exc.code}
+        return capability
 
     def get(self, verification_id: str) -> dict[str, Any]:
         self._validate_id(verification_id)
@@ -313,18 +459,39 @@ class PhysicalVerificationService:
         return _redact_paths(result, self.repo_root)
 
     def verify_golden(self, *, timeout_seconds: int = 3 * 60 * 60) -> PhysicalVerificationResult:
+        return self._verify_approved_manifest(
+            load_approved_physical_incumbent(self.repo_root, GOLDEN_INCUMBENT_ID),
+            timeout_seconds=timeout_seconds,
+        )
+
+    def verify_incumbent(
+        self,
+        incumbent_id: str | None = None,
+        *,
+        timeout_seconds: int = 3 * 60 * 60,
+    ) -> PhysicalVerificationResult:
+        return self._verify_approved_manifest(
+            load_approved_physical_incumbent(self.repo_root, incumbent_id),
+            timeout_seconds=timeout_seconds,
+        )
+
+    def _verify_approved_manifest(
+        self,
+        manifest: Mapping[str, Any],
+        *,
+        timeout_seconds: int,
+    ) -> PhysicalVerificationResult:
         if not 1 <= timeout_seconds <= 3 * 60 * 60:
             raise PhysicalVerificationError("PHYSICAL_TIMEOUT_INVALID", "physical verification timeout is out of bounds")
         with self._lock:
-            manifest = load_golden_physical_manifest(self.repo_root)
-            verification_id = f"h14-001-{uuid4().hex[:10]}"
+            verification_id = f"{str(manifest['incumbent_id']).lower()}-{uuid4().hex[:10]}"
             run_dir = self.output_root / verification_id
             run_dir.mkdir(parents=True, exist_ok=False)
             schedule = _inside(self.repo_root, str(manifest["schedule"]["relative_path"]), code="GOLDEN_PATH_INVALID")
             schedule_hash = _sha256(schedule)
             request = PhysicalVerificationRequest(
                 verification_id=verification_id,
-                incumbent_id=GOLDEN_INCUMBENT_ID,
+                incumbent_id=str(manifest["incumbent_id"]),
                 candidate_id=str(manifest["candidate_id"]),
                 scenario_id=str(manifest["scenario_id"]),
                 schedule_sha256=schedule_hash,
@@ -372,15 +539,19 @@ class PhysicalVerificationService:
                     start=str(manifest["control_semantics"]["window"]["start"]),
                     end=str(manifest["control_semantics"]["window"]["end"]),
                 )
+                intended = manifest["control_semantics"].get("intended_controls", {})
+                expected_rate = intended.get("candidate_rate")
+                expected_mode = str(intended.get("mode", intended.get("role", ""))).lower()
+                expected_control_mode = str(intended.get("control_mode", "")).upper()
                 checks = {
                     "candidate_identity": replay.candidate_id == request.candidate_id,
                     "schedule_identity": replay.input_identity.get("product_schedule_sha256", "").lower() == schedule_hash.lower(),
                     "control_semantics": controls["changed_control_count"] == int(manifest["control_semantics"]["changed_control_count"]),
                     "control_target_identity": controls["changed_wells"] == list(manifest["control_semantics"]["changed_wells"])
                     and all(
-                        item["after"]["mode"] == "injector"
-                        and item["after"]["control_mode"] == "RATE"
-                        and item["after"]["target_rate"] == 200.0
+                        str(item["after"]["mode"]).lower() == expected_mode
+                        and str(item["after"]["control_mode"]).upper() == expected_control_mode
+                        and item["after"]["target_rate"] == expected_rate
                         for item in controls["changes"]
                     ),
                     "official_chdd_tolerance": replay.official_chdd_m is not None and abs(
@@ -403,7 +574,7 @@ class PhysicalVerificationService:
                     runtime_s=replay.runtime_s,
                     control_semantics=controls,
                     provenance={
-                        "source": "product_level_golden_replay",
+                        "source": manifest.get("verification_source", "approved_physical_incumbent"),
                         "verification_backend": "strict_opm",
                         "simulator_name": replay.simulator_name,
                         "simulator_version": replay.simulator_version,
@@ -412,7 +583,7 @@ class PhysicalVerificationService:
                     },
                     diagnostics={"checks": checks, "replay": replay.to_dict(), "capability": capability},
                     failure_code=None if success else (replay.failure_code or "PHYSICAL_VERIFICATION_CHECK_FAILED"),
-                    failure_reason=None if success else "golden replay completed but one or more identity checks failed",
+                    failure_reason=None if success else "approved replay completed but one or more identity checks failed",
                     warnings=(
                         "Runtime constraints are not re-derived by the strict-OPM replay lane."
                         if replay.success
@@ -453,7 +624,7 @@ class PhysicalVerificationService:
             uplift_percent=None,
             runtime_s=None,
             control_semantics={},
-            provenance={"source": "product_level_golden_replay", "verification_backend": "strict_opm"},
+            provenance={"source": "approved_physical_incumbent", "verification_backend": "strict_opm"},
             diagnostics={"capability": dict(capability)},
             failure_code=code,
             failure_reason=reason,
@@ -475,6 +646,10 @@ class PhysicalVerificationService:
 
 
 __all__ = [
+    "CURRENT_MATERIALIZATION_RELATIVE",
+    "CURRENT_PHYSICAL_INCUMBENT_ID",
+    "CURRENT_PHYSICAL_INCUMBENT_RELATIVE",
+    "CURRENT_SCHEDULE_RELATIVE",
     "GOLDEN_INCUMBENT_ID",
     "GOLDEN_MANIFEST_RELATIVE",
     "PHYSICAL_CHDD_ABS_TOLERANCE",
@@ -483,5 +658,7 @@ __all__ = [
     "PhysicalVerificationResult",
     "PhysicalVerificationService",
     "audit_schedule_controls",
+    "load_approved_physical_incumbent",
+    "load_current_physical_incumbent",
     "load_golden_physical_manifest",
 ]

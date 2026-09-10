@@ -25,6 +25,10 @@ from .experiments import ExperimentSpec, export_experiment_csv, run_experiment
 from .packaging import PackageResult, build_submission, canonical_package_sha256
 from .artifacts import ArtifactCheck, check_artifacts, load_artifact_manifest
 from .physical import (
+    CURRENT_MATERIALIZATION_RELATIVE,
+    CURRENT_PHYSICAL_INCUMBENT_ID,
+    CURRENT_PHYSICAL_INCUMBENT_RELATIVE,
+    CURRENT_SCHEDULE_RELATIVE,
     GOLDEN_INCUMBENT_ID,
     GOLDEN_MANIFEST_RELATIVE,
     PHYSICAL_CHDD_ABS_TOLERANCE,
@@ -33,6 +37,8 @@ from .physical import (
     PhysicalVerificationResult,
     PhysicalVerificationService,
     audit_schedule_controls,
+    load_approved_physical_incumbent,
+    load_current_physical_incumbent,
     load_golden_physical_manifest,
 )
 from .economic_audit import audit_report, build_economics_payload, build_submission_claim, load_parity_references
@@ -117,6 +123,10 @@ __all__ = [
     "check_artifacts",
     "load_artifact_manifest",
     "GOLDEN_INCUMBENT_ID",
+    "CURRENT_MATERIALIZATION_RELATIVE",
+    "CURRENT_PHYSICAL_INCUMBENT_ID",
+    "CURRENT_PHYSICAL_INCUMBENT_RELATIVE",
+    "CURRENT_SCHEDULE_RELATIVE",
     "GOLDEN_MANIFEST_RELATIVE",
     "PHYSICAL_CHDD_ABS_TOLERANCE",
     "PhysicalVerificationError",
@@ -124,6 +134,8 @@ __all__ = [
     "PhysicalVerificationResult",
     "PhysicalVerificationService",
     "audit_schedule_controls",
+    "load_approved_physical_incumbent",
+    "load_current_physical_incumbent",
     "load_golden_physical_manifest",
     "audit_report",
     "build_economics_payload",

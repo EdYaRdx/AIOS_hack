@@ -90,10 +90,11 @@ Top candidates позволяют сравнить несколько screened c
 winner. Если delta равна нулю, смотрите diagnostics: alternatives могли быть
 отсечены budget/search width, оказаться infeasible или быть хуже baseline.
 
-### H14 panel
+### Physical evidence panel
 
-H14-001 отображается отдельной evidence-панелью. Его physical result нельзя
-смешивать с predicted карточками текущего run. Подробная интерпретация:
+Текущий `R1-W6-RATE195` отображается отдельной physical evidence-панелью. Его
+physical result нельзя смешивать с predicted карточками текущего run. H14-001
+остаётся историческим reference. Подробная интерпретация:
 [H14 evidence](h14-evidence.md).
 
 ### Download

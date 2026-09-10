@@ -18,6 +18,7 @@ from aios_track2.mas import (
     DEFAULT_PHYSICAL_ACQUISITION_POLICY,
     NumericalPlanningTools,
     OfflineFieldCoordinator,
+    build_physical_acquisition_diagnostic,
     build_evidence_fixed_intents,
 )
 from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent, to_jsonable
@@ -168,6 +169,7 @@ def optimize_scenario(
                 additional_intents=additional_intents,
                 constraint_review=constraint_review,
                 region_map=region_map,
+                allow_horizon_clamp=live_mas is not None,
             )
             search_plan_resolution = ensure_executable_search_plan(scenario, requested_search_plan)
             search_plan = search_plan_resolution.effective_plan
@@ -251,6 +253,10 @@ def optimize_scenario(
         "candidate_stage_counts": dict(optimizer_diagnostics.get("candidate_stage_counts", {})),
         "coverage_floor_requested": list(optimizer_diagnostics.get("coverage_floor_requested", ())),
         "coverage_floor_admitted": list(optimizer_diagnostics.get("coverage_floor_admitted", ())),
+        "floor_generated": optimizer_diagnostics.get("floor_generated", 0),
+        "floor_admitted": optimizer_diagnostics.get("floor_admitted", 0),
+        "mas_generated": optimizer_diagnostics.get("mas_generated", 0),
+        "mas_unique_additions": optimizer_diagnostics.get("mas_unique_additions", 0),
         "admission_strategy": optimizer_diagnostics.get("admission_strategy", "legacy"),
         "multiwell_candidates": sum(
             value
@@ -286,6 +292,10 @@ def optimize_scenario(
         top_evaluations.append(evaluation)
         if len(top_evaluations) >= scenario.artifacts.top_k:
             break
+
+    optimizer_diagnostics["physical_acquisition"] = build_physical_acquisition_diagnostic(
+        [evaluation.candidate.candidate_id for evaluation in decision.history]
+    )
 
     run_dir = scenario.artifacts.output_root / scenario.effective_run_id
     run_dir.mkdir(parents=True, exist_ok=True)

@@ -145,13 +145,13 @@ AIOS-controlled period only. Keep the following evidence lanes separate:
 | Lane | Meaning | Allowed claim |
 |---|---|---|
 | Predicted surrogate | Search/ranking trajectory plus Official CHDD | provisional predicted CHDD |
-| H14-001 physical evidence | Stored/replayed local Strict OPM incumbent | `PROVISIONAL_STRICT_OPM` |
+| Current R1 physical evidence | Stored/replayed local Strict OPM incumbent; H14 is historical | `PROVISIONAL_STRICT_OPM` |
 | Organizer reference | Native organizer parity and protected labels | not confirmed locally |
 
 The strongest predicted schedule is the selected schedule from the canonical
 run whose report, seed, budget, search preset, provider artifact and schedule
-hash are retained together. Do not substitute the stored H14 schedule for the
-predicted canonical schedule, or vice versa.
+hash are retained together. Do not substitute the stored R1 physical schedule
+or historical H14 schedule for the predicted canonical schedule, or vice versa.
 
 ## 7. Release package and final checks
 

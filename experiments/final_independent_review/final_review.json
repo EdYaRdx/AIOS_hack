@@ -1,0 +1,59 @@
+{
+  "schema_version": "aios.track2.final-independent-review.v1",
+  "review_date": "2026-09-10",
+  "repository": "AIOS Track 2",
+  "head": "3c350a5ccdc00364174823f297f99578abcc4a1e",
+  "branch": "main",
+  "verdict": "PREPRODUCTION_READY_WITH_EXTERNAL_BLOCKERS",
+  "summary": {
+    "critical_open": 0,
+    "high_open": 0,
+    "medium_open": 0,
+    "fixed_medium_findings": 2,
+    "mas_policy": "OPTIONAL / ADVISORY",
+    "mas_physical_value_supported": false,
+    "official_chdd_authority": true,
+    "multiwell_production_ready": false,
+    "organizer_native_parity_confirmed": false
+  },
+  "verified_claims": {
+    "current_physical_incumbent": "R1-W6-RATE195",
+    "current_physical_chdd_m_rub": 11919.928708790138,
+    "current_physical_delta_m_rub": 145.98055196608402,
+    "current_physical_uplift_percent": 1.2398606654427577,
+    "reproduction_count": 2,
+    "reproduction_absolute_diff_m_rub": 0.0,
+    "final_schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "canonical_scenario": {
+      "scenario_id": "baseline-real-initial-state-v1",
+      "wells": 103,
+      "optimization_months": 224,
+      "evaluation_months": 224,
+      "initial_state": "2007-01-01",
+      "provider": "team_surrogate",
+      "artifact_id": "wellst-v1-ec95df7f7c95",
+      "economic_value_status": "predicted_unverified_by_model_z",
+      "physical_reference_chdd_m_rub": 11773.948156824054
+    }
+  },
+  "authority_review": {
+    "mas_can_bypass_optimizer": false,
+    "mas_can_bypass_constraints": false,
+    "mas_can_write_final_chdd": false,
+    "surrogate_is_physical_truth": false,
+    "official_chdd_is_economic_authority": true,
+    "physical_incumbent_is_browser_selectable_arbitrary_path": false,
+    "committee_boundary": "advisory_only"
+  },
+  "artifacts": {
+    "human_report": "experiments/final_independent_review/final_review.md",
+    "findings": "experiments/final_independent_review/findings.json",
+    "readiness": "experiments/final_independent_review/release_readiness.json",
+    "docker_image": "aios-track2:final-independent-review-20260910"
+  },
+  "commit_policy": {
+    "committed": false,
+    "pushed": false,
+    "recommended_commit_message": "audit: complete final independent release review"
+  }
+}

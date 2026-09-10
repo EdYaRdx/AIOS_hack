@@ -1,0 +1,241 @@
+{
+  "candidates": [
+    {
+      "candidate_id": "R1-W6-RATE195",
+      "changed_wells": [
+        "6"
+      ],
+      "materializer": {
+        "base_schedule_sha256": "A619FE1C9B27D1D85D3AC682F6636EB175915E208AA6F31BEBE49A2DCE9CF8DC",
+        "candidate_id": "R1-W6-RATE195",
+        "changed_control_count": 224,
+        "changed_modes": [
+          "injector"
+        ],
+        "materialized_schedule_sha256": "76F09AB294B47FFB077511065B0F8D1405121CE0356E4581DA2F4458D2E9FAAE",
+        "product_report_sha256": "E30631B0916E6737CF7E0C2E53E5727F1781B34AB514A369136189568299ABFF",
+        "same_mode_only": true,
+        "schema_version": "aios.track2.opm-candidate-materialization.v1"
+      },
+      "parse_back": "PASS",
+      "parsed_min_control_count": 84,
+      "parsed_semantic_well_count": 103,
+      "parsed_step_count": 224,
+      "raw_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+      "schedule": "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
+      "typed_events": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 195.0,
+          "well_id": "6",
+          "window_months": 224
+        }
+      ]
+    },
+    {
+      "candidate_id": "R1-W65-RATE140",
+      "changed_wells": [
+        "65"
+      ],
+      "materializer": {
+        "base_schedule_sha256": "A619FE1C9B27D1D85D3AC682F6636EB175915E208AA6F31BEBE49A2DCE9CF8DC",
+        "candidate_id": "R1-W65-RATE140",
+        "changed_control_count": 224,
+        "changed_modes": [
+          "injector"
+        ],
+        "materialized_schedule_sha256": "358E19D45472741C9D50FC06DE94EE0B178E7585E8A762C8BC32019958B26536",
+        "product_report_sha256": "6AC8341764CA727717392C1E7D71B77161D4683EEE8FAE3FDADBF8A24AA92CDF",
+        "same_mode_only": true,
+        "schema_version": "aios.track2.opm-candidate-materialization.v1"
+      },
+      "parse_back": "PASS",
+      "parsed_min_control_count": 84,
+      "parsed_semantic_well_count": 103,
+      "parsed_step_count": 224,
+      "raw_sha256": "74e0b00231ea854b851e96a0804c2a6de7f76244127139f49cc77ef8953fed3a",
+      "schedule": "experiments/physical_optimization_campaign/schedules/R1-W65-RATE140.inc",
+      "typed_events": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 140.0,
+          "well_id": "65",
+          "window_months": 224
+        }
+      ]
+    },
+    {
+      "candidate_id": "R1-W6-W65-RATE200-135",
+      "changed_wells": [
+        "6",
+        "65"
+      ],
+      "materializer": {
+        "base_schedule_sha256": "A619FE1C9B27D1D85D3AC682F6636EB175915E208AA6F31BEBE49A2DCE9CF8DC",
+        "candidate_id": "R1-W6-W65-RATE200-135",
+        "changed_control_count": 410,
+        "changed_modes": [
+          "injector"
+        ],
+        "materialized_schedule_sha256": "D5B33EA67C4B06638CD4A931559C03A568B188083C5730E063CADE9D294F67E6",
+        "product_report_sha256": "A8931A6FDF7ABD10668803C83009CB4A4B99315EBD1717DE21030959B5AA7187",
+        "same_mode_only": true,
+        "schema_version": "aios.track2.opm-candidate-materialization.v1"
+      },
+      "parse_back": "PASS",
+      "parsed_min_control_count": 84,
+      "parsed_semantic_well_count": 103,
+      "parsed_step_count": 224,
+      "raw_sha256": "c765639c71020b6920fec3dee88119d5f7e29b8bde4b7fb0b4fbe6fdae11e378",
+      "schedule": "experiments/physical_optimization_campaign/schedules/R1-W6-W65-RATE200-135.inc",
+      "typed_events": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "physical_campaign_materialization",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 200.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "physical_campaign_materialization",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 135.0,
+          "well_id": "65",
+          "window_months": 224
+        }
+      ]
+    },
+    {
+      "candidate_id": "R1-EC95-STOP-5W",
+      "changed_wells": [
+        "13",
+        "17",
+        "6",
+        "65",
+        "76"
+      ],
+      "materializer": {
+        "base_schedule_sha256": "A619FE1C9B27D1D85D3AC682F6636EB175915E208AA6F31BEBE49A2DCE9CF8DC",
+        "candidate_id": "R1-EC95-STOP-5W",
+        "changed_control_count": 1120,
+        "changed_modes": [
+          "shut"
+        ],
+        "materialized_schedule_sha256": "30826B22ADFF64610630387C8B32C86DA7D5E9BA6EF886BC2DE19C032A972BA1",
+        "product_report_sha256": "4BACFE97F142A98387792F15A518578E95F63C3F5428868115CB72CB1913CE04",
+        "same_mode_only": false,
+        "schema_version": "aios.track2.opm-candidate-materialization.v1"
+      },
+      "parse_back": "PASS",
+      "parsed_min_control_count": 84,
+      "parsed_semantic_well_count": 103,
+      "parsed_step_count": 224,
+      "raw_sha256": "8692383ffafea14b7448f17ddb9f22dbe7a23386752c7aca08cfc0d676d14883",
+      "schedule": "experiments/physical_optimization_campaign/schedules/R1-EC95-STOP-5W.inc",
+      "typed_events": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "physical_campaign_materialization",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "13",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "physical_campaign_materialization",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "17",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "physical_campaign_materialization",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "6",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "physical_campaign_materialization",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "65",
+          "window_months": 224
+        },
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "stop",
+          "provenance": "physical_campaign_materialization",
+          "region_id": null,
+          "target_mode": "shut",
+          "target_rate": 0.0,
+          "well_id": "76",
+          "window_months": 224
+        }
+      ]
+    },
+    {
+      "candidate_id": "R1-COMMITTEE-W76-RATE160",
+      "changed_wells": [
+        "76"
+      ],
+      "materializer": {
+        "base_schedule_sha256": "A619FE1C9B27D1D85D3AC682F6636EB175915E208AA6F31BEBE49A2DCE9CF8DC",
+        "candidate_id": "R1-COMMITTEE-W76-RATE160",
+        "changed_control_count": 224,
+        "changed_modes": [
+          "injector"
+        ],
+        "materialized_schedule_sha256": "F481B3BBDD271555AE658A35965574DC2BCB60514E56FAAF3DE9C9CDE42282D2",
+        "product_report_sha256": "04CC34D867D16E447DB0A66FB6C6005A6DE10D0D8A5FC53AD8F618ECD129D21E",
+        "same_mode_only": true,
+        "schema_version": "aios.track2.opm-candidate-materialization.v1"
+      },
+      "parse_back": "PASS",
+      "parsed_min_control_count": 84,
+      "parsed_semantic_well_count": 103,
+      "parsed_step_count": 224,
+      "raw_sha256": "ae46be4622da87c1cd8fabfd1e76c373f2064b42caa68b2383fcf0ad16caa118",
+      "schedule": "experiments/physical_optimization_campaign/schedules/R1-COMMITTEE-W76-RATE160.inc",
+      "typed_events": [
+        {
+          "effective_date": "2007-01-01",
+          "event_type": "rate_plateau_change",
+          "provenance": "evidence_based_sparse_hierarchical_optimizer",
+          "region_id": null,
+          "target_mode": "injector",
+          "target_rate": 160.0,
+          "well_id": "76",
+          "window_months": 224
+        }
+      ]
+    }
+  ],
+  "schema_version": "aios.track2.physical-optimization.materialization.v1",
+  "status": "PARSE_BACK_PASS"
+}

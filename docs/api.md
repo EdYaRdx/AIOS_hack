@@ -78,12 +78,16 @@ Current request:
 
 ~~~json
 {
-  "incumbent_id": "H14-001",
+  "incumbent_id": "R1-W6-RATE195",
   "timeout_seconds": 10800
 }
 ~~~
 
-Only <code>H14-001</code> is accepted. Response is
+The endpoint accepts only identities from the approved physical-incumbent
+registry: the current <code>R1-W6-RATE195</code> or historical
+<code>H14-001</code>. The UI submits the current registry identity; the legacy
+<code>verify-golden-physical</code> CLI remains an explicitly historical H14
+compatibility command. Response is
 <code>PhysicalVerificationResult</code> with status, verification level,
 hashes, Official CHDD values, diagnostics and typed failure fields.
 

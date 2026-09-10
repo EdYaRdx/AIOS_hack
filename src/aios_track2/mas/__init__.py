@@ -16,8 +16,10 @@ from .intents import (
 from .policy import build_evidence_fixed_intents
 from .production import (
     AcquisitionVote,
+    CommitteeCandidateSetMismatch,
     DEFAULT_PHYSICAL_ACQUISITION_POLICY,
     PhysicalAcquisitionPolicy,
+    build_physical_acquisition_diagnostic,
     physical_positive_recall,
     rank_same_candidate_committee,
 )
@@ -97,8 +99,10 @@ __all__ = [
     "SearchIntentKind",
     "build_evidence_fixed_intents",
     "AcquisitionVote",
+    "CommitteeCandidateSetMismatch",
     "DEFAULT_PHYSICAL_ACQUISITION_POLICY",
     "PhysicalAcquisitionPolicy",
+    "build_physical_acquisition_diagnostic",
     "physical_positive_recall",
     "rank_same_candidate_committee",
     "SearchTimeWindow",

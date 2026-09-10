@@ -1,0 +1,35 @@
+{
+  "schema_version": "aios.track2.final-production-mas-value.v1",
+  "mas_functional": true,
+  "evidence_basis": "fair fixed-policy A/B plus live API smoke",
+  "functional_checks": {
+    "typed_roles": ["production_planner", "injection_planner", "coordinator"],
+    "typed_trace_count_in_fair_on": 8,
+    "api_mas_on_status": 200,
+    "api_mas_on_trace_count": 9,
+    "second_iteration_observed": true,
+    "fallback_transparent": true
+  },
+  "value_beyond_deterministic_floor": {
+    "new_wells": [],
+    "new_action_families": [],
+    "new_coordination_hypotheses": [],
+    "new_physically_positive_families": [],
+    "new_admitted_candidates_over_mas_off": 0,
+    "duplicate_or_policy_replayed_value": true,
+    "mas_generated_vs_floor": 42,
+    "mas_unique_additions_vs_floor": 24,
+    "interpretation": "The generator reports MAS-vs-floor additions, but fixed typed-policy admission produces the same fair OFF and ON pool. These additions are not evidence of independent MAS value."
+  },
+  "predicted_score_change_is_not_mas_value": {
+    "mas_off_best_predicted_chdd": 5235.051104321841,
+    "mas_on_best_predicted_chdd": 5235.051104321841,
+    "difference": 0.0
+  },
+  "physical_value": {
+    "known_positive_recall_improved": false,
+    "mas_physical_value_supported": false,
+    "multiwell_production_ready": false
+  },
+  "policy_recommendation": "Keep MAS optional/advisory and retain the deterministic coverage floor. Do not force MAS ON or promote MAS to physical acquisition authority."
+}

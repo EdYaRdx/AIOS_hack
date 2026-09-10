@@ -1,0 +1,48 @@
+{
+  "schema_version": "aios.track2.final-ui-docs-polish.stale-claims.v1",
+  "date": "2026-09-10",
+  "active_stale_claims": [],
+  "historical_or_compatibility_claims": [
+    {
+      "path": "docs/h14-evidence.md",
+      "claim": "H14-001, well 6 RATE 200, 11918.286708230084 M RUB",
+      "classification": "HISTORICAL_OK",
+      "reason": "Dedicated historical evidence page; not presented as current incumbent."
+    },
+    {
+      "path": "src/aios_track2/api/ui.py",
+      "claim": "H14-compatible DOM ids and historical fallback strings",
+      "classification": "HISTORICAL_OK",
+      "reason": "Stable ids/legacy rendering are retained for compatibility; final runtime presentation resolves current R1 from /api/status."
+    },
+    {
+      "path": "src/aios_track2/cli.py",
+      "claim": "verify-golden-physical names H14-001",
+      "classification": "HISTORICAL_OK",
+      "reason": "Explicit legacy CLI command; API/UI current path uses the approved R1 registry identity."
+    },
+    {
+      "path": "docs/decisions/0008-physical-verification-lane.md",
+      "claim": "H14-001 is the first approved identity",
+      "classification": "HISTORICAL_OK",
+      "reason": "Accepted ADR records the original decision and is not silently rewritten."
+    },
+    {
+      "path": "docs/internal/** and docs/phase*/**",
+      "claim": "Historical campaign values and earlier incumbent labels",
+      "classification": "HISTORICAL_OK",
+      "reason": "Retained research/audit evidence; current entry points identify the active truth."
+    }
+  ],
+  "rejected_claims": [
+    "MAS improves objective value",
+    "Predicted CHDD is physical Model Z truth",
+    "Predicted CHDD is submission NPV",
+    "H14-001 is the current physical winner",
+    "Multiwell production readiness is complete",
+    "Organizer-native parity is confirmed"
+  ],
+  "active_ui_claims_corrected": true,
+  "pushed": false,
+  "committed": false
+}

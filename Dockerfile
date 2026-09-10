@@ -20,6 +20,9 @@ RUN python -m pip install --no-cache-dir ".[surrogate]"
 COPY experiments/phase17/golden_physical_incumbent.json ./experiments/phase17/golden_physical_incumbent.json
 COPY experiments/phase17/product_reproduction.json ./experiments/phase17/product_reproduction.json
 COPY experiments/phase17/artifact_manifest.json ./experiments/phase17/artifact_manifest.json
+COPY experiments/physical_optimization_campaign/physical_incumbent.json ./experiments/physical_optimization_campaign/physical_incumbent.json
+COPY experiments/physical_optimization_campaign/candidate_materialization.json ./experiments/physical_optimization_campaign/candidate_materialization.json
+COPY experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc ./experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc
 
 EXPOSE 8000
 CMD ["aios-track2", "serve", "--host", "0.0.0.0", "--port", "8000"]

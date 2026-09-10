@@ -7,8 +7,9 @@
   replaceable trajectory providers и Official CHDD.
 - Canonical 224-month/103-well scenario воспроизводится на установленном
   <code>team_surrogate</code> artifact в development screening path.
-- H14-001 имеет локальную, дважды воспроизведённую
-  <code>PROVISIONAL_STRICT_OPM</code> evidence с Official CHDD.
+- Current <code>R1-W6-RATE195</code> имеет локальную, дважды воспроизведённую
+  <code>PROVISIONAL_STRICT_OPM</code> evidence с Official CHDD; H14-001 сохранён
+  только как исторический reference.
 - Provider provenance, artifact identity, diagnostics, traces, top candidates и
   generated <code>wells_schedule.inc</code> сохраняются.
 - Approved API/UI и fail-closed behavior доступны в offline environment.
@@ -18,7 +19,8 @@
 ## Что нельзя утверждать
 
 - Нельзя называть H14 <code>ORGANIZER_NATIVE_VERIFIED</code>.
-- Нельзя называть 11918.286708230084 M RUB submission NPV.
+- Нельзя называть <code>11919.928708790138</code> M RUB submission NPV; historical
+  <code>11918.286708230084</code> M RUB также не является submission NPV.
 - Нельзя называть predicted surrogate values physical Model Z truth.
 - Нельзя утверждать, что MAS улучшает NPV: current manifest marks objective
   benefit unconfirmed.

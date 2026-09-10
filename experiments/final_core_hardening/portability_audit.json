@@ -1,0 +1,16 @@
+﻿{
+    "schema_version":  "aios.track2.final-core-hardening.portability-audit.v1",
+    "status":  "PASS",
+    "audit_date":  "2026-09-10",
+    "runtime_root":  "AIOS_REPO_ROOT or repository discovery; Docker uses /app",
+    "clean_acceptance":  "fresh venv from release_staging_clean2; fresh Docker image from explicit staging",
+    "host_absolute_paths_in_runtime":  false,
+    "developer_venv_dependency":  false,
+    "temporary_experiment_dependency":  false,
+    "artifact_delivery":  "external read-only artifact contract; missing artifact is typed provider-unavailable",
+    "canonical_relative_paths_preserved":  true,
+    "notes":  [
+                  "Documentation may mention local commands; runtime source and canonical config do not depend on C:\\Projects or C:\\Users.",
+                  "Release ZIP omits surrogate weights and requires external artifact onboarding."
+              ]
+}

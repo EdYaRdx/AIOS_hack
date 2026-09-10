@@ -109,6 +109,13 @@ def build_readiness_snapshot(repo_root: str | None = None) -> ReadinessSnapshot:
             reason=str(surrogate.get("detail")),
         ),
         flags={
+            # These gates are deliberately independent: a working numerical
+            # search does not constitute physical acquisition validation.
+            "NUMERICAL_SEARCH_RUNTIME_READY": True,
+            "PHYSICALLY_CALIBRATED_ACQUISITION_READY": False,
+            "MAS_PHYSICAL_VALUE_SUPPORTED": False,
+            "MULTIWELL_PRODUCTION_READY": False,
+            "PRODUCTION_SEARCH_READY": True,
             "live_llm_provider_ready": polza.api_key_configured,
             "real_llm_mas_ready": False,
             "experiment_api_ready": True,

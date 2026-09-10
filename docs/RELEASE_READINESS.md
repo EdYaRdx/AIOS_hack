@@ -131,12 +131,15 @@ organizer-native physical fidelity, parity and submission NPV remain blocked.
 
 ## Phase 17 physical verification boundary
 
-The H14-001 incumbent is now addressable through the explicit
+The historical H14-001 record remains addressable through the explicit
 `verify-golden-physical` product lane and the corresponding API/UI action. The
 lane uses the existing digest-pinned Strict OPM runner, fresh output
 directories, parser control audit and Official CHDD. It remains
 `PROVISIONAL_STRICT_OPM`; it does not promote organizer-native fidelity or
 submission NPV.
+
+The current product incumbent is `R1-W6-RATE195`; the UI and current API status
+surface resolve that identity from the approved physical registry.
 
 The required external `team_surrogate` checkpoint is declared in
 `experiments/phase17/artifact_manifest.json`. Use `aios-track2 artifacts verify`

@@ -1,0 +1,28 @@
+{
+  "campaign_corpus_size": 15,
+  "candidate_round1_winner": {
+    "candidate_id": "R1-W6-RATE195",
+    "chdd_m": 11919.928708790138,
+    "delta_m": 145.98055196608402,
+    "uplift_percent": 1.2398606654427577
+  },
+  "fidelity": "provisional_strict_opm",
+  "final_physical_incumbent": "R1-W6-RATE195",
+  "historical_incumbent": {
+    "candidate_id": "H14-001-consensus-injector-6-rate-200",
+    "chdd_m": 11918.286708230084,
+    "delta_m": 144.3385514060301
+  },
+  "independent_reproduction": {
+    "absolute_diff_m": 0.0,
+    "chdd_m": 11919.928708790138,
+    "delta_m": 145.98055196608402,
+    "passed": true,
+    "record": "experiments/physical_optimization_campaign/R1-W6-RATE195-replay2.json"
+  },
+  "organizer_native_high_fidelity_not_claimed": true,
+  "production_model_unchanged": true,
+  "round2_run": false,
+  "schema_version": "aios.track2.physical-optimization.incumbent.v1",
+  "updated_committee_report": "experiments/physical_optimization_campaign/updated_committee_policy.json"
+}

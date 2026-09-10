@@ -24,6 +24,9 @@ ACTIVE_DOCS = (
     "docs/documentation-map.md",
     "docs/release-candidate-runbook.md",
     "docs/evaluator-briefing.md",
+    "docs/EVALUATOR_BRIEF.md",
+    "docs/JUDGE_QA.md",
+    "docs/DEMO_5_MIN.md",
 )
 
 

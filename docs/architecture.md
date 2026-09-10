@@ -78,7 +78,7 @@ flowchart TD
 | TrajectoryValidator | structural/semantic provider checks | не лечит плохие данные молча |
 | OfficialChddAdapter | organizer CHDD/NPV и decomposition | не моделирует физику |
 | ModelZScheduleWriter | schedule artifact и parse-back | не подтверждает OPM physics |
-| PhysicalVerificationService | approved H14 strict-OPM lane | не участвует в normal optimizer path |
+| PhysicalVerificationService | approved current-incumbent Strict OPM lane; H14 remains historical | не участвует в normal optimizer path |
 
 ## MAS boundary
 
@@ -108,8 +108,10 @@ Trajectory</code>. Он не выбирает финальный schedule и н�
 ## Physical verification boundary
 
 <code>PhysicalVerificationService</code> запускается только явно и только для
-manifest-approved H14-001. Он использует immutable organizer inputs, fresh work
-directory, pinned OPM image и upstream replay pipeline. Его результат имеет
+identity из approved physical-incumbent registry. Текущий product incumbent —
+<code>R1-W6-RATE195</code>; <code>H14-001</code> остаётся историческим compatibility
+evidence. Service использует immutable organizer inputs, fresh work directory,
+pinned OPM image и upstream replay pipeline. Его результат имеет
 уровень <code>PROVISIONAL_STRICT_OPM</code> и не перезаписывает predicted
 <code>RunResult</code>. Подробности: [physical-verification.md](physical-verification.md).
 

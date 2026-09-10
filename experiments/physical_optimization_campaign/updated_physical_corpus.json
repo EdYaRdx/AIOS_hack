@@ -1,0 +1,971 @@
+{
+  "baseline_physical_chdd_m": 11773.948156824054,
+  "campaign_round1_count": 0,
+  "corpus_size": 15,
+  "dependence_and_selection_bias": [
+    "The six historical rows are campaign-selected probes and are not iid validation data.",
+    "The four Phase14 rows are a targeted, hypothesis-driven probe batch.",
+    "The corpus is suitable for calibration diagnostics and policy comparison only.",
+    "Five Round 1 rows are targeted adaptive probes selected from prior physical labels; no iid claim.",
+    "Five Round 1 rows are targeted adaptive probes selected from prior physical labels; no iid claim.",
+    "Five Round 1 rows are targeted adaptive probes selected from prior physical labels; no iid claim.",
+    "Five Round 1 rows are targeted adaptive probes selected from prior physical labels; no iid claim."
+  ],
+  "economic_authority": "OfficialChddAdapter/Official CHDD",
+  "fidelity_boundary": "All labels are provisional Strict OPM evidence, not organizer-native or submission NPV.",
+  "historical_count": 6,
+  "initial_state_identity": {
+    "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+    "initial_state_id": "initial-state-2007-01-01-wellst-v1-ec95df7f7c95",
+    "same_for_all_rows": true
+  },
+  "phase14_count": 4,
+  "rows": [
+    {
+      "candidate_id": "HYP-002-EXPLORATION-BREADTH-N0002",
+      "changed_wells": [
+        "6",
+        "76"
+      ],
+      "controls": {
+        "action_family": "broad_sparse_search_injector_stop",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "6",
+          "76"
+        ],
+        "semantic_status": "DISTINCT_BUT_BASELINE_SOURCE_MISMATCH"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 23072,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/campaign/hyp002_exploration_breadth/HYP-002-EXPLORATION_BREADTH/wells_schedule.inc",
+        "raw_sha256": "32ef9a54d27c8b0fe762bfd1afc884b3f064fbbdf44293d30c59af72cecb754a",
+        "semantic_sha256": "675753ba8cf0aa9da10d15997635dadcf7638afaa02920462ca9e4ca4daf148f",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11550.21725398263,
+      "physical_delta_m": -223.7309028414238,
+      "replay_schedule_sha256": "8763e4fb88dc18fc91e007c90180b8f28ba3169e69851722d510cdab1a55e78f",
+      "schedule_path": "outputs/campaign/hyp002_exploration_breadth/HYP-002-EXPLORATION_BREADTH/wells_schedule.inc",
+      "schedule_semantic_sha256": "675753ba8cf0aa9da10d15997635dadcf7638afaa02920462ca9e4ca4daf148f",
+      "schedule_sha256": "32ef9a54d27c8b0fe762bfd1afc884b3f064fbbdf44293d30c59af72cecb754a",
+      "selection_bias": "campaign-selected historical probes; not iid validation data",
+      "source": {
+        "candidate_manifest": "experiments/surrogate_handoff/phase9_campaign_01/campaign_candidates.jsonl",
+        "kind": "historical_campaign_strict_opm",
+        "physical_record": "experiments/campaign/records/HYP-002-OPM.json",
+        "ranking_record": "experiments/deep_system_research/historical_physical_ranking.json"
+      }
+    },
+    {
+      "candidate_id": "HYP-003-INCUMBENT-INJECTOR-REFINEMENT-N0001",
+      "changed_wells": [
+        "65"
+      ],
+      "controls": {
+        "action_family": "injector_rate_refinement",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "65"
+        ],
+        "semantic_status": "DISTINCT_FROM_BASELINE_IN_OPM"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 23072,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/campaign/hyp003_incumbent_injector_refinement/HYP-003-INCUMBENT_INJECTOR_REFINEMENT/wells_schedule.inc",
+        "raw_sha256": "cf3147f222c20bd4b8f08125b052560dcbcf3b9dc8a7eed73e1f1690c40c1482",
+        "semantic_sha256": "0c541e9ca6cb228e01ac06ba1bc1219f4bd6dd75ba1fdf285255d18f3d531c91",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11755.718362952684,
+      "physical_delta_m": -18.22979387136911,
+      "replay_schedule_sha256": "408273ff0fcb0add818bd33f993572bf3720b814c4c4bf094367ff678dc15130",
+      "schedule_path": "outputs/campaign/hyp003_incumbent_injector_refinement/HYP-003-INCUMBENT_INJECTOR_REFINEMENT/wells_schedule.inc",
+      "schedule_semantic_sha256": "0c541e9ca6cb228e01ac06ba1bc1219f4bd6dd75ba1fdf285255d18f3d531c91",
+      "schedule_sha256": "cf3147f222c20bd4b8f08125b052560dcbcf3b9dc8a7eed73e1f1690c40c1482",
+      "selection_bias": "campaign-selected historical probes; not iid validation data",
+      "source": {
+        "candidate_manifest": "experiments/surrogate_handoff/phase9_campaign_01/campaign_candidates.jsonl",
+        "kind": "historical_campaign_strict_opm",
+        "physical_record": "experiments/campaign/records/HYP-003-OPM.json",
+        "ranking_record": "experiments/deep_system_research/historical_physical_ranking.json"
+      }
+    },
+    {
+      "candidate_id": "HYP-006-PRODUCER-REGIONAL-SCALE-N0001",
+      "changed_wells": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "10",
+        "11",
+        "14",
+        "15",
+        "16",
+        "19",
+        "21",
+        "23",
+        "24",
+        "30",
+        "31",
+        "32",
+        "34",
+        "35",
+        "37",
+        "39",
+        "43",
+        "44",
+        "47",
+        "48",
+        "51",
+        "52",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "60",
+        "63",
+        "64",
+        "66",
+        "67",
+        "68",
+        "71",
+        "72",
+        "74",
+        "75",
+        "77",
+        "78",
+        "79",
+        "80",
+        "81",
+        "82",
+        "85",
+        "86",
+        "88",
+        "89",
+        "90",
+        "91",
+        "92",
+        "93",
+        "94",
+        "95",
+        "96",
+        "97",
+        "98",
+        "99",
+        "100",
+        "101",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109",
+        "111"
+      ],
+      "controls": {
+        "action_family": "producer_regional_scale",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "10",
+          "11",
+          "14",
+          "15",
+          "16",
+          "19",
+          "21",
+          "23",
+          "24",
+          "30",
+          "31",
+          "32",
+          "34",
+          "35",
+          "37",
+          "39",
+          "43",
+          "44",
+          "47",
+          "48",
+          "51",
+          "52",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "60",
+          "63",
+          "64",
+          "66",
+          "67",
+          "68",
+          "71",
+          "72",
+          "74",
+          "75",
+          "77",
+          "78",
+          "79",
+          "80",
+          "81",
+          "82",
+          "85",
+          "86",
+          "88",
+          "89",
+          "90",
+          "91",
+          "92",
+          "93",
+          "94",
+          "95",
+          "96",
+          "97",
+          "98",
+          "99",
+          "100",
+          "101",
+          "103",
+          "104",
+          "105",
+          "106",
+          "107",
+          "108",
+          "109",
+          "111"
+        ],
+        "semantic_status": "DISTINCT_FROM_BASELINE_IN_OPM"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 23072,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/campaign/hyp006_producer_regional_scale/HYP-006-PRODUCER_REGIONAL_SCALE/wells_schedule.inc",
+        "raw_sha256": "c9e9acf54e2bf86ec39f0caeee08876d1111be9da03c5e312b5261ab18092594",
+        "semantic_sha256": "70cadc1602cb53decda451b2724b8fbe04fa1d3e5cc16cd386e32e884302dfba",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11686.582221584827,
+      "physical_delta_m": -87.36593523922602,
+      "replay_schedule_sha256": "2a864d94fc809f7d9066370984dc39d5a64daed3ae7e13e09699be9ae30f8c5b",
+      "schedule_path": "outputs/campaign/hyp006_producer_regional_scale/HYP-006-PRODUCER_REGIONAL_SCALE/wells_schedule.inc",
+      "schedule_semantic_sha256": "70cadc1602cb53decda451b2724b8fbe04fa1d3e5cc16cd386e32e884302dfba",
+      "schedule_sha256": "c9e9acf54e2bf86ec39f0caeee08876d1111be9da03c5e312b5261ab18092594",
+      "selection_bias": "campaign-selected historical probes; not iid validation data",
+      "source": {
+        "candidate_manifest": "experiments/surrogate_handoff/phase9_campaign_01/campaign_candidates.jsonl",
+        "kind": "historical_campaign_strict_opm",
+        "physical_record": "experiments/campaign/records/HYP-006-OPM.json",
+        "ranking_record": "experiments/deep_system_research/historical_physical_ranking.json"
+      }
+    },
+    {
+      "candidate_id": "HYP-007-INJECTOR-STOP-SCREEN-N0001",
+      "changed_wells": [
+        "65"
+      ],
+      "controls": {
+        "action_family": "injector_stop_screen",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "65"
+        ],
+        "semantic_status": "DISTINCT_FROM_BASELINE_IN_OPM"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 23072,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/campaign/hyp007_injector_stop_screen/HYP-007-INJECTOR_STOP_SCREEN/wells_schedule.inc",
+        "raw_sha256": "125b57839d2a773ac2742452c2a4f08a069d6c08b5246aeae4dd469fe517a043",
+        "semantic_sha256": "a3d1983410ea6da20d54bc0174c8ecb568a9feb203cd6404b3e797e17c7b47c6",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11629.505352536962,
+      "physical_delta_m": -144.44280428709135,
+      "replay_schedule_sha256": "04216d56343fb0c0eadcc8e87ee850c3de3195ab6b5911b61c5c736b21a513f3",
+      "schedule_path": "outputs/campaign/hyp007_injector_stop_screen/HYP-007-INJECTOR_STOP_SCREEN/wells_schedule.inc",
+      "schedule_semantic_sha256": "a3d1983410ea6da20d54bc0174c8ecb568a9feb203cd6404b3e797e17c7b47c6",
+      "schedule_sha256": "125b57839d2a773ac2742452c2a4f08a069d6c08b5246aeae4dd469fe517a043",
+      "selection_bias": "campaign-selected historical probes; not iid validation data",
+      "source": {
+        "candidate_manifest": "experiments/surrogate_handoff/phase9_campaign_01/campaign_candidates.jsonl",
+        "kind": "historical_campaign_strict_opm",
+        "physical_record": "experiments/campaign/records/HYP-007-OPM.json",
+        "ranking_record": "experiments/deep_system_research/historical_physical_ranking.json"
+      }
+    },
+    {
+      "candidate_id": "HYP-009-TIMED-INJECTOR-STOP-N0001",
+      "changed_wells": [
+        "65"
+      ],
+      "controls": {
+        "action_family": "timed_injector_stop",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "65"
+        ],
+        "semantic_status": "DISTINCT_FROM_BASELINE_IN_OPM"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 23072,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/campaign/hyp009_timed_injector_stop/HYP-009-TIMED_INJECTOR_STOP/wells_schedule.inc",
+        "raw_sha256": "be33f1e4d0b858a53f9b04000da2437f8c855e8a117e24f0d054386bc928bcd7",
+        "semantic_sha256": "6aa67ca02507f59a459f829f258b1a5753d307f275f3583f4a806c745c49b065",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11754.37763656274,
+      "physical_delta_m": -19.570520261313504,
+      "replay_schedule_sha256": "73dc7fc29755f4c712bc72606663d41e240d1092161a4db6c0db6f05d7903500",
+      "schedule_path": "outputs/campaign/hyp009_timed_injector_stop/HYP-009-TIMED_INJECTOR_STOP/wells_schedule.inc",
+      "schedule_semantic_sha256": "6aa67ca02507f59a459f829f258b1a5753d307f275f3583f4a806c745c49b065",
+      "schedule_sha256": "be33f1e4d0b858a53f9b04000da2437f8c855e8a117e24f0d054386bc928bcd7",
+      "selection_bias": "campaign-selected historical probes; not iid validation data",
+      "source": {
+        "candidate_manifest": "experiments/surrogate_handoff/phase9_campaign_01/campaign_candidates.jsonl",
+        "kind": "historical_campaign_strict_opm",
+        "physical_record": "experiments/campaign/records/HYP-009-OPM.json",
+        "ranking_record": "experiments/deep_system_research/historical_physical_ranking.json"
+      }
+    },
+    {
+      "candidate_id": "HYP-010-INJECTOR-REGIONAL-SCALE-N0001",
+      "changed_wells": [
+        "2",
+        "7",
+        "8",
+        "10",
+        "12",
+        "13",
+        "17",
+        "18",
+        "20",
+        "22",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "33",
+        "36",
+        "38",
+        "42",
+        "46",
+        "48",
+        "49",
+        "51",
+        "52",
+        "53",
+        "59",
+        "61",
+        "62",
+        "65",
+        "68",
+        "70",
+        "71",
+        "73",
+        "76",
+        "83",
+        "84",
+        "87",
+        "94",
+        "102",
+        "110"
+      ],
+      "controls": {
+        "action_family": "injector_regional_scale",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "2",
+          "7",
+          "8",
+          "10",
+          "12",
+          "13",
+          "17",
+          "18",
+          "20",
+          "22",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "33",
+          "36",
+          "38",
+          "42",
+          "46",
+          "48",
+          "49",
+          "51",
+          "52",
+          "53",
+          "59",
+          "61",
+          "62",
+          "65",
+          "68",
+          "70",
+          "71",
+          "73",
+          "76",
+          "83",
+          "84",
+          "87",
+          "94",
+          "102",
+          "110"
+        ],
+        "semantic_status": "DISTINCT_FROM_BASELINE_IN_OPM"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 23072,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/campaign/hyp010_injector_regional_scale/HYP-010-INJECTOR_REGIONAL_SCALE/wells_schedule.inc",
+        "raw_sha256": "718926a80782b30cf09e9ccf541fdf5f3e856a16778b99de25b65016bc884934",
+        "semantic_sha256": "d14d77889fbd974d9917bbbf67df12e5524a3bb0aea346d43062aaa1d1adead7",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11450.773607033625,
+      "physical_delta_m": -323.1745497904285,
+      "replay_schedule_sha256": "73dba15c2d11aaad4014ffe7088bda88b129c05b4be1b9c08948a4e9594d8ed8",
+      "schedule_path": "outputs/campaign/hyp010_injector_regional_scale/HYP-010-INJECTOR_REGIONAL_SCALE/wells_schedule.inc",
+      "schedule_semantic_sha256": "d14d77889fbd974d9917bbbf67df12e5524a3bb0aea346d43062aaa1d1adead7",
+      "schedule_sha256": "718926a80782b30cf09e9ccf541fdf5f3e856a16778b99de25b65016bc884934",
+      "selection_bias": "campaign-selected historical probes; not iid validation data",
+      "source": {
+        "candidate_manifest": "experiments/surrogate_handoff/phase9_campaign_01/campaign_candidates.jsonl",
+        "kind": "historical_campaign_strict_opm",
+        "physical_record": "experiments/campaign/records/HYP-010-OPM.json",
+        "ranking_record": "experiments/deep_system_research/historical_physical_ranking.json"
+      }
+    },
+    {
+      "candidate_id": "H14-001-consensus-injector-6-rate-200",
+      "changed_wells": [
+        "6"
+      ],
+      "controls": {
+        "action": "rate",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "role": "injector",
+        "source": "Phase14 declared event plus immutable schedule manifest",
+        "target_rate": 200.0,
+        "well_id": "6"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/phase14/physical_candidates/H14-001-consensus-injector-6-rate-200.inc",
+        "raw_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+        "semantic_sha256": "96e8c3401ead60261e21b18f98bf2dc2c9ec7f6f6c22304493824b8d5b6bccf7",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11918.286708230084,
+      "physical_delta_m": 144.3385514060301,
+      "replay_schedule_sha256": "8c68b9c7f1451e70a68c0eb783bdc727cefbf74983c685b4b2b2f4f8a5242960",
+      "schedule_path": "outputs/phase14/physical_candidates/H14-001-consensus-injector-6-rate-200.inc",
+      "schedule_semantic_sha256": "96e8c3401ead60261e21b18f98bf2dc2c9ec7f6f6c22304493824b8d5b6bccf7",
+      "schedule_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da",
+      "selection_bias": "small targeted physical probe batch; not iid validation data",
+      "source": {
+        "batch_manifest": "experiments/phase14/physical_batch_manifest.json",
+        "kind": "phase14_immutable_strict_opm_batch",
+        "physical_results": "experiments/phase14/physical_results.json",
+        "replay_record": "outputs/phase14/physical_replays/H14-001-run1.json",
+        "schedule_manifest_sha256": "bcef2c1f83782c6ed7d8567cbcddb74f00d99f70157498eed4d44d54d97675da"
+      }
+    },
+    {
+      "candidate_id": "H14-002-diverse-injector-13-stop",
+      "changed_wells": [
+        "13"
+      ],
+      "controls": {
+        "action": "stop",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "role": "injector",
+        "source": "Phase14 declared event plus immutable schedule manifest",
+        "target_rate": 0.0,
+        "well_id": "13"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/phase14/physical_candidates/H14-002-diverse-injector-13-stop.inc",
+        "raw_sha256": "125a8266c214437c9c9ad8f611d2f0b690674427f2f1f6b9e506db25b7f63756",
+        "semantic_sha256": "d53d7fd980eea1784d939525a4620e6600ef09fd26d3f7a93605e9326e8609f4",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11777.580236044127,
+      "physical_delta_m": 3.6320792200731375,
+      "replay_schedule_sha256": "e9312ff20fcf709ed69b707d85ed229aeee3697c1a28292a4d18f039c6972b2f",
+      "schedule_path": "outputs/phase14/physical_candidates/H14-002-diverse-injector-13-stop.inc",
+      "schedule_semantic_sha256": "d53d7fd980eea1784d939525a4620e6600ef09fd26d3f7a93605e9326e8609f4",
+      "schedule_sha256": "125a8266c214437c9c9ad8f611d2f0b690674427f2f1f6b9e506db25b7f63756",
+      "selection_bias": "small targeted physical probe batch; not iid validation data",
+      "source": {
+        "batch_manifest": "experiments/phase14/physical_batch_manifest.json",
+        "kind": "phase14_immutable_strict_opm_batch",
+        "physical_results": "experiments/phase14/physical_results.json",
+        "replay_record": "outputs/phase14/physical_replays/H14-002-run1.json",
+        "schedule_manifest_sha256": "125a8266c214437c9c9ad8f611d2f0b690674427f2f1f6b9e506db25b7f63756"
+      }
+    },
+    {
+      "candidate_id": "H14-003-rate-refinement-injector-65-rate-135",
+      "changed_wells": [
+        "65"
+      ],
+      "controls": {
+        "action": "rate",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "role": "injector",
+        "source": "Phase14 declared event plus immutable schedule manifest",
+        "target_rate": 135.0,
+        "well_id": "65"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/phase14/physical_candidates/H14-003-rate-refinement-injector-65-rate-135.inc",
+        "raw_sha256": "3f96aa45ad2ca3c8b402786a471123044025b98706a377a59c12e6fb65657331",
+        "semantic_sha256": "f5887d21ae05812a896da3badcee12f2dba2de00e13eda49d477d12808392d8d",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11903.354345565003,
+      "physical_delta_m": 129.4061887409498,
+      "replay_schedule_sha256": "4cd2a6e17423b296cc719a46d49e016cc60465b1e93dda731482005eb1e69047",
+      "schedule_path": "outputs/phase14/physical_candidates/H14-003-rate-refinement-injector-65-rate-135.inc",
+      "schedule_semantic_sha256": "f5887d21ae05812a896da3badcee12f2dba2de00e13eda49d477d12808392d8d",
+      "schedule_sha256": "3f96aa45ad2ca3c8b402786a471123044025b98706a377a59c12e6fb65657331",
+      "selection_bias": "small targeted physical probe batch; not iid validation data",
+      "source": {
+        "batch_manifest": "experiments/phase14/physical_batch_manifest.json",
+        "kind": "phase14_immutable_strict_opm_batch",
+        "physical_results": "experiments/phase14/physical_results.json",
+        "replay_record": "outputs/phase14/physical_replays/H14-003-run1.json",
+        "schedule_manifest_sha256": "3f96aa45ad2ca3c8b402786a471123044025b98706a377a59c12e6fb65657331"
+      }
+    },
+    {
+      "candidate_id": "H14-004-producer-stop-well-1",
+      "changed_wells": [
+        "1"
+      ],
+      "controls": {
+        "action": "stop",
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "role": "producer",
+        "source": "Phase14 declared event plus immutable schedule manifest",
+        "target_rate": 0.0,
+        "well_id": "1"
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "outputs/phase14/physical_candidates/H14-004-producer-stop-well-1.inc",
+        "raw_sha256": "cd47b60c010eed265b82876fa2e36c8ae3591fec72ef325fc95f90d239355d60",
+        "semantic_sha256": "cd6f7a1c20b89c47f6f7084d8b31b6c05e1e7e66589f01ba979ddd90dcd73ac4",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11783.424108649822,
+      "physical_delta_m": 9.475951825768789,
+      "replay_schedule_sha256": "19334806a6ea02c788dbc4a9113238c89fcdb98be709c56d4abcbd42f61c12ff",
+      "schedule_path": "outputs/phase14/physical_candidates/H14-004-producer-stop-well-1.inc",
+      "schedule_semantic_sha256": "cd6f7a1c20b89c47f6f7084d8b31b6c05e1e7e66589f01ba979ddd90dcd73ac4",
+      "schedule_sha256": "cd47b60c010eed265b82876fa2e36c8ae3591fec72ef325fc95f90d239355d60",
+      "selection_bias": "small targeted physical probe batch; not iid validation data",
+      "source": {
+        "batch_manifest": "experiments/phase14/physical_batch_manifest.json",
+        "kind": "phase14_immutable_strict_opm_batch",
+        "physical_results": "experiments/phase14/physical_results.json",
+        "replay_record": "outputs/phase14/physical_replays/H14-004-run1.json",
+        "schedule_manifest_sha256": "cd47b60c010eed265b82876fa2e36c8ae3591fec72ef325fc95f90d239355d60"
+      }
+    },
+    {
+      "candidate_id": "R1-W6-RATE195",
+      "changed_wells": [
+        "6"
+      ],
+      "controls": {
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "6"
+        ],
+        "source": "physical optimization campaign Round 1",
+        "typed_events": [
+          {
+            "effective_date": "2007-01-01",
+            "event_type": "rate_plateau_change",
+            "provenance": "evidence_based_sparse_hierarchical_optimizer",
+            "region_id": null,
+            "target_mode": "injector",
+            "target_rate": 195.0,
+            "well_id": "6",
+            "window_months": 224
+          }
+        ]
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
+        "raw_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+        "semantic_sha256": "d724934b8347b54912c64cf4b5ca10865a3b5e1836962b2c58c51cc227fae1da",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11919.928708790138,
+      "physical_delta_m": 145.98055196608402,
+      "replay_schedule_sha256": "36c9da6ecee130b26f171ab867b025345ba574ce3a552eca8bd236b8a5b0e612",
+      "schedule_path": "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
+      "schedule_semantic_sha256": "d724934b8347b54912c64cf4b5ca10865a3b5e1836962b2c58c51cc227fae1da",
+      "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+      "selection_bias": "targeted adaptive Round 1 probe; not iid validation data",
+      "source": {
+        "campaign_manifest": "experiments/physical_optimization_campaign/round1_manifest.json",
+        "campaign_results": "experiments/physical_optimization_campaign/round1_results.json",
+        "kind": "physical_optimization_campaign_round1_strict_opm",
+        "schedule_manifest_sha256": "76f09ab294b47ffb077511065b0f8d1405121ce0356e4581da2f4458d2e9faae"
+      }
+    },
+    {
+      "candidate_id": "R1-W65-RATE140",
+      "changed_wells": [
+        "65"
+      ],
+      "controls": {
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "65"
+        ],
+        "source": "physical optimization campaign Round 1",
+        "typed_events": [
+          {
+            "effective_date": "2007-01-01",
+            "event_type": "rate_plateau_change",
+            "provenance": "evidence_based_sparse_hierarchical_optimizer",
+            "region_id": null,
+            "target_mode": "injector",
+            "target_rate": 140.0,
+            "well_id": "65",
+            "window_months": 224
+          }
+        ]
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "experiments/physical_optimization_campaign/schedules/R1-W65-RATE140.inc",
+        "raw_sha256": "74e0b00231ea854b851e96a0804c2a6de7f76244127139f49cc77ef8953fed3a",
+        "semantic_sha256": "99b8193432956b6b839ae9f55fe97c4f039305e279e97549e60e662fcc3063b5",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11903.456202871264,
+      "physical_delta_m": 129.50804604721088,
+      "replay_schedule_sha256": "273047e3876a1a156ad7b1956c85914605e454ade910a4fe191f15a494ccceb1",
+      "schedule_path": "experiments/physical_optimization_campaign/schedules/R1-W65-RATE140.inc",
+      "schedule_semantic_sha256": "99b8193432956b6b839ae9f55fe97c4f039305e279e97549e60e662fcc3063b5",
+      "schedule_sha256": "74e0b00231ea854b851e96a0804c2a6de7f76244127139f49cc77ef8953fed3a",
+      "selection_bias": "targeted adaptive Round 1 probe; not iid validation data",
+      "source": {
+        "campaign_manifest": "experiments/physical_optimization_campaign/round1_manifest.json",
+        "campaign_results": "experiments/physical_optimization_campaign/round1_results.json",
+        "kind": "physical_optimization_campaign_round1_strict_opm",
+        "schedule_manifest_sha256": "358e19d45472741c9d50fc06de94ee0b178e7585e8a762c8bc32019958b26536"
+      }
+    },
+    {
+      "candidate_id": "R1-W6-W65-RATE200-135",
+      "changed_wells": [
+        "6",
+        "65"
+      ],
+      "controls": {
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "6",
+          "65"
+        ],
+        "source": "physical optimization campaign Round 1",
+        "typed_events": []
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "experiments/physical_optimization_campaign/schedules/R1-W6-W65-RATE200-135.inc",
+        "raw_sha256": "c765639c71020b6920fec3dee88119d5f7e29b8bde4b7fb0b4fbe6fdae11e378",
+        "semantic_sha256": "7ca5e4d22a5598b380c70cff462a7bc3d5646e4ca2a735bd75dfc0d6c3335fbb",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11915.112954068012,
+      "physical_delta_m": 141.16479724395867,
+      "replay_schedule_sha256": "69b068f2d0f62028fbb93c982122f3c7a20fb533df89d95ffb04ce7686c4c9d2",
+      "schedule_path": "experiments/physical_optimization_campaign/schedules/R1-W6-W65-RATE200-135.inc",
+      "schedule_semantic_sha256": "7ca5e4d22a5598b380c70cff462a7bc3d5646e4ca2a735bd75dfc0d6c3335fbb",
+      "schedule_sha256": "c765639c71020b6920fec3dee88119d5f7e29b8bde4b7fb0b4fbe6fdae11e378",
+      "selection_bias": "targeted adaptive Round 1 probe; not iid validation data",
+      "source": {
+        "campaign_manifest": "experiments/physical_optimization_campaign/round1_manifest.json",
+        "campaign_results": "experiments/physical_optimization_campaign/round1_results.json",
+        "kind": "physical_optimization_campaign_round1_strict_opm",
+        "schedule_manifest_sha256": "d5b33ea67c4b06638cd4a931559c03a568b188083c5730e063cade9d294f67e6"
+      }
+    },
+    {
+      "candidate_id": "R1-EC95-STOP-5W",
+      "changed_wells": [
+        "13",
+        "17",
+        "6",
+        "65",
+        "76"
+      ],
+      "controls": {
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "13",
+          "17",
+          "6",
+          "65",
+          "76"
+        ],
+        "source": "physical optimization campaign Round 1",
+        "typed_events": []
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "experiments/physical_optimization_campaign/schedules/R1-EC95-STOP-5W.inc",
+        "raw_sha256": "8692383ffafea14b7448f17ddb9f22dbe7a23386752c7aca08cfc0d676d14883",
+        "semantic_sha256": "8029e6a17b15f82c780bfb2d95e503e94b1631835fecd97a5f5bd0cc52e1b311",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 10461.290215460125,
+      "physical_delta_m": -1312.6579413639283,
+      "replay_schedule_sha256": "ee3ef513b108d3b130bcc7e76d80d2ad45720e7d6c2bae6f9bbd851635d9be0d",
+      "schedule_path": "experiments/physical_optimization_campaign/schedules/R1-EC95-STOP-5W.inc",
+      "schedule_semantic_sha256": "8029e6a17b15f82c780bfb2d95e503e94b1631835fecd97a5f5bd0cc52e1b311",
+      "schedule_sha256": "8692383ffafea14b7448f17ddb9f22dbe7a23386752c7aca08cfc0d676d14883",
+      "selection_bias": "targeted adaptive Round 1 probe; not iid validation data",
+      "source": {
+        "campaign_manifest": "experiments/physical_optimization_campaign/round1_manifest.json",
+        "campaign_results": "experiments/physical_optimization_campaign/round1_results.json",
+        "kind": "physical_optimization_campaign_round1_strict_opm",
+        "schedule_manifest_sha256": "30826b22adff64610630387c8b32c86da7d5e9ba6ef886bc2de19c032a972ba1"
+      }
+    },
+    {
+      "candidate_id": "R1-COMMITTEE-W76-RATE160",
+      "changed_wells": [
+        "76"
+      ],
+      "controls": {
+        "comparison_window": {
+          "date_count": 224,
+          "end": "2025-08-01",
+          "start": "2007-01-01"
+        },
+        "declared_changed_wells": [
+          "76"
+        ],
+        "source": "physical optimization campaign Round 1",
+        "typed_events": [
+          {
+            "effective_date": "2007-01-01",
+            "event_type": "rate_plateau_change",
+            "provenance": "evidence_based_sparse_hierarchical_optimizer",
+            "region_id": null,
+            "target_mode": "injector",
+            "target_rate": 160.0,
+            "well_id": "76",
+            "window_months": 224
+          }
+        ]
+      },
+      "economic_basis": "OfficialChddAdapter/Official CHDD",
+      "fidelity": "provisional_strict_opm",
+      "initial_state_hash": "3e6670d81cc99b36951f9e9244dd2f09d79badac9f3c77bed5b110c2157173ba",
+      "parsed_schedule": {
+        "control_count": 21594,
+        "first_date": "2007-01-01",
+        "last_date": "2025-08-01",
+        "parse_status": "ok",
+        "path": "experiments/physical_optimization_campaign/schedules/R1-COMMITTEE-W76-RATE160.inc",
+        "raw_sha256": "ae46be4622da87c1cd8fabfd1e76c373f2064b42caa68b2383fcf0ad16caa118",
+        "semantic_sha256": "756b4921037894937dea3aadff88fc46feef54fc113583ee78225595fe5eb0dc",
+        "step_count": 224,
+        "well_count": 103
+      },
+      "physical_chdd_m": 11853.197027672833,
+      "physical_delta_m": 79.24887084877992,
+      "replay_schedule_sha256": "1b5f36875050a61cbfb955a62a6212b4c095acf6ec5a169d19663f5bb6b1acf8",
+      "schedule_path": "experiments/physical_optimization_campaign/schedules/R1-COMMITTEE-W76-RATE160.inc",
+      "schedule_semantic_sha256": "756b4921037894937dea3aadff88fc46feef54fc113583ee78225595fe5eb0dc",
+      "schedule_sha256": "ae46be4622da87c1cd8fabfd1e76c373f2064b42caa68b2383fcf0ad16caa118",
+      "selection_bias": "targeted adaptive Round 1 probe; not iid validation data",
+      "source": {
+        "campaign_manifest": "experiments/physical_optimization_campaign/round1_manifest.json",
+        "campaign_results": "experiments/physical_optimization_campaign/round1_results.json",
+        "kind": "physical_optimization_campaign_round1_strict_opm",
+        "schedule_manifest_sha256": "f481b3bbdd271555ae658a35965574dc2bcb60514e56faaf3de9c9cde42282d2"
+      }
+    }
+  ],
+  "scenario_id": "baseline-real-initial-state-v1",
+  "scenario_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+  "schema_version": "aios.track2.physical-calibration.corpus.v2",
+  "status": "COMPLETED_JOINED_PHYSICAL_CORPUS_WITH_CAMPAIGN_ROUND1"
+}

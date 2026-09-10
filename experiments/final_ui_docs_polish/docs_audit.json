@@ -1,0 +1,47 @@
+{
+  "schema_version": "aios.track2.final-ui-docs-polish.docs-audit.v1",
+  "date": "2026-09-10",
+  "language": "Russian-first with stable English component and evidence names",
+  "authoritative_updates": [
+    "README.md",
+    "docs/architecture.md",
+    "docs/physical-verification.md",
+    "docs/api.md",
+    "docs/evaluator-briefing.md",
+    "docs/evaluator_ui_runbook.md",
+    "docs/user-guide.md",
+    "docs/demo-and-defense.md",
+    "docs/reproducibility.md",
+    "docs/phase16_requirements_matrix.md",
+    "docs/README.md"
+  ],
+  "new_entry_points": [
+    "docs/EVALUATOR_BRIEF.md",
+    "docs/JUDGE_QA.md",
+    "docs/DEMO_5_MIN.md"
+  ],
+  "claim_policy": {
+    "current_physical_incumbent": "R1-W6-RATE195",
+    "historical_physical_reference": "H14-001",
+    "predicted_lane": "PREDICTED_SURROGATE",
+    "physical_lane": "PROVISIONAL_STRICT_OPM",
+    "organizer_native_parity": "NOT_CONFIRMED",
+    "mas": "OPTIONAL_ADVISORY",
+    "multiwell_production_ready": false
+  },
+  "requirements_matrix": {
+    "path": "docs/phase16_requirements_matrix.md",
+    "statuses": ["PASS", "PARTIAL", "EXTERNAL BLOCKER"],
+    "rows": 16
+  },
+  "documentation_quality": {
+    "production_story": true,
+    "architecture_authority_chain": true,
+    "predicted_physical_separation": true,
+    "operator_and_evaluator_paths": true,
+    "limitations_explicit": true,
+    "stale_active_claims": 0
+  },
+  "pushed": false,
+  "committed": false
+}

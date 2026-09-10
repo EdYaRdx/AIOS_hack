@@ -1,0 +1,44 @@
+﻿{
+    "schema_version":  "aios.track2.final-core-hardening.git-commit-plan.v1",
+    "status":  "NOT_COMMITTED",
+    "include_in_final_commit":  [
+                                    "Dockerfile",
+                                    "docs/physical-verification.md",
+                                    "src/aios_track2/api/server.py",
+                                    "src/aios_track2/api/ui.py",
+                                    "src/aios_track2/mas/",
+                                    "src/aios_track2/optimization/",
+                                    "src/aios_track2/runtime/",
+                                    "tests/test_phase19_operational.py",
+                                    "tests/test_productionization.py",
+                                    "experiments/final_core_hardening/"
+                                ],
+    "keep_local_evidence":  [
+                                "experiments/final_production_ab/",
+                                "experiments/physical_calibration/",
+                                "experiments/physical_optimization_campaign/",
+                                "outputs/final_submission/",
+                                "release_staging_clean2/",
+                                "release_staging_final/",
+                                "local artifact directory"
+                            ],
+    "ignore":  [
+                   ".env",
+                   ".venv/",
+                   "outputs/ runtime files",
+                   "build/",
+                   "dist/",
+                   "__pycache__/",
+                   "pytest cache"
+               ],
+    "remove_from_release_only":  [
+                                     "research zip archives",
+                                     "raw OPM output directories",
+                                     "surrogate model weights",
+                                     "BLIND/private inputs",
+                                     "temporary generated staging caches"
+                                 ],
+    "pushed":  false,
+    "committed":  false,
+    "note":  "No staging, commit or push was performed by this pass."
+}

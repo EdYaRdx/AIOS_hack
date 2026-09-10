@@ -24,7 +24,7 @@ The active provisional physical incumbent is `R1-W6-RATE195` at
 |---|---|---|
 | Engineering runtime | READY | CLI, API/UI, scenario catalog, optimizer, Official CHDD, reports и schedule writer работают offline |
 | Predicted surrogate | AVAILABLE / PROVISIONAL | WellST artifact прогнозирует trajectory; Official CHDD считает predicted CHDD |
-| Local strict OPM | PROVISIONAL | H14-001 воспроизведён в отдельной pinned replay lane |
+| Local strict OPM | PROVISIONAL | Текущий R1-W6-RATE195 воспроизведён 2/2 в отдельной pinned replay lane; H14-001 исторический |
 | Organizer-native parity | NOT CONFIRMED | локальное evidence не заменяет protected organizer validation |
 | Submission NPV | NOT AVAILABLE | submission labels и native judge environment не подтверждены |
 
@@ -44,8 +44,10 @@ TrajectoryValidator -> Official CHDD -> ranked result -> `wells_schedule.inc`.
 4. Показать в результате provider/artifact provenance, baseline/best/delta,
    search diagnostics, top candidates, report, trace и download
    `wells_schedule.inc`.
-5. Отдельно открыть H14-001 evidence и physical verification status. Не
-   показывать H14 schedule как predicted canonical winner.
+5. Отдельно открыть current physical evidence и physical verification status.
+   Показать R1-W6-RATE195 как текущий incumbent, а H14-001 — только как
+   исторический reference. Не показывать physical schedule как predicted
+   canonical winner.
 6. Завершить просмотром package command и active release-readiness. Это
    показывает handoff path, а не заявляет submission acceptance.
 
@@ -73,28 +75,30 @@ the H14 percentage below.
 
 ## Physical and organizer evidence
 
-The separate H14-001 lane reports:
+The current physical incumbent lane reports:
 
 ```text
-baseline Official CHDD = 11773.948156824054 M RUB
-H14-001 Official CHDD  = 11918.286708230084 M RUB
-delta                  = 144.3385514060301 M RUB
-uplift                 = 1.2259146166052466%
+baseline Official CHDD      = 11773.948156824054 M RUB
+R1-W6-RATE195 Official CHDD = 11919.928708790138 M RUB
+delta                       = 145.98055196608402 M RUB
+uplift                      = 1.2398606654427577%
+reproductions               = 2
+absolute difference         = 0.0
 verification           = PROVISIONAL_STRICT_OPM
 organizer-native       = NOT CONFIRMED
 ```
 
-These values use a local pinned strict-OPM replay of the approved H14
+These values use a local pinned strict-OPM replay of the approved current
 incumbent. They use a different trajectory surface and evidence lane from the
 predicted surrogate run. The H14 value is not the canonical predicted result,
 and the predicted result is not a physical replay.
 
 The `ORGANIZER_REFERENCE` is a labeled external/reference value or baseline;
 it is not proof that the local replay matches the organizer-native Model Z
-environment. Never call `1.2259%` the current AIOS predicted uplift. The safe
-answer is: “H14 is provisional local strict-OPM evidence; the canonical
-surrogate screening result is reported separately, and organizer-native parity
-remains open.”
+environment. Never call `1.2399%` the current AIOS predicted uplift. The safe
+answer is: “R1 is provisional local strict-OPM evidence; the canonical
+surrogate screening result is reported separately, H14 is historical, and
+organizer-native parity remains open.”
 
 ## AIOS-managed period
 

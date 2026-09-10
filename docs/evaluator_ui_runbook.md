@@ -9,8 +9,9 @@ The top snapshot separates three claims:
 
 - `PREDICTED_SURROGATE`: Official CHDD applied to a provider trajectory for
   search and ranking. It is not a strict OPM result.
-- `PROVISIONAL_STRICT_OPM`: stored H14-001 physical evidence, reproduced twice
-  with zero absolute difference in the approved evidence package.
+- `PROVISIONAL_STRICT_OPM`: stored current R1-W6-RATE195 physical evidence,
+  reproduced twice with zero absolute difference in the approved evidence
+  package. H14-001 is historical evidence.
 - `ORGANIZER_REFERENCE`: the physical reference and organizer-native parity
   boundary. `NOT_CONFIRMED` is an honest release state, not a UI failure.
 
@@ -67,7 +68,7 @@ not a chain-of-thought transcript.
 The run download is the generated `wells_schedule.inc`. Economic reporting
 must use the AIOS-controlled period and the authority shown in the report.
 Do not rename predicted surrogate values as strict OPM, and do not rename
-provisional H14 evidence as organizer-native parity. The Handoff section in the
+provisional R1 evidence as organizer-native parity. The Handoff section in the
 UI repeats these release boundaries and current external blockers.
 
 ## Unavailable states

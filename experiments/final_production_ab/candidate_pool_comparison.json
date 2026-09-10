@@ -1,0 +1,79 @@
+{
+  "schema_version": "aios.track2.final-production-candidate-pool.v1",
+  "audit_basis": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "provider": "team_surrogate",
+    "seed": 42,
+    "evaluation_budget": 256,
+    "search_width": 16,
+    "search_preset": "evidence_fixed_mas",
+    "search_profile": "normal",
+    "beam_width": 1,
+    "iterations": 1,
+    "same_scope_for_headline_ab": true
+  },
+  "modes": {
+    "MAS_OFF": {
+      "raw_candidates": 16,
+      "unique_candidates": 16,
+      "admitted_candidates": 16,
+      "floor_generated": 18,
+      "floor_admitted": 8,
+      "mas_generated": 42,
+      "mas_unique_additions": 24,
+      "candidate_wells_considered": ["105", "16", "3", "6", "63", "65", "66", "76"],
+      "admitted_unique_wells": ["6", "63", "66", "76"],
+      "action_family_distribution": {
+        "stop": 11,
+        "rate_plateau_change": 9,
+        "start": 0,
+        "producer_regional_scale": 0,
+        "injector_regional_scale": 0
+      },
+      "single_well_candidates": 8,
+      "multiwell_candidates": 8,
+      "stage_distribution": {"single": 7, "pair": 6, "triplet": 2, "exploration": 1},
+      "baseline_evaluations": 1,
+      "challenger_evaluations": 16,
+      "surrogate_calls": 17,
+      "official_chdd_calls": 17,
+      "runtime_ms": null,
+      "budget_exhausted": false
+    },
+    "MAS_ON": {
+      "raw_candidates": 16,
+      "unique_candidates": 16,
+      "admitted_candidates": 16,
+      "floor_generated": 18,
+      "floor_admitted": 8,
+      "mas_generated": 42,
+      "mas_unique_additions": 24,
+      "candidate_wells_considered": ["105", "16", "3", "6", "63", "65", "66", "76"],
+      "admitted_unique_wells": ["6", "63", "66", "76"],
+      "action_family_distribution": {
+        "stop": 11,
+        "rate_plateau_change": 9,
+        "start": 0,
+        "producer_regional_scale": 0,
+        "injector_regional_scale": 0
+      },
+      "single_well_candidates": 8,
+      "multiwell_candidates": 8,
+      "stage_distribution": {"single": 7, "pair": 6, "triplet": 2, "exploration": 1},
+      "baseline_evaluations": 1,
+      "challenger_evaluations": 16,
+      "surrogate_calls": 17,
+      "official_chdd_calls": 17,
+      "runtime_ms": null,
+      "budget_exhausted": false,
+      "agent_trace_count": 8
+    }
+  },
+  "pool_interpretation": {
+    "mas_unique_value_beyond_off": false,
+    "new_wells": [],
+    "new_action_families": [],
+    "new_multiwell_families": [],
+    "note": "mas_unique_additions is generator-vs-floor accounting, not evidence that MAS added admitted candidates over MAS_OFF; headline pools are identical after fixed-policy admission."
+  }
+}

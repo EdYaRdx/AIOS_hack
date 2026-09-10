@@ -8,6 +8,11 @@ delta `+145.98055196608402` M RUB and an independent replay absolute
 difference of `0.0`. The historical H14 result remains stored evidence, while
 organizer-native high-fidelity parity remains unconfirmed.
 
+**Current registry note.** The product runtime resolves the approved current
+incumbent `R1-W6-RATE195`; `H14-001` remains historical evidence and is used by
+the legacy H14 verification command only. The H14-only wording in that command
+description does not change the current incumbent or the API capability route.
+
 Surrogate and committee rankings are acquisition evidence only. A challenger,
 EC95 model, or multiwell candidate cannot replace the Official CHDD/Strict OPM
 verification lane without a separate promotion decision.
@@ -15,8 +20,10 @@ verification lane without a separate promotion decision.
 ## Что проверяет strict OPM
 
 Strict OPM — отдельный, явно запрашиваемый physical verification lane. Для
-текущего продукта он принимает только manifest-approved H14-001 incumbent и
-делает:
+текущего продукта он принимает только identity из approved incumbent registry.
+Текущий product incumbent — <code>R1-W6-RATE195</code>; historical
+<code>H14-001</code> сохраняется для compatibility и не показывается как текущий
+winner. Lane делает:
 
 ~~~text
 approved wells_schedule.inc
@@ -38,7 +45,7 @@ RunResult и не превращает surrogate в high-fidelity model.
 | <code>PROVISIONAL_STRICT_OPM</code> | конкретный schedule прошёл локальный pinned OPM replay и Official CHDD |
 | <code>ORGANIZER_NATIVE_VERIFIED</code> | organizer-native unchanged Model Z parity подтверждён |
 
-Текущий H14 имеет второй уровень. Третий уровень не подтверждён. Успешный
+Текущий R1 имеет второй уровень. Третий уровень не подтверждён. Успешный
 локальный replay не доказывает organizer parity, submission NPV или общую
 accuracy surrogate.
 
@@ -64,7 +71,7 @@ accuracy surrogate.
 В текущем проверенном окружении native Flow отсутствует, Docker path
 доступен, required inputs доступны, strict OPM executable = true.
 
-## H14 command
+## Verification commands
 
 H14 command не принимает arbitrary schedule path:
 

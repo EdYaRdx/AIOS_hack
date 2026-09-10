@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
 from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 from fastapi.testclient import TestClient
 
 from aios_track2.api.server import ExperimentService, _html, build_status_payload, create_app
+from aios_track2.data import ModelZScheduleParser
+from aios_track2.runtime.physical import audit_schedule_controls, load_current_physical_incumbent
 from aios_track2.runtime.packaging import build_submission
 
 
@@ -42,6 +45,54 @@ def test_phase19_status_exposes_h14_evidence_with_separate_claim_boundaries() ->
     assert payload["artifact_delivery"]["required_ready"] is True
     assert payload["artifact_delivery"]["checks"][0]["status"] == "ready"
 
+    current = payload["physical_incumbent"]
+    current_strict = current["provisional_strict_opm"]
+    assert current["status"] == "AVAILABLE"
+    assert current["incumbent_id"] == "R1-W6-RATE195"
+    assert current["display_name"] == "well 6 injector RATE195"
+    assert current_strict["candidate_chdd_m"] == 11919.928708790138
+    assert current_strict["delta_chdd_m"] == 145.98055196608402
+    assert current_strict["reproduction_count"] == 2
+    assert current_strict["reproduction_absolute_diff"] == 0.0
+    assert current["control_summary"]["well_id"] == "6"
+    assert current["control_summary"]["role"] == "injector"
+    assert current["control_summary"]["candidate_rate"] == 195.0
+    assert current["schedule"]["sha256"] == "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b"
+    assert current["fidelity"] == "provisional_strict_opm"
+    assert current["historical_incumbent_id"] == "H14-001"
+    assert payload["flags"]["NUMERICAL_SEARCH_RUNTIME_READY"] is True
+    assert payload["flags"]["PHYSICALLY_CALIBRATED_ACQUISITION_READY"] is False
+    assert payload["flags"]["MAS_PHYSICAL_VALUE_SUPPORTED"] is False
+    assert payload["flags"]["MULTIWELL_PRODUCTION_READY"] is False
+
+
+def test_phase19_current_incumbent_schedule_identity_and_parseback() -> None:
+    manifest = load_current_physical_incumbent(ROOT)
+    relative = manifest["schedule"]["relative_path"]
+    schedule_path = ROOT / relative
+
+    assert hashlib.sha256(schedule_path.read_bytes()).hexdigest() == manifest["schedule"]["sha256"]
+    parsed = ModelZScheduleParser().parse(schedule_path)
+    assert len(parsed.schedule.steps) == 224
+    assert parsed.schedule.steps[0].date.isoformat() == "2007-01-01"
+    assert parsed.schedule.steps[-1].date.isoformat() == "2025-08-01"
+    assert len({control.well_id for step in parsed.schedule.steps for control in step.controls}) == 103
+    well6 = [
+        control
+        for step in parsed.schedule.steps
+        for control in step.controls
+        if control.well_id == "6"
+    ]
+    assert well6
+    assert {control.mode.value for control in well6} == {"injector"}
+    assert {control.target_rate for control in well6} == {195.0}
+
+    audit = audit_schedule_controls(
+        ROOT / "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+        schedule_path,
+    )
+    assert audit["intended_controls"]["requested_candidate_rate"] == 195.0
+
 
 def test_phase19_ui_labels_predicted_physical_reference_and_agent_trace() -> None:
     html = _html().decode("utf-8")
@@ -51,6 +102,8 @@ def test_phase19_ui_labels_predicted_physical_reference_and_agent_trace() -> Non
         "PROVISIONAL_STRICT_OPM",
         "ORGANIZER_REFERENCE",
         "H14-001",
+        "R1-W6-RATE195",
+        "well 6 injector RATE195",
         "h14-evidence-panel",
         "Stored physical evidence",
         "Current replay capability",
@@ -141,6 +194,32 @@ def test_phase19_unavailable_provider_is_rejected_before_runtime(monkeypatch, tm
     assert not list((tmp_path / "runs").glob("*/run_report.json"))
 
 
+def test_phase19_physical_verification_rejects_unknown_incumbent(tmp_path: Path) -> None:
+    client = TestClient(create_app(repo_root=ROOT, output_root=tmp_path / "runs"))
+    response = client.post("/api/physical-verifications", json={"incumbent_id": "not-approved"})
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "PHYSICAL_INCUMBENT_NOT_APPROVED"
+
+
+def test_phase19_current_physical_verification_uses_approved_incumbent_id(
+    monkeypatch, tmp_path: Path
+) -> None:
+    app = create_app(repo_root=ROOT, output_root=tmp_path / "runs")
+    client = TestClient(app)
+    service = app.state.physical_verification_service
+    monkeypatch.setattr(service, "capability", lambda: {"executable": False, "reasons": ["docker_missing"]})
+
+    response = client.post("/api/physical-verifications", json={"incumbent_id": "R1-W6-RATE195"})
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "BLOCKED"
+    assert payload["candidate_id"] == "R1-W6-RATE195"
+    assert payload["verification_id"].startswith("r1-w6-rate195-")
+    request = next((tmp_path / "physical_verifications").glob("*/verification_request.json")).read_text(encoding="utf-8")
+    assert '"incumbent_id": "R1-W6-RATE195"' in request
+
+
 def test_phase19_provider_catalog_fails_closed_on_declared_hash_mismatch(monkeypatch, tmp_path: Path) -> None:
     import aios_track2.runtime.providers as provider_module
 
@@ -223,3 +302,6 @@ def test_phase19_dockerfile_carries_h14_evidence_manifests() -> None:
 
     assert "experiments/phase17/golden_physical_incumbent.json" in dockerfile
     assert "experiments/phase17/product_reproduction.json" in dockerfile
+    assert "experiments/physical_optimization_campaign/physical_incumbent.json" in dockerfile
+    assert "experiments/physical_optimization_campaign/candidate_materialization.json" in dockerfile
+    assert "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc" in dockerfile

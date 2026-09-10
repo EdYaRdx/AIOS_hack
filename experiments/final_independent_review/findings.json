@@ -1,0 +1,66 @@
+{
+  "schema_version": "aios.track2.final-independent-review.findings.v1",
+  "review_date": "2026-09-10",
+  "findings": [
+    {
+      "id": "FIR-MED-001",
+      "severity": "MEDIUM",
+      "status": "FIXED",
+      "component": "release-package",
+      "problem": "The pre-existing release ZIP was stale against the current worktree and omitted three current evaluator documents.",
+      "evidence": {
+        "pre_fix_overlap_mismatches": 16,
+        "pre_fix_missing_documents": [
+          "docs/EVALUATOR_BRIEF.md",
+          "docs/JUDGE_QA.md",
+          "docs/DEMO_5_MIN.md"
+        ]
+      },
+      "fix": "Refreshed the ignored handoff ZIP and release staging from the current worktree; added the three documents to the explicit packaging allowlist and documentation regression set.",
+      "verification": {
+        "post_fix_overlap_mismatches": 0,
+        "package_entries": 154,
+        "secret_hits": 0,
+        "forbidden_entries": 0
+      }
+    },
+    {
+      "id": "FIR-MED-002",
+      "severity": "MEDIUM",
+      "status": "FIXED",
+      "component": "physical-diagnostics",
+      "problem": "audit_schedule_controls reported a hardcoded requested candidate rate of 200.0, which was incorrect for current R1-W6-RATE195 evidence.",
+      "evidence": {
+        "current_incumbent": "R1-W6-RATE195",
+        "observed_candidate_rate": 195.0,
+        "historical_rate": 200.0
+      },
+      "fix": "Derive requested_candidate_rate from the parsed candidate rate and add a regression assertion against the current schedule.",
+      "verification": {
+        "reported_candidate_rate": 195.0,
+        "targeted_test": "1 passed"
+      }
+    },
+    {
+      "id": "FIR-INFO-001",
+      "severity": "INFO",
+      "status": "ACCEPTED_EXTERNAL_BLOCKER",
+      "component": "browser-verification",
+      "problem": "The browser connector was unavailable during this audit, so live mobile/accessibility interaction was not exercised.",
+      "evidence": {
+        "http_root": 200,
+        "api_status": 200,
+        "ui_contract_tests": "passed"
+      },
+      "fix": "No code change; retain the limitation and run browser/accessibility smoke when the external browser surface is available.",
+      "verification": {
+        "live_browser_smoke": "not_run"
+      }
+    }
+  ],
+  "open_counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0
+  }
+}

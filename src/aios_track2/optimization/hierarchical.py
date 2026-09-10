@@ -182,6 +182,11 @@ class HierarchicalCandidateGenerator:
         self.last_selected_wells: tuple[str, ...] = ()
         self.last_coverage_floor_requested: tuple[str, ...] = ()
         self.last_coverage_floor_admitted: tuple[str, ...] = ()
+        self.last_floor_generated = 0
+        self.last_floor_admitted = 0
+        self.last_mas_generated = 0
+        self.last_mas_unique_additions = 0
+        self._floor_fingerprints: set[str] = set()
         self.last_admission_strategy = "legacy"
 
     def neighbors(self, candidate: Candidate) -> tuple[Candidate, ...]:
@@ -199,6 +204,11 @@ class HierarchicalCandidateGenerator:
         self.last_selected_wells = ()
         self.last_coverage_floor_requested = ()
         self.last_coverage_floor_admitted = ()
+        self.last_floor_generated = 0
+        self.last_floor_admitted = 0
+        self.last_mas_generated = 0
+        self.last_mas_unique_additions = 0
+        self._floor_fingerprints = set()
         self.last_admission_strategy = "legacy"
         if not candidate.schedule.steps:
             return ()
@@ -209,6 +219,12 @@ class HierarchicalCandidateGenerator:
         effective_date = candidate.schedule.steps[indices[0]].date
         selected = self._selected_controls(candidate.schedule, indices[0])
         self.last_selected_wells = tuple(control.well_id for control in selected)
+        coverage_floor_enabled = self.search_plan.coverage_floor and (
+            not self.search_plan.allowed_events
+            or SearchEventType.STOP in self.search_plan.allowed_events
+            or SearchEventType.RATE_PLATEAU_CHANGE in self.search_plan.allowed_events
+            or bool(self.search_plan.intent_types)
+        )
 
         if SearchEventType.STOP in self.search_plan.allowed_events:
             for control in selected:
@@ -324,12 +340,29 @@ class HierarchicalCandidateGenerator:
                     )
                     generated.append((self._apply_control(candidate.schedule, indices, control.well_id, mode, target), (event,)))
 
+        mas_generated = list(generated)
+        floor_generated: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
+        if coverage_floor_enabled:
+            floor_generated = self._coverage_floor_candidates(candidate.schedule, indices, selected, effective_date)
+            self._floor_fingerprints = {schedule_fingerprint(schedule) for schedule, _ in floor_generated}
+        self.last_floor_generated = len(floor_generated)
+        self.last_mas_generated = len(mas_generated)
+        mas_fingerprints = {schedule_fingerprint(schedule) for schedule, _ in mas_generated}
+        self.last_mas_unique_additions = len(mas_fingerprints - self._floor_fingerprints)
+
         if self.config.diversity_strategy == "balanced_multiwell" and self.config.multiwell_enabled:
-            generated = self._order_balanced_candidates(candidate.schedule, indices, generated)
+            # Balanced multiwell has its own explicit admission policy. The
+            # floor must not consume the multiwell stage quotas before
+            # pair/triplet composition runs, but its representatives still
+            # have to survive when MAS omits an action family.
+            generated = self._order_balanced_candidates(candidate.schedule, indices, mas_generated)
+            generated = self._merge_balanced_coverage_floor(generated, floor_generated)
             self.last_admission_strategy = "balanced_multiwell"
-        elif self.search_plan.coverage_floor:
-            generated = self._order_coverage_floor(generated)
+        elif coverage_floor_enabled:
+            generated = self._order_coverage_floor(floor_generated + mas_generated)
             self.last_admission_strategy = "coverage_first"
+        else:
+            generated = mas_generated
 
         unique: dict[str, tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = {}
         for schedule, events in generated:
@@ -348,7 +381,11 @@ class HierarchicalCandidateGenerator:
         self.last_regional_changes = 0
         self.last_selected_well_refinements = 0
         candidates: list[Candidate] = []
-        for schedule, events in list(unique.values())[: self.search_plan.budget.max_discrete_candidates]:
+        admitted_records = list(unique.values())[: self.search_plan.budget.max_discrete_candidates]
+        self.last_floor_admitted = sum(
+            1 for schedule, _ in admitted_records if schedule_fingerprint(schedule) in self._floor_fingerprints
+        )
+        for schedule, events in admitted_records:
             fingerprint = schedule_fingerprint(schedule)
             stage = self._stage_by_fingerprint.get(fingerprint, "single")
             self.last_stage_counts[stage] = self.last_stage_counts.get(stage, 0) + 1
@@ -377,12 +414,112 @@ class HierarchicalCandidateGenerator:
                         "proposal_delta_policy": "historical_prior_ordering_only;technical_constraints_separate",
                         "research_priors_are_constraints": False,
                         "candidate_stage": stage,
-                        "planning_source": "mas_intent" if self.search_plan.intent_types else "deterministic_baseline",
+                        "planning_source": (
+                            "deterministic_coverage_floor"
+                            if fingerprint in self._floor_fingerprints
+                            else ("mas_intent" if self.search_plan.intent_types else "deterministic_baseline")
+                        ),
                         "exploration": bool(stage == "exploration" or self.search_plan.exploration_intents),
                     },
                 )
             )
         return tuple(candidates)
+
+    def _merge_balanced_coverage_floor(
+        self,
+        balanced: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]],
+        floor: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]],
+    ) -> list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]:
+        """Reserve one bounded representative for every generated floor family.
+
+        The balanced policy composes its quotas from MAS proposals.  Keeping
+        floor representatives outside that composition preserves the policy's
+        stage shares while preventing an empty or partial MAS response from
+        removing the deterministic STOP/rate-direction safety net.
+        """
+        if not floor:
+            return balanced
+        floor_by_family: dict[str, tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = {}
+        for record in floor:
+            event = record[1][0] if len(record[1]) == 1 else None
+            if event is None:
+                continue
+            if event.event_type is SearchEventType.STOP:
+                family = "stop"
+            elif event.event_type is SearchEventType.RATE_PLATEAU_CHANGE:
+                family = "rate_down" if event.rate_direction == "down" else "rate_up"
+            else:
+                continue
+            floor_by_family.setdefault(family, record)
+
+        ordered_floor = [floor_by_family[key] for key in ("stop", "rate_down", "rate_up") if key in floor_by_family]
+        cap = self.search_plan.budget.max_discrete_candidates
+        selected: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
+        seen: set[str] = set()
+        for record in ordered_floor[:cap]:
+            fingerprint = schedule_fingerprint(record[0])
+            if fingerprint not in seen:
+                selected.append(record)
+                seen.add(fingerprint)
+        for record in balanced:
+            fingerprint = schedule_fingerprint(record[0])
+            if fingerprint in seen:
+                continue
+            if len(selected) >= cap:
+                break
+            selected.append(record)
+            seen.add(fingerprint)
+        self.last_coverage_floor_requested = tuple(
+            key for key in ("stop", "rate_down", "rate_up") if key in floor_by_family
+        )
+        self.last_coverage_floor_admitted = self.last_coverage_floor_requested[:cap]
+        return selected
+
+    def _coverage_floor_candidates(
+        self,
+        schedule: ControlSchedule,
+        step_indices: Sequence[int],
+        selected: Sequence[WellControl],
+        effective_date,
+    ) -> list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]]:
+        """Generate STOP/RATE-DOWN/RATE-UP independently of MAS intents."""
+
+        records: list[tuple[ControlSchedule, tuple[SparseSearchEvent, ...]]] = []
+        for control in selected:
+            if control.mode is not WellMode.SHUT:
+                event = SparseSearchEvent(
+                    SearchEventType.STOP,
+                    control.well_id,
+                    effective_date,
+                    self.search_plan.window_months,
+                    target_rate=0.0,
+                    target_mode=WellMode.SHUT,
+                    provenance="deterministic_coverage_floor",
+                )
+                records.append((self._apply_control(schedule, step_indices, control.well_id, WellMode.SHUT, 0.0), (event,)))
+
+                deltas = self._rate_deltas(control.mode)
+                directions = (
+                    next((delta for delta in deltas if delta < 0), None),
+                    next((delta for delta in deltas if delta > 0), None),
+                )
+                for delta in directions:
+                    if delta is None:
+                        continue
+                    target = max(0.0, control.target_rate + delta)
+                    mode = WellMode.SHUT if target == 0.0 else control.mode
+                    event = SparseSearchEvent(
+                        SearchEventType.RATE_PLATEAU_CHANGE,
+                        control.well_id,
+                        effective_date,
+                        self.search_plan.window_months,
+                        target_rate=target,
+                        target_mode=mode,
+                        rate_direction="down" if delta < 0 else "up",
+                        provenance="deterministic_coverage_floor",
+                    )
+                    records.append((self._apply_control(schedule, step_indices, control.well_id, mode, target), (event,)))
+        return records
 
     def _order_coverage_floor(
         self,
@@ -837,6 +974,10 @@ class BeamSearchOptimizer:
         candidate_stage_counts: dict[str, int] = {}
         candidate_wells_considered: set[str] = set()
         best_scores: list[float] = []
+        floor_generated = 0
+        floor_admitted = 0
+        mas_generated = 0
+        mas_unique_additions = 0
 
         if initial_evaluation is None:
             first = self._evaluate_cached(initial, state, evaluator)
@@ -872,6 +1013,10 @@ class BeamSearchOptimizer:
                 )
                 regional_changes += self.generator.last_regional_changes
                 selected_refinements += self.generator.last_selected_well_refinements
+                floor_generated += self.generator.last_floor_generated
+                floor_admitted += self.generator.last_floor_admitted
+                mas_generated += self.generator.last_mas_generated
+                mas_unique_additions += self.generator.last_mas_unique_additions
                 for key, value in self.generator.last_event_counts.items():
                     event_counts[key] = event_counts.get(key, 0) + value
                 for key, value in self.generator.last_raw_event_counts.items():
@@ -934,6 +1079,10 @@ class BeamSearchOptimizer:
             candidate_stage_counts=dict(sorted(candidate_stage_counts.items())),
             coverage_floor_requested=tuple(self.generator.last_coverage_floor_requested),
             coverage_floor_admitted=tuple(self.generator.last_coverage_floor_admitted),
+            floor_generated=floor_generated,
+            floor_admitted=floor_admitted,
+            mas_generated=mas_generated,
+            mas_unique_additions=mas_unique_additions,
             admission_strategy=self.generator.last_admission_strategy,
             phase_timings={
                 **self._phase_timings,

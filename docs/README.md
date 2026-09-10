@@ -12,7 +12,8 @@ guide, release-candidate runbook и release readiness.
 | Как устроены границы authority | [architecture.md](architecture.md) и Accepted ADR |
 | Как пользоваться UI | [user-guide.md](user-guide.md) |
 | Как работает strict OPM | [physical-verification.md](physical-verification.md) |
-| Что означает H14-001 | [h14-evidence.md](h14-evidence.md) |
+| Как читать текущий physical incumbent | [physical-verification.md](physical-verification.md) |
+| Что означает исторический H14-001 | [h14-evidence.md](h14-evidence.md) |
 | Как считается CHDD | [economics-and-chdd.md](economics-and-chdd.md) |
 | Где лежит artifact | [artifacts.md](artifacts.md) |
 | Как воспроизвести результат | [reproducibility.md](reproducibility.md) |
@@ -50,6 +51,10 @@ Release-candidate operational checks описаны в [release-readiness.md](re
 - [release-readiness.md](release-readiness.md) — текущий release-candidate receipt.
 - [release-candidate-runbook.md](release-candidate-runbook.md) — один happy path от checkout до handoff.
 - [evaluator-briefing.md](evaluator-briefing.md) — demo sequence, claim levels и tracker handoff.
+- [EVALUATOR_BRIEF.md](EVALUATOR_BRIEF.md) — короткий production-facing brief без исторического H14 как current claim.
+- [JUDGE_QA.md](JUDGE_QA.md) — canonical entry point для judge Q&A.
+- [DEMO_5_MIN.md](DEMO_5_MIN.md) — короткий сценарий демонстрации.
+- [phase16_requirements_matrix.md](phase16_requirements_matrix.md) — итоговая requirements matrix с evidence paths.
 - [documentation-map.md](documentation-map.md) — inventory и классификация всей документации.
 
 ## Accepted decisions

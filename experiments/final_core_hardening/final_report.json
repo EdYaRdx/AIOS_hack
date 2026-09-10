@@ -1,0 +1,69 @@
+﻿{
+    "schema_version":  "aios.track2.final-core-hardening.report.v1",
+    "audit_date":  "2026-09-10",
+    "scope":  "production/release hardening; algorithm architecture frozen; no strict OPM replay",
+    "authoritative_state":  {
+                                "current_physical_incumbent":  "R1-W6-RATE195",
+                                "physical_chdd_m_rub":  11919.928708790138,
+                                "physical_delta_m_rub":  145.98055196608402,
+                                "physical_uplift_percent":  1.2398606654427577,
+                                "strict_opm_reproductions":  2,
+                                "strict_opm_absolute_diff_m_rub":  0,
+                                "historical_h14":  "H14-001-consensus-injector-6-rate-200",
+                                "official_chdd_authority":  "OfficialChddAdapter/Official CHDD",
+                                "organizer_native_status":  "NOT_CONFIRMED"
+                            },
+    "predicted_state":  {
+                            "scenario":  "baseline-real-initial-state-v1",
+                            "provider":  "team_surrogate",
+                            "artifact_id":  "wellst-v1-ec95df7f7c95",
+                            "baseline_predicted_chdd":  5185.2430885688836,
+                            "width_2_best":  5233.2255876247928,
+                            "width_16_best":  5235.0511043218412,
+                            "width_32_best":  5235.0511043218412,
+                            "mas_policy":  "OPTIONAL_MAS",
+                            "mas_value_demonstrated":  false
+                        },
+    "acceptance":  {
+                       "fresh_venv":  "PASS: dependency install, pip check, compileall; missing artifact is typed/visible",
+                       "docker_build":  "PASS: aios-track2:release-candidate-20260910",
+                       "docker_ui":  "PASS: HTTP 200 on /",
+                       "docker_catalog":  "PASS: 3 scenarios; canonical 103 wells / 224 + 224 months",
+                       "docker_artifact_onboarding":  "PASS: read-only artifact mount; team_surrogate available and checkpoint valid",
+                       "canonical_mas_off":  "PASS: budget 2, width 2, baseline 5185.243088568884, best 5233.225587624793, delta 47.9824990559091",
+                       "canonical_mas_on":  "PASS: budget 2, width 2, best 5233.225587624793, trace_count 9",
+                       "schedule_endpoint":  "PASS: HTTP 200, wells_schedule.inc, 1024787 bytes",
+                       "physical_capability":  "PASS: R1 reported; executable false because environment lacks pinned OPM executable/image",
+                       "strict_opm_replay_executed":  false
+                   },
+    "tests":  {
+                  "pytest":  "235 passed",
+                  "compileall":  "passed",
+                  "pip_check":  "No broken requirements found",
+                  "git_diff_check":  "passed; LF/CRLF normalization warnings only",
+                  "artifact_verify":  "ready; checkpoint hash verified"
+              },
+    "flags":  {
+                  "ALGORITHM_ARCHITECTURE_FROZEN":  true,
+                  "CORE_RUNTIME_READY":  true,
+                  "API_READY":  true,
+                  "CURRENT_PHYSICAL_INCUMBENT_VERIFIED":  true,
+                  "FINAL_SCHEDULE_VERIFIED":  true,
+                  "FINAL_SCHEDULE_PARSEBACK_PASS":  true,
+                  "FINAL_TRACKER_PACKET_READY":  true,
+                  "PORTABILITY_READY":  true,
+                  "SECURITY_READY":  true,
+                  "CLEAN_ACCEPTANCE_PASS":  true,
+                  "DOCKER_PASS":  true,
+                  "TESTS_PASS":  true,
+                  "FINAL_RELEASE_ZIP_CREATED":  true,
+                  "HIGH_CRITICAL_DEFECTS":  0,
+                  "PUSHED":  false,
+                  "COMMITTED":  false
+              },
+    "final_release_zip":  {
+                              "filename":  "outputs/aios-track2-release-candidate-20260910.zip",
+                              "size_bytes":  36444108,
+                              "sha256":  "896300bd54a2b8ded7ed859398a8a697cf04048fff03260a39b6aae601a73e65"
+                          }
+}

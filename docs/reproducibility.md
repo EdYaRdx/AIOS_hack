@@ -72,7 +72,7 @@ validation = development_only
 This preset widens two search dimensions together. It is evidence for a useful
 bounded policy, not proof that width alone caused the difference.
 
-## H14 physical reproduction
+## Current physical reproduction
 
 Check capability first:
 
@@ -81,14 +81,16 @@ Check capability first:
 .\\.venv\\Scripts\\aios-track2.exe verify-golden-physical
 ~~~
 
-The approved H14 lane uses the manifest-approved schedule and does not accept a
-browser-supplied arbitrary schedule path. Expected evidence:
+The current approved lane uses the manifest-approved R1 schedule and does not
+accept a browser-supplied arbitrary schedule path. The legacy
+`verify-golden-physical` command remains an explicit H14 compatibility command.
+Expected current evidence:
 
 ~~~text
 baseline = 11773.948156824054 M RUB
-candidate = 11918.286708230084 M RUB
-delta = 144.3385514060301 M RUB
-uplift = 1.2259146166052466%
+candidate = 11919.928708790138 M RUB
+delta = 145.98055196608402 M RUB
+uplift = 1.2398606654427577%
 reproductions = 2
 absolute difference = 0.0
 level = PROVISIONAL_STRICT_OPM

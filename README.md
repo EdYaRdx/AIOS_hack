@@ -111,24 +111,30 @@ docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --name aios
 
 ## Результаты и evidence
 
-### H14-001: physical evidence
+### Current physical evidence: R1-W6-RATE195
 
-Это отдельная локальная strict-OPM lane для manifest-approved incumbent:
+Это отдельная локальная Strict OPM lane для текущего manifest-approved
+incumbent. Она не является predicted surrogate screening и не подтверждает
+organizer-native parity.
 
 | Показатель | Значение |
 |---|---:|
 | Baseline Official CHDD | <code>11773.948156824054 M RUB</code> |
-| H14-001 incumbent | <code>11918.286708230084 M RUB</code> |
-| Delta | <code>+144.3385514060301 M RUB</code> |
-| Uplift | <code>+1.2259146166052466%</code> |
+| Current incumbent R1-W6-RATE195 | <code>11919.928708790138 M RUB</code> |
+| Delta | <code>+145.98055196608402 M RUB</code> |
+| Uplift | <code>+1.2398606654427577%</code> |
 | Reproductions | <code>2</code> |
 | Absolute difference | <code>0.0</code> |
 | Verification | <code>PROVISIONAL_STRICT_OPM</code> |
 | Organizer-native uplift | <code>NOT CONFIRMED</code> |
 
-H14-001 меняет controls injector well <code>6</code>: <code>RATE 200</code> вместо наблюдавшихся
-baseline <code>160/180</code> в окне <code>2007-01-01</code> — <code>2025-08-01</code>; parser audit фиксирует
-186 изменений controls. Подробности и machine-readable manifests находятся в
+R1-W6-RATE195 меняет control injector well <code>6</code> на <code>RATE 195</code> в окне
+<code>2007-01-01</code> — <code>2025-08-01</code>. С schedule hash и control audit можно
+ознакомиться в [<code>docs/physical-verification.md</code>](docs/physical-verification.md)
+и [текущем реестре](experiments/physical_optimization_campaign/physical_incumbent.json).
+
+Исторический H14-001 (well 6, RATE 200, <code>11918.286708230084 M RUB</code>)
+сохранён как отдельное evidence и не является текущим incumbent. Подробности:
 [<code>docs/h14-evidence.md</code>](docs/h14-evidence.md).
 
 ### Canonical predicted screening
@@ -155,7 +161,9 @@ winner   well 76
 
 Wide-16 is a tested expanded preset, not a pure width-only ablation: it also
 widens the selected-well cap. Neither result is a physical replay or submission
-NPV. Do not compare either predicted uplift with H14 as one metric; see
+NPV. MAS is functional and traceable, but controlled evidence does not confirm
+an objective benefit over MAS OFF. Do not compare predicted uplift with the
+current physical incumbent as one metric; see
 [evaluator briefing](docs/evaluator-briefing.md).
 
 ## Артефакты и выход

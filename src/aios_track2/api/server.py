@@ -26,7 +26,10 @@ from aios_track2.runtime import (
     check_strict_opm_capability,
     PhysicalVerificationError,
     PhysicalVerificationService,
+    CURRENT_PHYSICAL_INCUMBENT_ID,
+    GOLDEN_INCUMBENT_ID,
     check_artifacts,
+    load_current_physical_incumbent,
 )
 from aios_track2.runtime.explanation import build_scenario_inspector
 from aios_track2.paths import discover_repo_root
@@ -122,6 +125,73 @@ def _load_h14_evidence(repo_root: str | Path) -> dict[str, Any]:
         }
 
 
+def _load_current_physical_evidence(repo_root: str | Path) -> dict[str, Any]:
+    """Expose the current approved physical incumbent without host paths."""
+
+    try:
+        manifest = load_current_physical_incumbent(repo_root)
+        expected = manifest["expected_result"]
+        controls = manifest["control_semantics"]
+        intended = controls["intended_controls"]
+        reproduction = manifest.get("independent_reproduction", {})
+        return {
+            "status": "AVAILABLE",
+            "incumbent_id": manifest["incumbent_id"],
+            "candidate_id": manifest["candidate_id"],
+            "label": "CURRENT_PHYSICAL_INCUMBENT",
+            "display_name": "well 6 injector RATE195",
+            "historical_incumbent_id": GOLDEN_INCUMBENT_ID,
+            "predicted_surrogate": {
+                "label": "PREDICTED_SURROGATE",
+                "status": "NOT_APPLICABLE_TO_PHYSICAL_EVIDENCE",
+            },
+            "provisional_strict_opm": {
+                "label": "PROVISIONAL_STRICT_OPM",
+                "baseline_chdd_m": expected["baseline_chdd_m"],
+                "candidate_chdd_m": expected["official_chdd_m"],
+                "delta_chdd_m": expected["delta_chdd_m"],
+                "uplift_percent": expected["uplift_percent"],
+                "reproduction_count": reproduction.get("reproduction_count", 0),
+                "reproduction_absolute_diff": reproduction.get("absolute_diff_m"),
+            },
+            "organizer_reference": {
+                "label": "ORGANIZER_REFERENCE",
+                "status": "NOT_CONFIRMED",
+                "organizer_native_confirmed": False,
+            },
+            "control_summary": {
+                "well_id": intended["well_id"],
+                "role": intended["role"],
+                "control_mode": intended["control_mode"],
+                "candidate_rate": intended["candidate_rate"],
+                "action": "rate",
+                "changed_control_count": controls["changed_control_count"],
+                "changed_wells": controls["changed_wells"],
+                "window": controls["window"],
+                "typed_events": controls["typed_events"],
+            },
+            "schedule": {
+                "relative_path": manifest["schedule"]["relative_path"],
+                "sha256": manifest["schedule"]["sha256"],
+            },
+            "fidelity": manifest.get("fidelity", "provisional_strict_opm"),
+            "economic_effect": {
+                "authority": "OfficialChddAdapter/Official CHDD",
+                "currency_unit": "M RUB",
+                "status": "descriptive_official_decomposition_not_causal",
+                "delta": {"chdd_m": expected["delta_chdd_m"]},
+            },
+            "sources": list(manifest.get("sources", ())),
+        }
+    except (KeyError, TypeError, OSError, UnicodeDecodeError, ValueError, PhysicalVerificationError) as exc:
+        return {
+            "status": "UNAVAILABLE",
+            "incumbent_id": CURRENT_PHYSICAL_INCUMBENT_ID,
+            "reason": str(exc),
+            "organizer_reference": {"label": "ORGANIZER_REFERENCE", "status": "NOT_CONFIRMED"},
+        }
+
+
 def _public_provider_item(item: dict[str, Any], repo_root: str | Path) -> dict[str, Any]:
     """Keep local artifact locations out of the browser-facing provider catalog."""
     root = Path(repo_root).resolve()
@@ -207,6 +277,7 @@ def build_status_payload() -> dict[str, Any]:
         if item["type"] == "team_surrogate"
     )
     h14_evidence = _load_h14_evidence(root)
+    current_physical_evidence = _load_current_physical_evidence(root)
     strict_opm = check_strict_opm_capability(root).to_dict()
     try:
         artifact_delivery = check_artifacts(root)
@@ -244,9 +315,13 @@ def build_status_payload() -> dict[str, Any]:
         "team_surrogate": surrogate,
         "artifact_delivery": artifact_delivery,
         "h14_evidence": h14_evidence,
+        "physical_incumbent": current_physical_evidence,
         "physical_verification": {
             "stored_h14_status": h14_evidence.get("status", "UNAVAILABLE"),
             "stored_h14_evidence_available": h14_evidence.get("status") == "AVAILABLE",
+            "current_incumbent_id": CURRENT_PHYSICAL_INCUMBENT_ID,
+            "stored_current_status": current_physical_evidence.get("status", "UNAVAILABLE"),
+            "stored_current_evidence_available": current_physical_evidence.get("status") == "AVAILABLE",
             "current_replay_executable": bool(strict_opm.get("executable")),
             "current_replay_reasons": list(strict_opm.get("reasons", [])),
         },
@@ -970,7 +1045,7 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
     class PhysicalVerificationRequestBody(BaseModel):
         model_config = ConfigDict(extra="forbid")
 
-        incumbent_id: Literal["H14-001"] = "H14-001"
+        incumbent_id: str = CURRENT_PHYSICAL_INCUMBENT_ID
         timeout_seconds: int | None = Field(default=None, ge=1, le=3 * 60 * 60)
 
     @app.get("/")
@@ -1022,9 +1097,14 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
     def create_physical_verification(request: Any = Body(...)) -> dict[str, Any]:
         try:
             request = PhysicalVerificationRequestBody.model_validate(request)
-            result = physical_service.verify_golden(
-                timeout_seconds=request.timeout_seconds or 3 * 60 * 60,
-            )
+            timeout_seconds = request.timeout_seconds or 3 * 60 * 60
+            if request.incumbent_id == GOLDEN_INCUMBENT_ID:
+                result = physical_service.verify_golden(timeout_seconds=timeout_seconds)
+            else:
+                result = physical_service.verify_incumbent(
+                    request.incumbent_id,
+                    timeout_seconds=timeout_seconds,
+                )
             return result.public_dict(root)
         except ValidationError as exc:
             raise HTTPException(status_code=422, detail={"code": "REQUEST_INVALID", "message": "invalid physical verification request"}) from exc

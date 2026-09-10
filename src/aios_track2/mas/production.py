@@ -10,7 +10,11 @@ select a trajectory provider or a final schedule.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping
+from typing import Mapping, Sequence
+
+
+class CommitteeCandidateSetMismatch(ValueError):
+    """Raised when committee voters do not score the same candidate set."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,12 +52,20 @@ class PhysicalAcquisitionPolicy:
     production_search_ready: bool = True
     status: str = "ADVISORY_ONLY_HOLD_FOR_MORE_INDEPENDENT_PHYSICAL_EVIDENCE"
 
+    @property
+    def trajectory_only_models(self) -> tuple[str, ...]:
+        """Models that may score trajectories but are not acquisition voters."""
+
+        return self.excluded_sole_selectors
+
     def to_dict(self) -> dict[str, object]:
         return {
             "policy_id": self.policy_id,
             "corpus_size": self.corpus_size,
             "voter_basis": self.voter_basis,
-            "excluded_sole_selectors": list(self.excluded_sole_selectors),
+            "trajectory_only_models": list(self.trajectory_only_models),
+            "acquisition_ranking_excluded_models": list(self.trajectory_only_models),
+            "ec95_role": "trajectory_provider_only;not_standalone_physical_evidence",
             "trajectory_champion_promotion": self.trajectory_champion_promotion,
             "multiwell_production_ready": self.multiwell_production_ready,
             "mas_physical_value_supported": self.mas_physical_value_supported,
@@ -70,13 +82,16 @@ def rank_same_candidate_committee(
     model_deltas: Mapping[str, Mapping[str, float]],
     *,
     excluded_models: tuple[str, ...] = DEFAULT_PHYSICAL_ACQUISITION_POLICY.excluded_sole_selectors,
+    allow_partial: bool = False,
 ) -> tuple[AcquisitionVote, ...]:
     """Rank same candidates using only within-model rank and sign.
 
     Every model is normalized independently. Absolute CHDD/delta scales are
     discarded before aggregation, so a model family cannot win merely because
     it reports larger numbers. Excluded models may still be logged by callers,
-    but they cannot be the sole acquisition selector.
+    but they cannot be an acquisition selector. By default every active voter
+    must score the identical candidate set; partial committee aggregation is an
+    explicit diagnostic mode only.
     """
 
     excluded = {str(item).casefold() for item in excluded_models}
@@ -88,6 +103,17 @@ def rank_same_candidate_committee(
     candidate_ids = sorted({candidate for values in active.values() for candidate in values})
     if not candidate_ids or not active:
         return ()
+
+    candidate_sets = {model: frozenset(values) for model, values in active.items()}
+    if len(candidate_sets) > 1 and len(set(candidate_sets.values())) > 1 and not allow_partial:
+        summary = ", ".join(
+            f"{model}={len(values)}"
+            for model, values in sorted(candidate_sets.items())
+        )
+        raise CommitteeCandidateSetMismatch(
+            "committee voters must score the same candidate set; "
+            f"received {summary}. Pass allow_partial=True only for an explicit partial diagnostic."
+        )
 
     ranks: dict[str, list[float]] = {candidate: [] for candidate in candidate_ids}
     signs: dict[str, list[float]] = {candidate: [] for candidate in candidate_ids}
@@ -117,6 +143,54 @@ def rank_same_candidate_committee(
             )
         )
     return tuple(sorted(votes, key=lambda item: (-item.acquisition_score, -item.positive_votes, item.candidate_id)))
+
+
+def build_physical_acquisition_diagnostic(
+    candidate_ids: Sequence[str],
+    model_deltas: Mapping[str, Mapping[str, float]] | None = None,
+    *,
+    top_k: int = 3,
+    allow_partial: bool = False,
+) -> dict[str, object]:
+    """Return bounded acquisition evidence without changing numerical search."""
+
+    ids = tuple(dict.fromkeys(str(item) for item in candidate_ids))
+    base: dict[str, object] = {
+        "authority": "advisory_only",
+        "trajectory_scoring_authority": "unchanged",
+        "final_winner_authority": False,
+        "candidate_count": len(ids),
+        "policy": DEFAULT_PHYSICAL_ACQUISITION_POLICY.to_dict(),
+    }
+    if not model_deltas:
+        return {
+            **base,
+            "status": "ADVISORY_UNAVAILABLE",
+            "reason": "no_configured_research_voters",
+            "ranked_top_k": [],
+        }
+    try:
+        ranking = rank_same_candidate_committee(model_deltas, allow_partial=allow_partial)
+    except CommitteeCandidateSetMismatch as exc:
+        return {
+            **base,
+            "status": "ADVISORY_UNAVAILABLE",
+            "reason": "committee_candidate_set_mismatch",
+            "detail": str(exc),
+            "ranked_top_k": [],
+        }
+    if not ranking:
+        return {
+            **base,
+            "status": "ADVISORY_UNAVAILABLE",
+            "reason": "no_active_committee_voters",
+            "ranked_top_k": [],
+        }
+    return {
+        **base,
+        "status": "ADVISORY_AVAILABLE",
+        "ranked_top_k": [item.to_dict() for item in ranking[: max(1, int(top_k))]],
+    }
 
 
 def physical_positive_recall(

@@ -139,6 +139,7 @@ def validate_search_intents(
         "decrease_injection_rate": "decrease",
         "increase_rate": "increase",
         "decrease_rate": "decrease",
+        "mixed": "both",
     }
     magnitude_aliases = {
         "low": "small",

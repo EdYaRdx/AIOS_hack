@@ -51,7 +51,7 @@ def render_ui(*, model: str, provider: str) -> bytes:
 <section id="view-overview" class="view">
   <div id="overview-notice" class="notice"><strong>Evaluator snapshot.</strong> Состояние системы загружается из API.</div>
   <div id="h14-overview" class="hero-grid">
-    <article class="card hero-card hero-main"><div class="hero-icon">∿</div><h2>Лучший известный физический результат</h2><p>H14-001 · Нагнетательная скважина 6 <span class="hero-arrow">→</span> дебит 200</p><div class="hero-metrics"><div><span>Физический ЧДД</span><strong id="h14-candidate">—</strong><small id="h14-baseline">Базовый: —</small></div><div><span>Прирост</span><strong id="h14-delta">—</strong><small id="h14-uplift">—</small></div><div><span>Воспроизведения</span><strong id="h14-repro">—</strong><small id="h14-diff">Абсолютная разница: —</small></div></div></article>
+    <article class="card hero-card hero-main"><div class="hero-icon">∿</div><h2>Текущий физический incumbent</h2><p>R1-W6-RATE195 · скважина 6 · injector <span class="hero-arrow">→</span> RATE195</p><div class="hero-metrics"><div><span>Физический ЧДД</span><strong id="h14-candidate">—</strong><small id="h14-baseline">Базовый: —</small></div><div><span>Прирост</span><strong id="h14-delta">—</strong><small id="h14-uplift">—</small></div><div><span>Воспроизведения</span><strong id="h14-repro">—</strong><small id="h14-diff">Абсолютная разница: —</small></div></div></article>
     <article class="card hero-card claim-card"><div><div class="hero-icon">▷</div><h3>Что можно запустить сейчас</h3><p id="overview-run-detail">Загрузка доступности траекторий.</p></div><button class="secondary" data-action="go-optimize">Открыть запуск →</button></article>
     <article class="card hero-card claim-card predicted"><div><div class="hero-icon">▥</div><h3>Прогнозный результат</h3><span id="overview-surrogate" class="claim-value">—</span><small>Модельно-относительная оценка для скрининга</small></div></article>
     <article class="card hero-card claim-card organizer"><div><div class="hero-icon">▤</div><h3>Граница отправки</h3><span id="overview-organizer" class="claim-value">—</span><small>Организаторская эквивалентность</small></div></article>
@@ -59,7 +59,7 @@ def render_ui(*, model: str, provider: str) -> bytes:
   <div class="section-title"><div><p class="kicker">Evaluator path · Логика решения</p><h3>Как AIOS принимает решение</h3></div><p>Поиск управляется сценарием и ограничениями, а строгий OPM остаётся отдельной линией.</p></div>
   <div class="pipeline"><div class="pipeline-step"><span class="pipeline-num">1</span><strong>Сценарий</strong><span>103 скважины · начальное состояние</span></div><div class="pipeline-step"><span class="pipeline-num">2</span><strong>План MAS</strong><span>Координатор и планировщики · по запросу</span></div><div class="pipeline-step"><span class="pipeline-num">3</span><strong>Поиск</strong><span>Ограниченные кандидаты</span></div><div class="pipeline-step"><span class="pipeline-num">4</span><strong>Суррогатная модель</strong><span>Прогноз траекторий</span></div><div class="pipeline-step"><span class="pipeline-num">5</span><strong>Official CHDD</strong><span>Ранжирование экономики</span></div></div>
   <div class="two-col" style="margin-top:14px"><article class="card action-card"><h3>Рекомендуемые действия</h3><p>Короткий путь для проверки текущего окружения.</p><div class="action-row"><div><strong>Запустить каноническую оптимизацию</strong><span>Поиск по командной surrogate-модели, если артефакт доступен</span></div><button class="primary" data-action="canonical">Запустить каноническую оптимизацию →</button></div><div class="action-row"><div><strong>Просмотреть физические доказательства</strong><span>Сохранённый H14 и текущая возможность replay</span></div><button class="secondary" data-action="go-physical">Открыть доказательства</button></div></article><article class="card action-card"><h3>Передача трекеру</h3><p>Что можно передать из конкретного завершённого запуска.</p><div class="handoff-list"><div class="handoff-item"><div><strong>wells_schedule.inc</strong><span>Расписание выбранного запуска</span></div><span class="status-badge" id="handoff-schedule">После запуска</span></div><div class="handoff-item"><div><strong>ЧДД / NPV</strong><span>С указанием уровня доказательности</span></div><span class="status-badge warn">Проверить границы</span></div><div class="handoff-item"><div><strong>Трасса и provenance</strong><span>Параметры, кандидаты и диагностика</span></div><span class="status-badge info">Доступны в запуске</span></div></div></article></div>
-  <div class="notice" style="margin-top:14px"><strong>Важно для интерпретации результатов.</strong> Прогнозный ЧДД — скрининговое доказательство, а сохранённый H14 — предварительное физическое доказательство. Organizer-native parity — отдельный gate.</div>
+<div class="notice" style="margin-top:14px"><strong>Важно для интерпретации результатов.</strong> Прогнозный ЧДД — скрининговое доказательство, а текущий R1 incumbent — provisional physical evidence. H14-001 показывается только как исторический результат; organizer-native parity — отдельный gate.</div>
 </section>
 
 <section id="view-optimize" class="view" hidden>
@@ -179,6 +179,8 @@ init();
 .topbar[hidden]{display:none}
 .view-head[hidden]{display:none!important}
 .view-head{padding-top:4px}
+.physical-current-details{padding:18px;margin-top:14px}
+.physical-facts .fact strong{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
 .view-head h2{font-size:32px}
 .view-head p{max-width:820px}
 #view-overview .hero-grid{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
@@ -385,5 +387,139 @@ init();
   setTimeout(()=>{moveAdvancedControls();collapseScenarioInspector();ensureHistoryCards();setChrome(location.hash.slice(1)||'overview');humanizeScenarioOptions();humanizeCopy()},0);
 })();
 </script>
-</body></html>'''
+</body>
+<script>
+/* Current physical incumbent presentation stays separate from historical H14 evidence. */
+(function(){
+  const currentEvidence=s=>s?.physical_incumbent?.status==='AVAILABLE'?s.physical_incumbent:(s?.h14_evidence||{});
+  const strictEvidence=s=>currentEvidence(s).provisional_strict_opm||{};
+  function applyCurrentEvidence(s){
+    const evidence=currentEvidence(s), strict=strictEvidence(s), id=evidence.incumbent_id||'R1-W6-RATE195';
+    const display=evidence.display_name||'well 6 injector RATE195';
+    const setText=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value};
+    setText('h14-candidate',money(strict.candidate_chdd_m));
+    setText('h14-baseline',`Базовый: ${money(strict.baseline_chdd_m)}`);
+    setText('h14-delta',money(strict.delta_chdd_m));
+    setText('h14-uplift',pct(strict.uplift_percent));
+    setText('h14-repro',`${strict.reproduction_count??'—'} / ${strict.reproduction_count??'—'}`);
+    setText('h14-diff',`Абсолютная разница: ${fmt(strict.reproduction_absolute_diff)}`);
+    setText('physical-baseline',money(strict.baseline_chdd_m));
+    setText('physical-candidate',money(strict.candidate_chdd_m));
+    setText('physical-delta',money(strict.delta_chdd_m));
+    setText('physical-uplift',pct(strict.uplift_percent));
+    setText('physical-reproductions',`${strict.reproduction_count??'—'} / ${strict.reproduction_count??'—'}`);
+    setText('physical-absolute-diff',`Reproduction absolute diff: ${fmt(strict.reproduction_absolute_diff)}`);
+    setText('physical-organizer',evidence.organizer_reference?.status||'NOT_CONFIRMED');
+    const hero=document.querySelector('#h14-overview h2');
+    if(hero)hero.textContent='Текущий физический incumbent';
+    const heroCopy=document.querySelector('#h14-overview p');
+    if(heroCopy)heroCopy.textContent=`${id} · ${display}`;
+    const evidenceTitle=document.querySelector('#view-physical .view-head h2');
+    if(evidenceTitle)evidenceTitle.textContent=`${id} · Текущий physical incumbent`;
+    const evidenceIntro=document.querySelector('#view-physical .view-head p');
+    if(evidenceIntro)evidenceIntro.textContent='Текущее physical evidence отделено от возможности окружения повторно запустить Strict OPM; H14-001 сохранён как исторический reference.';
+    document.querySelectorAll('#view-physical button, #physical-verification-panel button').forEach(button=>{
+      if(button.textContent.includes('H14'))button.textContent=button.textContent.replaceAll('H14-001',id);
+    });
+    const physicalHeading=document.querySelector('#view-physical .status-badge');
+    if(physicalHeading)physicalHeading.textContent='ТЕКУЩИЙ ФИЗИЧЕСКИЙ INCUMBENT';
+    const compareHeading=document.querySelector('#view-runs .compare-card.physical h3');
+    if(compareHeading)compareHeading.textContent='Текущий физический incumbent';
+    const compareText=document.querySelector('#view-runs .compare-card.physical p');
+    if(compareText)compareText.textContent=`${id} · исторический H14-001 отдельно`;
+    const compareLabel=document.querySelector('#view-runs .compare-card.physical small');
+    if(compareLabel)compareLabel.textContent=`${id} · PROVISIONAL_STRICT_OPM`;
+    const physicalCompare=document.getElementById('physical-compare');
+    if(physicalCompare)physicalCompare.textContent=pct(strict.uplift_percent);
+    const boundary=document.getElementById('physical-claim-boundary');
+    if(boundary)boundary.textContent=`CURRENT_PHYSICAL_INCUMBENT: ${id}; ${display}. H14-001 остаётся историческим reference. Organizer-native parity: ${evidence.organizer_reference?.status||'NOT_CONFIRMED'}.`;
+    const physicalChain=document.getElementById('physical-chain');
+    if(physicalChain&&evidence.status==='AVAILABLE'){
+      physicalChain.dataset.currentIncumbent=id;
+      physicalChain.innerHTML=[
+        readinessItem('Идентичность кандидата зафиксирована',true,`${id} · ${display}`),
+        readinessItem('Хэш расписания проверен',true,'Approved physical registry'),
+        readinessItem('Строгий OPM replay сохранён',true,`Reproduction: ${strict.reproduction_count??'—'}`),
+        readinessItem('Траектории разобраны',true,'Сохранённый результат'),
+        readinessItem('Official CHDD оценён',true,'Официальный адаптер')
+      ].join('');
+    }
+    document.querySelectorAll('span').forEach(node=>{
+      if(node.textContent==='Сохранённый H14 и текущая возможность replay')node.textContent='Текущий R1-W6-RATE195; H14-001 оставлен в историческом evidence';
+    });
+  }
+  const priorStatus=renderStatus;
+  renderStatus=function(s){priorStatus(s);applyCurrentEvidence(s)};
+  const priorPhysical=renderPhysical;
+  renderPhysical=function(s,cap){priorPhysical(s,cap);applyCurrentEvidence(s)};
+  const priorResult=renderResult;
+  renderResult=function(payload){priorResult(payload);applyCurrentEvidence(state.status)};
+  async function verifyCurrent(){
+    const button=document.getElementById('verify-physical');
+    if(!button||button.disabled)return;
+    const status=document.getElementById('physical-verification-status');
+    const incumbentId=state.status?.physical_incumbent?.incumbent_id||state.status?.physical_verification?.current_incumbent_id||'R1-W6-RATE195';
+    button.disabled=true;
+    if(status)status.textContent='Strict OPM replay выполняется…';
+    try{const p=await api('/api/physical-verifications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incumbent_id:incumbentId})});if(status)status.textContent=`Проверка ${incumbentId}: ${p.status||'report доступен'}`;await loadPhysical()}catch(e){if(status)status.textContent=errorCopy(e)}
+  }
+  const verifyButton=document.getElementById('verify-physical');
+  if(verifyButton)verifyButton.onclick=verifyCurrent;
+  if(state.status)applyCurrentEvidence(state.status);
+})();
+</script>
+<script>
+/* Final evidence presentation: expose the current physical registry without
+   changing the verification or optimization paths. */
+(function(){
+  const currentEvidence=s=>s?.physical_incumbent?.status==='AVAILABLE'?s.physical_incumbent:(s?.h14_evidence||{});
+  const value=v=>v===undefined||v===null||v===''?'—':String(v);
+  function paintCurrentEvidence(s){
+    const evidence=currentEvidence(s), strict=evidence.provisional_strict_opm||{}, controls=evidence.control_summary||{}, window=controls.window||{}, schedule=evidence.schedule||{};
+    const id=evidence.incumbent_id||'R1-W6-RATE195';
+    const set=(selector,text)=>{const node=document.querySelector(selector);if(node)node.textContent=text};
+    set('#view-physical .view-head h2',`${id} · Текущий physical incumbent`);
+    set('#view-physical .view-head p','Текущее physical evidence отделено от возможности окружения повторно запустить Strict OPM; H14-001 сохранён только как исторический reference.');
+    set('#view-runs .compare-card.physical h3','Текущий физический incumbent');
+    set('#view-runs .compare-card.physical p',`${id} · исторический H14-001 отдельно`);
+    set('#view-runs .compare-card.physical small',`${id} · PROVISIONAL_STRICT_OPM`);
+    set('#h14-overview .hero-main h2','Текущий физический incumbent');
+    set('#h14-overview .hero-main p',`${id} · ${evidence.display_name||'well 6 injector RATE195'}`);
+    document.querySelectorAll('#view-physical button').forEach(button=>{
+      button.textContent=button.textContent.replace(/H14-001/g,id);
+    });
+    const card=document.querySelector('#view-physical > .card');
+    if(!card)return;
+    let details=document.getElementById('current-physical-details');
+    if(!details){
+      details=document.createElement('div');
+      details.id='current-physical-details';
+      details.className='card physical-current-details';
+      card.insertAdjacentElement('afterend',details);
+    }
+    const fields=[
+      ['Candidate',id],
+      ['Control',`well ${value(controls.well_id)} · ${value(controls.role)} · ${value(controls.control_mode)} ${value(controls.candidate_rate)}`],
+      ['Control window',`${value(window.start)} — ${value(window.end)} · ${value(window.date_count)} monthly points`],
+      ['Schedule SHA-256',schedule.sha256||'—'],
+      ['Fidelity',evidence.fidelity||'provisional_strict_opm'],
+      ['Economic authority','OfficialChddAdapter / Official CHDD']
+    ];
+    details.innerHTML='<div class="section-title" style="margin:0 0 10px"><div><p class="kicker">Current registry</p><h3>Идентичность и границы физического evidence</h3></div><p>Исторический H14-001 не является текущим кандидатом.</p></div><div class="facts physical-facts">'+fields.map(([label,item])=>`<div class="fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value(item))}</strong></div>`).join('')+'</div>';
+    const status=document.getElementById('physical-verification-status');
+    const cap=s?.physical_verification||{};
+    if(status && cap.current_replay_executable!==true && Array.isArray(cap.reasons) && cap.reasons.length){
+      status.textContent=`Среда Strict OPM недоступна: ${cap.reasons.join('; ')}. Сохранённый кандидат не считается проваленным.`;
+    }
+  }
+  const previousStatus=renderStatus;
+  renderStatus=function(s){previousStatus(s);paintCurrentEvidence(s)};
+  const previousPhysical=renderPhysical;
+  renderPhysical=function(s,cap){previousPhysical(s,cap);paintCurrentEvidence(s)};
+  const previousResult=renderResult;
+  renderResult=function(payload){previousResult(payload);const note=document.getElementById('mas-truth');if(note)note.textContent=payload.mas_enabled?'MAS ON · advisory planning; numerical optimizer remains the authority':'MAS OFF · deterministic plan; no agent trace was run';paintCurrentEvidence(state.status)};
+  if(state.status)paintCurrentEvidence(state.status);
+})();
+</script>
+</html>'''
     return html.replace('__MODEL__', model).replace('__PROVIDER__', provider).encode('utf-8')

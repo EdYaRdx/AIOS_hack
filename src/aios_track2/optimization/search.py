@@ -328,6 +328,10 @@ class SearchDiagnostics:
     candidate_stage_counts: Mapping[str, int] = field(default_factory=dict)
     coverage_floor_requested: tuple[str, ...] = ()
     coverage_floor_admitted: tuple[str, ...] = ()
+    floor_generated: int = 0
+    floor_admitted: int = 0
+    mas_generated: int = 0
+    mas_unique_additions: int = 0
     admission_strategy: str = "legacy"
 
 
