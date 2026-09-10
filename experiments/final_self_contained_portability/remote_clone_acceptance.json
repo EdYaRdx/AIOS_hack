@@ -1,21 +1,29 @@
 {
-  "schema_version": "aios.track2.self-contained.remote-clone-acceptance.v1",
+  "schema_version": "aios.track2.self-contained.remote-clone-acceptance.v2",
   "generated_at": "2026-09-10",
-  "official_gitlab_clone": {
-    "attempted": true,
+  "official_gitlab": {
+    "first_migration_commit_present": true,
+    "latest_corrective_commit_present": false,
     "pass": false,
-    "blocker": "SSH remote closed the connection before repository access; no force or destructive operation was attempted."
+    "blocker": "GitLab SSH push/clone access closed with 'Connection closed by 198.18.7.89 port 22' after the first migration commit. The corrective byte-preservation commit could not be pushed."
   },
-  "github_clone": {
-    "attempted": false,
-    "pass": false,
-    "status": "pending commit and push"
+  "github": {
+    "pass": true,
+    "head": "9079812a1f5806b70d5eba3401b5c71e0bea5038",
+    "artifact_present": true,
+    "required_final_submission_present": true,
+    "artifact_verify_pass": true,
+    "canonical_native_pass": true,
+    "canonical_docker_pass": true,
+    "api_ui_root_http_200": true,
+    "api_canonical_run_pass": true,
+    "canonical_baseline_predicted_chdd": 5185.243088568884,
+    "canonical_best_predicted_chdd": 5233.225587624793,
+    "canonical_delta_predicted_chdd": 47.9824990559091,
+    "canonical_artifact_id": "wellst-v1-ec95df7f7c95",
+    "canonical_provider": "team_surrogate",
+    "canonical_inspector": "103 wells, 224 optimization months, 224 evaluation months, initial state 2007-01-01, team_surrogate, wellst-v1-ec95df7f7c95"
   },
-  "artifact_present": false,
-  "artifact_verify_pass": false,
-  "canonical_native_pass": false,
-  "canonical_docker_pass": false,
-  "required_final_submission_present": false,
-  "no_old_pc_path": false,
-  "conclusion": "Remote clone acceptance is pending the migration commit and push."
+  "remote_clone_pass": true,
+  "remote_ready_basis": "GitHub fallback passed; GitLab is the sole external SSH blocker."
 }

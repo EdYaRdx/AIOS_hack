@@ -35,17 +35,18 @@ best Predicted CHDD     = 5233.225587624793
 delta                   = 47.9824990559051
 ```
 
-The Docker API/UI smoke returned HTTP 200, listed the canonical scenario, and
-showed 103 wells, 224/224 months, initial state 2007-01-01,
-`team_surrogate`, and artifact `wellst-v1-ec95df7f7c95`. The canonical API run
-completed successfully.
+The GitHub fresh clone passed artifact verification, the seven portability
+regression tests, known-stub and canonical native smoke. A Docker image built
+from that clone passed artifact verification, known-stub, canonical
+`team_surrogate`, UI root HTTP 200, and canonical API POST. The inspector
+reported 103 wells, 224/224 months, initial state 2007-01-01,
+`team_surrogate`, and artifact `wellst-v1-ec95df7f7c95`.
 
-A clean staging equivalent also passed artifact verification and both runtime
-smokes. Its complete historical pytest suite was not green on this Windows
-checkout (`232 passed, 5 failed, 6 skipped`) because existing byte-sensitive
-pre-vnext and pinned Strict OPM checks depend on checkout line endings/source
-availability. This remains explicitly recorded rather than hidden; it is
-outside the canonical runtime path.
+The earlier Windows staging equivalent recorded a historical full-suite gap
+(`232 passed, 5 failed, 6 skipped`) in existing byte-sensitive pre-vnext and
+pinned Strict OPM checks. The root full suite remains green at 243 tests; the
+staging gap is recorded rather than hidden and is outside the canonical runtime
+workflow.
 
 Strict OPM was not run. The authoritative physical state is unchanged:
 `R1-W6-RATE195`, schedule SHA256
@@ -72,8 +73,10 @@ actual secrets. Its final path, size, and SHA256 are recorded in
 
 ## Git state
 
-The required migration commit is prepared from an explicit path list. GitLab
-SSH reachability was checked and the server closed the connection before
-repository access; GitHub remote read access is available. Push results and
-remote clone acceptance are recorded in `remote_clone_acceptance.json` after
-the commit/push attempt. No force push is permitted.
+The primary migration commit is `c19a98dbbd9e2ff19c0d277445a7510dd8c28868`.
+The byte-preservation corrective commit is
+`9079812a1f5806b70d5eba3401b5c71e0bea5038`. Both were created without force;
+the first was pushed to official GitLab and GitHub, while GitHub also contains
+the corrective commit. GitLab SSH access closed before that corrective push;
+`remote_clone_acceptance.json` records the exact blocker. Offline backup
+creation and final ready-to-leave flags are recorded after the bundle exists.

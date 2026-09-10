@@ -1,11 +1,11 @@
-# Zero-loss migration commit plan
+# Zero-loss migration commit record
 
-The migration scope is explicit. Unrelated dirty or untracked research files
+The migration scope was explicit. Unrelated dirty or untracked research files
 remain untouched. The final submission snapshot is tracked under
 `experiments/final_submission/` so the current handoff packet is present in a
 fresh clone; the ignored generated `outputs/` tree is not staged.
 
-Required commit message:
+Primary commit message:
 
 ```text
 Make AIOS Track 2 self-contained for deployment
@@ -48,3 +48,12 @@ git commit -m "Make AIOS Track 2 self-contained for deployment"
 The seven artifact files are explicitly listed so a future staging operation is
 reviewable. Do not use `git add .` for this worktree because unrelated research
 and local staging files are present.
+
+Executed commits:
+
+- `c19a98dbbd9e2ff19c0d277445a7510dd8c28868` — `Make AIOS Track 2 self-contained for deployment`
+- `9079812a1f5806b70d5eba3401b5c71e0bea5038` — `Preserve canonical artifact bytes across clones`
+
+The corrective commit is present on GitHub. Official GitLab accepted the first
+commit but closed SSH access before the corrective push; this is recorded as
+the sole remote parity blocker.

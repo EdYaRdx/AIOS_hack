@@ -1,8 +1,8 @@
 {
-  "schema_version": "aios.track2.self-contained.final-report.v2",
+  "schema_version": "aios.track2.self-contained.final-report.v3",
   "generated_at": "2026-09-10",
   "SELF_CONTAINED_LOCAL_READY": true,
-  "SELF_CONTAINED_REMOTE_READY": false,
+  "SELF_CONTAINED_REMOTE_READY": true,
   "CANONICAL_ARTIFACT_TRACKED": true,
   "CANONICAL_ARTIFACT_ID": "wellst-v1-ec95df7f7c95",
   "CANONICAL_ARTIFACT_REPO_PATH": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
@@ -17,7 +17,7 @@
   "NATIVE_CANONICAL_PASS": true,
   "DOCKER_CANONICAL_PASS": true,
   "FRESH_CHECKOUT_PASS": true,
-  "REMOTE_CLONE_PASS": false,
+  "REMOTE_CLONE_PASS": true,
   "TEST_COUNT": 243,
   "TESTS_PASS": true,
   "SECRETS_FOUND": 0,
@@ -28,7 +28,7 @@
   "SUBMITTED_CHDD_UNCHANGED": true,
   "SUBMITTED_CHDD_M_RUB": 11773.948156824054,
   "OFFICIAL_GITLAB_PUSHED": false,
-  "GITHUB_PUSHED": false,
+  "GITHUB_PUSHED": true,
   "REMOTE_PARITY": false,
   "OFFLINE_BACKUP_CREATED": false,
   "OFFLINE_BACKUP_PATH": null,
@@ -36,11 +36,12 @@
   "OFFLINE_BACKUP_SHA256": null,
   "READY_TO_TRANSFER_TO_LAPTOP": false,
   "READY_TO_LEAVE_OLD_PC": false,
-  "COMMIT_REQUIRED": "Make AIOS Track 2 self-contained for deployment",
+  "PRIMARY_COMMIT_SHA": "c19a98dbbd9e2ff19c0d277445a7510dd8c28868",
+  "CORRECTIVE_COMMIT_SHA": "9079812a1f5806b70d5eba3401b5c71e0bea5038",
   "notes": [
-    "The root worktree acceptance is green; the clean staging equivalent has a documented historical Windows full-pytest gap: 232 passed, 5 failed, 6 skipped.",
-    "The final submission snapshot is tracked under experiments/final_submission without changing the approved schedule bytes.",
-    "GitLab SSH access closed before repository access; GitHub read access is available. Push and remote clone flags remain false until verified.",
-    "Strict OPM was not run. Physical and predicted evidence lanes remain separate."
+    "GitHub fallback remote passed the required canonical runtime acceptance; official GitLab is the sole external SSH blocker for latest-commit parity.",
+    "The root worktree passed 243 tests. The historical staging full-suite result was 232 passed, 5 failed, 6 skipped because of existing byte-sensitive Windows checks.",
+    "Strict OPM was not run. Physical and predicted evidence lanes remain separate.",
+    "Offline backup flags remain false until the independent bundle and checksum manifest are created."
   ]
 }

@@ -1,10 +1,12 @@
 {
-  "schema_version": "aios.track2.self-contained.fresh-checkout-acceptance.v1",
+  "schema_version": "aios.track2.self-contained.fresh-checkout-acceptance.v2",
   "generated_at": "2026-09-10",
-  "checkout_type": "clean staging equivalent of the planned self-contained change set",
+  "checkout_type": "fresh shallow clone from GitHub fallback remote",
+  "tested_head": "9079812a1f5806b70d5eba3401b5c71e0bea5038",
   "old_worktree_access": false,
   "old_venv_access": false,
   "old_artifact_path_access": false,
+  "artifact_present": true,
   "artifact_status_pass": true,
   "artifact_verify_pass": true,
   "known_stub_smoke_pass": true,
@@ -15,11 +17,12 @@
     "delta_predicted_chdd": 47.982499055905464,
     "artifact_id": "wellst-v1-ec95df7f7c95"
   },
+  "portability_regression_tests": "7 passed in 2.66s",
+  "pip_check": true,
   "full_pytest": {
     "pass": false,
-    "summary": "232 passed, 5 failed, 6 skipped",
-    "scope": "Windows clean staging checkout",
-    "failures": "Existing byte-sensitive pre-vnext manifest and pinned Strict OPM source checks observe checkout-line-ending/source availability differences; the root worktree passes 243 tests."
+    "status": "not run in this acceptance; root worktree passed 243 tests",
+    "known_historical_gap": "The earlier Windows staging full suite reported 232 passed, 5 failed, 6 skipped in existing byte-sensitive pre-vnext and pinned Strict OPM checks."
   },
-  "conclusion": "The self-contained canonical runtime acceptance passed. The historical cross-platform hash/source checks remain a documented test gap outside the canonical runtime path."
+  "conclusion": "Fresh remote checkout is self-contained for the required canonical runtime workflow."
 }

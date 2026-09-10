@@ -1,5 +1,5 @@
 {
-  "schema_version": "aios.track2.self-contained.validation.v1",
+  "schema_version": "aios.track2.self-contained.validation.v2",
   "generated_at": "2026-09-10",
   "root_worktree": {
     "pytest": "243 passed in 157.52s",
@@ -11,25 +11,28 @@
     "native_known_stub": true,
     "native_canonical_team_surrogate": true
   },
-  "docker": {
+  "docker_from_remote_github_clone": {
     "fresh_no_cache_build": true,
+    "image": "aios-track2:remote-acceptance-20260910",
+    "image_size_bytes": 3251590967,
     "artifact_verify": true,
     "known_stub": true,
-    "canonical_team_surrogate": true
+    "canonical_team_surrogate": true,
+    "api_ui_root_http_200": true,
+    "api_canonical_run": true
   },
   "api_ui": {
-    "root_http_200": true,
-    "team_surrogate_available": true,
     "canonical_listed": true,
     "canonical_inspector": "103 wells, 224 optimization months, 224 evaluation months, initial state 2007-01-01, team_surrogate, wellst-v1-ec95df7f7c95",
-    "canonical_api_run": true,
     "canonical_baseline_predicted_chdd": 5185.243088568884,
     "canonical_best_predicted_chdd": 5233.225587624793,
     "canonical_delta_predicted_chdd": 47.9824990559091
   },
-  "fresh_clone": {
-    "runtime_smoke": true,
-    "full_pytest": "232 passed, 5 failed, 6 skipped due existing cross-platform byte-sensitive checks"
+  "remote_acceptance": {
+    "github_head": "9079812a1f5806b70d5eba3401b5c71e0bea5038",
+    "github_runtime_pass": true,
+    "gitlab_latest_corrective_commit_present": false,
+    "gitlab_external_blocker": true
   },
   "strict_opm_executed": false,
   "external_project_specific_files_required": 0,
