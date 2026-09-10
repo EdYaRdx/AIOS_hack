@@ -1,5 +1,5 @@
 {
-  "schema_version": "aios.track2.self-contained.final-report.v3",
+  "schema_version": "aios.track2.self-contained.final-report.v4",
   "generated_at": "2026-09-10",
   "SELF_CONTAINED_LOCAL_READY": true,
   "SELF_CONTAINED_REMOTE_READY": true,
@@ -27,9 +27,9 @@
   "FINAL_SCHEDULE_SHA256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
   "SUBMITTED_CHDD_UNCHANGED": true,
   "SUBMITTED_CHDD_M_RUB": 11773.948156824054,
-  "OFFICIAL_GITLAB_PUSHED": false,
+  "OFFICIAL_GITLAB_PUSHED": true,
   "GITHUB_PUSHED": true,
-  "REMOTE_PARITY": false,
+  "REMOTE_PARITY": true,
   "OFFLINE_BACKUP_CREATED": false,
   "OFFLINE_BACKUP_PATH": null,
   "OFFLINE_BACKUP_SIZE": null,
@@ -38,8 +38,9 @@
   "READY_TO_LEAVE_OLD_PC": false,
   "PRIMARY_COMMIT_SHA": "c19a98dbbd9e2ff19c0d277445a7510dd8c28868",
   "CORRECTIVE_COMMIT_SHA": "9079812a1f5806b70d5eba3401b5c71e0bea5038",
+  "REMOTE_ACCEPTANCE_COMMIT_SHA": "36f35e2bfa5477097105a2a48914dc5da73dd266",
   "notes": [
-    "GitHub fallback remote passed the required canonical runtime acceptance; official GitLab is the sole external SSH blocker for latest-commit parity.",
+    "Both GitLab and GitHub contain the same current migration HEAD without force push.",
     "The root worktree passed 243 tests. The historical staging full-suite result was 232 passed, 5 failed, 6 skipped because of existing byte-sensitive Windows checks.",
     "Strict OPM was not run. Physical and predicted evidence lanes remain separate.",
     "Offline backup flags remain false until the independent bundle and checksum manifest are created."

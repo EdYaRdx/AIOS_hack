@@ -42,6 +42,10 @@ from that clone passed artifact verification, known-stub, canonical
 reported 103 wells, 224/224 months, initial state 2007-01-01,
 `team_surrogate`, and artifact `wellst-v1-ec95df7f7c95`.
 
+Both GitLab and GitHub now contain the same HEAD and the corrective artifact
+byte-preservation commit. The GitHub clone supplied the full runtime acceptance;
+GitLab parity was verified from the same commit SHA.
+
 The earlier Windows staging equivalent recorded a historical full-suite gap
 (`232 passed, 5 failed, 6 skipped`) in existing byte-sensitive pre-vnext and
 pinned Strict OPM checks. The root full suite remains green at 243 tests; the
@@ -73,10 +77,11 @@ actual secrets. Its final path, size, and SHA256 are recorded in
 
 ## Git state
 
-The primary migration commit is `c19a98dbbd9e2ff19c0d277445a7510dd8c28868`.
-The byte-preservation corrective commit is
-`9079812a1f5806b70d5eba3401b5c71e0bea5038`. Both were created without force;
-the first was pushed to official GitLab and GitHub, while GitHub also contains
-the corrective commit. GitLab SSH access closed before that corrective push;
-`remote_clone_acceptance.json` records the exact blocker. Offline backup
-creation and final ready-to-leave flags are recorded after the bundle exists.
+The migration chain is:
+
+- `c19a98dbbd9e2ff19c0d277445a7510dd8c28868` — `Make AIOS Track 2 self-contained for deployment`
+- `9079812a1f5806b70d5eba3401b5c71e0bea5038` — `Preserve canonical artifact bytes across clones`
+- `36f35e2bfa5477097105a2a48914dc5da73dd266` — `Record remote acceptance for laptop migration`
+
+Both remotes contain the same current HEAD without force push. Final backup
+flags are set only after the independent bundle and checksum manifest exist.
