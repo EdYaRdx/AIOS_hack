@@ -80,8 +80,8 @@ py -3.11 -m venv .venv
 .\\.venv\\Scripts\\aios-track2.exe optimize --scenario configs/phase1.known_stub.json --optimization-budget 2 --search-width 2
 ~~~
 
-Для canonical <code>team_surrogate</code> сначала установите внешний artifact по
-[<code>docs/artifacts.md</code>](docs/artifacts.md), затем выполните:
+Canonical artifact поставляется в checkout; отдельная загрузка project-specific
+файлов не нужна. Перед запуском проверьте его identity и checkpoint hash:
 
 ~~~powershell
 .\\.venv\\Scripts\\aios-track2.exe optimize --scenario experiments/campaign/configs/baseline_real_initial_state_v1.json --optimization-budget 2 --search-width 2
@@ -106,10 +106,8 @@ docker build -t aios-track2:release .
 docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --name aios-track2 aios-track2:release
 ~~~
 
-Если нужен <code>team_surrogate</code>, подключите artifact read-only в контейнер или
-запускайте пакет с внешним artifact по инструкции
-[<code>docs/operator-guide.md</code>](docs/operator-guide.md). Не передавайте <code>.env</code> в Git
-или Docker image.
+Образ уже содержит минимальный repository-owned canonical artifact, поэтому
+дополнительный host mount не нужен. Не передавайте <code>.env</code> в Git или Docker image.
 
 ## Результаты и evidence
 
@@ -170,7 +168,7 @@ current physical incumbent as one metric; see
 
 ## Артефакты и выход
 
-Обязательный внешний artifact для canonical <code>team_surrogate</code> устанавливается в:
+Canonical artifact поставляется вместе с repository и находится в:
 
 ~~~text
 artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/
@@ -182,6 +180,10 @@ artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_phy
 .\\.venv\\Scripts\\aios-track2.exe artifacts status
 .\\.venv\\Scripts\\aios-track2.exe artifacts verify
 ~~~
+
+В стандартном запуске путь берётся относительно repository root. Для advanced
+deployment поддерживается явный override <code>AIOS_TEAM_SURROGATE_ARTIFACT</code>;
+обычный clone в нём не нуждается.
 
 Каждый run создаёт отдельную директорию под <code>outputs/runs/&lt;run_id&gt;/</code> с
 <code>run_report.json</code>, <code>manifest.json</code>, <code>wells_schedule.inc</code> и связанными

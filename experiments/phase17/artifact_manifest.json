@@ -1,7 +1,7 @@
 {
   "schema_version": "aios.track2.artifact-delivery.v1",
   "manifest_version": 1,
-  "policy": "The product package ships the contract, not ignored model weights. Supply the declared artifact read-only before a team_surrogate run.",
+  "policy": "The canonical product checkout ships the declared inference artifact. Verify its identity before a team_surrogate run.",
   "artifacts": [
     {
       "artifact_id": "wellst-v1-ec95df7f7c95",
@@ -15,8 +15,8 @@
       "size_bytes": 1117761,
       "prediction_mode": "absolute",
       "fidelity": "provisional_pretrain",
-      "source": "external local delivery; weights are intentionally ignored by Git and submission package",
-      "license_redistribution": "unknown; verify with artifact owner before redistribution",
+      "source": "repository-owned canonical inference artifact",
+      "license_redistribution": "not assessed; verify artifact redistribution terms before publishing outside the repository",
       "manifest_sha256": "d60a3e7223fed58bfa980af0372a5e93bfc18763b71ce84068cff5012e6c8951"
     }
   ]

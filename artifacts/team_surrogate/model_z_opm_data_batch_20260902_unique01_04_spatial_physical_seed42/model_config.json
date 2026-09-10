@@ -1,0 +1,20 @@
+{
+  "control_features": 7,
+  "control_hidden_dim": 48,
+  "dropout": 0.05,
+  "gru1_layers": 1,
+  "gru2_layers": 1,
+  "hidden_dim": 128,
+  "initial_features": 8,
+  "mixer": "set",
+  "num_wells": 103,
+  "output_lower_bounds": [],
+  "positive_log1p_outputs": false,
+  "positive_log1p_parameterization": "clip",
+  "prediction_mode": "absolute",
+  "scenario_features": 0,
+  "static_features": 17,
+  "static_hidden_dim": 48,
+  "target_features": 8,
+  "well_embedding_dim": 24
+}

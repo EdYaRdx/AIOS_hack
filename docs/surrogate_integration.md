@@ -86,17 +86,18 @@ state.
   "provider": {
     "type": "team_surrogate",
     "settings": {
-      "artifact_path": "../artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+      "artifact_path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
       "device": "auto"
     }
   }
 }
 ```
 
-Установка optional runtime: `python -m pip install -e ".[surrogate]"`. Artifact
-не tracked и не копируется в Docker image; для контейнера используется отдельный
-read-only mount. Проверенный локальный mount: host `artifacts/` ->
-`/app/artifacts`.
+Установка optional runtime: `python -m pip install -e ".[surrogate]"`. Canonical
+artifact tracked в repository по пути `artifacts/team_surrogate/` и копируется в
+Docker image; отдельный host mount или ручная загрузка project-specific файлов не
+нужны. Проверка delivery contract выполняется командами
+`aios-track2 artifacts status` и `aios-track2 artifacts verify`.
 
 Текущий artifact технически совместим с provider contract и является
 `current provisional`. Для campaign lane доступен reconciled dynamic initial

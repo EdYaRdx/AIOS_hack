@@ -32,7 +32,8 @@ supported-subset parser path.
 
 ## Canonical predicted reproduction
 
-Install and verify the declared artifact, then run:
+The canonical artifact is included in the checkout. Verify the declared bytes,
+then run:
 
 ~~~powershell
 .\\.venv\\Scripts\\aios-track2.exe artifacts verify
@@ -109,12 +110,14 @@ The packaging command creates a deterministic allowlisted ZIP with
 .\\.venv\\Scripts\\aios-track2.exe package --output outputs/submission.zip
 ~~~
 
-A package with weights is opt-in:
+A separately generated package can include the same weights explicitly:
 
 ~~~powershell
 .\\.venv\\Scripts\\aios-track2.exe package --output outputs/submission_with_artifact.zip --include-artifact artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42
 ~~~
 
-The package excludes <code>.env</code>, ignored weights by default, caches and
-generated outputs. <code>canonical_package_sha256</code> is the normalized
-deterministic digest used by release receipts.
+The package command keeps its historical opt-in behavior for binary weights;
+this does not affect the self-contained repository or Docker image. It excludes
+<code>.env</code>, caches and generated outputs by default.
+<code>canonical_package_sha256</code> is the normalized deterministic digest used
+by release receipts.

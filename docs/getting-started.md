@@ -9,11 +9,11 @@
 - Git;
 - Python 3.11 или 3.12;
 - Docker Desktop только для Docker UI и strict OPM;
-- для <code>team_surrogate</code>: внешний artifact и опциональная зависимость
-  PyTorch.
+- для <code>team_surrogate</code>: artifact уже входит в checkout и опциональная
+  зависимость PyTorch.
 
-Проект ограничивает Python: <code>&gt;=3.11,&lt;3.13</code>. Базовая установка не
-подменяет отсутствующие weights.
+Проект ограничивает Python: <code>&gt;=3.11,&lt;3.13</code>. Live LLM credentials
+не входят в repository и нужны только для optional live MAS path.
 
 ## Checkout и окружение
 
@@ -112,12 +112,9 @@ docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --name aios
 ~~~
 
 Порт контейнера <code>8000</code> публикуется на host <code>8000</code>. Данные
-run history и reports сохраняются в mounted <code>/app/outputs</code>. Для
-artifact используйте read-only mount, например:
-
-~~~powershell
-docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" -v "$($PWD.Path)\\artifacts:/app/artifacts:ro" --name aios-track2 aios-track2:release
-~~~
+run history и reports сохраняются в mounted <code>/app/outputs</code>. Canonical
+artifact уже скопирован в image из repository-owned минимального набора;
+read-only host mount не требуется.
 
 Не монтируйте <code>.env</code> в образ и не добавляйте его в package.
 

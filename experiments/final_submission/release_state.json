@@ -1,0 +1,80 @@
+﻿{
+    "schema_version":  "aios.track2.authoritative-release-state.v1",
+    "generated_at":  "2026-09-10",
+    "track":  2,
+    "product":  {
+                    "name":  "AIOS Track 2",
+                    "version":  "0.1.0",
+                    "scenario_id":  "baseline-real-initial-state-v1",
+                    "well_count":  103,
+                    "optimization_horizon_months":  224,
+                    "evaluation_horizon_months":  224,
+                    "initial_state_date":  "2007-01-01",
+                    "official_chdd_authority":  "OfficialChddAdapter/Official CHDD"
+                },
+    "physical_lane":  {
+                          "current_incumbent_id":  "R1-W6-RATE195",
+                          "fidelity":  "provisional_strict_opm",
+                          "baseline_chdd_m_rub":  11773.948156824054,
+                          "candidate_chdd_m_rub":  11919.928708790138,
+                          "delta_m_rub":  145.98055196608402,
+                          "uplift_percent":  1.2398606654427577,
+                          "strict_opm_reproduction_count":  2,
+                          "strict_opm_absolute_diff_m_rub":  0,
+                          "AIOS_management_start":  "2007-01-01",
+                          "AIOS_management_end":  "2025-08-01",
+                          "economic_start":  "2007-01-01",
+                          "economic_end":  "2025-08-01",
+                          "historical_economics_included":  false,
+                          "historical_controls_in_submission":  false,
+                          "official_chdd_authority":  "OfficialChddAdapter/Official CHDD",
+                          "organizer_native_status":  "NOT_CONFIRMED",
+                          "historical_incumbent_id":  "H14-001-consensus-injector-6-rate-200",
+                          "final_schedule_relative_path":  "outputs/final_submission/wells_schedule.inc",
+                          "final_schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b"
+                      },
+    "predicted_lane":  {
+                           "provider":  "team_surrogate",
+                           "artifact_id":  "wellst-v1-ec95df7f7c95",
+                           "artifact_fidelity":  "provisional_pretrain",
+                           "status":  "predicted_unverified_by_model_z",
+                           "canonical_baseline_predicted_chdd":  5185.2430885688836,
+                           "canonical_best_predicted_chdd":  5235.0511043218412,
+                           "canonical_delta_predicted_chdd":  49.808015752957544,
+                           "mas_policy":  "OPTIONAL_MAS",
+                           "mas_physical_value_supported":  false,
+                           "multiwell_production_ready":  false,
+                           "physically_calibrated_acquisition_ready":  false
+                       },
+    "runtime":  {
+                    "docker_image_tag":  "aios-track2:final-corrective-20260910",
+                    "docker_image_id":  "sha256:50c60f3b30b2e26665ebf6ac8ec08f573036849d797b4918c13d7e7e88d3f6c0",
+                    "test_count":  236,
+                    "git_head":  "09f21df5a21ffaf5ab520d6387a13d829cff46ac",
+                    "git_worktree_state":  "dirty_uncommitted_changes_present",
+                    "pushed":  false,
+                    "committed":  false
+                },
+    "readiness":  {
+                      "algorithm_architecture_frozen":  true,
+                      "core_runtime_ready":  true,
+                      "api_ready":  true,
+                      "current_physical_incumbent_verified":  true,
+                      "final_schedule_verified":  true,
+                      "final_schedule_parseback_pass":  true,
+                      "final_tracker_packet_ready":  true,
+                      "portability_ready":  true,
+                      "security_ready":  true,
+                      "clean_acceptance_pass":  true,
+                      "docker_pass":  true,
+                      "tests_pass":  true,
+                      "final_release_zip_created":  true,
+                      "high_critical_defects":  0
+                  },
+    "release_zip":  {
+                        "filename":  "outputs/aios-track2-release-candidate-20260910.zip",
+                        "sha256":  "de2bfb47646e00143932a0b5899b8c622241b41755de720a16ef7964937a9423",
+                        "status":  "created",
+                        "size_bytes":  18268173
+                    }
+}

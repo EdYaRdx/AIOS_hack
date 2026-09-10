@@ -160,7 +160,8 @@ that an uncommitted checkout is a sealed source snapshot.
 ## Corrective pass note (2026-09-10)
 
 The current corrective pass is recorded in
-`experiments/final_corrective_pass/`. The current full suite, clean Docker
-build/smoke and API acceptance are recorded in its validation artifact. The
-external artifact and organizer-native validation remain separate blockers;
+`experiments/final_corrective_pass/`. The canonical surrogate artifact is now
+repository-owned and is covered by the portability acceptance under
+`experiments/final_self_contained_portability/`. Organizer-native validation
+and protected submission evidence remain separate blockers;
 `SUBMISSION_READY_NOW=false` is still the correct claim boundary.

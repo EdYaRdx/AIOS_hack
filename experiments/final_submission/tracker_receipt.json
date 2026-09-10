@@ -1,0 +1,92 @@
+﻿{
+    "schema_version":  "aios.track2.final-submission.tracker-receipt.v1",
+    "receipt_type":  "current_physical_incumbent_and_predicted_lane",
+    "generated_at":  "2026-09-10",
+    "track":  2,
+    "candidate_id":  "R1-W6-RATE195",
+    "AIOS_management_start":  "2007-01-01",
+    "AIOS_management_end":  "2025-08-01",
+    "schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "submitted_chdd_m_rub":  11919.928708790138,
+    "economic_start":  "2007-01-01",
+    "economic_end":  "2025-08-01",
+    "historical_economics_included":  false,
+    "historical_controls_in_submission":  false,
+    "physical_fidelity":  "PROVISIONAL_STRICT_OPM",
+    "replay_count":  2,
+    "replay_diff":  0.0,
+    "official_chdd_authority":  "OfficialChddAdapter/Official CHDD",
+    "organizer_native_validation":  false,
+    "current_physical_incumbent":  {
+                                       "candidate_id":  "R1-W6-RATE195",
+                                       "schedule_relative_path":  "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
+                                       "final_submission_schedule":  "outputs/final_submission/wells_schedule.inc",
+                                       "schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+                                       "schedule_size_bytes":  1063391,
+                                       "control":  {
+                                                       "well_id":  "6",
+                                                       "role":  "injector",
+                                                       "mode":  "RATE",
+                                                       "target_rate":  195,
+                                                       "effective_date":  "2007-01-01",
+                                                       "window_months":  224
+                                                   },
+                                       "official_chdd_authority":  "OfficialChddAdapter/Official CHDD",
+                                       "baseline_chdd_m_rub":  11773.948156824054,
+                                       "candidate_chdd_m_rub":  11919.928708790138,
+                                       "delta_m_rub":  145.98055196608402,
+                                       "uplift_percent":  1.2398606654427577,
+                                       "fidelity":  "provisional_strict_opm",
+                                       "strict_opm_evidence":  {
+                                                                   "status":  "REPRODUCED",
+                                                                   "reproduction_count":  2,
+                                                                   "absolute_diff_m_rub":  0,
+                                                                   "opm_version":  "2026.04",
+                                                                   "pinned_image":  "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff"
+                                                               },
+                                       "organizer_native_status":  "NOT_CONFIRMED",
+                                       "source_registry":  "experiments/physical_optimization_campaign/physical_incumbent.json",
+                                       "historical_h14_id":  "H14-001-consensus-injector-6-rate-200"
+                                   },
+    "predicted_surrogate_lane":  {
+                                     "scenario_id":  "baseline-real-initial-state-v1",
+                                     "provider":  "team_surrogate",
+                                     "artifact_id":  "wellst-v1-ec95df7f7c95",
+                                     "artifact_checkpoint_sha256":  "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+                                     "status":  "predicted_unverified_by_model_z",
+                                     "canonical":  {
+                                                       "baseline_predicted_chdd":  5185.2430885688836,
+                                                       "best_predicted_chdd":  5235.0511043218412,
+                                                       "delta_predicted_chdd":  49.808015752957544,
+                                                       "seed":  42,
+                                                       "evaluation_budget":  256,
+                                                       "search_width":  16,
+                                                       "search_profile":  "normal",
+                                                       "beam_width":  1,
+                                                       "iterations":  1,
+                                                       "mas_policy":  "OPTIONAL_MAS",
+                                                       "mas_off_equals_mas_on_under_matched_typed_policy":  true
+                                                   },
+                                     "width_evidence":  {
+                                                            "width_2_best_predicted_chdd":  5233.225588,
+                                                            "width_16_best_predicted_chdd":  5235.051104,
+                                                            "width_32_best_predicted_chdd":  5235.051104
+                                                        },
+                                     "economic_authority":  "OfficialChddAdapter/Official CHDD"
+                                 },
+    "claim_boundary":  {
+                           "organizer_native_npv":  "NOT_CLAIMED",
+                           "strict_opm":  "provisional evidence only",
+                           "predicted_chdd":  "screening evidence only",
+                           "h14":  "historical reference only",
+                           "predicted_physical_separation":  "predicted surrogate screening is not physical proof"
+                       },
+    "same_candidate_proof":  {
+                               "schedule_candidate_id":  "R1-W6-RATE195",
+                               "chdd_candidate_id":  "R1-W6-RATE195",
+                               "schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+                               "schedule_and_chdd_same_candidate":  true,
+                               "schedule_period_only":  true,
+                               "chdd_period_only":  true
+                           }
+}

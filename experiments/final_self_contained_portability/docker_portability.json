@@ -1,0 +1,21 @@
+{
+  "schema_version": "aios.track2.self-contained.docker-portability.v1",
+  "image": "aios-track2:self-contained-20260910",
+  "build_command": "docker build --pull=false --no-cache -t aios-track2:self-contained-20260910 .",
+  "build_exit_code": 0,
+  "image_size_bytes": 3252050068,
+  "host_artifact_mount_required": false,
+  "artifact_copy_policy": "Dockerfile has seven explicit COPY rules for the canonical artifact; .dockerignore re-includes the same seven files only",
+  "artifact_verify_pass": true,
+  "container_artifact_file_count": 7,
+  "known_stub_smoke_pass": true,
+  "canonical_team_surrogate_smoke_pass": true,
+  "canonical_result": {
+    "baseline_predicted_chdd": 5185.243088568884,
+    "best_predicted_chdd": 5233.225587624793,
+    "delta_predicted_chdd": 47.9824990559091,
+    "artifact_id": "wellst-v1-ec95df7f7c95"
+  },
+  "strict_opm_run": false,
+  "outputs_mount": "optional writable runtime output mount only"
+}

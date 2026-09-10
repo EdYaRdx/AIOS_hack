@@ -1,0 +1,25 @@
+{
+  "schema_version": "aios.track2.self-contained.fresh-checkout-acceptance.v1",
+  "generated_at": "2026-09-10",
+  "checkout_type": "clean staging equivalent of the planned self-contained change set",
+  "old_worktree_access": false,
+  "old_venv_access": false,
+  "old_artifact_path_access": false,
+  "artifact_status_pass": true,
+  "artifact_verify_pass": true,
+  "known_stub_smoke_pass": true,
+  "canonical_team_surrogate_smoke_pass": true,
+  "canonical_result": {
+    "baseline_predicted_chdd": 5185.243088568884,
+    "best_predicted_chdd": 5233.225587624789,
+    "delta_predicted_chdd": 47.982499055905464,
+    "artifact_id": "wellst-v1-ec95df7f7c95"
+  },
+  "full_pytest": {
+    "pass": false,
+    "summary": "232 passed, 5 failed, 6 skipped",
+    "scope": "Windows clean staging checkout",
+    "failures": "Existing byte-sensitive pre-vnext manifest and pinned Strict OPM source checks observe checkout-line-ending/source availability differences; the root worktree passes 243 tests."
+  },
+  "conclusion": "The self-contained canonical runtime acceptance passed. The historical cross-platform hash/source checks remain a documented test gap outside the canonical runtime path."
+}

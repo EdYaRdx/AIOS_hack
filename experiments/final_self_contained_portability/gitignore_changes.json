@@ -1,0 +1,22 @@
+{
+  "schema_version": "aios.track2.self-contained.gitignore-changes.v1",
+  "files": [".gitignore", ".dockerignore", ".gitattributes"],
+  "policy": "keep generic artifacts and secrets ignored while explicitly allowing only the canonical seven-file inference artifact",
+  "canonical_allowlist": [
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/manifest.json",
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/metrics.json",
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/model_config.json",
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/model_state_dict.pt",
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/normalization.json",
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/runtime_context.json",
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/runtime_context.npz"
+  ],
+  "other_artifacts_remain_ignored": true,
+  "env_file_remains_ignored": true,
+  "docker_context_contains_only_canonical_artifact": true,
+  "binary_byte_stability": [
+    "canonical seven-file artifact",
+    "experiments/final_submission/wells_schedule.inc"
+  ],
+  "git_lfs_required": false
+}

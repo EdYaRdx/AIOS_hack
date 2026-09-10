@@ -1,0 +1,22 @@
+{
+  "schema_version": "aios.track2.self-contained.fresh-clone-acceptance.v1",
+  "clone_type": "clean staging equivalent of the uncommitted planned change set",
+  "runtime_acceptance": true,
+  "artifact_status_pass": true,
+  "artifact_verify_pass": true,
+  "known_stub_smoke_pass": true,
+  "canonical_team_surrogate_smoke_pass": true,
+  "canonical_result": {
+    "baseline_predicted_chdd": 5185.243088568884,
+    "best_predicted_chdd": 5233.225587624789,
+    "delta_predicted_chdd": 47.982499055905464,
+    "artifact_id": "wellst-v1-ec95df7f7c95"
+  },
+  "full_pytest": {
+    "pass": false,
+    "summary": "232 passed, 5 failed, 6 skipped",
+    "scope": "Windows staging checkout",
+    "failures": "existing byte-sensitive pre-vnext manifest and pinned Strict OPM source checks observe checkout-line-ending/source availability differences; root worktree passes 243 tests"
+  },
+  "fresh_clone_runtime_conclusion": "canonical project runtime is self-contained; full historical byte-hash suite needs a separate cross-platform line-ending/source-fixture policy"
+}

@@ -1,0 +1,56 @@
+{
+  "architecture_id": "WellST-v1",
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "blind_metrics": null,
+  "checkpoint_sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
+  "created_at_utc": "2026-09-02T07:33:21.372331+00:00",
+  "dataset_manifest_hash": "244407d846cc90b5430feb57eaeabce7369d0b4031b55b9bc95a6921b81b7ffa",
+  "feature_schema_version": "model-z-runtime-features-with-physical-v1",
+  "high_fidelity_top_k_status": "not_run",
+  "metadata": {
+    "data_manifest_hash": "244407d846cc90b5430feb57eaeabce7369d0b4031b55b9bc95a6921b81b7ffa",
+    "dataset_version": "model-z-opm-reconciled-plus-pilot-20260902-unique01-04",
+    "feature_schema_hash": "ba238db251f8f8dee864d736f895b0876321116498c897f94f3482c24000a302",
+    "feature_schema_version": "model-z-runtime-features-with-physical-v1",
+    "fidelity": "provisional_pretrain",
+    "model_z_hash": "4AF3B60F8C053B858D52882BC514F2CDF434573C3919574E532E620D06C45AAA",
+    "product_git_commit": "47819bea3b61fa772cbc9886ec5afaf494b8954d",
+    "product_tree_hash": "62c174795513e19ab9225db2ceca7ea6dc370d02",
+    "run_id": "model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+    "seed": 42,
+    "source_config_sha256": "3a86a6dd882c516c2be092c38c2d14939af21f7c5f1ae0003d2a006cfdfda648",
+    "split_hash": "eb6c8be98c8807470de2fa4a47e557462408476b4862a709aafc1f3b9e01348c",
+    "time_semantics_hash": "7ac81e9303d92f4cc071dd3f3649cc9c576e09bd3c1cfe5674318c0580643458",
+    "training_git_commit": "47819bea3b61fa772cbc9886ec5afaf494b8954d",
+    "well_inventory_hash": "6e506d7fdf84339d3635ba6405e03fe43d39602f987ce043b1a74e282cf2c2fc"
+  },
+  "model_config_hash": "6d6d8d8dee5ff87b8abbdaba20ae46091998c53c787119cb023fc24bcdc7c503",
+  "normalization_hash": "e271376be22dc2b9ba7555936b5af16a183d11f1bec593f47810bcd4a9e9fdb4",
+  "runtime": {
+    "cuda_device_capability": [
+      12,
+      0
+    ],
+    "cuda_runtime": "12.8",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070",
+    "python": "3.12.10",
+    "torch": "2.9.1+cu128"
+  },
+  "runtime_context": {
+    "arrays_sha256": "f185dddb31e079acfb00234c973fb2773670c89338622e819180ccff7d8ad45d",
+    "json_sha256": "2203bbda01b36acc69c5d9e17840142ed18281058e4fc547fe37564e03551616",
+    "schema": "aios.track2.wellst-runtime-context.v1"
+  },
+  "schema_version": "aios.track2.wellst-artifact.v1",
+  "seed": 42,
+  "split_manifest_hash": "eb6c8be98c8807470de2fa4a47e557462408476b4862a709aafc1f3b9e01348c",
+  "system_metrics": {},
+  "target_schema_version": "aios.track2.trajectory-targets.v1",
+  "training": {
+    "best_epoch": 92,
+    "best_validation_loss": 420.8995361328125,
+    "device": "cuda",
+    "precision": "bf16"
+  }
+}

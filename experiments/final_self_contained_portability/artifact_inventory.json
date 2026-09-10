@@ -1,0 +1,27 @@
+{
+  "schema_version": "aios.track2.self-contained.artifact-inventory.v1",
+  "artifact_id": "wellst-v1-ec95df7f7c95",
+  "role": "team_surrogate trajectory provider",
+  "path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+  "repo_owned": true,
+  "required_for": ["canonical team_surrogate runtime", "canonical Docker runtime"],
+  "fidelity": "provisional_pretrain",
+  "file_count": 7,
+  "total_size_bytes": 1117761,
+  "largest_file": {
+    "path": "model_state_dict.pt",
+    "size_bytes": 1105746,
+    "sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444"
+  },
+  "files": [
+    {"path": "manifest.json", "size_bytes": 2738, "sha256": "d60a3e7223fed58bfa980af0372a5e93bfc18763b71ce84068cff5012e6c8951"},
+    {"path": "metrics.json", "size_bytes": 1608, "sha256": "51557e7f36745b40007ee937266bc85f1219d04e7b0458d51c662e8af831189b"},
+    {"path": "model_config.json", "size_bytes": 491, "sha256": "f4c51db2e8d6690f5c12aa991705059c6ef71ebe18af10c3d6c452133fdd90ae"},
+    {"path": "model_state_dict.pt", "size_bytes": 1105746, "sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444"},
+    {"path": "normalization.json", "size_bytes": 785, "sha256": "ec5f0a77ceaa30b908c3dae39f4a454c88b94c321d19f5f0f3ef4412b154f384"},
+    {"path": "runtime_context.json", "size_bytes": 2966, "sha256": "2203bbda01b36acc69c5d9e17840142ed18281058e4fc547fe37564e03551616"},
+    {"path": "runtime_context.npz", "size_bytes": 3427, "sha256": "f185dddb31e079acfb00234c973fb2773670c89338622e819180ccff7d8ad45d"}
+  ],
+  "delivery_manifest": "experiments/phase17/artifact_manifest.json",
+  "redistribution_status": "not assessed; verify terms before publishing outside the repository"
+}

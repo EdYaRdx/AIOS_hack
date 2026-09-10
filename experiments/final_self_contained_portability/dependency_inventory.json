@@ -1,0 +1,25 @@
+{
+  "schema_version": "aios.track2.self-contained.dependency-inventory.v1",
+  "generated_at": "2026-09-10",
+  "scope": "planned repository checkout and Docker image",
+  "external_required_project_files_count": 0,
+  "manual_project_specific_download_required": false,
+  "repo_owned_runtime_inputs": [
+    "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "experiments/campaign/initial_state/initial_state_2007-01-01.csv",
+    "experiments/campaign/initial_state/initial_state_metadata.json",
+    "external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc",
+    "external/organizer/chdd/original/extracted/CHDD_PYTHON/chdd_model.py",
+    "external/organizer/chdd/original/extracted/CHDD_PYTHON/excel_io.py",
+    "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42"
+  ],
+  "external_environment_requirements": [
+    "Python 3.12 runtime for the documented Docker image",
+    "Optional PyTorch runtime for team_surrogate inference",
+    "Docker Engine for the container path",
+    "Optional .env credentials for live LLM/MAS calls; not required for offline runs"
+  ],
+  "runtime_path_policy": "project-owned paths are repository-relative; AIOS_TEAM_SURROGATE_ARTIFACT is an optional explicit override",
+  "absolute_runtime_paths_in_active_runtime_docs": 0,
+  "strict_opm": "not required for the portability acceptance and was not run"
+}

@@ -56,21 +56,20 @@ docker run --rm --name aios-track2 -p 8000:8000 `
   aios-track2:release
 ```
 
-Docker with the external team artifact and optional live LLM configuration:
+Docker with optional live LLM configuration:
 
 ```powershell
 docker run --rm --name aios-track2 -p 8000:8000 `
   --env-file .env `
   -v "$($PWD.Path)\outputs:/app/outputs" `
-  -v "$($PWD.Path)\artifacts:/app/artifacts:ro" `
   aios-track2:release
 ```
 
-The image contains source, configuration, approved scenarios and organizer
-reference files. It intentionally does not contain ignored checkpoint weights
-or `.env`. The artifact mount is read-only; `outputs` must be writable.
+The image contains source, configuration, approved scenarios, organizer
+reference files and the seven-file canonical inference artifact. It does not
+contain `.env`; `outputs` must be writable. No host artifact mount is needed.
 
-## 4. Verify the external artifact
+## 4. Verify the canonical artifact
 
 Before selecting `team_surrogate`:
 
@@ -93,7 +92,8 @@ package must point to a real, complete directory:
   --include-artifact artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42
 ```
 
-This option is subject to artifact ownership and redistribution permission.
+This option is subject to artifact ownership and redistribution permission. The
+standard checkout and Docker image do not depend on that extra package step.
 
 ## 5. Run the canonical predicted benchmark
 

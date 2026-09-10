@@ -1,0 +1,37 @@
+{
+  "schema_version": "aios.track2.self-contained.validation.v1",
+  "generated_at": "2026-09-10",
+  "root_worktree": {
+    "pytest": "243 passed in 157.52s",
+    "compileall_src_tests": true,
+    "pip_check": true,
+    "git_diff_check": true,
+    "artifact_status": true,
+    "artifact_verify": true,
+    "native_known_stub": true,
+    "native_canonical_team_surrogate": true
+  },
+  "docker": {
+    "fresh_no_cache_build": true,
+    "artifact_verify": true,
+    "known_stub": true,
+    "canonical_team_surrogate": true
+  },
+  "api_ui": {
+    "root_http_200": true,
+    "team_surrogate_available": true,
+    "canonical_listed": true,
+    "canonical_inspector": "103 wells, 224 optimization months, 224 evaluation months, initial state 2007-01-01, team_surrogate, wellst-v1-ec95df7f7c95",
+    "canonical_api_run": true,
+    "canonical_baseline_predicted_chdd": 5185.243088568884,
+    "canonical_best_predicted_chdd": 5233.225587624793,
+    "canonical_delta_predicted_chdd": 47.9824990559091
+  },
+  "fresh_clone": {
+    "runtime_smoke": true,
+    "full_pytest": "232 passed, 5 failed, 6 skipped due existing cross-platform byte-sensitive checks"
+  },
+  "strict_opm_executed": false,
+  "external_project_specific_files_required": 0,
+  "absolute_runtime_paths_in_active_scope": 0
+}

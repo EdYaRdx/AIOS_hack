@@ -1,0 +1,21 @@
+{
+  "schema_version": "aios.track2.self-contained.remote-clone-acceptance.v1",
+  "generated_at": "2026-09-10",
+  "official_gitlab_clone": {
+    "attempted": true,
+    "pass": false,
+    "blocker": "SSH remote closed the connection before repository access; no force or destructive operation was attempted."
+  },
+  "github_clone": {
+    "attempted": false,
+    "pass": false,
+    "status": "pending commit and push"
+  },
+  "artifact_present": false,
+  "artifact_verify_pass": false,
+  "canonical_native_pass": false,
+  "canonical_docker_pass": false,
+  "required_final_submission_present": false,
+  "no_old_pc_path": false,
+  "conclusion": "Remote clone acceptance is pending the migration commit and push."
+}

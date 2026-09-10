@@ -1,0 +1,69 @@
+﻿{
+    "schema_version":  "aios.track2.final-submission.candidate-inventory.v1",
+    "current":  {
+                    "candidate_id":  "R1-W6-RATE195",
+                    "lane":  "physical",
+                    "status":  "CURRENT_PHYSICAL_INCUMBENT",
+                    "fidelity":  "provisional_strict_opm",
+                    "well_id":  "6",
+                    "role":  "injector",
+                    "rate":  195,
+                    "chdd_m_rub":  11919.928708790138,
+                    "delta_m_rub":  145.98055196608402,
+                    "uplift_percent":  1.2398606654427577,
+                    "schedule":  "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
+                    "schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+                    "AIOS_management_start":  "2007-01-01",
+                    "AIOS_management_end":  "2025-08-01",
+                    "economic_start":  "2007-01-01",
+                    "economic_end":  "2025-08-01",
+                    "historical_economics_included":  false,
+                    "historical_controls_in_submission":  false,
+                    "official_chdd_authority":  "OfficialChddAdapter/Official CHDD",
+                    "replay_count":  2,
+                    "replay_absolute_diff_m_rub":  0,
+                    "organizer_native_status":  "NOT_CONFIRMED"
+                },
+    "historical":  [
+                       {
+                           "candidate_id":  "H14-001-consensus-injector-6-rate-200",
+                           "lane":  "physical",
+                           "status":  "HISTORICAL_REFERENCE_ONLY",
+                           "fidelity":  "provisional_strict_opm",
+                           "chdd_m_rub":  11918.286708230084,
+                           "delta_m_rub":  144.33855140603009,
+                           "schedule":  "experiments/phase17/golden/H14-001-consensus-injector-6-rate-200.inc"
+                       }
+                   ],
+    "predicted":  [
+                      {
+                          "candidate_id":  "baseline-real-initial-state-v1-seed-n0016",
+                          "lane":  "predicted_surrogate",
+                          "status":  "canonical_width_16_evidence",
+                          "best_predicted_chdd":  5235.0511043218412,
+                          "delta_predicted_chdd":  49.808015752957544,
+                          "selected_well":  "76",
+                          "provider":  "team_surrogate",
+                          "artifact_id":  "wellst-v1-ec95df7f7c95"
+                      },
+                      {
+                          "candidate_id":  "canonical-width-2",
+                          "lane":  "predicted_surrogate",
+                          "status":  "width_evidence",
+                          "best_predicted_chdd":  5233.225588,
+                          "delta_predicted_chdd":  47.982499,
+                          "provider":  "team_surrogate",
+                          "artifact_id":  "wellst-v1-ec95df7f7c95"
+                      },
+                      {
+                          "candidate_id":  "canonical-width-32",
+                          "lane":  "predicted_surrogate",
+                          "status":  "width_evidence",
+                          "best_predicted_chdd":  5235.051104,
+                          "delta_predicted_chdd":  49.808016,
+                          "provider":  "team_surrogate",
+                          "artifact_id":  "wellst-v1-ec95df7f7c95"
+                      }
+                  ],
+    "note":  "Predicted candidates are not physical proof and are not submission NPV."
+}

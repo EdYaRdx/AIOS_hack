@@ -18,10 +18,11 @@ docker build -t aios-track2:release .
 docker run -d --name aios-track2 -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" aios-track2:release
 ~~~
 
-С live Polza передайте локальную конфигурацию только как environment file:
+С live Polza передайте локальную конфигурацию только как environment file
+(canonical artifact при этом уже находится в image):
 
 ~~~powershell
-docker run -d --name aios-track2 -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" -v "$($PWD.Path)\\artifacts:/app/artifacts:ro" --env-file .env aios-track2:release
+docker run -d --name aios-track2 -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --env-file .env aios-track2:release
 ~~~
 
 <code>.env</code> не попадает в image и не должен быть частью package. Для offline Docker
@@ -70,8 +71,8 @@ secret-safe package command, а не архивируйте весь checkout в
 
 ## Artifact operations
 
-Artifact directory должен быть доступен process/container read-only. Проверяйте
-его до запуска:
+Canonical artifact поставляется с checkout и доступен process/container по
+repository-relative пути. Проверяйте его до запуска:
 
 ~~~powershell
 .\\.venv\\Scripts\\aios-track2.exe artifacts status
@@ -99,14 +100,15 @@ Strict OPM — дорогая отдельная lane. Не включайте �
 .\\.venv\\Scripts\\aios-track2.exe package --output outputs/submission.zip
 ~~~
 
-Для локальной передачи вместе с внешним artifact:
+Для отдельного secret-safe package с явным включением artifact (например, для
+архивной передачи) по-прежнему можно использовать:
 
 ~~~powershell
 .\\.venv\\Scripts\\aios-track2.exe package --output outputs/submission_with_artifact.zip --include-artifact artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42
 ~~~
 
-Перед включением weights проверьте лицензию: manifest сейчас указывает
-<code>license_redistribution=unknown</code>.
+Перед внешней публикацией weights проверьте условия redistribution: manifest
+указывает, что license status не assessed.
 
 ## Safe boundaries
 

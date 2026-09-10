@@ -32,6 +32,22 @@ data/generated/
 .env.*
 !.env.example
 
+# Only the repository-owned canonical inference artifact enters the image.
+# Other local artifacts remain outside the Docker build context.
+!artifacts/
+artifacts/*
+!artifacts/team_surrogate/
+artifacts/team_surrogate/*
+!artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/
+artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/*
+!artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/manifest.json
+!artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/metrics.json
+!artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/model_config.json
+!artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/model_state_dict.pt
+!artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/normalization.json
+!artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/runtime_context.json
+!artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/runtime_context.npz
+
 # Organizer material needed by the pinned strict-OPM replay boundary
 docs/organizer/
 external/**/__MACOSX/

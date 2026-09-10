@@ -27,8 +27,8 @@
 - Нельзя утверждать perfect surrogate accuracy, generalization или calibrated
   uncertainty.
 - Нельзя утверждать parity OPM Flow с unchanged organizer Model Z deck.
-- Нельзя скрывать external artifact dependency или считать наличие weights
-  подтверждением качества модели.
+- Нельзя скрывать artifact provenance/delivery contract или считать наличие
+  weights подтверждением качества модели.
 - Нельзя считать historical priors, search width или observed control ranges
   hard physical constraints.
 

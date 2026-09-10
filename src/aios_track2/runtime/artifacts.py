@@ -1,4 +1,4 @@
-"""Secret-free status checks for externally delivered surrogate artifacts."""
+"""Secret-free status checks for the repository artifact delivery contract."""
 
 from __future__ import annotations
 

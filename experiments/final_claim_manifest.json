@@ -118,9 +118,9 @@
     "install_path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
     "required_for": ["canonical team_surrogate demo"],
     "optional_for": ["known_stub", "synthetic_mock"],
-    "weights_in_git": false,
+    "weights_in_git": true,
     "weights_in_release_package": false,
-    "license_redistribution": "unknown; obtain permission before redistribution",
+    "license_redistribution": "not assessed; verify artifact redistribution terms before publishing outside the repository",
     "acceptance": {
       "missing": "missing",
       "wrong_hash": "hash_mismatch",

@@ -2,7 +2,7 @@
 
 ## Required artifact
 
-Canonical <code>team_surrogate</code> требует внешний WellST artifact:
+Canonical <code>team_surrogate</code> использует repository-owned WellST artifact:
 
 | Поле | Значение |
 |---|---|
@@ -13,21 +13,20 @@ Canonical <code>team_surrogate</code> требует внешний WellST artif
 | Size | 1,117,761 bytes |
 | Checkpoint SHA-256 | <code>ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444</code> |
 | Manifest SHA-256 | <code>d60a3e7223fed58bfa980af0372a5e93bfc18763b71ce84068cff5012e6c8951</code> |
-| Redistribution | unknown; obtain owner permission |
+| Redistribution | not assessed; verify terms before publishing outside the repository |
 
 Machine-readable delivery contract:
 [<code>experiments/phase17/artifact_manifest.json</code>](../experiments/phase17/artifact_manifest.json).
 
-## Installation
+## Checkout contract
 
-Weights intentionally do not live in Git or the normal source package. Extract
-the supplied artifact so that the path is exactly:
+The canonical inference files are tracked at the exact path:
 
 ~~~text
 <repo-root>/artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42/
 ~~~
 
-The directory must contain at least:
+The directory contains exactly the minimal immutable inference set:
 
 ~~~text
 manifest.json
@@ -39,7 +38,7 @@ runtime_context.json
 runtime_context.npz
 ~~~
 
-Install the optional runtime and verify:
+Install the optional runtime and verify from the repository root:
 
 ~~~powershell
 .\\.venv\\Scripts\\python.exe -m pip install -e ".[surrogate]"
@@ -73,10 +72,11 @@ truth path exists.
 
 ## Docker
 
-For a containerized surrogate run, mount the host artifact read-only:
+The Docker image copies the same canonical artifact bytes at the same path. No
+host artifact mount or manual project-specific download is required:
 
 ~~~powershell
-docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" -v "$($PWD.Path)\\artifacts:/app/artifacts:ro" --name aios-track2 aios-track2:release
+docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --name aios-track2 aios-track2:release
 ~~~
 
 The provider catalog and <code>/api/status</code> expose the same delivery
@@ -85,9 +85,14 @@ contract state. A missing required file or checkpoint hash mismatch makes
 fallback to another checkpoint. Use <code>artifacts status</code> for a concise
 diagnosis and <code>artifacts verify</code> as the fail-closed acceptance check.
 
-The Docker image contains the provider contract and code, not the ignored
-checkpoint weights. Keep the artifact outside the image unless redistribution
-has been approved.
+The Docker build context allowlists only this canonical artifact; other local
+artifacts remain ignored and outside the image. The artifact is provisional
+model evidence, and redistribution terms should be confirmed before publishing
+it outside the repository.
+
+The default runtime path is repository-relative. An advanced deployment may set
+<code>AIOS_TEAM_SURROGATE_ARTIFACT</code> to an explicit alternate artifact, but
+the standard checkout does not require that override.
 
 ## Provenance
 

@@ -139,7 +139,7 @@ verification-only, with `OfficialChddAdapter/Official CHDD` as the economic
 authority. The incumbent result is still labelled `PROVISIONAL_STRICT_OPM`;
 `ORGANIZER_NATIVE_UPLIFT_CONFIRMED=false` and `SUBMISSION_READY_NOW=false`.
 
-The minimum external surrogate artifact is described by
+The minimum repository-owned surrogate artifact is described by
 `experiments/phase17/artifact_manifest.json` and can be checked with
 `aios-track2 artifacts status` or `aios-track2 artifacts verify`.
 
@@ -152,4 +152,5 @@ The release candidate archive was built deterministically from commit
 `f678acaf411d410a8379596ba4ecacbbfff08a99`; its SHA-256 receipt is
 `cc88108fc70b5ebee9c8aa594b9345e7195c39daf269f5a84f425c535238b6af`.
 The archive contains the artifact delivery contract and checkout line-ending
-policy, but not the ignored external checkpoint weights.
+policy. The current repository checkout additionally owns the canonical
+checkpoint bytes; the historical archive receipt is not retroactively changed.
