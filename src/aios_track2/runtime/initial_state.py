@@ -55,8 +55,12 @@ def load_initial_state_csv(
     csv_path = Path(path)
     if not csv_path.is_file():
         raise InitialStateValidationError(f"initial-state CSV does not exist: {csv_path}")
+    # CSV line endings are transport-level representation.  Hash the canonical
+    # LF form so the metadata identity is stable across Windows and Linux
+    # checkouts without accepting changes to values, columns, or row order.
     raw = csv_path.read_bytes()
-    csv_sha256 = hashlib.sha256(raw).hexdigest()
+    canonical_raw = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    csv_sha256 = hashlib.sha256(canonical_raw).hexdigest()
     try:
         with csv_path.open("r", encoding="utf-8-sig", newline="") as stream:
             reader = csv.DictReader(stream)

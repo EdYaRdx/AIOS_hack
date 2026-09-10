@@ -1,0 +1,52 @@
+{
+  "schema_version": "aios.track2.final-post-migration-corrective.release-metadata.v1",
+  "generated_at": "2026-09-10",
+  "git": {
+    "head": "f130a557c06c7c55dd04ec46311f3d1eec165752",
+    "branch": "main",
+    "worktree": "dirty_uncommitted_corrective_changes_present",
+    "committed": false,
+    "pushed": false
+  },
+  "candidate": {
+    "candidate_id": "R1-W6-RATE195",
+    "control": "well 6 injector RATE 195",
+    "schedule_path": "experiments/final_submission/wells_schedule.inc",
+    "schedule_exists": true,
+    "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "schedule_size_bytes": 1063391,
+    "schedule_period": ["2007-01-01", "2025-08-01"],
+    "economic_period": ["2007-01-01", "2025-08-01"],
+    "historical_economics_included": false,
+    "historical_controls_in_submission": false,
+    "historical_h14_id": "H14-001-consensus-injector-6-rate-200"
+  },
+  "chdd": {
+    "authority": "OfficialChddAdapter/Official CHDD",
+    "submitted_chdd_m_rub": 11919.928708790138,
+    "baseline_chdd_m_rub": 11773.948156824054,
+    "delta_m_rub": 145.98055196608402,
+    "same_candidate": true,
+    "tracker_receipt_external_verification": "UNVERIFIED_EXTERNAL",
+    "organizer_native_status": "NOT_CONFIRMED"
+  },
+  "release_zip": {
+    "path": "outputs/aios-track2-release-candidate-20260910.zip",
+    "exists": true,
+    "sha256": "0d9a80acda491151d79e4952a97f76aef05221170f2a9c2188492e32b69140c1",
+    "canonical_sha256": "e3cbc9f86e4d630658026cecdf8c0b909d9c61d95bd9aba50723289640b47b6d",
+    "size_bytes": 18273275,
+    "file_count": 241,
+    "zip_entry_count": 243,
+    "artifact_download_required": false
+  },
+  "metadata_checks": {
+    "release_manifest_current": true,
+    "release_state_current": true,
+    "packet_paths_resolve": true,
+    "same_candidate_proof": true,
+    "schedule_period_only": true,
+    "chdd_period_only": true,
+    "official_chdd_version": "7.0.2-negative-row-filter"
+  }
+}

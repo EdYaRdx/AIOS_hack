@@ -76,7 +76,7 @@ The Docker image copies the same canonical artifact bytes at the same path. No
 host artifact mount or manual project-specific download is required:
 
 ~~~powershell
-docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --name aios-track2 aios-track2:release
+docker compose up --build
 ~~~
 
 The provider catalog and <code>/api/status</code> expose the same delivery

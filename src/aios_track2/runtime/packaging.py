@@ -36,6 +36,7 @@ _ALLOWLIST = (
     ".env.example",
     ".dockerignore",
     "Dockerfile",
+    "compose.yaml",
     "pyproject.toml",
     ".gitlab-ci.yml",
     "src",

@@ -5,7 +5,7 @@
     "current_physical_incumbent":  {
                                        "candidate_id":  "R1-W6-RATE195",
                                        "schedule_relative_path":  "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
-                                       "final_submission_schedule":  "outputs/final_submission/wells_schedule.inc",
+                                       "final_submission_schedule":  "experiments/final_submission/wells_schedule.inc",
                                        "schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
                                        "schedule_size_bytes":  1063391,
                                        "AIOS_management_start":  "2007-01-01",

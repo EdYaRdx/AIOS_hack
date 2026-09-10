@@ -13,7 +13,8 @@
   зависимость PyTorch.
 
 Проект ограничивает Python: <code>&gt;=3.11,&lt;3.13</code>. Live LLM credentials
-не входят в repository и нужны только для optional live MAS path.
+не входят в repository. Live LLM-агенты работают при подключённом Polza API;
+без ключа система использует offline/typed MAS и сохраняет numerical pipeline.
 
 ## Checkout и окружение
 
@@ -26,7 +27,7 @@ py -3.11 -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pip install -e ".[dev,surrogate]"
 ~~~
 
-Опциональный live LLM использует один корневой <code>.env</code>. Создайте его
+Live LLM-агенты через Polza используют один корневой <code>.env</code>. Создайте его
 из [<code>.env.example</code>](../.env.example) и добавьте ключ вручную:
 
 ~~~text
@@ -39,7 +40,7 @@ POLZA_ALLOW_FALLBACKS=true
 ~~~
 
 <code>.env</code> игнорируется Git. Process environment имеет приоритет над
-локальным файлом. В offline/MAS OFF ключ не нужен.
+локальным файлом. В offline/typed MAS ключ не нужен; режим MAS не отключается.
 
 ## Проверка установки
 
@@ -107,8 +108,7 @@ Run experiment. Подробный поток работы — в [user-guide.md
 Release-like image собирается из package/source tree:
 
 ~~~powershell
-docker build -t aios-track2:release .
-docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --name aios-track2 aios-track2:release
+docker compose up --build
 ~~~
 
 Порт контейнера <code>8000</code> публикуется на host <code>8000</code>. Данные

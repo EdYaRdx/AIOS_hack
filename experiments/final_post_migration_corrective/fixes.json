@@ -1,0 +1,58 @@
+{
+  "schema_version": "aios.track2.final-post-migration-corrective.fixes.v1",
+  "generated_at": "2026-09-10",
+  "fixes": [
+    {
+      "id": "FIX-INITIAL-STATE-LINE-ENDINGS",
+      "status": "PASS",
+      "files": [
+        ".gitattributes",
+        "src/aios_track2/runtime/initial_state.py",
+        "tests/test_phase8_campaign.py"
+      ],
+      "effect": "Canonical LF hash is stable across CRLF/LF transport; CSV content and strict metadata validation are unchanged."
+    },
+    {
+      "id": "FIX-OPM-PIN-METADATA",
+      "status": "PASS",
+      "files": [
+        "src/aios_track2/runtime/opm.py",
+        "src/aios_track2/runtime/upstream_opm/__init__.py"
+      ],
+      "effect": "All five vendored source pins match canonical LF content; no Strict OPM Flow was run."
+    },
+    {
+      "id": "FIX-PHASE10-MANIFEST",
+      "status": "PASS",
+      "files": [
+        "experiments/surrogate_benchmark/phase10_pre_vnext/manifest.json"
+      ],
+      "effect": "Four stale file hashes now match the current intended benchmark files; benchmark semantics are unchanged."
+    },
+    {
+      "id": "FIX-EVALUATOR-COMPOSE",
+      "status": "PASS_STATIC",
+      "files": [
+        "compose.yaml",
+        "src/aios_track2/runtime/packaging.py",
+        "README.md",
+        "docs/artifacts.md",
+        "docs/getting-started.md",
+        "docs/operator-guide.md",
+        "docs/release-candidate-runbook.md"
+      ],
+      "effect": "Primary command is docker compose up --build with repository-owned artifact and relative ./outputs volume; no host Python/artifact mount and no .env requirement."
+    },
+    {
+      "id": "FIX-RELEASE-METADATA",
+      "status": "PASS",
+      "files": [
+        "experiments/final_submission/release_manifest.json",
+        "experiments/final_submission/release_state.json",
+        "experiments/final_submission/tracker_receipt.json",
+        "docs/release-readiness.md"
+      ],
+      "effect": "Metadata points to the tracked current packet schedule and current local release candidate."
+    }
+  ]
+}

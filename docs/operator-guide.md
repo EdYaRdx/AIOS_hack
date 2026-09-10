@@ -14,8 +14,7 @@
 ### Docker
 
 ~~~powershell
-docker build -t aios-track2:release .
-docker run -d --name aios-track2 -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" aios-track2:release
+docker compose up --build
 ~~~
 
 С live Polza передайте локальную конфигурацию только как environment file

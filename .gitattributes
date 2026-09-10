@@ -17,3 +17,7 @@ artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_phy
 
 # Preserve the approved final schedule as an opaque evidence file.
 experiments/final_submission/wells_schedule.inc -text -eol -diff -merge
+
+# The canonical initial-state CSV is hashed after line endings are canonicalized
+# to LF by the runtime, while Git still prefers LF on checkout.
+experiments/campaign/initial_state/initial_state_2007-01-01.csv text eol=lf

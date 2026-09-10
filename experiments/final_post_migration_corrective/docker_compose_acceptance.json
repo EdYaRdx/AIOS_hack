@@ -1,0 +1,34 @@
+{
+  "schema_version": "aios.track2.final-post-migration-corrective.docker-compose.v1",
+  "generated_at": "2026-09-10",
+  "compose_present": true,
+  "compose_path": "compose.yaml",
+  "primary_command": "docker compose up --build",
+  "compose_config_pass": true,
+  "daemon_available": false,
+  "docker_canonical_pass": "NOT_RUN_DAEMON_UNAVAILABLE",
+  "daemon_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+  "static_contract": {
+    "build_context_is_repository": true,
+    "canonical_initial_state_copied": true,
+    "canonical_artifact_copied": true,
+    "api_ui_command_present": true,
+    "relative_outputs_volume": "./outputs:/app/outputs",
+    "host_python_mount": false,
+    "host_artifact_mount": false,
+    "env_file_required": false,
+    "live_llm_optional": true,
+    "healthcheck": "GET /api/status"
+  },
+  "native_contract_smoke": {
+    "root": 200,
+    "api_status": 200,
+    "api_providers": 200,
+    "api_scenarios": 200,
+    "canonical_scenario": 200,
+    "canonical_team_surrogate_run": 200,
+    "schedule_download": 200,
+    "canonical_visible": true
+  },
+  "reason_not_run": "Docker Desktop Linux daemon was unavailable; this is an external execution blocker, not a compose/source failure."
+}

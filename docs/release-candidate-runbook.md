@@ -47,27 +47,23 @@ Open <http://127.0.0.1:8000>. The approved catalog contains Smoke, Quick Demo
 and the canonical 224-month scenario. The browser submits scenario IDs, never
 arbitrary filesystem paths.
 
-Docker, offline:
+Docker Compose, offline (primary evaluator path):
 
 ```powershell
-docker build -t aios-track2:release .
-docker run --rm --name aios-track2 -p 8000:8000 `
-  -v "$($PWD.Path)\outputs:/app/outputs" `
-  aios-track2:release
+docker compose up --build
 ```
 
-Docker with optional live LLM configuration:
+Stop it with:
 
 ```powershell
-docker run --rm --name aios-track2 -p 8000:8000 `
-  --env-file .env `
-  -v "$($PWD.Path)\outputs:/app/outputs" `
-  aios-track2:release
+docker compose down
 ```
 
 The image contains source, configuration, approved scenarios, organizer
 reference files and the seven-file canonical inference artifact. It does not
-contain `.env`; `outputs` must be writable. No host artifact mount is needed.
+contain `.env`; `./outputs` is the relative writable volume. No host Python or
+host artifact mount is needed. Live LLM configuration is optional and can be
+provided through the environment when explicitly enabled.
 
 ## 4. Verify the canonical artifact
 

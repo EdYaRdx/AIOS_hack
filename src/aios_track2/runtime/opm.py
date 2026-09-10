@@ -310,7 +310,7 @@ def _validate_upstream_sources() -> None:
     package_root = Path(__file__).resolve().parent / "upstream_opm"
     for name, expected in UPSTREAM_FILE_SHA256.items():
         path = package_root / name
-        if not path.is_file() or _sha256(path).upper() != expected.upper():
+        if not path.is_file() or _sha256_canonical_text(path).upper() != expected.upper():
             raise StrictOpmPipelineError(
                 "UPSTREAM_SOURCE_HASH_MISMATCH",
                 "validate",
@@ -720,6 +720,17 @@ def _sha256(path: Path) -> str:
     except OSError:
         return "unavailable"
     return digest.hexdigest()
+
+
+def _sha256_canonical_text(path: Path) -> str:
+    """Hash a text source after normalizing transport-level line endings."""
+
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return "unavailable"
+    canonical = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(canonical).hexdigest()
 
 
 def _write_record(path: Path, record: OpmReplayRecord) -> None:

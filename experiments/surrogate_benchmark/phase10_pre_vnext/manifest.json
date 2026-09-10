@@ -112,14 +112,14 @@
     "pushed": false
   },
   "files": {
-    "README.md": "08ad92aaf01db15690f46cca359cf82e3cc08125c2bf2a08788cf4b97985535f",
-    "benchmark_protocol.md": "8401c592a22f0b5be71e62975f6be9aeda9e5f39393a6e0da095642ce805e1ce",
+    "README.md": "6e7e8fa6e3f8f8de67c1960fc757501a0658f200b85700d6d2b4c6b6353a8bc0",
+    "benchmark_protocol.md": "b5a030411856d736dfa80b25a88ed9802625b196bfe12f0b2017de8254e1b65c",
     "current_surrogate_reference.json": "fb5d6120248c303ced719753c91882e96d3d750b3c886b89986d9ff7c8bf85ab",
     "mas_ablation.jsonl": "bd64b31948ccf0f8f6fd353a72979336c5fcca2a25862362837317d5dd512015",
     "horizon_sensitivity.jsonl": "160866317c7c3c8eb42f528fd85338c69c50b948e71030a62465645dd900b48d",
     "mas_pairwise_analysis.json": "fc3d559d289cdf9d133ec048f9d9dc5fad0dfa5bce34564c3127d83448e74540",
-    "vnext_rerun_contract.md": "9549e92c8c0761c3803a6bd98bf0e5faaaafdfec8acddff4f212306d2023bb84",
-    "run_benchmark.py": "31935caa3a83fb54a8a9451908d7b680b1c3afff47b8c8429ab298768742add4"
+    "vnext_rerun_contract.md": "2f3179939e4070568afb382a027d8fedf90d4cd1b2e3381717499df0843ca50e",
+    "run_benchmark.py": "9a09c7d2b84f2c94b7e74064768236cde7f07612a4427b098402beb1f8b1bb08"
   },
   "strict_reference": {
     "official_chdd_baseline_m": 11773.948156824054,

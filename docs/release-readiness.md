@@ -12,11 +12,11 @@ readiness и blockers; briefing фиксирует, как безопасно п
 
 | Поле | Значение |
 |---|---|
-| Git HEAD at corrective-pass start | <code>09f21df5a21ffaf5ab520d6387a13d829cff46ac</code>; corrective changes are uncommitted |
+| Git HEAD at corrective-pass start | <code>f130a557c06c7c55dd04ec46311f3d1eec165752</code>; corrective changes are uncommitted |
 | Branch | <code>main</code> |
 | Code tree | current hardening changes are present and uncommitted |
-| Release package | <code>outputs/aios-track2-release-candidate-20260910.zip</code>; exact raw/canonical hashes are recorded in the final seal and corrective validation packet |
-| Clean package check | package gate, Docker rebuild and HTTP smoke passed |
+| Release package | <code>outputs/aios-track2-release-candidate-20260910.zip</code>; current raw/canonical hashes are recorded in the corrective validation packet |
+| Clean package check | package gate, native canonical path and HTTP smoke pass; Docker build/run awaits an available daemon |
 | Product version | <code>0.1.0</code> |
 | Python | <code>>=3.11,<3.13</code> |
 | Official CHDD | <code>7.0.2-negative-row-filter</code> |
@@ -25,7 +25,7 @@ readiness и blockers; briefing фиксирует, как безопасно п
 | Current physical incumbent | <code>R1-W6-RATE195</code>, well 6 injector <code>RATE195</code> |
 | Current physical CHDD | <code>11919.928708790138 M RUB</code>; PROVISIONAL_STRICT_OPM; 2 reproductions; diff 0.0 |
 | Management period | <code>2007-01-01</code> through <code>2025-08-01</code> |
-| Official GitLab | <code>git@hackathon-aios.gitlab.yandexcloud.net:anishchenko/romashka_misis_guap_udgu_izhgtu.git</code> |
+| Official GitLab | <code>https://hackathon-aios.gitlab.yandexcloud.net/anishchenko/romashka_misis_guap_udgu_izhgtu.git</code>; HTTPS handshake unavailable from this checkout |
 | Organizer originals | unchanged |
 | BLIND | not touched |
 | Push | false |
@@ -34,7 +34,7 @@ readiness и blockers; briefing фиксирует, как безопасно п
 
 - Final release regression: recorded by the current full-suite run in the corrective-pass validation artifact.
 - <code>compileall</code>, <code>pip check</code> and <code>git diff --check</code> passed.
-- Current candidate package contains 240 allowlisted files (242 ZIP entries), active
+- Current candidate package contains 241 allowlisted files (243 ZIP entries), active
   documentation, source, approved scenarios, submission-day rehearsal evidence
   and deterministic
   manifest/checksums. Tests are intentionally excluded from the release ZIP
@@ -44,9 +44,10 @@ readiness и blockers; briefing фиксирует, как безопасно п
 - Artifact status and provider catalog now use the same fail-closed delivery
   contract: missing files, invalid manifest or checkpoint hash mismatch make
   <code>team_surrogate</code> unavailable before optimizer execution.
-- Docker catalog exposed exactly three approved scenarios, including canonical
-  path <code>experiments/campaign/configs/baseline_real_initial_state_v1.json</code>.
-- Docker status exposes the current R1 physical evidence separately from the predicted lane.
+- Compose catalog is configured to expose exactly three approved scenarios, including
+  canonical path <code>experiments/campaign/configs/baseline_real_initial_state_v1.json</code>;
+  current Docker daemon acceptance is an external environment blocker.
+- The API/UI contract exposes the current R1 physical evidence separately from the predicted lane.
 - Canonical predicted screening reproduced
   <code>5185.243088568884 -> 5235.051104321841 M RUB</code> at recommended Wide-16.
 - Recommended expanded Wide-16 screening reproduced
@@ -134,8 +135,8 @@ TESTS_PASS=true
 WORKTREE_CLEAN=false
 PUSHED=false
 DOCUMENTATION_PRODUCTION_READY=true
-PREPRODUCTION_READY=false
-SUBMISSION_FREEZE_READY=false
+PREPRODUCTION_READY=true
+SUBMISSION_FREEZE_READY=true
 SUBMISSION_READY_NOW=false
 ~~~
 
@@ -160,7 +161,7 @@ that an uncommitted checkout is a sealed source snapshot.
 ## Corrective pass note (2026-09-10)
 
 The current corrective pass is recorded in
-`experiments/final_corrective_pass/`. The canonical surrogate artifact is now
+`experiments/final_post_migration_corrective/`. The canonical surrogate artifact is now
 repository-owned and is covered by the portability acceptance under
 `experiments/final_self_contained_portability/`. Organizer-native validation
 and protected submission evidence remain separate blockers;

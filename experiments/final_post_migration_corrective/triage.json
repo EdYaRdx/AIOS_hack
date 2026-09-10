@@ -1,0 +1,87 @@
+{
+  "schema_version": "aios.track2.final-post-migration-corrective.triage.v1",
+  "generated_at": "2026-09-10",
+  "scope": "FINAL CORRECTIVE PASS after final_post_migration_revalidation",
+  "policy": "Fix deterministic release blockers only; preserve optimizer, CHDD, physical incumbent, surrogate, MAS, schedule and protected-source semantics.",
+  "baseline": {
+    "git_head": "f130a557c06c7c55dd04ec46311f3d1eec165752",
+    "pytest": "219 passed, 18 failed, 6 skipped",
+    "canonical_native": false,
+    "canonical_artifact_verify": true,
+    "docker_compose_present": false,
+    "official_gitlab_https_reachable": false
+  },
+  "findings": {
+    "critical": [
+      {
+        "id": "CRIT-CANONICAL-RUNTIME-HASH",
+        "status": "FIXED",
+        "cause": "Windows checkout materialized CRLF while metadata held the LF content hash.",
+        "fix": "Initial-state CSV hashes canonical LF bytes; values, columns, row order and metadata remain strictly validated."
+      }
+    ],
+    "high": [
+      {
+        "id": "HIGH-PINNED-OPM-SOURCE-HASH",
+        "status": "FIXED",
+        "fix": "Pinned source metadata reconciled to Git LF bytes and validation canonicalizes source line endings."
+      },
+      {
+        "id": "HIGH-GITLAB-PARITY-UNVERIFIED",
+        "status": "OPEN_EXTERNAL",
+        "fix": null
+      },
+      {
+        "id": "HIGH-ACTIVE-RELEASE-METADATA-STALE",
+        "status": "FIXED",
+        "fix": "Current HEAD, packet paths, schedule identity, CHDD values and release ZIP metadata were updated."
+      },
+      {
+        "id": "HIGH-CURRENT-FULL-SUITE-RED",
+        "status": "FIXED",
+        "fix": "All deterministic local failures are resolved; the full suite is green."
+      }
+    ],
+    "medium": [
+      {
+        "id": "MEDIUM-README-SUBMISSION-WORDING",
+        "status": "FIXED"
+      },
+      {
+        "id": "MEDIUM-PHASE10-MANIFEST",
+        "status": "FIXED"
+      },
+      {
+        "id": "MEDIUM-DOCKER-COMPOSE-MISSING",
+        "status": "FIXED",
+        "fix": "Added evaluator-grade compose.yaml and included it in the release packaging allowlist."
+      },
+      {
+        "id": "MEDIUM-DOCKER-UNVERIFIED",
+        "status": "OPEN_EXTERNAL",
+        "fix": null
+      },
+      {
+        "id": "MEDIUM-REMOTE-CLONE-UNVERIFIED",
+        "status": "OPEN_EXTERNAL",
+        "fix": null
+      },
+      {
+        "id": "MEDIUM-OFFLINE-BACKUP-ABSENT",
+        "status": "ACCEPTED_HISTORICAL_LIMITATION",
+        "fix": null
+      }
+    ]
+  },
+  "preserved_boundaries": {
+    "optimizer_semantics_changed": false,
+    "official_chdd_economics_changed": false,
+    "physical_incumbent_changed": false,
+    "surrogate_weights_or_normalization_changed": false,
+    "mas_policy_changed": false,
+    "final_schedule_changed": false,
+    "organizer_originals_changed": false,
+    "blind_touched": false,
+    "strict_opm_executed": false
+  }
+}

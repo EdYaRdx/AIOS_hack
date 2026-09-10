@@ -22,12 +22,13 @@ trajectory surrogate и официальным расчётом чистого �
 |---|---|
 | Track | AIOS 2026, Track 2 |
 | Цель | constrained well-control search с максимизацией официального CHDD |
-| MAS | typed production/injection planners и coordinator; live Polza опционален |
+| MAS | typed production/injection planners и coordinator; live LLM-агенты работают при подключённом Polza API |
 | Surrogate | <code>WellST-v1</code>, artifact <code>wellst-v1-ec95df7f7c95</code>, <code>provisional_pretrain</code> |
 | Экономика | immutable organizer CHDD через <code>OfficialChddAdapter</code> |
 | UI/API | FastAPI, локальный <code>http://127.0.0.1:8000</code> |
 | Python | <code>&gt;=3.11,&lt;3.13</code> |
-| Submission | <code>false</code>: требуется organizer-native validation и защищённые labels |
+| Local release candidate | <code>READY</code>: код, конфигурация, Docker Compose, artifact и final packet находятся в checkout |
+| External submission gate | <code>OPEN</code>: organizer-native validation и защищённые labels не доступны локально |
 
 ## Идея решения
 
@@ -35,6 +36,20 @@ trajectory surrogate и официальным расчётом чистого �
 MAS -> SearchPlanCompiler -> optimizer -> constraints
     -> TrajectoryProvider -> TrajectoryValidator
     -> OfficialChddAdapter -> best candidate -> wells_schedule.inc
+~~~
+
+MAS работает в обоих режимах. Без `POLZA_API_KEY` система использует
+offline/typed MAS и сохраняет весь numerical optimization pipeline. При
+подключённом Polza API live LLM-агенты формируют тот же typed `SearchPlan`:
+
+~~~text
+без POLZA_API_KEY                  с POLZA_API_KEY
+-> typed/offline MAS               -> live LLM agents через Polza
+-> optimizer                       -> typed SearchPlan
+-> constraints                     -> optimizer
+-> surrogate                       -> constraints
+-> CHDD                            -> surrogate
+                                    -> CHDD
 ~~~
 
 - <code>MAS</code> выбирает направление и bounded scope поиска.
@@ -99,15 +114,28 @@ Canonical artifact поставляется в checkout; отдельная за
 provider, seed, budget, search width/profile, результаты, trace, diagnostics,
 history и скачивание <code>wells_schedule.inc</code>.
 
-Для release-like запуска:
+Основной evaluator-grade запуск — Docker Compose. Он сам собирает image, запускает API/UI,
+использует repository-owned canonical artifact и сохраняет результаты в относительный
+`./outputs` volume. `.env` не требуется для offline/typed MAS; live LLM-агенты
+работают при подключённом Polza API.
+
+~~~powershell
+docker compose up --build
+~~~
+
+Откройте <http://127.0.0.1:8000>. В UI доступны approved-сценарии, canonical
+`baseline-real-initial-state-v1`, `team_surrogate`, offline MAS, optimizer,
+constraints, Official CHDD, генерация и скачивание `wells_schedule.inc`.
+
+Результаты пишутся в `./outputs`. Host Python и host artifact в контейнер не
+монтируются. Для остановки используйте `Ctrl+C` или `docker compose down`.
+
+Нативный запуск образа остаётся альтернативой для разработки:
 
 ~~~powershell
 docker build -t aios-track2:release .
 docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --name aios-track2 aios-track2:release
 ~~~
-
-Образ уже содержит минимальный repository-owned canonical artifact, поэтому
-дополнительный host mount не нужен. Не передавайте <code>.env</code> в Git или Docker image.
 
 ## Результаты и evidence
 

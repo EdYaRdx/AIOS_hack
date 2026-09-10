@@ -38,6 +38,19 @@ def test_real_initial_state_loader_validates_identity_and_provenance() -> None:
     assert {well.mode.value for well in state.wells} == {"producer", "injector", "shut"}
 
 
+def test_real_initial_state_keeps_metadata_hash_stable_with_canonical_lf_bytes(tmp_path: Path) -> None:
+    raw = INITIAL_STATE.read_bytes()
+    metadata = json.loads(INITIAL_METADATA.read_text(encoding="utf-8"))
+
+    canonical_raw = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    assert hashlib.sha256(canonical_raw).hexdigest().lower() == str(metadata["csv_sha256"]).lower()
+    load_initial_state_csv(INITIAL_STATE, metadata_path=INITIAL_METADATA)
+
+    crlf_copy = tmp_path / "initial_state_crlf.csv"
+    crlf_copy.write_bytes(canonical_raw.replace(b"\n", b"\r\n"))
+    load_initial_state_csv(crlf_copy, metadata_path=INITIAL_METADATA)
+
+
 def test_initial_state_loader_rejects_mode_and_hash_errors(tmp_path: Path) -> None:
     bad = tmp_path / "initial.csv"
     bad.write_text(

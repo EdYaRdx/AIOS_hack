@@ -1,0 +1,19 @@
+{
+  "schema_version": "aios.track2.final-post-migration-corrective.line-ending-fix.v1",
+  "generated_at": "2026-09-10",
+  "path": "experiments/campaign/initial_state/initial_state_2007-01-01.csv",
+  "contract": "semantic CSV identity represented by SHA-256 of canonical LF bytes",
+  "working_tree_raw_sha256": "72d05e072fd2ed520c63a1c69bb47c5b0cddf225095225c7fa433aaea272d0d7",
+  "working_tree_raw_crlf_count": 105,
+  "canonical_lf_sha256": "7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61",
+  "metadata_csv_sha256": "7416BDFEDDD37631BFC18BE8CFA6F510D3B694007622F856A8F7E02AA6126E61",
+  "git_blob_sha256": "7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61",
+  "gitattributes_rule": "experiments/campaign/initial_state/initial_state_2007-01-01.csv text eol=lf",
+  "runtime_behavior": "CRLF and LF input are normalized only for hashing; parser still validates exact columns, dates, values, modes, IDs, order and metadata.",
+  "regression_test": "tests/test_phase8_campaign.py::test_real_initial_state_keeps_metadata_hash_stable_with_canonical_lf_bytes",
+  "native_canonical_load_pass": true,
+  "windows_hash_stable": true,
+  "docker_hash_stable_by_canonical_contract": true,
+  "schedule_policy_preserved": "experiments/final_submission/wells_schedule.inc remains -text opaque byte-level evidence",
+  "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b"
+}
