@@ -7,8 +7,8 @@
 
 - Windows PowerShell, Linux или macOS;
 - Git;
-- Python 3.11 или 3.12;
-- Docker Desktop только для Docker UI и strict OPM;
+- Docker Desktop / Docker Engine с Compose для основного evaluator path;
+- Python 3.11 или 3.12 только для native/developer запуска;
 - для <code>team_surrogate</code>: artifact уже входит в checkout и опциональная
   зависимость PyTorch.
 
@@ -16,7 +16,66 @@
 не входят в repository. Live LLM-агенты работают при подключённом Polza API;
 без ключа система использует offline/typed MAS и сохраняет numerical pipeline.
 
-## Checkout и окружение
+## Быстрый запуск через Docker
+
+Из корня checkout выполните:
+
+~~~powershell
+docker compose up --build
+~~~
+
+Откройте <http://127.0.0.1:8000>. UI/API сразу доступны для approved scenarios,
+repository-owned canonical <code>team_surrogate</code>, offline/typed MAS,
+numerical optimizer, constraints, Official CHDD, trace/diagnostics и генерации
+с последующим скачиванием <code>wells_schedule.inc</code>. Canonical artifact уже
+входит в repository и image; ручная загрузка project-specific файлов не нужна.
+Результаты сохраняются в mounted <code>./outputs</code>. Остановка —
+<code>Ctrl+C</code> или <code>docker compose down</code>.
+
+## Live MAS через Polza API
+
+MAS всегда присутствует в pipeline. Без <code>POLZA_API_KEY</code> работает
+offline/typed MAS; при подключённом Polza API live LLM-агенты формируют тот же
+bounded typed <code>SearchPlan</code>. Optimizer остаётся authority для численных
+controls, а Official CHDD — экономическим authority.
+
+Без <code>.env</code> доступны UI/API, canonical surrogate, optimizer,
+constraints, Official CHDD, offline/typed MAS и генерация с последующим
+скачиванием <code>wells_schedule.inc</code>.
+
+Для native/developer запуска на Windows создайте локальный файл из примера:
+
+~~~powershell
+Copy-Item .env.example .env
+~~~
+
+Затем откройте <code>.env</code> и задайте переменной
+<code>POLZA_API_KEY</code> свой секрет. Остальные значения возьмите из
+<code>.env.example</code>:
+
+~~~text
+POLZA_BASE_URL=https://polza.ai/api/v1
+POLZA_MODEL=deepseek/deepseek-v4-flash-0731
+POLZA_PROVIDER=fireworks
+POLZA_ROUTING_MODE=auto
+POLZA_ALLOW_FALLBACKS=true
+~~~
+
+<code>.env</code> игнорируется Git и не должен попадать в commit, package или
+Docker image. Compose читает этот ignored <code>.env</code> для interpolation и
+передаёт optional <code>POLZA_*</code> variables в container runtime. Используйте
+тот же основной запуск:
+
+~~~powershell
+docker compose up --build
+~~~
+
+При непустом <code>POLZA_API_KEY</code> live Polza provider становится доступен
+в UI/API и MAS ON выполняет typed LLM calls. Без ключа Compose остаётся
+offline/typed, приложение не падает, а live capability показывает понятное
+отсутствие конфигурации. Отдельный <code>AIOS_LLM_ENABLED</code> не требуется.
+
+## Developer / Native installation
 
 Пример с публичным GitHub remote:
 
@@ -26,21 +85,6 @@ cd AIOS_hack
 py -3.11 -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pip install -e ".[dev,surrogate]"
 ~~~
-
-Live LLM-агенты через Polza используют один корневой <code>.env</code>. Создайте его
-из [<code>.env.example</code>](../.env.example) и добавьте ключ вручную:
-
-~~~text
-# Заполните POLZA_API_KEY в локальном .env только для live LLM/MAS.
-POLZA_BASE_URL=https://polza.ai/api/v1
-POLZA_MODEL=deepseek/deepseek-v4-flash-0731
-POLZA_PROVIDER=fireworks
-POLZA_ROUTING_MODE=auto
-POLZA_ALLOW_FALLBACKS=true
-~~~
-
-<code>.env</code> игнорируется Git. Process environment имеет приоритет над
-локальным файлом. В offline/typed MAS ключ не нужен; режим MAS не отключается.
 
 ## Проверка установки
 
@@ -103,18 +147,17 @@ delta    = 47.982499055905464 M RUB
 MAS mode, затем задайте seed, evaluation budget, search width/profile и нажмите
 Run experiment. Подробный поток работы — в [user-guide.md](user-guide.md).
 
-## Docker
+## Docker details
 
-Release-like image собирается из package/source tree:
-
-~~~powershell
-docker compose up --build
-~~~
+Release-like image собирается из package/source tree командой из раздела
+[Быстрый запуск через Docker](#быстрый-запуск-через-docker) выше.
 
 Порт контейнера <code>8000</code> публикуется на host <code>8000</code>. Данные
 run history и reports сохраняются в mounted <code>/app/outputs</code>. Canonical
 artifact уже скопирован в image из repository-owned минимального набора;
-read-only host mount не требуется.
+read-only host mount не требуется. При отсутствии <code>POLZA_API_KEY</code>
+container path работает как offline/typed MAS; при наличии ключа тот же Compose
+path получает live Polza capability.
 
 Не монтируйте <code>.env</code> в образ и не добавляйте его в package.
 

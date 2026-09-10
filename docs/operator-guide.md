@@ -17,15 +17,18 @@
 docker compose up --build
 ~~~
 
-С live Polza передайте локальную конфигурацию только как environment file
-(canonical artifact при этом уже находится в image):
+Compose path выше автоматически передаёт optional Polza settings из ignored
+корневого <code>.env</code>; canonical artifact при этом уже находится в image.
+Для live LLM-агентов через Polza:
 
 ~~~powershell
-docker run -d --name aios-track2 -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --env-file .env aios-track2:release
+Copy-Item .env.example .env
+docker compose up --build
 ~~~
 
-<code>.env</code> не попадает в image и не должен быть частью package. Для offline Docker
-<code>--env-file</code> не нужен.
+Непустой <code>POLZA_API_KEY</code> делает live provider доступным в том же
+UI/API/runtime. Без ключа Compose продолжает работать в offline/typed режиме;
+<code>.env</code> не попадает в image и не должен быть частью package.
 
 Остановка и restart:
 

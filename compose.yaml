@@ -7,7 +7,12 @@ services:
     ports:
       - "8000:8000"
     environment:
-      AIOS_LLM_ENABLED: "false"
+      POLZA_API_KEY: "${POLZA_API_KEY:-}"
+      POLZA_BASE_URL: "${POLZA_BASE_URL:-https://polza.ai/api/v1}"
+      POLZA_MODEL: "${POLZA_MODEL:-deepseek/deepseek-v4-flash-0731}"
+      POLZA_PROVIDER: "${POLZA_PROVIDER:-fireworks}"
+      POLZA_ROUTING_MODE: "${POLZA_ROUTING_MODE:-auto}"
+      POLZA_ALLOW_FALLBACKS: "${POLZA_ALLOW_FALLBACKS:-true}"
     volumes:
       - ./outputs:/app/outputs
     healthcheck:

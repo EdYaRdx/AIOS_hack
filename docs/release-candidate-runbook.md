@@ -62,8 +62,10 @@ docker compose down
 The image contains source, configuration, approved scenarios, organizer
 reference files and the seven-file canonical inference artifact. It does not
 contain `.env`; `./outputs` is the relative writable volume. No host Python or
-host artifact mount is needed. Live LLM configuration is optional and can be
-provided through the environment when explicitly enabled.
+host artifact mount is needed. MAS is present in this path as offline/typed MAS
+when no `POLZA_API_KEY` is configured. Compose forwards optional `POLZA_*`
+settings from an ignored root `.env`; with a non-empty key the same Compose
+runtime exposes the live Polza provider for MAS ON.
 
 ## 4. Verify the canonical artifact
 

@@ -16,6 +16,105 @@ trajectory surrogate и официальным расчётом чистого �
 > Organizer-native Model Z validation остаётся отдельным внешним этапом и в
 > текущих результатах не заявляется.
 
+## Быстрый запуск через Docker
+
+Для evaluator достаточно Git и Docker Desktop / Docker Engine с Compose. Из
+корня checkout выполните:
+
+~~~powershell
+docker compose up --build
+~~~
+
+Затем откройте <http://127.0.0.1:8000>. UI и API сразу используют
+repository-owned canonical <code>team_surrogate</code>, numerical optimizer,
+constraints и Official CHDD; offline/typed MAS доступен без внешнего API.
+Можно запустить approved scenario, получить trace и diagnostics, сгенерировать
+и скачать <code>wells_schedule.inc</code>. Артефакт уже входит в repository и
+image, поэтому отдельная ручная загрузка project-specific файлов не нужна.
+Результаты сохраняются в <code>./outputs</code>. Остановка —
+<code>Ctrl+C</code> или <code>docker compose down</code>.
+
+## Live MAS через Polza API
+
+MAS из системы не исчезает: без ключа работает offline/typed MAS, а при
+подключённом Polza API live LLM-агенты формируют тот же bounded typed
+<code>SearchPlan</code>. Optimizer, constraints, surrogate и Official CHDD
+остаются тем же численным контуром; LLM не назначает authoritative rates и не
+считает CHDD напрямую.
+
+Без <code>.env</code> и без внешнего API продолжают работать UI/API, canonical
+surrogate, optimizer, constraints, Official CHDD, offline/typed MAS и генерация
+с последующим скачиванием <code>wells_schedule.inc</code>.
+
+Для native/developer запуска на Windows создайте локальный секретный файл:
+
+~~~powershell
+Copy-Item .env.example .env
+~~~
+
+Затем откройте <code>.env</code> и задайте переменной
+<code>POLZA_API_KEY</code> свой секрет. Остальные значения возьмите из
+<code>.env.example</code>:
+
+~~~text
+POLZA_BASE_URL=https://polza.ai/api/v1
+POLZA_MODEL=deepseek/deepseek-v4-flash-0731
+POLZA_PROVIDER=fireworks
+POLZA_ROUTING_MODE=auto
+POLZA_ALLOW_FALLBACKS=true
+~~~
+
+<code>.env</code> игнорируется Git и не должен попадать в commit, package или
+Docker image. Compose читает этот ignored <code>.env</code> для interpolation и
+передаёт optional <code>POLZA_*</code> variables в container runtime. После
+заполнения ключа используйте тот же основной запуск:
+
+~~~powershell
+docker compose up --build
+~~~
+
+При непустом <code>POLZA_API_KEY</code> live Polza provider становится доступен
+в UI/API и MAS ON выполняет реальные typed LLM calls. Без ключа тот же Compose
+flow остаётся offline/typed: приложение не падает, а live capability показывает
+понятное отсутствие конфигурации. Отдельный <code>AIOS_LLM_ENABLED</code> не
+требуется и Compose больше не выставляет его принудительно.
+
+## Developer / Native installation
+
+Требуется Git, Python 3.11 или 3.12. Из корня checkout:
+
+~~~powershell
+py -3.11 -m venv .venv
+.\\.venv\\Scripts\\python.exe -m pip install -e ".[dev,surrogate]"
+.\\.venv\\Scripts\\aios-track2.exe status
+.\\.venv\\Scripts\\aios-track2.exe artifacts verify
+~~~
+
+Для offline smoke артефакт не нужен:
+
+~~~powershell
+.\\.venv\\Scripts\\aios-track2.exe optimize --scenario configs/phase1.known_stub.json --optimization-budget 2 --search-width 2
+~~~
+
+Canonical artifact поставляется в checkout; отдельная загрузка project-specific
+файлов не нужна. Перед canonical optimize проверьте его identity и checkpoint
+hash:
+
+~~~powershell
+.\\.venv\\Scripts\\aios-track2.exe artifacts verify
+.\\.venv\\Scripts\\aios-track2.exe optimize --scenario experiments/campaign/configs/baseline_real_initial_state_v1.json --optimization-budget 2 --search-width 2
+~~~
+
+### Native UI
+
+~~~powershell
+.\\.venv\\Scripts\\aios-track2.exe serve --host 127.0.0.1 --port 8000
+~~~
+
+Откройте <http://127.0.0.1:8000>. Native UI предоставляет approved-сценарии,
+MAS ON/OFF, provider, seed, budget, search width/profile, результаты, trace,
+diagnostics, history и скачивание <code>wells_schedule.inc</code>.
+
 ## Быстрая ориентация
 
 | | Текущее состояние |
@@ -76,65 +175,6 @@ flowchart LR
     K --> L[wells_schedule.inc]
     M[PhysicalVerificationService] -. separate lane .-> N[Strict OPM]
     N --> J
-~~~
-
-## Быстрый старт
-
-Требуется Git, Python 3.11 или 3.12. Из корня checkout:
-
-~~~powershell
-py -3.11 -m venv .venv
-.\\.venv\\Scripts\\python.exe -m pip install -e ".[dev,surrogate]"
-.\\.venv\\Scripts\\aios-track2.exe status
-.\\.venv\\Scripts\\aios-track2.exe artifacts verify
-~~~
-
-Для offline smoke артефакт не нужен:
-
-~~~powershell
-.\\.venv\\Scripts\\aios-track2.exe optimize --scenario configs/phase1.known_stub.json --optimization-budget 2 --search-width 2
-~~~
-
-Canonical artifact поставляется в checkout; отдельная загрузка project-specific
-файлов не нужна. Перед запуском проверьте его identity и checkpoint hash:
-
-~~~powershell
-.\\.venv\\Scripts\\aios-track2.exe optimize --scenario experiments/campaign/configs/baseline_real_initial_state_v1.json --optimization-budget 2 --search-width 2
-~~~
-
-## UI и Docker
-
-Локальный UI запускается одной командой:
-
-~~~powershell
-.\\.venv\\Scripts\\aios-track2.exe serve --host 127.0.0.1 --port 8000
-~~~
-
-Откройте <http://127.0.0.1:8000>. В UI доступны approved-сценарии, MAS ON/OFF,
-provider, seed, budget, search width/profile, результаты, trace, diagnostics,
-history и скачивание <code>wells_schedule.inc</code>.
-
-Основной evaluator-grade запуск — Docker Compose. Он сам собирает image, запускает API/UI,
-использует repository-owned canonical artifact и сохраняет результаты в относительный
-`./outputs` volume. `.env` не требуется для offline/typed MAS; live LLM-агенты
-работают при подключённом Polza API.
-
-~~~powershell
-docker compose up --build
-~~~
-
-Откройте <http://127.0.0.1:8000>. В UI доступны approved-сценарии, canonical
-`baseline-real-initial-state-v1`, `team_surrogate`, offline MAS, optimizer,
-constraints, Official CHDD, генерация и скачивание `wells_schedule.inc`.
-
-Результаты пишутся в `./outputs`. Host Python и host artifact в контейнер не
-монтируются. Для остановки используйте `Ctrl+C` или `docker compose down`.
-
-Нативный запуск образа остаётся альтернативой для разработки:
-
-~~~powershell
-docker build -t aios-track2:release .
-docker run --rm -p 8000:8000 -v "$($PWD.Path)\\outputs:/app/outputs" --name aios-track2 aios-track2:release
 ~~~
 
 ## Результаты и evidence
