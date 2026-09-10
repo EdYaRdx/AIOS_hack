@@ -1,8 +1,8 @@
 {
-  "schema_version": "aios.track2.self-contained.final-report.v5",
+  "schema_version": "aios.track2.self-contained.final-report.v6",
   "generated_at": "2026-09-10",
   "SELF_CONTAINED_LOCAL_READY": true,
-  "SELF_CONTAINED_REMOTE_READY": true,
+  "SELF_CONTAINED_REMOTE_READY": false,
   "CANONICAL_ARTIFACT_TRACKED": true,
   "CANONICAL_ARTIFACT_ID": "wellst-v1-ec95df7f7c95",
   "CANONICAL_ARTIFACT_REPO_PATH": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
@@ -27,9 +27,9 @@
   "FINAL_SCHEDULE_SHA256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
   "SUBMITTED_CHDD_UNCHANGED": true,
   "SUBMITTED_CHDD_M_RUB": 11773.948156824054,
-  "OFFICIAL_GITLAB_PUSHED": true,
+  "OFFICIAL_GITLAB_PUSHED": false,
   "GITHUB_PUSHED": true,
-  "REMOTE_PARITY": true,
+  "REMOTE_PARITY": false,
   "OFFLINE_BACKUP_CREATED": true,
   "OFFLINE_BACKUP_PATH": "outputs/laptop_migration/AIOS_LAPTOP_TRANSFER_20260910_portable.zip",
   "OFFLINE_BACKUP_SIZE": "recorded in outputs/laptop_migration/transfer_manifest.json",
@@ -41,9 +41,10 @@
   "REMOTE_ACCEPTANCE_COMMIT_SHA": "36f35e2bfa5477097105a2a48914dc5da73dd266",
   "REMOTE_PARITY_COMMIT_SHA": "b2627e3e878de46ae4c1f33f68264763d7cc18e4",
   "notes": [
-    "Both GitLab and GitHub contain the same current migration HEAD without force push.",
+    "GitHub contains the current migration HEAD without force push. Official GitLab did not accept the final receipt push: SSH connection closed by 198.18.7.89 on port 22; the last confirmed GitLab HEAD is b2627e3e878de46ae4c1f33f68264763d7cc18e4.",
     "The root worktree passed 243 tests. The historical staging full-suite result was 232 passed, 5 failed, 6 skipped because of existing byte-sensitive Windows checks.",
     "Strict OPM was not run. Physical and predicted evidence lanes remain separate.",
-    "Exact offline archive size and SHA-256 are authoritative in outputs/laptop_migration/transfer_manifest.json."
+    "Exact offline archive size and SHA-256 are authoritative in outputs/laptop_migration/transfer_manifest.json.",
+    "The portable offline bundle is the recovery path for the single official-GitLab outage; GitHub remains the verified remote clone source."
   ]
 }

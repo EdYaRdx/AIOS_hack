@@ -42,9 +42,13 @@ from that clone passed artifact verification, known-stub, canonical
 reported 103 wells, 224/224 months, initial state 2007-01-01,
 `team_surrogate`, and artifact `wellst-v1-ec95df7f7c95`.
 
-Both GitLab and GitHub contain the same HEAD and the corrective artifact
-byte-preservation commit. The GitHub clone supplied the full runtime acceptance;
-GitLab parity was verified from the same commit SHA.
+GitHub contains the current migration HEAD and the corrective artifact
+byte-preservation commit. The GitHub clone supplied the full runtime acceptance.
+Official GitLab remains at the last confirmed HEAD
+`b2627e3e878de46ae4c1f33f68264763d7cc18e4`: the final receipt push was retried
+but the SSH connection was closed by `198.18.7.89` on port 22. This is the
+single external remote blocker; the portable offline bundle is the recovery
+path.
 
 The earlier Windows staging equivalent recorded a historical full-suite gap
 (`232 passed, 5 failed, 6 skipped`) in existing byte-sensitive pre-vnext and
@@ -80,6 +84,8 @@ images/cache, temporary runs, raw generated CHDD output, and actual secrets.
 
 ## Git state
 
+Latest local receipt: `267fb202f5ca4239f84f2226ebc104beb25dc71e` - `Record offline laptop backup`.
+
 The migration chain is:
 
 - `c19a98dbbd9e2ff19c0d277445a7510dd8c28868` — `Make AIOS Track 2 self-contained for deployment`
@@ -87,6 +93,8 @@ The migration chain is:
 - `36f35e2bfa5477097105a2a48914dc5da73dd266` — `Record remote acceptance for laptop migration`
 - `b2627e3e878de46ae4c1f33f68264763d7cc18e4` — `Record remote parity for laptop migration`
 
-Both remotes contain the same current HEAD without force push. The final
+GitHub contains the current HEAD without force push. GitLab is one receipt
+commit behind because the remote closed the SSH connection. The final
 ready-to-leave flag is set only after the independent bundle directory and
-checksum manifest were created and verified.
+checksum manifest were created and verified; the verified offline bundle is
+the fallback while GitLab is unavailable.

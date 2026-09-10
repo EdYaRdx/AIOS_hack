@@ -1,17 +1,17 @@
 {
-  "schema_version": "aios.track2.self-contained.remote-clone-acceptance.v3",
+  "schema_version": "aios.track2.self-contained.remote-clone-acceptance.v4",
   "generated_at": "2026-09-10",
   "official_gitlab": {
     "first_migration_commit_present": true,
     "latest_corrective_commit_present": true,
-    "latest_receipt_commit_present": true,
-    "head": "36f35e2bfa5477097105a2a48914dc5da73dd266",
-    "pass": true,
-    "notes": "The first ls-remote retry after push was transiently closed, but the push succeeded and GitHub parity confirms the same commit chain."
+    "latest_receipt_commit_present": false,
+    "head": "b2627e3e878de46ae4c1f33f68264763d7cc18e4",
+    "pass": false,
+    "notes": "The final receipt push was retried and failed: Connection closed by 198.18.7.89 port 22. The last confirmed GitLab HEAD is b2627e3e878de46ae4c1f33f68264763d7cc18e4."
   },
   "github": {
     "pass": true,
-    "head": "36f35e2bfa5477097105a2a48914dc5da73dd266",
+    "head": "267fb202f5ca4239f84f2226ebc104beb25dc71e",
     "artifact_present": true,
     "required_final_submission_present": true,
     "artifact_verify_pass": true,
@@ -27,6 +27,6 @@
     "canonical_inspector": "103 wells, 224 optimization months, 224 evaluation months, initial state 2007-01-01, team_surrogate, wellst-v1-ec95df7f7c95"
   },
   "remote_clone_pass": true,
-  "remote_parity": true,
-  "conclusion": "Both remotes contain the same current migration HEAD. The GitHub fresh clone supplied the full runtime/Docker acceptance; GitLab now contains the same verified commit chain."
+  "remote_parity": false,
+  "conclusion": "GitHub contains the current migration HEAD and supplied the full runtime/Docker acceptance. Official GitLab remains one receipt commit behind because SSH access was closed by the remote; the portable offline bundle preserves the current state."
 }

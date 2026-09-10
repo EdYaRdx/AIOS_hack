@@ -29,11 +29,12 @@
     "canonical_delta_predicted_chdd": 47.9824990559091
   },
   "remote_acceptance": {
-    "github_head": "36f35e2bfa5477097105a2a48914dc5da73dd266",
+    "github_head": "267fb202f5ca4239f84f2226ebc104beb25dc71e",
     "github_runtime_pass": true,
     "gitlab_latest_corrective_commit_present": true,
-    "gitlab_head": "36f35e2bfa5477097105a2a48914dc5da73dd266",
-    "gitlab_external_blocker": false
+    "gitlab_head": "b2627e3e878de46ae4c1f33f68264763d7cc18e4",
+    "gitlab_external_blocker": true,
+    "gitlab_blocker": "Connection closed by 198.18.7.89 port 22 while pushing the final receipt commit"
   },
   "strict_opm_executed": false,
   "external_project_specific_files_required": 0,
