@@ -1,0 +1,77 @@
+{
+  "schema_version": "aios.track2.final-corrective-pass.fixes.v1",
+  "snapshot_date": "2026-09-10",
+  "changes": [
+    {
+      "file": "src/aios_track2/api/ui.py",
+      "kind": "low-risk-ui-corrective",
+      "change": "Canonical inspector preselects a provider only when its catalog entry has available === true.",
+      "impact": "Unavailable surrogate providers no longer appear selected before a fail-closed 503."
+    },
+    {
+      "file": "tests/test_ui_corrective.py",
+      "kind": "regression-test",
+      "change": "Locks the available-provider preflight expression and rejects the stale disabled-only expression."
+    },
+    {
+      "file": "README.md",
+      "kind": "evaluator-facing-status",
+      "change": "Uses release-candidate wording and separates reproducible local Strict OPM evidence from organizer-native validation."
+    },
+    {
+      "file": "experiments/final_claim_manifest.json",
+      "kind": "authoritative-release-metadata",
+      "change": "Points to current head, current physical incumbent R1-W6-RATE195, canonical predicted Wide-16 evidence, and rebuilt package identity."
+    },
+    {
+      "file": "experiments/final_release_seal.json",
+      "kind": "release-metadata",
+      "change": "Separates historical H14 from the current R1 incumbent and records package/test/Docker checks without claiming organizer parity."
+    },
+    {
+      "file": "experiments/final_release_seal.md",
+      "kind": "release-documentation",
+      "change": "Documents current physical, predicted, artifact, and submission boundaries."
+    },
+    {
+      "file": "docs/release-readiness.md",
+      "kind": "active-documentation",
+      "change": "Aligns active readiness story with current head, R1-W6-RATE195, AIOS-period CHDD, and current package command."
+    },
+    {
+      "file": "docs/RELEASE_READINESS.md",
+      "kind": "historical-banner",
+      "change": "Marks the uppercase snapshot as historical and links to the active readiness document."
+    },
+    {
+      "file": "experiments/phase20/release_receipt.json",
+      "kind": "historical-marker",
+      "change": "Marks the Phase 20 receipt historical and superseded by the current claim manifest."
+    },
+    {
+      "file": "outputs/final_submission/",
+      "kind": "ignored-tracker-handoff",
+      "change": "Refreshes local schedule/CHDD packet fields with same-candidate proof, AIOS period, official authority, and organizer-native false."
+    }
+  ],
+  "unchanged_authority": {
+    "current_physical_incumbent": "R1-W6-RATE195",
+    "well": "6",
+    "control": "injector RATE195",
+    "official_chdd_m_rub": 11919.928708790138,
+    "baseline_official_chdd_m_rub": 11773.948156824054,
+    "delta_m_rub": 145.98055196608402,
+    "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "replay_count": 2,
+    "replay_absolute_diff": 0.0,
+    "aios_management_start": "2007-01-01",
+    "aios_management_end": "2025-08-01",
+    "official_chdd_authority": "OfficialChddAdapter/Official CHDD"
+  },
+  "explicitly_not_done": [
+    "No organizer-original files changed.",
+    "No new Strict OPM replay started.",
+    "No model retraining or optimizer tuning performed.",
+    "No commit or push performed."
+  ]
+}

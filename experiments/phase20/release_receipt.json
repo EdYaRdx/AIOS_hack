@@ -1,5 +1,7 @@
 {
   "schema_version": "aios.track2.phase20.release-receipt.v1",
+  "status": "HISTORICAL_SNAPSHOT",
+  "superseded_by": "experiments/final_claim_manifest.json",
   "purpose": "Documentation-freeze release candidate receipt",
   "source_head": "1de48a127b6a7e128e0b5ded21734df8bd08b726",
   "source_tree": "src/aios_track2",

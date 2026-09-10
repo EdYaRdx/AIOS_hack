@@ -1,19 +1,20 @@
 {
   "schema_version": "aios.track2.final-release-seal.v1",
-  "status": "CURRENT",
+  "status": "CURRENT_LOCAL_CORRECTIVE_PASS",
   "starting_head": "ea816b15825f49d5093372a10886f1e341bd0338",
-  "final_source_head": "1de48a127b6a7e128e0b5ded21734df8bd08b726",
+  "final_source_head": "09f21df5a21ffaf5ab520d6387a13d829cff46ac",
   "seal_metadata_is_post_package": true,
   "package": {
-    "filename": "outputs/phase20/submission_candidate_final.zip",
-    "source_head": "1de48a127b6a7e128e0b5ded21734df8bd08b726",
-    "raw_sha256": "e95797a3b5b89da2a10045bcf3aa7c15bbbb177ebca91f956e28d24902e616e3",
-    "canonical_sha256": "cbc74db2ef1afc5eb86e80a66a02ef525e5e164b9c2121aa4ae136ea3885ecf8",
-    "source_file_count": 216,
-    "zip_entry_count": 218,
+    "filename": "outputs/aios-track2-release-candidate-20260910.zip",
+    "source_head": "09f21df5a21ffaf5ab520d6387a13d829cff46ac",
+    "raw_sha256": "de2bfb47646e00143932a0b5899b8c622241b41755de720a16ef7964937a9423",
+    "canonical_sha256": "e53a51ffa03f6f4c8774fa76479cdb79bfb142d97492234219fa48e80494db20",
+    "source_file_count": 240,
+    "zip_entry_count": 242,
     "artifact_included": false
   },
-  "h14": {
+    "h14": {
+        "status": "HISTORICAL_REFERENCE_ONLY",
     "candidate_id": "H14-001-consensus-injector-6-rate-200",
     "baseline_official_chdd_m": 11773.948156824054,
     "candidate_official_chdd_m": 11918.286708230084,
@@ -24,14 +25,36 @@
     "reproduction_count": 2,
     "reproduction_absolute_diff": 0.0
   },
-  "canonical_predicted": {
+    "current_physical": {
+        "status": "CURRENT_PHYSICAL_INCUMBENT",
+        "candidate_id": "R1-W6-RATE195",
+        "control": "well 6 injector RATE195",
+        "management_start": "2007-01-01",
+        "management_end": "2025-08-01",
+        "baseline_official_chdd_m": 11773.948156824054,
+        "candidate_official_chdd_m": 11919.928708790138,
+        "delta_chdd_m": 145.98055196608402,
+        "uplift_percent": 1.2398606654427577,
+        "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+        "verification_level": "PROVISIONAL_STRICT_OPM",
+        "reproduction_count": 2,
+        "reproduction_absolute_diff": 0.0,
+        "organizer_native_confirmed": false,
+        "official_chdd_authority": "OfficialChddAdapter/Official CHDD"
+    },
+    "canonical_predicted": {
     "scenario_id": "baseline-real-initial-state-v1",
     "provider": "team_surrogate",
     "artifact_id": "wellst-v1-ec95df7f7c95",
     "baseline_predicted_chdd_m": 5185.243088568884,
-    "best_predicted_chdd_m": 5233.225587624789,
-    "delta_predicted_chdd_m": 47.982499055905464,
-    "validation_status": "development_only"
+        "best_predicted_chdd_m": 5235.051104321841,
+        "delta_predicted_chdd_m": 49.808015752957544,
+        "search_width": 16,
+        "evaluation_budget": 256,
+        "validation_status": "predicted_unverified_by_model_z",
+        "selected_wells": ["76"],
+        "mas_policy": "OPTIONAL_MAS",
+        "mas_physical_value_supported": false
   },
   "artifact": {
     "required": true,
@@ -71,8 +94,8 @@
   },
   "flags": {
     "AUTHORITATIVE_SOURCE_HEAD_FINAL": true,
-    "WORKTREE_CLEAN": true,
-    "CODE_DIRTY": false,
+                   "WORKTREE_CLEAN": false,
+    "CODE_DIRTY": true,
     "ACTIVE_RELEASE_MANIFEST_SINGLE_SOURCE": true,
     "ACTIVE_RELEASE_RECEIPT_SINGLE_SOURCE": true,
     "PACKAGE_REBUILT_FROM_FINAL_HEAD": true,
@@ -96,7 +119,7 @@
     "EXTERNAL_ORGANIZER_BLOCKERS": 2,
     "PUSHED": false,
     "PREPRODUCTION_READY": true,
-    "SUBMISSION_FREEZE_READY": true,
+                   "SUBMISSION_FREEZE_READY": false,
     "SUBMISSION_READY_NOW": false,
     "DEVELOPMENT_FREEZE_RECOMMENDED": true
   }

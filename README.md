@@ -10,9 +10,11 @@ trajectory surrogate и официальным расчётом чистого �
 траекторию, а <code>OfficialChddAdapter</code> считает экономику. На выходе создаются
 <code>RunResult</code>, диагностический отчёт и <code>wells_schedule.inc</code>.
 
-> **Статус:** production-candidate documentation freeze. Внутренний runtime,
-> offline API/UI и локальная evidence-процедура воспроизводимы. Organizer-native
-> Model Z parity и submission NPV пока не подтверждены.
+> **Статус:** release candidate. Основной runtime, API/UI и воспроизводимый
+> контур расчётов готовы к демонстрации. Текущий физический результат
+> воспроизведён в двух независимых локальных Strict OPM расчётах.
+> Organizer-native Model Z validation остаётся отдельным внешним этапом и в
+> текущих результатах не заявляется.
 
 ## Быстрая ориентация
 

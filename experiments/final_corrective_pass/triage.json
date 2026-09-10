@@ -1,0 +1,35 @@
+{
+  "schema_version": "aios.track2.final-corrective-pass.triage.v1",
+  "audit_source": "experiments/final_full_audit/findings.json",
+  "snapshot_date": "2026-09-10",
+  "summary": {
+    "critical_open": 0,
+    "high_open": 1,
+    "medium_open": 1,
+    "low_open": 1,
+    "high_fixed": 1,
+    "medium_fixed": 3,
+    "accepted_external_limitations": 4,
+    "deferred_low_cosmetic": 1
+  },
+  "findings": [
+    {"id": "REL-001", "severity": "HIGH", "decision": "FIX_NOW", "status": "FIXED", "resolution": "Release metadata and package identity are being regenerated from the current authoritative checkout."},
+    {"id": "ORG-001", "severity": "HIGH", "decision": "ACCEPTED_LIMITATION", "status": "EXTERNAL_BLOCKER", "resolution": "Organizer-native Model Z parity and protected labels require the organizer workflow and are not claimed locally."},
+    {"id": "REL-002", "severity": "MEDIUM", "decision": "ACCEPTED_LIMITATION", "status": "EXTERNAL_HANDOFF_LIMITATION", "resolution": "The ignored tracker packet is documented as a separate handoff artifact; the commit plan names the exact delivery boundary."},
+    {"id": "SUR-001", "severity": "MEDIUM", "decision": "ACCEPTED_LIMITATION", "status": "EXTERNAL_ARTIFACT_DEPENDENCY", "resolution": "The exact surrogate artifact is not redistributed; clean Docker fails closed and artifact onboarding is verified with a read-only mount."},
+    {"id": "UI-001", "severity": "MEDIUM", "decision": "FIX_NOW", "status": "FIXED", "resolution": "UI inspector provider preselection now requires available === true, matching the provider catalog rendering."},
+    {"id": "DOC-001", "severity": "MEDIUM", "decision": "FIX_NOW", "status": "FIXED", "resolution": "Active release documents now point to R1-W6-RATE195; old Phase 20/H14 material is explicitly historical."},
+    {"id": "SEC-001", "severity": "MEDIUM", "decision": "ACCEPTED_LIMITATION", "status": "DEPLOYMENT_CAVEAT", "resolution": "The API remains appropriate for loopback/private evaluator deployment only; no speculative auth layer was added."},
+    {"id": "FREEZE-001", "severity": "MEDIUM", "decision": "FIX_NOW", "status": "FIXED_FOR_HANDOFF", "resolution": "No local research material was deleted; explicit staging categories and commands are recorded in git_commit_plan.md."},
+    {"id": "UI-002", "severity": "LOW", "decision": "DEFER", "status": "UNVERIFIED", "resolution": "Live browser/mobile/screen-reader acceptance was unavailable to this pass."},
+    {"id": "OPS-001", "severity": "LOW", "decision": "ACCEPTED_LIMITATION", "status": "LOCAL_ONLY", "resolution": "The release image tag is local evidence, not a registry publication claim."}
+  ],
+  "boundaries": {
+    "organizer_originals_changed": false,
+    "blind_touched": false,
+    "new_strict_opm_replay": false,
+    "economics_changed": false,
+    "model_retrained": false,
+    "algorithm_architecture_changed": false
+  }
+}

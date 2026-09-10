@@ -34,6 +34,8 @@ def test_ui_release_contract_exposes_provider_preflight_progress_and_safe_run_id
 
     assert "provider-help" in html
     assert "available===true" in html
+    assert "x.type===p.provider&&x.available===true" in html
+    assert "x.type===p.provider&&!x.disabled" not in html
     assert "requested_run_id" in html
     assert "/status" in html
     assert "run-progress" in html

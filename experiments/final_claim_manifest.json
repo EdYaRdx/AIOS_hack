@@ -1,7 +1,7 @@
 {
   "schema_version": "aios.track2.authoritative-release-manifest.v1",
   "status": "CURRENT",
-  "snapshot_date": "2026-09-06",
+  "snapshot_date": "2026-09-10",
   "authoritative_manifest": "experiments/final_claim_manifest.json",
   "supersedes": [
     "experiments/phase16/final_claim_manifest.json",
@@ -9,18 +9,19 @@
   ],
   "repository": {
     "starting_head": "ea816b15825f49d5093372a10886f1e341bd0338",
-    "authoritative_source_head": "1de48a127b6a7e128e0b5ded21734df8bd08b726",
+    "authoritative_source_head": "09f21df5a21ffaf5ab520d6387a13d829cff46ac",
     "head_resolution_command": "git rev-parse HEAD",
     "branch": "main",
     "github_remote": "origin/main",
     "gitlab_remote": "gitlab/main",
-    "remote_state_at_phase_start": "both remotes matched ea816b1",
+    "remote_state_at_phase_start": "official GitLab and GitHub matched 09f21df5a21ffaf5ab520d6387a13d829cff46ac before corrective pass",
     "pushed_during_phase": false,
     "organizer_originals_changed": false,
     "blind_touched": false
   },
   "claims": {
     "h14_physical_incumbent": {
+      "status": "HISTORICAL_REFERENCE_ONLY",
       "candidate_id": "H14-001-consensus-injector-6-rate-200",
       "scenario_id": "baseline-real-initial-state-v1",
       "verification_level": "PROVISIONAL_STRICT_OPM",
@@ -35,6 +36,29 @@
         "experiments/phase17/product_reproduction.json"
       ],
       "source_head": "Phase 17 product evidence carried into current release"
+    },
+    "current_physical_incumbent": {
+      "status": "CURRENT_PHYSICAL_INCUMBENT",
+      "candidate_id": "R1-W6-RATE195",
+      "scenario_id": "baseline-real-initial-state-v1",
+      "well_id": "6",
+      "role": "injector",
+      "control": "RATE195",
+      "management_start": "2007-01-01",
+      "management_end": "2025-08-01",
+      "official_chdd_m": 11919.928708790138,
+      "baseline_official_chdd_m": 11773.948156824054,
+      "delta_chdd_m": 145.98055196608402,
+      "uplift_percent": 1.2398606654427577,
+      "verification_level": "PROVISIONAL_STRICT_OPM",
+      "reproduction_count": 2,
+      "reproduction_absolute_diff": 0.0,
+      "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+      "official_chdd_authority": "OfficialChddAdapter/Official CHDD",
+      "organizer_native_status": "NOT_CONFIRMED",
+      "historical_economics_included": false,
+      "historical_controls_in_submission": false,
+      "evidence": "experiments/physical_optimization_campaign/physical_incumbent.json"
     },
     "economic_authority": {
       "authority": "OfficialChddAdapter/Official CHDD",
@@ -53,6 +77,7 @@
       "best_predicted_chdd_m": 5233.225587624789,
       "delta_predicted_chdd_m": 47.982499055905464,
       "validation_status": "development_only",
+      "status": "historical_width_2_evidence",
       "evidence": "experiments/phase16/final_claim_manifest.json canonical run, superseded snapshot"
     },
     "canonical_predicted_recommended_wide_16": {
@@ -104,12 +129,12 @@
     }
   },
   "release_package": {
-    "filename": "outputs/phase20/submission_candidate_final.zip",
-    "source_head": "1de48a127b6a7e128e0b5ded21734df8bd08b726",
-    "canonical_sha256": "cbc74db2ef1afc5eb86e80a66a02ef525e5e164b9c2121aa4ae136ea3885ecf8",
+    "filename": "outputs/aios-track2-release-candidate-20260910.zip",
+    "source_head": "09f21df5a21ffaf5ab520d6387a13d829cff46ac",
+    "canonical_sha256": "e53a51ffa03f6f4c8774fa76479cdb79bfb142d97492234219fa48e80494db20",
     "canonical_sha256_scope": "deterministic ZIP stream with authoritative release package fields normalized to null; avoids self-reference while remaining reproducible",
-    "source_file_count": 216,
-    "zip_entry_count": 218,
+    "source_file_count": 240,
+    "zip_entry_count": 242,
     "contains_artifact_weights": false,
     "contains_env": false
   },
@@ -162,10 +187,10 @@
     "EXTERNAL_ORGANIZER_BLOCKERS": 2,
     "TESTS_PASS": true,
     "DOCKER_PASS": true,
-    "WORKTREE_CLEAN": true,
+    "WORKTREE_CLEAN": false,
     "PUSHED": false,
     "PREPRODUCTION_READY": true,
-    "SUBMISSION_FREEZE_READY": true,
+    "SUBMISSION_FREEZE_READY": false,
     "SUBMISSION_READY_NOW": false
   }
 }

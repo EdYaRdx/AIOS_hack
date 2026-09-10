@@ -1,0 +1,67 @@
+{
+  "schema_version": "aios.track2.final-corrective-pass.validation.v1",
+  "snapshot_date": "2026-09-10",
+  "commands": {
+    "pytest": {"command": "python -m pytest -q", "status": "PASS", "test_count": 236},
+    "compileall": {"command": "python -m compileall -q src tests experiments", "status": "PASS"},
+    "pip_check": {"command": "python -m pip check", "status": "PASS", "output": "No broken requirements found."},
+    "diff_check": {"command": "git diff --check", "status": "PASS"}
+  },
+  "docker": {
+    "build_command": "docker build -t aios-track2:final-corrective-20260910 .",
+    "build_status": "PASS",
+    "image_id": "sha256:50c60f3b30b2e26665ebf6ac8ec08f573036849d797b4918c13d7e7e88d3f6c0",
+    "image_size_bytes": 3251032050,
+    "root_status_canonical_inspector": "PASS",
+    "outside_catalog_path_rejection": "PASS (404)",
+    "ui_requested_run_id_flow": "PASS (ui-smoke-1)",
+    "clean_image_surrogate_boundary": "PASS (typed provider-unavailable response without /app/artifacts)",
+    "artifact_mount_canonical_run": "PASS",
+    "artifact_mount_schedule_download": "PASS",
+    "mas_on_smoke_without_llm_credentials": "BLOCKED_EXTERNAL (400; no live LLM credential/configured structured response)"
+  },
+  "canonical_inspector": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "resolved_path": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+    "well_count": 103,
+    "optimization_months": 224,
+    "evaluation_months": 224,
+    "initial_state": "2007-01-01",
+    "provider": "team_surrogate",
+    "artifact_id": "wellst-v1-ec95df7f7c95",
+    "physical_strict_opm_reference_chdd_m": 11773.948156824054
+  },
+  "canonical_artifact_mount_run": {
+    "mas": "OFF",
+    "seed": 42,
+    "budget": 2,
+    "width": 2,
+    "baseline_predicted_chdd_m": 5185.243088568884,
+    "best_predicted_chdd_m": 5233.225587624793,
+    "delta_predicted_chdd_m": 47.9824990559091,
+    "validation_status": "NOT_VALIDATION_READY",
+    "trajectory_validated": true,
+    "surrogate_loaded": true
+  },
+  "physical_period_audit": {
+    "rows": 23072,
+    "expected_rows": 23072,
+    "dates": 224,
+    "start": "2007-01-01",
+    "end": "2025-08-01",
+    "negative_rows": 0,
+    "duplicate_rows": 0,
+    "new_opm_replay": false
+  },
+  "package": {
+    "filename": "outputs/aios-track2-release-candidate-20260910.zip",
+    "source_file_count": 240,
+    "zip_entry_count": 242,
+    "raw_sha256": "de2bfb47646e00143932a0b5899b8c622241b41755de720a16ef7964937a9423",
+    "canonical_sha256": "e53a51ffa03f6f4c8774fa76479cdb79bfb142d97492234219fa48e80494db20",
+    "size_bytes": 18268173,
+    "contains_artifact_weights": false,
+    "contains_env": false
+  },
+  "acceptance_boundary": "Clean source/build/API/UI acceptance is demonstrated. Canonical surrogate execution additionally requires the exact external artifact mount; live MAS additionally requires configured LLM credentials."
+}

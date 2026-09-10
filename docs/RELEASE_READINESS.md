@@ -1,5 +1,10 @@
 # Release readiness
 
+> **Historical snapshot.** This file contains phase-gate history. The active
+> release truth is `docs/release-readiness.md` and
+> `experiments/final_claim_manifest.json`. The current physical incumbent is
+> `R1-W6-RATE195`; older H14 values below are historical evidence only.
+
 ## Phase 13 gate (2026-09-06)
 
 ```text
