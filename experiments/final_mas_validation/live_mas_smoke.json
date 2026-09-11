@@ -1,0 +1,33 @@
+{
+  "preset": "configs/mas_live_demo.json",
+  "run_id": "mas-live-demo-run",
+  "scenario_id": "mas-live-demo",
+  "status": "LIVE_SUCCEEDED",
+  "mode": "live_mas",
+  "mas_enabled": true,
+  "agent_count": 3,
+  "agent_names": ["production_planner", "injection_planner", "coordinator"],
+  "llm_calls": 3,
+  "requested_provider": "fireworks",
+  "provider": "polza",
+  "actual_provider_routes": ["openrouter", "openrouter", "openrouter"],
+  "model": "deepseek/deepseek-v4-flash-0731",
+  "fallback_used": true,
+  "fallback_reason": "resolved_provider_differs_from_requested_provider",
+  "routing_mode": "auto",
+  "request_ids": [
+    "mas-live-demo-run:mas:1:production_planner",
+    "mas-live-demo-run:mas:1:injection_planner",
+    "mas-live-demo-run:mas:1:coordinator"
+  ],
+  "latency_ms": {
+    "production_planner": 4140.365800005384,
+    "injection_planner": 2813.928899995517,
+    "coordinator": 2492.6078999997117,
+    "total": 9446.902599995615
+  },
+  "search_plan_hash": "329b68352acef0231b0fe67fbc7b18f82fac2e217fa962270026912345c73a76",
+  "coordination_status": "NO_CONFLICTS_DETECTED",
+  "trace_outcomes": ["completed", "completed", "completed"],
+  "secret_safe": true
+}

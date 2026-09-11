@@ -190,6 +190,12 @@ class LlmRequest:
     tools: tuple[Mapping[str, Any], ...] = ()
     seed: int | None = None
     routing_mode: str = "strict"
+    # Optional transport-neutral provenance for one logical agent invocation.
+    # Providers may ignore these fields; the run report must still preserve them.
+    agent_name: str | None = None
+    request_id: str | None = None
+    iteration: int = 1
+    call_index: int = 1
 
 
 @dataclass(frozen=True, slots=True)

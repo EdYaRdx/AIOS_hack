@@ -1,0 +1,15 @@
+{
+  "preset": "configs/mas_live_demo.json",
+  "command": ".\\.venv\\Scripts\\aios-track2.exe optimize --scenario configs/mas_live_demo.json",
+  "run_id": "mas-live-demo-run",
+  "purpose": "bounded evaluator-facing live MAS demo",
+  "scenario": "1 synthetic producer, 1 month, budget 8, width 4, max selected wells 1",
+  "provider": "Polza API",
+  "actual_route": "openrouter via auto fallback",
+  "roles": ["Production Planner", "Injection Planner", "Coordinator"],
+  "trace_ready": true,
+  "ui_ready": true,
+  "raw_json_expandable": true,
+  "numerical_authority": "optimizer -> constraints -> surrogate -> Official CHDD",
+  "secret_safe": true
+}

@@ -1,0 +1,68 @@
+{
+  "scenario_id": "mas-live-demo",
+  "run_id": "mas-live-demo-run",
+  "objective": "maximize_official_chdd_subject_to_constraints",
+  "horizon": {
+    "start": "2025-01-01",
+    "months": 1
+  },
+  "baseline_schedule": {
+    "name": "mas-live-demo-baseline",
+    "provenance": "synthetic_mock",
+    "steps": [
+      {
+        "date": "2025-01-01",
+        "controls": [
+          {
+            "well_id": "P1",
+            "mode": "producer",
+            "target_rate": 50.0
+          }
+        ]
+      }
+    ]
+  },
+  "initial_state": {
+    "date": "2025-01-01",
+    "wells": []
+  },
+  "constraints": {
+    "max_producer_liquid_rate": 500.0,
+    "max_injection_rate": 300.0,
+    "max_rate_change": null,
+    "allow_producer_to_injector_conversion": false
+  },
+  "provider": {
+    "type": "synthetic_mock"
+  },
+  "optimizer": {
+    "beam_width": 2,
+    "iterations": 1,
+    "rate_step": 10.0,
+    "regional_factors": [],
+    "total_evaluation_budget": 8,
+    "max_discrete_candidates": 4,
+    "max_selected_wells": 1,
+    "seed": 42
+  },
+  "risk": {
+    "uncertainty_penalty": 0.0,
+    "ood_penalty": 0.0,
+    "trust_region_penalty": 0.0
+  },
+  "mas": {
+    "mode": "live",
+    "routing_mode": "auto",
+    "allow_fallbacks": true,
+    "max_llm_calls": 6,
+    "max_tool_calls_per_agent": 1,
+    "max_output_tokens": 1024,
+    "timeout_seconds": 20.0,
+    "max_retries": 1,
+    "max_iterations": 1,
+    "max_context_wells": 8
+  },
+  "artifacts": {
+    "output_root": "outputs/final_mas_validation/mas_live_demo"
+  }
+}

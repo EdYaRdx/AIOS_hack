@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
+import hashlib
 import json
 from time import perf_counter
 from typing import Any, Callable, Mapping
@@ -77,6 +78,44 @@ Schedule, raw trajectory, NPV, CHDD, filesystem path, shell, Python, SQL, or
 arbitrary file operation. Do not reveal hidden reasoning. Return compact JSON
 that matches the requested schema and use reason_codes/evidence references.
 """
+
+
+ROLE_SYSTEM_PROMPTS: Mapping[str, str] = {
+    "production_planner": """Role: Production Planner.
+Analyze producing-well opportunities, current producer controls, recent bounded
+features, and production-side risks. Propose producer-scoped typed intents and
+evidence references. You may choose producer wells, regions, directions,
+intent classes, and priorities, but you must never provide a final rate or
+pretend that you evaluated a trajectory or CHDD value.
+""",
+    "injection_planner": """Role: Injection Planner.
+Analyze injector controls, pressure/support context, regional balance, and
+injection-side risks independently of the Production Planner. Propose
+injector-scoped typed intents and evidence references. Do not copy, merge, or
+resolve production proposals, and never provide a final injection rate,
+trajectory, or CHDD value.
+""",
+    "coordinator": """Role: Field Coordinator.
+Receive the independent Production Planner and Injection Planner proposals.
+Compare their typed scopes, identify conflicts or budget pressure, preserve
+both positions in the coordination evidence, and choose a bounded subset or
+stop. Return only CoordinatorPayload. Do not invent a replacement unrestricted
+plan and do not emit numerical controls; SearchPlanCompiler and the numerical
+optimizer remain authoritative.
+""",
+    "coordinator_review": """Role: Field Coordinator review.
+Review only the compact numerical outcome and bounded feedback supplied by the
+runtime. Decide whether one additional bounded planning iteration is justified.
+Return CoordinatorPayload and never emit rates, trajectories, NPV, or CHDD.
+""",
+}
+
+
+def _role_system_prompt(role_name: str) -> str:
+    role_prompt = ROLE_SYSTEM_PROMPTS.get(role_name)
+    if role_prompt is None:
+        raise ValueError(f"unknown MAS role prompt: {role_name}")
+    return f"{STABLE_PROMPT_PREFIX}\n\n{role_prompt}"
 
 
 def _tool(name: str, description: str, properties: Mapping[str, Any] | None = None) -> Mapping[str, Any]:
@@ -164,6 +203,26 @@ class CoordinatorPayload(BaseModel):
     reason_codes: tuple[str, ...] = ()
     rationale: str = "structured live MAS decision"
     confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    accepted_intents: tuple[str, ...] = ()
+    rejected_intents: tuple[str, ...] = ()
+    conflict_ids: tuple[str, ...] = ()
+    resolution_summary: str = "bounded coordinator selection"
+
+
+@dataclass(frozen=True, slots=True)
+class PlannerConflict:
+    """Structured disagreement evidence; it is never a numerical decision."""
+
+    conflict_id: str
+    kind: str
+    severity: str
+    agents: tuple[str, ...]
+    scope: tuple[str, ...]
+    detail: str
+    resolution_options: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return to_jsonable(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,6 +233,7 @@ class LiveMasResult:
     traces: tuple[ToolTrace, ...]
     provenance: Mapping[str, Any]
     diagnostics: Mapping[str, Any]
+    coordination: Mapping[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return to_jsonable(self)
@@ -233,7 +293,18 @@ class LiveMasRunner:
         self.total_calls = 0
         self.total_tool_calls = 0
         self._responses: list[LlmResponse] = []
-        self._response_records: list[tuple[str, LlmResponse, int]] = []
+        self._response_records: list[tuple[str, str, LlmResponse, int, int]] = []
+        self._completed_traces: list[ToolTrace] = []
+        self._call_sequence = 0
+
+    @property
+    def completed_traces(self) -> tuple[ToolTrace, ...]:
+        """Return completed role traces for truthful partial-failure evidence."""
+
+        return tuple(self._completed_traces)
+
+    def _invocation_id(self, role_name: str, iteration: int = 1) -> str:
+        return f"{self.scenario.effective_run_id}:mas:{iteration}:{role_name}"
 
     def run(self) -> LiveMasResult:
         production, production_trace = self._run_agent(
@@ -242,22 +313,51 @@ class LiveMasRunner:
             ProductionSearchIntent,
             self._production_context(),
             reasoning="none",
+            invocation_id=self._invocation_id("production_planner"),
         )
+        self._validate_planner_intent(production, producer=True)
         injection, injection_trace = self._run_agent(
             AgentRole.INJECTION_PPD_PLANNING,
             "injection_planner",
             InjectionSearchIntent,
-            self._injection_context(production),
+            self._injection_context(),
             reasoning="none",
+            invocation_id=self._invocation_id("injection_planner"),
+        )
+        self._validate_planner_intent(injection, producer=False)
+        coordination = _build_coordination_evidence(
+            production,
+            injection,
+            production_trace,
+            injection_trace,
+            max_selected_wells=self.scenario.optimizer.max_selected_wells,
         )
         coordinator_payload, coordinator_trace = self._run_agent(
             AgentRole.FIELD_COORDINATOR,
             "coordinator",
             CoordinatorPayload,
-            self._coordinator_context(production, injection),
+            self._coordinator_context(production, injection, coordination),
             reasoning="none",
+            invocation_id=self._invocation_id("coordinator"),
         )
         self._validate_selection(coordinator_payload)
+        coordinator_trace = ToolTrace(
+            coordinator_trace.role,
+            coordinator_trace.tool,
+            coordinator_trace.outcome,
+            {
+                **coordinator_trace.details,
+                "coordination_evidence": coordination,
+                "conflict_resolution": {
+                    "accepted_intents": list(coordinator_payload.accepted_intents),
+                    "rejected_intents": list(coordinator_payload.rejected_intents),
+                    "conflict_ids": list(coordinator_payload.conflict_ids),
+                    "resolution_summary": coordinator_payload.resolution_summary,
+                },
+            },
+        )
+        if self._completed_traces:
+            self._completed_traces[-1] = coordinator_trace
         production = _apply_coordinator_scope(production, coordinator_payload, self.tools, producer=True)
         injection = _apply_coordinator_scope(injection, coordinator_payload, self.tools, producer=False)
         coordinator = CoordinatorDecision(
@@ -293,9 +393,7 @@ class LiveMasRunner:
                     "model": response.model or self.scenario.mas.llm_model,
                     "actual_model": response.model or self.scenario.mas.llm_model,
                     "routing_mode": self.scenario.mas.routing_mode,
-                    "requested_provider": (
-                        self.scenario.mas.llm_provider
-                    ),
+                    "requested_provider": self.scenario.mas.llm_provider,
                     "configured_provider": self.scenario.mas.llm_provider,
                     "reported_provider": response.reported_provider_route,
                     "provider_route": response.provider_route or self.scenario.mas.llm_provider,
@@ -308,8 +406,11 @@ class LiveMasRunner:
                     "retry_count": retry_count,
                     "network_retry_count": response.network_retry_count,
                     "finish_reason": response.finish_reason,
+                    "agent_name": role_name,
+                    "request_id": invocation_id,
+                    "call_index": call_index,
                 }
-                for _, response, retry_count in self._response_records
+                for role_name, invocation_id, response, retry_count, call_index in self._response_records
             ],
         }
         provenance = {
@@ -321,9 +422,7 @@ class LiveMasRunner:
             ],
             "routing_mode": self.scenario.mas.routing_mode,
             "configured_provider": self.scenario.mas.llm_provider,
-            "requested_provider": (
-                self.scenario.mas.llm_provider
-            ),
+            "requested_provider": self.scenario.mas.llm_provider,
             "requested_provider_route": (
                 self.scenario.mas.llm_provider
             ),
@@ -339,7 +438,21 @@ class LiveMasRunner:
                 None,
             ),
             "allow_fallbacks": self.scenario.mas.allow_fallbacks,
-            "reasoning": {"production_planner": "none", "injection_planner": "none", "coordinator": "none"},
+            "reasoning": {
+                "production_planner": "none",
+                "injection_planner": "none",
+                "coordinator": "none",
+            },
+            "agent_count": 3,
+            "agent_names": ["production_planner", "injection_planner", "coordinator"],
+            "invocation_ids": [
+                self._invocation_id("production_planner"),
+                self._invocation_id("injection_planner"),
+                self._invocation_id("coordinator"),
+            ],
+            "max_iterations": self.scenario.mas.max_iterations,
+            "max_retries": self.scenario.mas.max_retries,
+            "coordination": coordination,
             "network_retry_count": sum(response.network_retry_count for response in self._responses),
             "repair_attempts": sum(
                 1 for trace in (production_trace, injection_trace, coordinator_trace)
@@ -353,6 +466,7 @@ class LiveMasRunner:
             (production_trace, injection_trace, coordinator_trace),
             provenance,
             diagnostics,
+            coordination,
         )
 
     def review(self, result_summary: Mapping[str, Any]) -> tuple[CoordinatorPayload, ToolTrace]:
@@ -371,6 +485,7 @@ class LiveMasRunner:
             reasoning="none",
             tools_enabled=False,
             iteration=2,
+            invocation_id=self._invocation_id("coordinator_review", iteration=2),
         )
         self._validate_selection(payload)
         return payload, trace
@@ -385,10 +500,11 @@ class LiveMasRunner:
         reasoning: str = "low",
         tools_enabled: bool = True,
         iteration: int = 1,
+        invocation_id: str,
     ) -> tuple[Any, ToolTrace]:
         started = perf_counter()
         messages: list[Mapping[str, Any]] = [
-            {"role": "system", "content": STABLE_PROMPT_PREFIX},
+            {"role": "system", "content": _role_system_prompt(role_name)},
             {"role": "user", "content": _json_context(context)},
         ]
         requested_tools: list[str] = []
@@ -406,10 +522,13 @@ class LiveMasRunner:
                 output_type,
                 reasoning=reasoning,
                 tools=TOOL_DEFINITIONS if tools_enabled and retries == 0 and not tool_round_used else (),
+                role_name=role_name,
+                invocation_id=invocation_id,
+                iteration=iteration,
             )
             self._responses.append(response)
             agent_responses.append(response)
-            self._response_records.append((role_name, response, retries))
+            self._response_records.append((role_name, invocation_id, response, retries, self._call_sequence))
             if response.tool_calls:
                 if tool_round_used:
                     if finalization_attempted:
@@ -485,10 +604,18 @@ class LiveMasRunner:
                         ),
                     },
                 ]
-                repaired_response = self._complete(repair_messages, output_type, reasoning=reasoning, tools=())
+                repaired_response = self._complete(
+                    repair_messages,
+                    output_type,
+                    reasoning=reasoning,
+                    tools=(),
+                    role_name=role_name,
+                    invocation_id=invocation_id,
+                    iteration=iteration,
+                )
                 self._responses.append(repaired_response)
                 agent_responses.append(repaired_response)
-                self._response_records.append((role_name, repaired_response, 1))
+                self._response_records.append((role_name, invocation_id, repaired_response, 1, self._call_sequence))
                 return repaired_response.content
 
             try:
@@ -517,9 +644,7 @@ class LiveMasRunner:
             "llm_model": self.scenario.mas.llm_model,
             "llm_provider": self.provider.name,
             "routing_mode": self.scenario.mas.routing_mode,
-            "requested_provider_route": (
-                self.scenario.mas.llm_provider
-            ),
+            "requested_provider_route": self.scenario.mas.llm_provider,
             "configured_provider": self.scenario.mas.llm_provider,
             "reported_provider": self._responses[-1].reported_provider_route,
             "actual_provider_route": self._responses[-1].provider_route,
@@ -550,10 +675,23 @@ class LiveMasRunner:
             },
             "cost_rub": agent_responses[-1].usage.cost_rub,
             "contains_hidden_chain_of_thought": False,
+            "direct_rates_generated_by_agent": False,
+            "llm_numerical_authority": False,
+            "request_id": invocation_id,
+            "invocation_id": invocation_id,
+            "prompt_id": role_name,
+            "prompt_sha256": hashlib.sha256(_role_system_prompt(role_name).encode("utf-8")).hexdigest(),
+            "input_summary": _bounded_json(context),
+            "input_size_chars": len(_json_context(context)),
+            "output_size_chars": len(_json_context(final_intent)),
+            "independent_invocation": role_name in {"production_planner", "injection_planner"},
         }
-        return parsed.to_intent(ProductionSearchIntent) if output_type is ProductionSearchIntent else (
+        result = parsed.to_intent(ProductionSearchIntent) if output_type is ProductionSearchIntent else (
             parsed.to_intent(InjectionSearchIntent) if output_type is InjectionSearchIntent else parsed
-        ), ToolTrace(role, f"llm_{role_name}", "completed", details)
+        )
+        trace = ToolTrace(role, f"llm_{role_name}", "completed", details)
+        self._completed_traces.append(trace)
+        return result, trace
 
     def _complete(
         self,
@@ -562,8 +700,12 @@ class LiveMasRunner:
         *,
         reasoning: str,
         tools: tuple[Mapping[str, Any], ...],
+        role_name: str,
+        invocation_id: str,
+        iteration: int,
     ) -> LlmResponse:
         self.total_calls += 1
+        self._call_sequence += 1
         if self.total_calls > self.scenario.mas.max_llm_calls:
             raise LlmCallLimitExceeded("MAS LLM-call limit exceeded")
         schema = output_type.model_json_schema() if issubclass(output_type, BaseModel) else _intent_schema(output_type)
@@ -580,6 +722,10 @@ class LiveMasRunner:
             tools=tools,
             seed=self.scenario.optimizer.seed,
             routing_mode=self.scenario.mas.routing_mode,
+            agent_name=role_name,
+            request_id=invocation_id,
+            iteration=iteration,
+            call_index=self._call_sequence,
         )
         try:
             return self.provider.complete(request)
@@ -590,39 +736,344 @@ class LiveMasRunner:
 
     def _production_context(self) -> Mapping[str, Any]:
         brief = self.tools.get_scenario_brief().to_dict()
-        return {"role": "production_planner", "scenario": _bounded_brief(brief), "task": "select producer search scope"}
+        return {
+            "role": "production_planner",
+            "role_contract": "producer opportunities and typed production intents only",
+            "scenario": _bounded_brief(brief),
+            "producer_well_summaries": self._role_well_summaries("producer"),
+            "task": "select a bounded producer search scope and explain opportunities",
+            "context_limits": {"max_wells": self.scenario.mas.max_context_wells, "raw_trajectories": False},
+        }
 
-    def _injection_context(self, production: ProductionSearchIntent) -> Mapping[str, Any]:
+    def _injection_context(self) -> Mapping[str, Any]:
         brief = self.tools.get_scenario_brief().to_dict()
         return {
             "role": "injection_planner",
+            "role_contract": "injector pressure/support opportunities and typed injection intents only",
             "scenario": _bounded_brief(brief),
-            "production_search_intent": production.to_dict(),
+            "injector_well_summaries": self._role_well_summaries("injector"),
             "injection_summaries": [item.to_dict() for item in self.tools.get_region_summaries()[:16]],
-            "task": "select injection search scope and hypotheses",
+            "task": "select a bounded injector search scope and explain pressure/support hypotheses",
+            "context_limits": {"max_wells": self.scenario.mas.max_context_wells, "raw_trajectories": False},
         }
 
     def _coordinator_context(
         self,
         production: ProductionSearchIntent,
         injection: InjectionSearchIntent,
+        coordination: Mapping[str, Any],
     ) -> Mapping[str, Any]:
         return {
             "role": "coordinator",
+            "role_contract": "compare independent proposals, resolve conflicts, and return bounded scope",
             "scenario": _bounded_brief(self.tools.get_scenario_brief().to_dict()),
             "production_search_intent": production.to_dict(),
             "injection_search_intent": injection.to_dict(),
+            "coordination_evidence": coordination,
             "provider_status": self.tools.get_provider_status().to_dict(),
             "constraint_status": self.tools.get_constraint_summary().to_dict(),
-            "iteration_summary": {"iteration": 1, "max_iterations": 2, "previous_result": None},
-            "task": "accept or stop bounded optimization planning",
+            "iteration_summary": {"iteration": 1, "max_iterations": self.scenario.mas.max_iterations, "previous_result": None},
+            "task": "preserve both planner positions, resolve conflicts explicitly, and accept or stop bounded optimization planning",
         }
+
+    def _role_well_summaries(self, role: str) -> list[Mapping[str, Any]]:
+        controls = self.scenario.baseline_schedule.steps[0].controls if self.scenario.baseline_schedule.steps else ()
+        well_ids = sorted(control.well_id for control in controls if control.mode.value == role)
+        limit = self.scenario.mas.max_context_wells
+        return [self.tools.get_well_summary(well_id).to_dict() for well_id in well_ids[:limit]]
+
+    def _validate_planner_intent(
+        self,
+        intent: ProductionSearchIntent | InjectionSearchIntent,
+        *,
+        producer: bool,
+    ) -> None:
+        known_wells = set(self.scenario.baseline_schedule.well_ids)
+        known_regions = {item.region_id for item in self.tools.get_region_summaries()} | {"field"}
+        if len(intent.candidate_wells) != len(set(intent.candidate_wells)):
+            raise LlmOutputInvalid("planner returned duplicate candidate wells")
+        if len(intent.target_regions) != len(set(intent.target_regions)):
+            raise LlmOutputInvalid("planner returned duplicate target regions")
+        if len(intent.candidate_wells) > self.scenario.optimizer.max_selected_wells:
+            raise LlmOutputInvalid("planner returned more wells than the bounded search scope")
+        requested_wells = set(intent.candidate_wells) | set(intent.priority)
+        if requested_wells - known_wells:
+            raise LlmOutputInvalid(f"planner returned unknown wells: {sorted(requested_wells - known_wells)}")
+        if set(intent.target_regions) - known_regions:
+            raise LlmOutputInvalid(f"planner returned unknown regions: {sorted(set(intent.target_regions) - known_regions)}")
+        role = "producer" if producer else "injector"
+        wrong_role = {
+            well_id
+            for well_id in requested_wells
+            if self.tools.get_well_summary(well_id).mode != role
+        }
+        if wrong_role:
+            raise LlmOutputInvalid(f"planner returned wells outside its role: {sorted(wrong_role)}")
+        allowed = (
+            {
+                SearchEventType.STOP,
+                SearchEventType.START,
+                SearchEventType.RATE_PLATEAU_CHANGE,
+                SearchEventType.PRODUCER_REGIONAL_SCALE,
+                SearchEventType.PRODUCER_TO_INJECTOR,
+            }
+            if producer
+            else {
+                SearchEventType.STOP,
+                SearchEventType.START,
+                SearchEventType.RATE_PLATEAU_CHANGE,
+                SearchEventType.INJECTOR_REGIONAL_SCALE,
+            }
+        )
+        unsupported = set(intent.allowed_events) - allowed
+        if unsupported:
+            raise LlmOutputInvalid(
+                "planner returned role-incompatible action families: "
+                f"{sorted(item.value for item in unsupported)}"
+            )
 
     def _validate_selection(self, payload: CoordinatorPayload) -> None:
         regions = {item.region_id for item in self.tools.get_region_summaries()}
         wells = set(self.scenario.baseline_schedule.well_ids)
         if set(payload.selected_regions) - regions or set(payload.selected_wells) - wells:
             raise LlmOutputInvalid("coordinator selected an unknown region or well")
+        if len(payload.selected_wells) > self.scenario.optimizer.max_selected_wells:
+            raise LlmOutputInvalid("coordinator selected more wells than the bounded search scope")
+
+
+class OfflineTypedMasRunner:
+    """Deterministic implementation of the same planner/coordinator contract."""
+
+    def __init__(self, scenario: Any, tools: AiosAgentTools) -> None:
+        self.scenario = scenario
+        self.tools = tools
+
+    def run(self) -> LiveMasResult:
+        production = ProductionSearchIntent(
+            allowed_events=_typed_role_events(self.scenario, producer=True),
+            intent_type=SearchIntentKind.PRODUCTION_ADJUSTMENT,
+            reason_codes=("offline_typed_production_scope",),
+            confidence=0.5,
+        )
+        injection = InjectionSearchIntent(
+            allowed_events=_typed_role_events(self.scenario, producer=False),
+            intent_type=SearchIntentKind.INJECTION_BALANCE,
+            reason_codes=("offline_typed_injection_scope",),
+            confidence=0.5,
+        )
+        production_trace = _offline_typed_trace(
+            AgentRole.PRODUCTION_PLANNING,
+            "production_planner",
+            production,
+            self.tools,
+            self.scenario,
+        )
+        injection_trace = _offline_typed_trace(
+            AgentRole.INJECTION_PPD_PLANNING,
+            "injection_planner",
+            injection,
+            self.tools,
+            self.scenario,
+        )
+        coordination = _build_coordination_evidence(
+            production,
+            injection,
+            production_trace,
+            injection_trace,
+            max_selected_wells=self.scenario.optimizer.max_selected_wells,
+        )
+        coordinator = CoordinatorDecision(
+            production_intent=production,
+            injection_intent=injection,
+            accepted=True,
+            needs_optimization=True,
+            continue_planning=False,
+            rationale="offline typed coordinator preserved role scopes and delegated numbers to the compiler",
+            reason_codes=("offline_typed_bounded_scope",),
+            confidence=1.0,
+        )
+        coordinator_trace = ToolTrace(
+            AgentRole.FIELD_COORDINATOR,
+            "typed_coordinator",
+            "OFFLINE_TYPED",
+            {
+                "iteration": 1,
+                "agent": "coordinator",
+                "request_id": f"{self.scenario.effective_run_id}:mas:1:coordinator",
+                "invocation_id": f"{self.scenario.effective_run_id}:mas:1:coordinator",
+                "received_planner_outputs": [
+                    production.to_dict(),
+                    injection.to_dict(),
+                ],
+                "coordination_evidence": coordination,
+                "decision": coordinator.to_dict(),
+                "direct_rates_generated_by_agent": False,
+                "contains_hidden_chain_of_thought": False,
+            },
+        )
+        return LiveMasResult(
+            production,
+            injection,
+            coordinator,
+            (production_trace, injection_trace, coordinator_trace),
+            {
+                "status": "OFFLINE_TYPED",
+                "provider": "deterministic",
+                "model": None,
+                "routing_mode": "offline",
+                "fallback_used": False,
+                "agent_count": 3,
+                "agent_names": ["production_planner", "injection_planner", "coordinator"],
+                "invocation_ids": [
+                    f"{self.scenario.effective_run_id}:mas:1:production_planner",
+                    f"{self.scenario.effective_run_id}:mas:1:injection_planner",
+                    f"{self.scenario.effective_run_id}:mas:1:coordinator",
+                ],
+            },
+            {
+                "status": "OFFLINE_TYPED",
+                "llm_calls": 0,
+                "tool_calls": 0,
+                "typed_planner_calls": 2,
+                "agent_count": 3,
+                "max_iterations": self.scenario.mas.max_iterations,
+                "max_retries": 0,
+                "coordination": coordination,
+            },
+            coordination,
+        )
+
+
+def _typed_role_events(scenario: Any, *, producer: bool) -> tuple[SearchEventType, ...]:
+    events = [SearchEventType.STOP, SearchEventType.RATE_PLATEAU_CHANGE]
+    if producer and scenario.optimizer.producer_regional_factors:
+        events.append(SearchEventType.PRODUCER_REGIONAL_SCALE)
+    if not producer and scenario.optimizer.injector_regional_factors:
+        events.append(SearchEventType.INJECTOR_REGIONAL_SCALE)
+    if producer and scenario.optimizer.allow_conversion and scenario.constraints.allow_producer_to_injector_conversion:
+        events.append(SearchEventType.PRODUCER_TO_INJECTOR)
+    return tuple(dict.fromkeys(events))
+
+
+def _offline_typed_trace(
+    role: AgentRole,
+    role_name: str,
+    intent: ProductionSearchIntent | InjectionSearchIntent,
+    tools: AiosAgentTools,
+    scenario: Any,
+) -> ToolTrace:
+    invocation_id = f"{scenario.effective_run_id}:mas:1:{role_name}"
+    context = _bounded_brief(tools.get_scenario_brief().to_dict())
+    return ToolTrace(
+        role,
+        "typed_" + role_name,
+        "OFFLINE_TYPED",
+        {
+            "iteration": 1,
+            "agent": role_name,
+            "request_id": invocation_id,
+            "invocation_id": invocation_id,
+            "input_summary": _bounded_json({"role": role_name, "scenario": context}),
+            "final_typed_intent": intent.to_dict(),
+            "schema_validation_status": "typed_local",
+            "direct_rates_generated_by_agent": False,
+            "contains_hidden_chain_of_thought": False,
+        },
+    )
+
+
+def _build_coordination_evidence(
+    production: ProductionSearchIntent,
+    injection: InjectionSearchIntent,
+    production_trace: ToolTrace,
+    injection_trace: ToolTrace,
+    *,
+    max_selected_wells: int,
+) -> dict[str, Any]:
+    """Build an explicit, bounded coordination record before the coordinator call."""
+
+    conflicts: list[PlannerConflict] = []
+    production_wells = set(production.candidate_wells)
+    injection_wells = set(injection.candidate_wells)
+    overlap = tuple(sorted(production_wells & injection_wells))
+    if overlap:
+        conflicts.append(
+            PlannerConflict(
+                "well_scope_overlap",
+                "scope_overlap",
+                "high",
+                ("production_planner", "injection_planner"),
+                overlap,
+                "Both planners named the same well; coordinator must preserve role safety and reject or reconcile it.",
+                ("reject_wrong_role", "keep_role_owner_only"),
+            )
+        )
+    production_regions = set(production.target_regions) or {"field"}
+    injection_regions = set(injection.target_regions) or {"field"}
+    if production_regions & injection_regions and production.direction != injection.direction:
+        conflicts.append(
+            PlannerConflict(
+                "direction_mismatch_shared_region",
+                "direction_mismatch",
+                "medium",
+                ("production_planner", "injection_planner"),
+                tuple(sorted(production_regions & injection_regions)),
+                f"Planner directions differ in a shared region: {production.direction!r} vs {injection.direction!r}.",
+                ("preserve_both_role_scopes", "choose_bounded_priority", "stop"),
+            )
+        )
+    union_wells = production_wells | injection_wells
+    if len(union_wells) > max_selected_wells:
+        conflicts.append(
+            PlannerConflict(
+                "combined_scope_budget",
+                "bounded_scope",
+                "medium",
+                ("production_planner", "injection_planner", "coordinator"),
+                tuple(sorted(union_wells)),
+                f"Explicit planner scopes contain {len(union_wells)} wells; bounded optimizer scope is {max_selected_wells}.",
+                ("rank_by_confidence", "preserve_role_diversity", "stop"),
+            )
+        )
+    proposals = [
+        {
+            "agent": "production_planner",
+            "invocation_id": production_trace.details.get("invocation_id"),
+            "intent_type": production.intent_type.value,
+            "scope": list(production.candidate_wells) or list(production.target_regions) or ["field"],
+            "direction": production.direction,
+            "magnitude_class": production.magnitude_class,
+            "priority": dict(production.priority),
+            "reason_codes": list(production.reason_codes),
+            "confidence": production.confidence,
+            "typed_message": "ProductionSearchIntent",
+        },
+        {
+            "agent": "injection_planner",
+            "invocation_id": injection_trace.details.get("invocation_id"),
+            "intent_type": injection.intent_type.value,
+            "scope": list(injection.candidate_wells) or list(injection.target_regions) or ["field"],
+            "direction": injection.direction,
+            "magnitude_class": injection.magnitude_class,
+            "priority": dict(injection.priority),
+            "reason_codes": list(injection.reason_codes),
+            "confidence": injection.confidence,
+            "typed_message": "InjectionSearchIntent",
+        },
+    ]
+    return {
+        "schema_version": "aios.track2.mas.coordination.v1",
+        "planner_proposals": proposals,
+        "conflicts": [item.to_dict() for item in conflicts],
+        "conflict_count": len(conflicts),
+        "status": "CONFLICTS_DETECTED" if conflicts else "NO_CONFLICTS_DETECTED",
+        "bounded_scope": {
+            "max_selected_wells": max_selected_wells,
+            "explicit_union_well_count": len(union_wells),
+            "role_scoped": True,
+        },
+        "resolution_policy": "coordinator_selects_or_rejects_bounded_intents; compiler_and_optimizer_remain_authoritative",
+    }
 
 
 def _parse_output(output_type: Any, content: str | None) -> Any:

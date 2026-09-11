@@ -72,7 +72,10 @@ class FakeLlmProvider:
         if self.forbidden_field:
             payload = {"target_rate": 100}
         elif "CoordinatorPayload" not in schema_title:
-            payload = {"candidate_wells": ["P1"], "target_regions": ["north"], "reason_codes": ["scope"]}
+            if request.agent_name == "injection_planner":
+                payload = {"candidate_wells": [], "target_regions": [], "reason_codes": ["no_injection_scope"]}
+            else:
+                payload = {"candidate_wells": ["P1"], "target_regions": ["north"], "reason_codes": ["scope"]}
         else:
             payload = {
                 "accepted": True,
@@ -450,8 +453,12 @@ def test_experiment_api_fails_live_mas_without_key(tmp_path: Path, monkeypatch: 
     monkeypatch.delenv("POLZA_API_KEY", raising=False)
     client = TestClient(create_app(repo_root=Path.cwd(), output_root=tmp_path))
     response = client.post("/api/runs", json={"scenario": "phase1.known_stub.json", "mas_enabled": True})
-    assert response.status_code == 400
-    assert response.json()["detail"]["code"] == "LLM_CONFIGURATION_ERROR"
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["mas_enabled"] is False
+    assert payload["optimizer_diagnostics"]["mas_execution_status"] == "LIVE_FAILED_OFFLINE_FALLBACK"
+    outcomes = {item["outcome"] for item in payload["agent_trace"]}
+    assert {"LIVE_FAILED", "DETERMINISTIC_COVERAGE"}.issubset(outcomes)
     assert "secret-value" not in response.text
 
 

@@ -1,0 +1,16 @@
+{
+  "preset": "configs/mas_live_demo.json",
+  "run_id": "mas-offline-demo-run",
+  "scenario_id": "mas-live-demo",
+  "status": "OFFLINE_TYPED",
+  "mode": "offline_typed_mas",
+  "mas_enabled": false,
+  "agent_count": 3,
+  "agent_names": ["production_planner", "injection_planner", "coordinator"],
+  "provider": "deterministic",
+  "llm_calls": 0,
+  "trace_outcomes": ["OFFLINE_TYPED", "OFFLINE_TYPED", "OFFLINE_TYPED"],
+  "search_plan_hash": "98a7cd21120302bc484201b4bb54595c0d70ceec66af7f110b6680f23dabadf6",
+  "coordination_status": "NO_CONFLICTS_DETECTED",
+  "secret_safe": true
+}

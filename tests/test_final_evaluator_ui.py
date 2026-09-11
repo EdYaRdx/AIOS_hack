@@ -103,3 +103,22 @@ def test_evaluator_ui_has_truthful_readiness_and_stable_steppers() -> None:
         "h14_evidence"
     ]["provisional_strict_opm"]["candidate_chdd_m"]
     assert "POLZA_API_KEY" not in json.dumps(payload)
+
+
+def test_evaluator_ui_exposes_structured_multi_agent_trace_summary() -> None:
+    html = _html().decode("utf-8")
+
+    for marker in (
+        "MAS planning evidence",
+        "LIVE MAS · Polza",
+        "OFFLINE / TYPED MAS",
+        "LIVE FAILED · OFFLINE FALLBACK",
+        "Planner proposals",
+        "Conflicts / resolution",
+        "Typed proposals → SearchPlan",
+        "Raw MAS JSON · без скрытого chain-of-thought",
+        "numerical optimizer remains authority",
+        "OFFLINE_FALLBACK",
+        "DETERMINISTIC_COVERAGE",
+    ):
+        assert marker in html

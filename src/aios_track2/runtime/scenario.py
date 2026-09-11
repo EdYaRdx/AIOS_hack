@@ -62,6 +62,8 @@ class MasConfig:
     max_output_tokens: int = 2048
     timeout_seconds: float = 30.0
     max_retries: int = 1
+    max_iterations: int = 2
+    max_context_wells: int = 24
     search_intent_policy: str = "legacy"
 
     def __post_init__(self) -> None:
@@ -79,6 +81,10 @@ class MasConfig:
             raise ValueError("MAS call and output limits must be positive")
         if self.timeout_seconds <= 0 or self.max_retries < 0 or self.max_retries > 1:
             raise ValueError("MAS timeout must be positive and max_retries must be 0 or 1")
+        if self.max_iterations not in {1, 2}:
+            raise ValueError("MAS max_iterations must be 1 or 2")
+        if self.max_context_wells < 1 or self.max_context_wells > 64:
+            raise ValueError("MAS max_context_wells must be between 1 and 64")
         if self.search_intent_policy not in {"legacy", "evidence_fixed"}:
             raise ValueError("mas.search_intent_policy must be legacy or evidence_fixed")
 
@@ -254,6 +260,8 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 max_output_tokens=int(mas_payload.get("max_output_tokens", 2048)),
                 timeout_seconds=float(mas_payload.get("timeout_seconds", 30.0)),
                 max_retries=int(mas_payload.get("max_retries", 1)),
+                max_iterations=int(mas_payload.get("max_iterations", 2)),
+                max_context_wells=int(mas_payload.get("max_context_wells", 24)),
                 search_intent_policy=str(mas_payload.get("search_intent_policy", "legacy")),
             ),
             objective=str(payload.get("objective", "maximize_official_chdd_subject_to_constraints")),

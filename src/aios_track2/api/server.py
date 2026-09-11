@@ -825,6 +825,8 @@ class ExperimentService:
             max_output_tokens=scenario.mas.max_output_tokens,
             timeout_seconds=scenario.mas.timeout_seconds,
             max_retries=scenario.mas.max_retries,
+            max_iterations=scenario.mas.max_iterations,
+            max_context_wells=scenario.mas.max_context_wells,
             search_intent_policy=(
                 "evidence_fixed"
                 if effective_search_preset == "evidence_fixed_mas" and mas_enabled

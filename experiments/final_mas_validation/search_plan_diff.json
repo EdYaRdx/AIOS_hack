@@ -1,0 +1,33 @@
+{
+  "same_inputs": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "artifact": "wellst-v1-ec95df7f7c95",
+    "seed": 42,
+    "evaluation_budget": 2,
+    "search_width": 2,
+    "max_selected_wells": 1
+  },
+  "plans": {
+    "mas_off": {
+      "hash": "3d782e30133e5b54875c5ca85647da738b8e1de68078ac11a03534d018bcb0b8",
+      "intent_types": [],
+      "events": ["rate_plateau_change", "stop"]
+    },
+    "offline_typed": {
+      "hash": "3c8b76250be93d69e935a4513fae0983df7f1f38707e90e9e80491dcae97e50b",
+      "intent_types": ["production_adjustment", "injection_balance"],
+      "events": ["rate_plateau_change", "stop"]
+    },
+    "live_polza": {
+      "hash": "ba31cd30e1e0efe326db7b9e4479dbef91bc5c024ecfbfe366849f8ca15c969c",
+      "intent_types": ["exploit", "injection_balance"],
+      "events": ["injector_regional_scale", "producer_regional_scale", "rate_plateau_change", "stop"]
+    }
+  },
+  "observed_differences": [
+    "MAS OFF has no agent intent metadata.",
+    "Offline typed MAS adds two typed role intents while preserving the same effective event families at this budget.",
+    "Live Polza adds typed exploit/injection intent metadata and regional event families.",
+    "All three runs selected the same numerical result under this narrow budget."
+  ]
+}

@@ -205,6 +205,10 @@ class OptimizationRunReport:
         payload["phase"] = "NUMERICAL_RUNTIME_HARDENING_PHASE_4A"
         if self.mas_enabled:
             payload["phase"] = "LIVE_MAS_POLZA_EXPERIMENT_UI_PHASE_4B"
+        elif self.diagnostics.get("mas_execution_status") == "OFFLINE_TYPED":
+            payload["phase"] = "OFFLINE_TYPED_MAS_CONTRACT_PHASE_4B"
+        elif self.diagnostics.get("mas_execution_status") == "LIVE_FAILED_OFFLINE_FALLBACK":
+            payload["phase"] = "LIVE_MAS_FAILURE_OFFLINE_FALLBACK_PHASE_4B"
         if self.provider_status.get("name") == "team_surrogate":
             payload["phase"] = "KT2_PROVISIONAL_SURROGATE_INTEGRATION_PHASE_5"
         payload["core_integration_ready"] = True

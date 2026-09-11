@@ -1,0 +1,25 @@
+{
+  "live_demo_run_id": "mas-live-demo-run",
+  "agent_count": 3,
+  "logical_invocations": ["production_planner", "injection_planner", "coordinator"],
+  "llm_calls": 3,
+  "tool_calls": 0,
+  "max_iterations": 1,
+  "max_retries": 1,
+  "latency_ms": {
+    "production_planner": 4140.365800005384,
+    "injection_planner": 2813.928899995517,
+    "coordinator": 2492.6078999997117,
+    "total": 9446.902599995615
+  },
+  "input_output_bound": {
+    "max_context_wells": 8,
+    "raw_trajectories_in_planner_context": false,
+    "raw_context_is_bounded": true
+  },
+  "provider": "polza",
+  "actual_provider_route": "openrouter",
+  "model": "deepseek/deepseek-v4-flash-0731",
+  "fallback_used": true,
+  "performance_pass": true
+}

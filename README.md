@@ -81,6 +81,31 @@ flow остаётся offline/typed: приложение не падает, а 
 
 ## Developer / Native installation
 
+### Evaluator-facing MAS contract
+
+Live LLM agents work when a `POLZA_API_KEY` is configured. Without the key the
+system uses offline/typed MAS and keeps the complete numerical optimization
+pipeline. Both modes are real typed multi-agent flows:
+
+```text
+without POLZA_API_KEY       with POLZA_API_KEY
+Production Planner           Production Planner (live Polza)
+Injection Planner            Injection Planner (live Polza)
+Coordinator                  Coordinator (live Polza)
+        -> typed SearchPlan -> optimizer -> constraints -> surrogate -> Official CHDD
+```
+
+The result UI exposes the execution status, the three roles, typed proposals,
+conflicts and coordinator resolution, compiled `SearchPlan`, and an expandable
+raw JSON trace. Rates are generated only by the numerical optimizer; Official
+CHDD remains the economic authority. See
+[`docs/mas-architecture.md`](docs/mas-architecture.md) and run the bounded
+demo with:
+
+```powershell
+.\\.venv\\Scripts\\aios-track2.exe optimize --scenario configs/mas_live_demo.json
+```
+
 Требуется Git, Python 3.11 или 3.12. Из корня checkout:
 
 ~~~powershell

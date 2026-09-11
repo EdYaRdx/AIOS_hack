@@ -1,0 +1,20 @@
+{
+  "campaign": "unit and integration failure campaign",
+  "secret_safe": true,
+  "cases": [
+    {"case": "no key", "observed": "LIVE_FAILED -> OFFLINE_FALLBACK -> DETERMINISTIC_COVERAGE", "pass": true},
+    {"case": "bad provider/key response", "observed": "provider error boundary; deterministic coverage", "pass": true},
+    {"case": "timeout/provider unavailable", "observed": "LIVE_FAILED -> OFFLINE_FALLBACK -> DETERMINISTIC_COVERAGE", "pass": true},
+    {"case": "invalid JSON", "observed": "typed parse/repair failure is preserved; fallback is not live success", "pass": true},
+    {"case": "unknown well", "observed": "planner validation rejects unknown scope; deterministic fallback", "pass": true},
+    {"case": "wrong numerical action", "observed": "forbidden target_rate is rejected before compiler", "pass": true},
+    {"case": "empty intent", "observed": "valid bounded field-wide intent; compiler coverage floor remains active", "pass": true},
+    {"case": "duplicate intent scope", "observed": "duplicate wells/regions rejected by planner validator", "pass": true},
+    {"case": "conflicting intents", "observed": "coordination evidence records direction mismatch and resolution policy", "pass": true},
+    {"case": "oversized intent", "observed": "bounded selected-well scope rejected", "pass": true},
+    {"case": "second iteration failure", "observed": "review failure falls back; no second successful live result", "pass": true},
+    {"case": "fallback provider", "observed": "Polza trace reports requested fireworks vs actual openrouter and fallback_used=true", "pass": true}
+  ],
+  "required_trace_outcomes": ["LIVE_FAILED", "OFFLINE_FALLBACK", "DETERMINISTIC_COVERAGE"],
+  "failure_modes_pass": true
+}

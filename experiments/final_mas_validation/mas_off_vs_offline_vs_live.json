@@ -1,0 +1,61 @@
+{
+  "scenario": "experiments/campaign/configs/baseline_real_initial_state_v1.json",
+  "scenario_id": "baseline-real-initial-state-v1",
+  "artifact": "wellst-v1-ec95df7f7c95",
+  "seed": 42,
+  "evaluation_budget": 2,
+  "search_width": 2,
+  "max_selected_wells": 1,
+  "constraints": "same canonical scenario constraints",
+  "runs": [
+    {
+      "label": "MAS OFF",
+      "run_id": "final-mas-mas_off",
+      "status": "MAS_OFF",
+      "mode": "offline_deterministic",
+      "plan_hash": "3d782e30133e5b54875c5ca85647da738b8e1de68078ac11a03534d018bcb0b8",
+      "intent_types": [],
+      "effective_search_families": ["rate_plateau_change", "stop"],
+      "baseline_chdd_m": 5185.24308865211,
+      "optimized_chdd_m": 5233.225587624793,
+      "delta_chdd_m": 47.98249897268306,
+      "uplift_percent": 0.9253664322448572,
+      "agent_count": 0,
+      "llm_calls": 0
+    },
+    {
+      "label": "Offline typed MAS",
+      "run_id": "final-mas-offline_typed",
+      "status": "OFFLINE_TYPED",
+      "mode": "offline_typed_mas",
+      "plan_hash": "3c8b76250be93d69e935a4513fae0983df7f1f38707e90e9e80491dcae97e50b",
+      "intent_types": ["production_adjustment", "injection_balance"],
+      "effective_search_families": ["rate_plateau_change", "stop"],
+      "baseline_chdd_m": 5185.24308865211,
+      "optimized_chdd_m": 5233.225587624793,
+      "delta_chdd_m": 47.98249897268306,
+      "uplift_percent": 0.9253664322448572,
+      "agent_count": 3,
+      "llm_calls": 0
+    },
+    {
+      "label": "Live Polza MAS",
+      "run_id": "final-mas-live_polza",
+      "status": "LIVE_SUCCEEDED",
+      "mode": "live_mas",
+      "plan_hash": "ba31cd30e1e0efe326db7b9e4479dbef91bc5c024ecfbfe366849f8ca15c969c",
+      "intent_types": ["exploit", "injection_balance"],
+      "effective_search_families": ["injector_regional_scale", "producer_regional_scale", "rate_plateau_change", "stop"],
+      "baseline_chdd_m": 5185.24308865211,
+      "optimized_chdd_m": 5233.225587624793,
+      "delta_chdd_m": 47.98249897268306,
+      "uplift_percent": 0.9253664322448572,
+      "agent_count": 3,
+      "llm_calls": 3,
+      "provider": "polza",
+      "actual_provider_routes": ["openrouter", "openrouter", "openrouter"],
+      "fallback_used": true
+    }
+  ],
+  "interpretation": "Planning/orchestration differs; this narrow equal-budget run does not prove an MAS NPV benefit."
+}

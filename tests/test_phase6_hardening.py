@@ -127,6 +127,13 @@ class RefiningLlmProvider:
                 "rationale": "refine once" if not is_review else "refine once more is forbidden",
                 "confidence": 0.9,
             }
+        elif request.agent_name == "injection_planner":
+            payload = {
+                "candidate_wells": [],
+                "target_regions": [],
+                "reason_codes": ["no_injection_scope"],
+                "confidence": 0.8,
+            }
         else:
             payload = {
                 "candidate_wells": ["P1"],

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 from time import perf_counter
-from typing import Any
+from typing import Any, Mapping
 
 from aios_track2.constraints import ConstraintEngine
 from aios_track2.data import ModelZScheduleParser, ModelZScheduleWriter
@@ -22,7 +22,9 @@ from aios_track2.mas import (
     build_evidence_fixed_intents,
 )
 from aios_track2.mas.intents import ConstraintReview, InjectionSearchIntent, ProductionSearchIntent, to_jsonable
+from aios_track2.mas.llm import LlmError
 from aios_track2.mas.schemas import AgentRole, CandidateSummary, ToolTrace
+from aios_track2.mas.structured import sanitize_raw_output
 from aios_track2.optimization import BeamSearchOptimizer, CandidateEvaluator, HierarchicalCandidateGenerator
 from aios_track2.paths import discover_repo_root
 from aios_track2.simulator import ProviderUnavailableError, TrajectoryProvider
@@ -87,24 +89,82 @@ def optimize_scenario(
 
     live_mas = None
     live_mas_runner = None
+    offline_typed_mas = None
     mas_tools = None
+    mas_failure: dict[str, Any] | None = None
+    mas_execution_status = "MAS_OFF"
+    mas_failure_traces: tuple[ToolTrace, ...] = ()
     additional_intents = tuple(additional_intents)
     evidence_fixed_policy = (
         scenario.mas.search_intent_policy == "evidence_fixed" or search_preset == "evidence_fixed_mas"
     )
-    if scenario.mas.enabled:
+    if scenario.mas.mode == "offline":
+        from aios_track2.mas.facade import AiosAgentTools
+        from aios_track2.mas.live import OfflineTypedMasRunner
+
+        mas_tools = AiosAgentTools(scenario, provider=provider, evaluator=evaluator)
+        offline_typed_mas = OfflineTypedMasRunner(scenario, mas_tools).run()
+        production_intent = offline_typed_mas.production_intent
+        injection_intent = offline_typed_mas.injection_intent
+        mas_execution_status = "OFFLINE_TYPED"
+    elif scenario.mas.enabled:
         from aios_track2.mas.facade import AiosAgentTools
         from aios_track2.mas.live import LiveMasRunner
 
-        mas_tools = AiosAgentTools(scenario, provider=provider, evaluator=evaluator)
-        live_mas_runner = LiveMasRunner(
-            scenario,
-            mas_tools,
-            reasoner=llm_provider,
-        )
-        live_mas = live_mas_runner.run()
-        production_intent = live_mas.production_intent
-        injection_intent = live_mas.injection_intent
+        try:
+            mas_tools = AiosAgentTools(scenario, provider=provider, evaluator=evaluator)
+            live_mas_runner = LiveMasRunner(
+                scenario,
+                mas_tools,
+                reasoner=llm_provider,
+            )
+            live_mas = live_mas_runner.run()
+            production_intent = live_mas.production_intent
+            injection_intent = live_mas.injection_intent
+            mas_execution_status = "LIVE_SUCCEEDED"
+        except (LlmError, KeyError, TypeError, ValueError) as exc:
+            # A live planner is advisory. Preserve the failure as evidence and
+            # return to the existing deterministic coverage floor without
+            # allowing an invalid response to reach the numerical compiler.
+            mas_failure = _mas_failure_payload(exc)
+            completed = live_mas_runner.completed_traces if live_mas_runner is not None else ()
+            mas_failure_traces = tuple(completed) + (
+                ToolTrace(
+                    AgentRole.FIELD_COORDINATOR,
+                    "live_mas_failure_boundary",
+                    "LIVE_FAILED",
+                    {
+                        "failure": mas_failure,
+                        "fallback_status": "OFFLINE_FALLBACK",
+                        "successful_live_result": False,
+                        "agent_calls_completed": live_mas_runner.total_calls if live_mas_runner is not None else 0,
+                    },
+                ),
+                ToolTrace(
+                    AgentRole.FIELD_COORDINATOR,
+                    "offline_fallback_boundary",
+                    "OFFLINE_FALLBACK",
+                    {
+                        "fallback_status": "OFFLINE_FALLBACK",
+                        "successful_live_result": False,
+                        "coverage_floor_preserved": True,
+                    },
+                ),
+                ToolTrace(
+                    AgentRole.FIELD_COORDINATOR,
+                    "deterministic_coverage_floor",
+                    "DETERMINISTIC_COVERAGE",
+                    {
+                        "fallback_status": "OFFLINE_FALLBACK",
+                        "reason": "live MAS did not produce a valid complete typed plan",
+                        "llm_numerical_authority": False,
+                    },
+                ),
+            )
+            live_mas = None
+            production_intent = None
+            injection_intent = None
+            mas_execution_status = "LIVE_FAILED_OFFLINE_FALLBACK"
     if evidence_fixed_policy:
         fixed_intents = build_evidence_fixed_intents(
             production_intent or ProductionSearchIntent(),
@@ -147,51 +207,94 @@ def optimize_scenario(
     mas_review_trace: tuple[ToolTrace, ...] = ()
     mas_review_payload: dict[str, Any] = {}
     mas_iterations = 1
-    if live_mas_runner is not None and mas_tools is not None and live_mas is not None and live_mas.coordinator.continue_planning:
+    if (
+        live_mas_runner is not None
+        and mas_tools is not None
+        and live_mas is not None
+        and scenario.mas.max_iterations >= 2
+        and live_mas.coordinator.continue_planning
+    ):
         from aios_track2.mas.live import _apply_coordinator_scope
 
-        review_payload, review_trace = live_mas_runner.review(
-            CandidateSummary.from_evaluation(decision.selected_evaluation).to_dict()
-        )
-        mas_review_trace = (review_trace,)
-        mas_review_payload = review_payload.model_dump(mode="json")
-        if review_payload.continue_planning:
-            production_intent = _apply_coordinator_scope(
-                live_mas.production_intent, review_payload, mas_tools, producer=True
+        try:
+            review_payload, review_trace = live_mas_runner.review(
+                CandidateSummary.from_evaluation(decision.selected_evaluation).to_dict()
             )
-            injection_intent = _apply_coordinator_scope(
-                live_mas.injection_intent, review_payload, mas_tools, producer=False
-            )
-            requested_search_plan = SearchPlanCompiler().compile(
-                scenario,
-                production_intent=production_intent,
-                injection_intent=injection_intent,
-                additional_intents=additional_intents,
-                constraint_review=constraint_review,
-                region_map=region_map,
-                allow_horizon_clamp=live_mas is not None,
-            )
-            search_plan_resolution = ensure_executable_search_plan(scenario, requested_search_plan)
-            search_plan = search_plan_resolution.effective_plan
-            tools = NumericalPlanningTools(
-                BeamSearchOptimizer(
-                    HierarchicalCandidateGenerator(
-                        scenario.optimizer,
-                        regions=region_map.mapping,
-                        search_plan=search_plan,
-                    )
+        except (LlmError, KeyError, TypeError, ValueError) as exc:
+            mas_failure = _mas_failure_payload(exc)
+            mas_failure_traces = tuple(live_mas_runner.completed_traces) + (
+                ToolTrace(
+                    AgentRole.FIELD_COORDINATOR,
+                    "live_mas_failure_boundary",
+                    "LIVE_FAILED",
+                    {
+                        "failure": mas_failure,
+                        "failure_stage": "coordinator_review",
+                        "fallback_status": "OFFLINE_FALLBACK",
+                        "successful_live_result": False,
+                    },
                 ),
-                evaluator,
+                ToolTrace(
+                    AgentRole.FIELD_COORDINATOR,
+                    "offline_fallback_boundary",
+                    "OFFLINE_FALLBACK",
+                    {"fallback_status": "OFFLINE_FALLBACK", "coverage_floor_preserved": True},
+                ),
+                ToolTrace(
+                    AgentRole.FIELD_COORDINATOR,
+                    "deterministic_coverage_floor",
+                    "DETERMINISTIC_COVERAGE",
+                    {
+                        "fallback_status": "OFFLINE_FALLBACK",
+                        "reason": "coordinator review did not produce a valid typed decision",
+                        "llm_numerical_authority": False,
+                    },
+                ),
             )
-            decision = OfflineFieldCoordinator(tools).coordinate(
-                CoordinationRequest(
-                    scenario.effective_run_id,
-                    Candidate(f"{scenario.scenario_id}-seed-iteration-2", scenario.baseline_schedule),
-                    scenario.initial_state,
-                    objective=scenario.objective,
+            live_mas = None
+            production_intent = None
+            injection_intent = None
+            mas_execution_status = "LIVE_FAILED_OFFLINE_FALLBACK"
+        else:
+            mas_review_trace = (review_trace,)
+            mas_review_payload = review_payload.model_dump(mode="json")
+            if review_payload.continue_planning:
+                production_intent = _apply_coordinator_scope(
+                    live_mas.production_intent, review_payload, mas_tools, producer=True
                 )
-            )
-            mas_iterations = 2
+                injection_intent = _apply_coordinator_scope(
+                    live_mas.injection_intent, review_payload, mas_tools, producer=False
+                )
+                requested_search_plan = SearchPlanCompiler().compile(
+                    scenario,
+                    production_intent=production_intent,
+                    injection_intent=injection_intent,
+                    additional_intents=additional_intents,
+                    constraint_review=constraint_review,
+                    region_map=region_map,
+                    allow_horizon_clamp=live_mas is not None,
+                )
+                search_plan_resolution = ensure_executable_search_plan(scenario, requested_search_plan)
+                search_plan = search_plan_resolution.effective_plan
+                tools = NumericalPlanningTools(
+                    BeamSearchOptimizer(
+                        HierarchicalCandidateGenerator(
+                            scenario.optimizer,
+                            regions=region_map.mapping,
+                            search_plan=search_plan,
+                        )
+                    ),
+                    evaluator,
+                )
+                decision = OfflineFieldCoordinator(tools).coordinate(
+                    CoordinationRequest(
+                        scenario.effective_run_id,
+                        Candidate(f"{scenario.scenario_id}-seed-iteration-2", scenario.baseline_schedule),
+                        scenario.initial_state,
+                        objective=scenario.objective,
+                    )
+                )
+                mas_iterations = 2
     optimizer_diagnostics = asdict(tools.optimizer.last_diagnostics)
     optimizer_diagnostics.update(
         {
@@ -230,6 +333,32 @@ def optimize_scenario(
             "physical_acquisition_policy": DEFAULT_PHYSICAL_ACQUISITION_POLICY.to_dict(),
             "mas_review": mas_review_payload,
             "search_preset": search_preset or "custom",
+            "mas_execution_status": mas_execution_status,
+            "mas_requested_mode": scenario.mas.mode,
+            "mas_failure": mas_failure,
+            "mas_agent_count": (
+                live_mas.provenance.get("agent_count", 0)
+                if live_mas is not None
+                else offline_typed_mas.provenance.get("agent_count", 0)
+                if offline_typed_mas is not None
+                else 3 if scenario.mas.mode == "live" else 0
+            ),
+            "mas_agent_names": (
+                live_mas.provenance.get("agent_names", [])
+                if live_mas is not None
+                else offline_typed_mas.provenance.get("agent_names", [])
+                if offline_typed_mas is not None
+                else ["production_planner", "injection_planner", "coordinator"] if scenario.mas.mode == "live" else []
+            ),
+            "mas_max_iterations": scenario.mas.max_iterations,
+            "mas_max_retries": scenario.mas.max_retries,
+            "mas_coordination": (
+                live_mas.coordination
+                if live_mas is not None
+                else offline_typed_mas.coordination
+                if offline_typed_mas is not None
+                else {}
+            ),
         }
     )
     optimizer_diagnostics["budget_accounting"] = {
@@ -398,7 +527,14 @@ def optimize_scenario(
             "research_priors_are_constraints": False,
         },
     )
-    trace_objects = (live_mas.traces if live_mas is not None else ()) + mas_review_trace + decision.traces
+    mas_result_traces = (
+        live_mas.traces
+        if live_mas is not None
+        else offline_typed_mas.traces
+        if offline_typed_mas is not None
+        else ()
+    )
+    trace_objects = mas_failure_traces + mas_result_traces + mas_review_trace + decision.traces
     if search_plan_resolution.fallback_used:
         trace_objects += (fallback_trace,)
     if live_mas is not None:
@@ -420,8 +556,38 @@ def optimize_scenario(
             )
             for trace in trace_objects
         )
+    elif offline_typed_mas is not None:
+        typed_contract = {
+            "execution_status": "OFFLINE_TYPED",
+            "agent_roles": ["production_planner", "injection_planner", "coordinator"],
+            "typed_messages": ["ProductionSearchIntent", "InjectionSearchIntent", "CoordinatorDecision"],
+            "llm_calls": 0,
+            "numerical_authority": "existing deterministic compiler/optimizer",
+        }
+        trace_objects = tuple(
+            ToolTrace(
+                trace.role,
+                trace.tool,
+                trace.outcome,
+                {**trace.details, "mas_contract": typed_contract},
+            )
+            for trace in trace_objects
+        )
     all_traces = tuple(trace.to_dict() for trace in trace_objects)
-    mas_decision_payload = live_mas.coordinator.to_dict() if live_mas is not None else {}
+    mas_decision_payload = (
+        live_mas.coordinator.to_dict()
+        if live_mas is not None
+        else offline_typed_mas.coordinator.to_dict()
+        if offline_typed_mas is not None
+        else {
+            "status": "OFFLINE_FALLBACK" if mas_failure else "MAS_OFF",
+            "live_failure": mas_failure,
+        }
+    )
+    if live_mas is not None:
+        mas_decision_payload["coordination"] = live_mas.coordination
+    elif offline_typed_mas is not None:
+        mas_decision_payload["coordination"] = offline_typed_mas.coordination
     if mas_review_payload:
         mas_decision_payload["review"] = mas_review_payload
     decision_explanation = build_decision_explanation(
@@ -438,14 +604,56 @@ def optimize_scenario(
         provider_status=provider_status,
         search_profile=scenario.optimizer.search_profile.value,
     )
-    run_timestamp = datetime.now(timezone.utc).isoformat() if (live_mas is not None or collect_performance) else ""
+    run_timestamp = datetime.now(timezone.utc).isoformat() if (live_mas is not None or offline_typed_mas is not None or mas_failure or collect_performance) else ""
+    report_mode = (
+        "live_mas"
+        if live_mas is not None
+        else "offline_typed_mas"
+        if offline_typed_mas is not None
+        else "offline_fallback"
+        if mas_failure
+        else decision.mode
+    )
+    mas_provenance = (
+        live_mas.provenance
+        if live_mas is not None
+        else offline_typed_mas.provenance
+        if offline_typed_mas is not None
+        else {}
+        if scenario.mas.mode == "offline_deterministic" and mas_failure is None
+        else {
+            "status": "LIVE_FAILED_OFFLINE_FALLBACK" if mas_failure else "MAS_OFF",
+            "provider": scenario.mas.llm_provider if scenario.mas.mode == "live" else "deterministic",
+            "requested_model": scenario.mas.llm_model if scenario.mas.mode == "live" else None,
+            "requested_provider": scenario.mas.llm_provider if scenario.mas.mode == "live" else None,
+            "fallback_used": bool(mas_failure),
+            "fallback_reason": mas_failure.get("code") if mas_failure else None,
+        }
+    )
+    mas_diagnostics = (
+        live_mas.diagnostics
+        if live_mas is not None
+        else offline_typed_mas.diagnostics
+        if offline_typed_mas is not None
+        else {}
+        if scenario.mas.mode == "offline_deterministic" and mas_failure is None
+        else {
+            "status": "LIVE_FAILED_OFFLINE_FALLBACK" if mas_failure else "MAS_OFF",
+            "llm_calls": live_mas_runner.total_calls if live_mas_runner is not None else 0,
+            "tool_calls": live_mas_runner.total_tool_calls if live_mas_runner is not None else 0,
+            "agent_count": 0,
+            "max_iterations": scenario.mas.max_iterations,
+            "max_retries": scenario.mas.max_retries,
+            "failure": mas_failure,
+        }
+    )
     code_head, code_dirty, code_diff_hash = _repository_provenance(discover_repo_root())
     report = OptimizationRunReport(
         schema_version="aios.track2.run-report.v1",
         run_id=scenario.effective_run_id,
         scenario_id=scenario.scenario_id,
         objective=scenario.objective,
-        mode="live_mas" if live_mas is not None else decision.mode,
+        mode=report_mode,
         accepted_by_pipeline=decision.accepted,
         selected=CandidateSummary.from_evaluation(selected_evaluation).to_dict(),
         baseline=CandidateSummary.from_evaluation(baseline_evaluation).to_dict(),
@@ -498,7 +706,7 @@ def optimize_scenario(
             "historical_priors_ready": True,
             "search_plan_executability_ready": True,
             "live_llm_ready": live_mas is not None,
-            "mas_ready": live_mas is not None,
+            "mas_ready": live_mas is not None or offline_typed_mas is not None,
             "live_llm_provider_ready": live_mas is not None,
             "real_llm_mas_ready": live_mas is not None,
             "experiment_api_ready": True,
@@ -519,23 +727,24 @@ def optimize_scenario(
             "Validation-ready means the project contract and configured constraints passed; it is not organizer submission validation.",
             "Research observations are future optimizer priors, not hard constraints.",
             "Spatial regions are search groupings, not hydrodynamic connectivity claims.",
+            "Live MAS failure, when present, is recorded and uses the deterministic coverage floor; it is not reported as a successful live result.",
         ),
         alternatives_considered=decision.alternatives_considered,
         explanation=decision.explanation,
         warnings=(
             "Run is not high-fidelity verified unless high_fidelity_verified is true.",
             "Historical Model Z control statistics are future optimizer priors, not hard constraints.",
-        ),
+        ) + (("Live MAS failed; deterministic coverage floor was used. See LIVE_FAILED and OFFLINE_FALLBACK trace entries.",) if mas_failure else ()),
         timestamp=run_timestamp,
         scenario_config_hash=_scenario_config_hash(scenario),
         seed=scenario.optimizer.seed,
-        runtime_ms=(perf_counter() - started) * 1000.0 if (live_mas is not None or collect_performance) else None,
+        runtime_ms=(perf_counter() - started) * 1000.0 if (live_mas is not None or offline_typed_mas is not None or mas_failure or collect_performance) else None,
         schedule_hash=logical_schedule_hash,
         mas_enabled=live_mas is not None,
-        llm_provenance=live_mas.provenance if live_mas is not None else {},
-        llm_diagnostics=live_mas.diagnostics if live_mas is not None else {},
-        mas_decision=live_mas.coordinator.to_dict() if live_mas is not None else {},
-        agent_trace=all_traces if live_mas is not None else (),
+        llm_provenance=mas_provenance,
+        llm_diagnostics=mas_diagnostics,
+        mas_decision=mas_decision_payload,
+        agent_trace=all_traces if (live_mas is not None or offline_typed_mas is not None or mas_failure) else (),
         explanation_details=decision_explanation.to_dict(),
         candidate_change_summary=decision_explanation.selected_changes,
         scenario_inspector=scenario_inspector,
@@ -725,3 +934,17 @@ def _schedule_signature(schedule: ControlSchedule) -> tuple[tuple[str, str, str,
 
 def _write_json(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(to_jsonable(payload), ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _mas_failure_payload(exc: BaseException) -> dict[str, Any]:
+    """Serialize a live-MAS failure without leaking provider credentials."""
+
+    details = getattr(exc, "details", {})
+    return {
+        "code": getattr(exc, "code", "MAS_FAILURE"),
+        "type": type(exc).__name__,
+        "message": sanitize_raw_output(str(exc), limit=500),
+        "details": to_jsonable(details) if isinstance(details, Mapping) else {},
+        "network_retry_count": int(getattr(exc, "network_retry_count", 0) or 0),
+        "secret_exposed": False,
+    }
