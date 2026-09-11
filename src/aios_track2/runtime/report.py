@@ -79,6 +79,8 @@ class RunCandidateSummary:
     schedule_changes: tuple[Mapping[str, Any], ...]
     error: str | None
     failure_type: str | None
+    candidate_state: str = "PREDICTED"
+    verified_physical_score: float | None = None
 
     @classmethod
     def from_evaluation(
@@ -110,10 +112,14 @@ class RunCandidateSummary:
             schedule_changes=_schedule_changes(baseline, evaluation) if baseline else (),
             error=evaluation.error,
             failure_type=evaluation.failure_type,
+            candidate_state=str(evaluation.candidate.metadata.get("candidate_state", "PREDICTED")),
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return to_jsonable(self)
+        payload = to_jsonable(self)
+        payload["predicted_score"] = self.predicted_chdd_m
+        payload["verified_physical_score"] = self.verified_physical_score
+        return payload
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,6 +179,7 @@ class OptimizationRunReport:
     code_head: str | None = None
     code_dirty: bool | None = None
     code_diff_hash: str | None = None
+    reference_candidate: Mapping[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         payload = to_jsonable(self)
@@ -199,6 +206,13 @@ class OptimizationRunReport:
         payload["numerical_runtime_hardened"] = self.flags.get("numerical_runtime_hardened", False)
         payload["verification"] = to_jsonable(self.verification)
         payload["optimizer_diagnostics"] = to_jsonable(self.diagnostics)
+        payload["selected"] = _score_separated(payload.get("selected", self.selected), "PREDICTED")
+        payload["baseline"] = _score_separated(payload.get("baseline", self.baseline), "BASELINE")
+        payload["optimized"] = _score_separated(payload.get("optimized", self.optimized), "PREDICTED")
+        payload["top_candidates"] = [
+            _score_separated(item, "PREDICTED")
+            for item in payload.get("top_candidates", ())
+        ]
         payload["schedule_path"] = self.artifact.get("schedule")
         payload["report_path"] = self.artifact.get("report")
         payload["manifest_path"] = self.artifact.get("manifest")
@@ -242,7 +256,33 @@ class OptimizationRunReport:
         payload["real_surrogate_e2e_ready"] = self.flags.get("real_surrogate_e2e_ready", False)
         payload["economics"] = to_jsonable(self.economics)
         payload["replay"] = to_jsonable(self.replay)
+        reference = to_jsonable(self.reference_candidate)
+        payload["reference_candidate"] = reference
+        payload["verified_physical_incumbent"] = reference
+        payload["predicted_winner"] = _score_separated(self.selected, "PREDICTED")
+        payload["promotion_gate"] = {
+            "automatic_promotion": False,
+            "required_for_incumbent": "PHYSICAL_VERIFIED",
+            "allowed_states": [
+                "PREDICTED",
+                "PHYSICAL_PENDING",
+                "PHYSICAL_VERIFIED",
+                "INCUMBENT",
+                "SUBMISSION_APPROVED",
+            ],
+        }
+        payload["candidate_pool"] = to_jsonable(self.diagnostics.get("candidate_pool", {}))
         return payload
+
+
+def _score_separated(candidate: Mapping[str, Any], state: str) -> dict[str, Any]:
+    """Expose predicted and verified score slots without conflating them."""
+
+    result = dict(candidate)
+    result["candidate_state"] = result.get("candidate_state", state)
+    result["predicted_score"] = result.get("predicted_chdd_m")
+    result["verified_physical_score"] = result.get("verified_physical_score")
+    return result
 
 
 @dataclass(frozen=True, slots=True)

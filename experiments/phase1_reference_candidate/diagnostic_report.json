@@ -1,0 +1,106 @@
+{
+  "schema_version": "aios.track2.phase1-reference-diagnostic.v1",
+  "phase": "PHASE_1_VERIFIED_REFERENCE_CANDIDATE_INTEGRATION",
+  "repository_head": "a4df28b",
+  "scenario": {
+    "scenario_id": "baseline-real-initial-state-v1",
+    "horizon_months": 224,
+    "well_count": 103,
+    "trajectory_provider": "team_surrogate",
+    "provider_provenance": "predicted"
+  },
+  "authoritative_registry": {
+    "source": "experiments/physical_optimization_campaign/physical_incumbent.json plus candidate_materialization.json",
+    "candidate_id": "R1-W6-RATE195",
+    "physical_chdd_m": 11919.928708790138,
+    "physical_delta_m": 145.98055196608402,
+    "physical_uplift_percent": 1.2398606654427577,
+    "schedule_path": "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
+    "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "schedule_sha256_recomputed": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "fidelity": "provisional_strict_opm",
+    "independent_reproduction_count": 2,
+    "physical_status_unchanged": true
+  },
+  "actual_call_path": [
+    "MAS or offline typed MAS",
+    "SearchPlanCompiler",
+    "HierarchicalCandidateGenerator",
+    "BeamSearchOptimizer",
+    "ConstraintEngine",
+    "TrajectoryProvider",
+    "OfficialChddAdapter",
+    "RunResult"
+  ],
+  "current_flow_findings": {
+    "incumbent_in_current_candidate_pool": false,
+    "candidate_pool_before_integration": [
+      "baseline",
+      "challenger candidates generated from baseline"
+    ],
+    "generator_can_independently_create_exact_rate195_schedule": false,
+    "generator_can_create_exact_physical_schedule": false,
+    "baseline_selected_control_at_search_start": {
+      "well_id": "6",
+      "mode": "injector",
+      "target_rate": 180.0
+    },
+    "current_search_plan": {
+      "allowed_events": ["rate_plateau_change", "stop"],
+      "candidate_wells": [],
+      "effective_candidate_wells": ["103 wells from baseline schedule"],
+      "start_date": "2007-01-01",
+      "window_months": 224,
+      "max_selected_wells": 1,
+      "max_discrete_candidates": 2,
+      "total_evaluation_budget": 2,
+      "fallback_used": false
+    },
+    "generator_admission": {
+      "raw_generated": 9,
+      "unique_generated": 9,
+      "admitted_challengers": 2,
+      "coverage_floor_requested": ["stop", "rate_down", "rate_up"],
+      "coverage_floor_admitted": ["stop", "rate_down"],
+      "admitted_candidate_ids": [
+        "diagnostic-baseline-n0001",
+        "diagnostic-baseline-n0002"
+      ]
+    },
+    "exclusion_reasons": [
+      "Reference candidate is not injected into the current pool.",
+      "The normal generator selects only max_selected_wells=1 control at the search start.",
+      "The first selected well is well 6, but the canonical injector deltas do not include the 15-unit move from 180 to RATE195.",
+      "Admission is capped by max_discrete_candidates and total_evaluation_budget after the baseline.",
+      "The physical reference changes well 6 over all 224 months; it is not a normal one-step challenger mutation."
+    ]
+  },
+  "current_predicted_run": {
+    "predicted_winner": "baseline-real-initial-state-v1-seed-n0001",
+    "predicted_winner_status": "scored",
+    "predicted_winner_chdd_m": 5233.225587624793,
+    "baseline_predicted_chdd_m": 5185.24308865211,
+    "predicted_winner_economic_value_status": "predicted_unverified_by_model_z",
+    "selected_change": "well 6 injector stop from 2007-01-01 over 224 months",
+    "budget_accounting": {
+      "baseline_evaluations": 1,
+      "evaluated_challengers": 1,
+      "evaluation_budget_used": 2,
+      "budget_exhausted": true
+    }
+  },
+  "rate195_surrogate_diagnostic": {
+    "candidate_id": "R1-W6-RATE195",
+    "predicted_score": null,
+    "status": "unavailable",
+    "failure_type": "ProviderSchemaError",
+    "error": "schedule well inventory does not match surrogate artifact",
+    "physical_official_score_remains_separate": true
+  },
+  "conclusion": {
+    "predicted_winner_and_verified_incumbent_are_distinct": true,
+    "reference_integration_required": true,
+    "promotion_must_require_explicit_physical_verification_gate": true,
+    "numerical_logic_changed_before_this_report": false
+  }
+}

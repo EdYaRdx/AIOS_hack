@@ -31,6 +31,7 @@ from aios_track2.runtime import (
     GOLDEN_INCUMBENT_ID,
     check_artifacts,
     load_current_physical_incumbent,
+    load_reference_candidate,
 )
 from aios_track2.runtime.explanation import build_scenario_inspector
 from aios_track2.paths import discover_repo_root
@@ -234,6 +235,28 @@ def _physical_submission_schedule(repo_root: str | Path) -> tuple[Path, dict[str
     return schedule_path, registry
 
 
+def _reference_metadata_payload(repo_root: str | Path) -> dict[str, Any]:
+    """Expose the same registry-backed reference contract used by run reports."""
+
+    try:
+        return load_reference_candidate(repo_root).to_dict()
+    except Exception:
+        return {
+            "schema_version": "aios.track2.reference-candidate.v1",
+            "candidate_id": None,
+            "candidate_state": "UNAVAILABLE",
+            "promotion_state": "UNAVAILABLE",
+            "immutable": True,
+            "predicted_score": None,
+            "verified_physical_score": None,
+            "pool_role": "verified_reference",
+            "challenger_budget_consumed": False,
+            "selected_well_slot_consumed": False,
+            "beam_ranked": False,
+            "automatic_promotion": False,
+        }
+
+
 def _public_provider_item(item: dict[str, Any], repo_root: str | Path) -> dict[str, Any]:
     """Keep local artifact locations out of the browser-facing provider catalog."""
     root = Path(repo_root).resolve()
@@ -358,6 +381,7 @@ def build_status_payload() -> dict[str, Any]:
         "artifact_delivery": artifact_delivery,
         "h14_evidence": h14_evidence,
         "physical_incumbent": current_physical_evidence,
+        "verified_physical_incumbent": _reference_metadata_payload(root),
         "physical_verification": {
             "stored_h14_status": h14_evidence.get("status", "UNAVAILABLE"),
             "stored_h14_evidence_available": h14_evidence.get("status") == "AVAILABLE",
@@ -1136,6 +1160,16 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
     @app.get("/api/physical-verifications/capability")
     def physical_verification_capability() -> dict[str, Any]:
         return physical_service.capability()
+
+    @app.get("/api/physical-incumbent")
+    def current_physical_incumbent() -> dict[str, Any]:
+        try:
+            return load_reference_candidate(root).to_dict()
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "PHYSICAL_INCUMBENT_UNAVAILABLE", "message": "current physical incumbent is unavailable"},
+            ) from exc
 
     @app.get("/api/physical-incumbent/schedule")
     def download_physical_incumbent_schedule() -> Any:

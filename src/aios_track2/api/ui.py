@@ -258,6 +258,14 @@ init();
 .physical-detail-panel .summary-list{margin-bottom:8px}
 .historical-reference{grid-column:1/-1;padding:11px 12px;border-radius:8px;background:#fff8e7;color:#76531c;font-size:11px;line-height:1.45}
 .physical-facts .fact strong{overflow-wrap:anywhere}
+.phase1-reference-result{margin-top:14px;padding:18px;background:linear-gradient(135deg,#f5fbff,#fff)}
+.reference-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.reference-result-grid article{display:grid;gap:5px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.reference-result-grid span,.reference-result-grid small{color:var(--muted);font-size:12px}
+.reference-result-grid strong{font-size:18px;overflow-wrap:anywhere}
+.reference-result-grid b{font-size:14px;color:var(--teal-dark)}
+.phase1-reference-note{margin-top:12px}
+@media(max-width:800px){.reference-result-grid{grid-template-columns:1fr}}
 </style>
 <script>
 /* Presentation glue only: no runtime facts or numerical values are invented here. */
@@ -737,6 +745,65 @@ init();
   const priorNav=nav;nav=function(view){priorNav(view);paintAll()};
   paintAll();
   setTimeout(paintAll,0);
+})();
+</script>
+<script>
+/* Phase 1: present the verified incumbent as a separate immutable reference. */
+(function(){
+  'use strict';
+  const phase1Reference=payload=>payload?.verified_physical_incumbent||payload?.reference_candidate||state.status?.verified_physical_incumbent||{};
+  const physicalEvidence=reference=>reference?.provisional_strict_opm||reference||{};
+  const physicalId=reference=>reference?.candidate_id||reference?.incumbent_id||'—';
+  const physicalScore=reference=>reference?.verified_physical_score??reference?.physical_chdd??reference?.candidate_chdd_m;
+  const physicalUplift=reference=>reference?.physical_uplift??reference?.uplift_percent;
+  function ensureReferenceResultCard(){
+    const panel=document.getElementById('result-panel');
+    if(!panel)return null;
+    let card=document.getElementById('phase1-reference-result');
+    if(!card){
+      card=document.createElement('section');
+      card.id='phase1-reference-result';
+      card.className='card phase1-reference-result';
+      const metrics=panel.querySelector('.metrics');
+      (metrics||panel.firstElementChild)?.after(card);
+    }
+    return card;
+  }
+  function paintReferenceResult(payload){
+    const card=ensureReferenceResultCard();if(!card)return;
+    const reference=phase1Reference(payload), physical=physicalEvidence(reference), predicted=payload?.predicted_winner||payload?.selected||{};
+    const predictedScore=predicted.predicted_score??predicted.predicted_chdd_m;
+    const predictedState=predicted.candidate_state||'PREDICTED';
+    const refId=physicalId(reference);
+    const refScore=physicalScore(physical);
+    const refUplift=physicalUplift(physical);
+    const repro=physical.reproduction_count??reference?.reproduction_count;
+    const refAvailable=Boolean(reference?.candidate_id||reference?.incumbent_id);
+    card.innerHTML=`<div class="section-title" style="margin:0 0 12px"><div><p class="kicker">SCORE SEPARATION · PHASE 1</p><h3>Predicted winner и verified physical incumbent</h3><p>Два независимых score: surrogate screening не заменяет сохранённое физическое evidence.</p></div><span class="status-badge info">AUTOMATIC PROMOTION: OFF</span></div><div class="reference-result-grid"><article><span>Current predicted winner</span><strong>${escapeHtml(predicted.candidate_id||'—')}</strong><b>${escapeHtml(predictedScore===null||predictedScore===undefined?'—':money(predictedScore))} · ${escapeHtml(predictedState)}</b><small>Not physically verified</small></article><article><span>Current verified physical incumbent</span><strong>${escapeHtml(refAvailable?refId:'registry unavailable')}</strong><b>${escapeHtml(refScore===null||refScore===undefined?'—':money(refScore))} · ${escapeHtml(refUplift===null||refUplift===undefined?'—':pct(refUplift))}</b><small>${escapeHtml(reference?.fidelity||physical?.label||'PROVISIONAL_STRICT_OPM')} · Local Strict OPM reproductions: ${escapeHtml(repro===undefined?'—':`${repro}/2`)}</small></article></div><div class="notice blue phase1-reference-note">Новый predicted challenger остаётся в состоянии PREDICTED. Promotion в INCUMBENT возможна только через отдельный PHYSICAL_VERIFIED verification gate.</div>`;
+  }
+  function ensurePhysicalPhase1Note(){
+    const view=document.getElementById('view-physical');if(!view||document.getElementById('phase1-physical-note'))return;
+    const note=document.createElement('div');note.id='phase1-physical-note';note.className='notice blue';
+    const anchor=document.getElementById('current-physical-details')||view.querySelector(':scope > .card');
+    if(anchor)anchor.after(note);else view.append(note);
+    note.textContent='';
+  }
+  function paintPhysicalPhase1(s){
+    const reference=phase1Reference(s), physical=physicalEvidence(reference), id=physicalId(reference);
+    const note=document.getElementById('phase1-physical-note');
+    if(note)note.textContent=`${id} — сохранённый физически проверенный incumbent. Его physical score не заменяется predicted run; повторная promotion возможна только через отдельный PHYSICAL_VERIFIED verification gate.`;
+    const resultPhysical=document.getElementById('result-physical-id');
+    if(resultPhysical&&id!=='—')resultPhysical.textContent=id;
+  }
+  const priorResult=renderResult;
+  renderResult=function(payload){priorResult(payload);paintReferenceResult(payload);paintPhysicalPhase1(state.status)};
+  const priorStatus=renderStatus;
+  renderStatus=function(s){priorStatus(s);ensurePhysicalPhase1Note();paintPhysicalPhase1(s);if(state.result)paintReferenceResult(state.result)};
+  const priorPhysical=renderPhysical;
+  renderPhysical=function(s,cap){priorPhysical(s,cap);ensurePhysicalPhase1Note();paintPhysicalPhase1(s);if(state.result)paintReferenceResult(state.result)};
+  ensurePhysicalPhase1Note();
+  paintPhysicalPhase1(state.status);
+  if(state.result)paintReferenceResult(state.result);
 })();
 </script>
 </html>'''

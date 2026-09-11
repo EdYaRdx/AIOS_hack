@@ -76,6 +76,7 @@ from .search_plan import (
     validate_search_intents,
 )
 from .candidate_set import CandidateSet
+from .reference import REFERENCE_CANDIDATE_SCHEMA, ReferenceCandidate, VerifiedIncumbent, load_reference_candidate
 
 __all__ = [
     "ArtifactConfig",
@@ -103,6 +104,10 @@ __all__ = [
     "compile_search_plan",
     "validate_search_intents",
     "CandidateSet",
+    "REFERENCE_CANDIDATE_SCHEMA",
+    "ReferenceCandidate",
+    "VerifiedIncumbent",
+    "load_reference_candidate",
     "EvidenceStatus",
     "ReadinessSnapshot",
     "build_readiness_snapshot",

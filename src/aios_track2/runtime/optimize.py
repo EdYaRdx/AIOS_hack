@@ -36,6 +36,7 @@ from .explanation import build_decision_explanation, build_scenario_inspector
 from .economic_audit import build_economics_payload
 from .scenario import OptimizationScenario
 from .search_plan import SearchPlanCompiler, ensure_executable_search_plan
+from .reference import ReferenceCandidate, load_reference_candidate
 
 
 def optimize_scenario(
@@ -296,6 +297,13 @@ def optimize_scenario(
                 )
                 mas_iterations = 2
     optimizer_diagnostics = asdict(tools.optimizer.last_diagnostics)
+    reference_candidate, reference_candidate_error = _load_reference_candidate_safely()
+    reference_payload = _build_reference_payload(
+        reference_candidate,
+        reference_candidate_error,
+        scenario=scenario,
+        evaluator=evaluator,
+    )
     optimizer_diagnostics.update(
         {
             "search_profile": scenario.optimizer.search_profile.value,
@@ -359,7 +367,22 @@ def optimize_scenario(
                 if offline_typed_mas is not None
                 else {}
             ),
+            "reference_candidate": {
+                "injected": reference_candidate is not None,
+                "candidate_id": reference_candidate.candidate_id if reference_candidate else None,
+                "candidate_state": "INCUMBENT" if reference_candidate else "UNAVAILABLE",
+                "challenger_budget_consumed": False,
+                "selected_well_slot_consumed": False,
+                "beam_ranked": False,
+                "automatic_promotion": False,
+                "predicted_evaluation_status": reference_payload.get("predicted_evaluation_status"),
+                "predicted_evaluation_error": reference_payload.get("predicted_evaluation_error"),
+            },
         }
+    )
+    optimizer_diagnostics["candidate_pool"] = _candidate_pool_payload(
+        decision.history,
+        reference_candidate,
     )
     optimizer_diagnostics["budget_accounting"] = {
         "requested_evaluation_budget": scenario.optimizer.total_evaluation_budget,
@@ -393,6 +416,14 @@ def optimize_scenario(
             if key in {"pair", "triplet", "region"}
         ),
         "budget_exhausted": optimizer_diagnostics["budget_exhausted"],
+        "reference_candidate_injected": reference_candidate is not None,
+        "reference_candidate_id": reference_candidate.candidate_id if reference_candidate else None,
+        "reference_challenger_budget_consumed": False,
+        "reference_selected_well_slot_consumed": False,
+        "reference_beam_ranked": False,
+        "reference_surrogate_evaluation_outside_budget": bool(
+            reference_payload.get("predicted_evaluation_attempted", False)
+        ),
     }
     optimizer_diagnostics["generated_candidates_by_family"] = dict(
         optimizer_diagnostics.get("generated_candidates_by_family")
@@ -753,6 +784,7 @@ def optimize_scenario(
         code_head=code_head,
         code_dirty=code_dirty,
         code_diff_hash=code_diff_hash,
+        reference_candidate=reference_payload,
     )
     _write_json(report_path, report.to_dict())
     _write_json(
@@ -783,6 +815,8 @@ def optimize_scenario(
             "code_head": report.code_head,
             "code_dirty": report.code_dirty,
             "code_diff_hash": report.code_diff_hash,
+            "reference_candidate": report.reference_candidate,
+            "candidate_pool": report.diagnostics.get("candidate_pool", {}),
             "mas_enabled": report.mas_enabled,
             "llm_provenance": report.llm_provenance,
         },
@@ -947,4 +981,113 @@ def _mas_failure_payload(exc: BaseException) -> dict[str, Any]:
         "details": to_jsonable(details) if isinstance(details, Mapping) else {},
         "network_retry_count": int(getattr(exc, "network_retry_count", 0) or 0),
         "secret_exposed": False,
+    }
+
+
+def _load_reference_candidate_safely() -> tuple[ReferenceCandidate | None, str | None]:
+    """Resolve the registry-backed reference without blocking normal dev runs."""
+
+    try:
+        return load_reference_candidate(discover_repo_root()), None
+    except Exception as exc:  # evidence is optional for non-canonical development scenarios
+        return None, f"{type(exc).__name__}: {exc}"
+
+
+def _build_reference_payload(
+    reference_candidate: ReferenceCandidate | None,
+    reference_candidate_error: str | None,
+    *,
+    scenario: OptimizationScenario,
+    evaluator: CandidateEvaluator,
+) -> dict[str, Any]:
+    """Build the score-separated reference contract without changing ranking."""
+
+    if reference_candidate is None:
+        return {
+            "schema_version": "aios.track2.reference-candidate.v1",
+            "candidate_id": None,
+            "candidate_state": "UNAVAILABLE",
+            "promotion_state": "UNAVAILABLE",
+            "immutable": True,
+            "predicted_score": None,
+            "predicted_chdd_m": None,
+            "predicted_evaluation_status": "UNAVAILABLE",
+            "predicted_evaluation_error": reference_candidate_error,
+            "verified_physical_score": None,
+            "pool_role": "verified_reference",
+            "challenger_budget_consumed": False,
+            "selected_well_slot_consumed": False,
+            "beam_ranked": False,
+            "automatic_promotion": False,
+        }
+
+    payload = reference_candidate.to_dict()
+    payload["predicted_evaluation_attempted"] = False
+    if scenario.scenario_id != "baseline-real-initial-state-v1":
+        payload["predicted_evaluation_status"] = "NOT_EVALUATED_NON_CANONICAL_SCENARIO"
+        return payload
+
+    payload["predicted_evaluation_attempted"] = True
+    try:
+        evaluation = evaluator.evaluate(reference_candidate.candidate, scenario.initial_state)
+    except Exception as exc:  # CandidateEvaluator normally converts provider failures to evidence.
+        payload["predicted_evaluation_status"] = "FAILED"
+        payload["predicted_evaluation_error"] = f"{type(exc).__name__}: {exc}"
+        return payload
+    payload["predicted_evaluation_status"] = evaluation.status.value.upper()
+    payload["predicted_score"] = evaluation.predicted_chdd_m
+    payload["predicted_chdd_m"] = evaluation.predicted_chdd_m
+    payload["predicted_evaluation_error"] = evaluation.error
+    payload["predicted_economic_value_status"] = evaluation.economic_value_status
+    payload["verified_physical_score"] = reference_candidate.physical_chdd
+    return payload
+
+
+def _candidate_pool_payload(
+    history: tuple[Any, ...],
+    reference_candidate: ReferenceCandidate | None,
+) -> dict[str, Any]:
+    """Serialize baseline, immutable reference and predicted challengers distinctly."""
+
+    baseline = history[0] if history else None
+    challengers = history[1:] if len(history) > 1 else ()
+    entries: list[dict[str, Any]] = []
+    if baseline is not None:
+        entries.append(
+            {
+                "candidate_id": baseline.candidate.candidate_id,
+                "candidate_state": "BASELINE",
+                "pool_role": "baseline",
+                "budget_consumed": True,
+            }
+        )
+    if reference_candidate is not None:
+        entries.append(
+            {
+                "candidate_id": reference_candidate.candidate_id,
+                "candidate_state": "INCUMBENT",
+                "pool_role": "verified_reference",
+                "budget_consumed": False,
+                "selected_well_slot_consumed": False,
+                "beam_ranked": False,
+                "automatic_promotion": False,
+            }
+        )
+    entries.extend(
+        {
+            "candidate_id": evaluation.candidate.candidate_id,
+            "candidate_state": "PREDICTED",
+            "pool_role": "challenger",
+            "budget_consumed": True,
+        }
+        for evaluation in challengers
+    )
+    return {
+        "schema_version": "aios.track2.candidate-pool.v1",
+        "reference_injected": reference_candidate is not None,
+        "reference_candidate_id": reference_candidate.candidate_id if reference_candidate else None,
+        "reference_consumes_challenger_budget": False,
+        "reference_consumes_selected_well_slot": False,
+        "reference_is_beam_ranked": False,
+        "entries": entries,
     }
