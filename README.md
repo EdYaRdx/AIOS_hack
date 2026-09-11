@@ -16,10 +16,10 @@ trajectory surrogate и официальным расчётом чистого �
 > ремонт скважины 6. Поэтому final submission download закрыт до появления
 > нового physical-verified кандидата под финальным профилем.
 
-> `CODE_FREEZE_READY=true` and `SUBMISSION_READY=false` are intentionally
-> independent. A run schedule marked `PHYSICAL_VALIDATION_REQUIRED` is a
-> non-final Strict OPM input with SHA/provenance; only
-> `/api/final-submission/schedule` is the fail-closed final submission download.
+> `CODE_FREEZE_READY=true` и `SUBMISSION_READY=false` — независимые состояния.
+> Schedule со статусом `PHYSICAL_VALIDATION_REQUIRED` можно передать в Strict OPM
+> как non-final candidate с SHA-256 и provenance. Единственный endpoint финальной
+> отправки — `/api/final-submission/schedule`; он работает fail-closed.
 
 ## FINAL Track 2 constraints
 
@@ -36,25 +36,11 @@ ranking preference, а не выдуманный hard threshold. Если provid
 reservoir pressure, результат явно получает
 `UNVALIDATED_AT_SURROGATE_FIDELITY` и не может стать submission-approved.
 
-Predicted run, historical physical reference, current-profile physical
-verification и final submission — разные состояния и разные download
-границы. Единственный authoritative submission state находится в
-`experiments/final_submission/submission_manifest.json`; exact schedule bytes,
-candidate id и CHDD связаны SHA-256 binding.
-
-### Evaluator-facing interpretation
-
-- UI demonstrates the AIOS decision-making pipeline; it is not evidence of a
-  physical reservoir replay.
-- Surrogate outputs are predicted screening results, not physical truth.
-- A non-final `wells_schedule.inc` may be exported with candidate SHA-256 and
-  provenance for Strict OPM validation.
-- Strict OPM is the separate high-fidelity physical-validation lane.
-- The FINAL submission download remains fail-closed until physical validation
-  and submission approval.
-- Final CHDD must be bound to the exact submitted schedule SHA-256.
-- Track 2 submitted schedule and CHDD cover only `2007-01-01` through
-  `2025-09-01` exclusive; historical controls and economics are excluded.
+Predicted run, исторический physical reference, проверка под текущим профилем и
+final submission — разные состояния с разными download-границами. Единственный
+authoritative submission state находится в
+`experiments/final_submission/submission_manifest.json`; точные bytes schedule,
+candidate id и CHDD связаны через SHA-256 binding.
 
 ## Быстрый запуск через Docker
 
@@ -194,13 +180,34 @@ diagnostics, history и скачивание <code>wells_schedule.inc</code>.
 | Code freeze gate | <code>READY</code>: constraints, repairs, AIOS-only export, fail-closed submission, tracked artifact, fresh-snapshot checks and tests pass; host-side Docker build/runtime/UI/API validation passed |
 | External submission gate | <code>OPEN</code>: organizer-native validation и защищённые labels не доступны локально |
 
-## Идея решения
+## Как система ищет кандидата
 
 ~~~text
-MAS -> SearchPlanCompiler -> optimizer -> constraints
-    -> TrajectoryProvider -> TrajectoryValidator
-    -> OfficialChddAdapter -> best candidate -> wells_schedule.inc
+final organizer input/history
+-> frozen AIOS state
+-> MAS / SearchPlan
+-> numerical optimizer: candidate pool
+-> mandatory repairs + deterministic constraints
+-> surrogate screening/ranking
+-> shortlist нескольких разнообразных кандидатов
+-> Strict OPM Flow
+-> проверка физических ограничений
+-> Official CHDD
+-> лучший physically valid candidate
 ~~~
+
+Финальные organizer input и history используются для подготовки frozen AIOS
+state. Затем MAS формирует bounded `SearchPlan`, а numerical optimizer создаёт
+candidate pool. После обязательных ремонтов и deterministic constraints
+surrogate быстро ранжирует варианты и помогает собрать shortlist из нескольких
+разнообразных кандидатов. Этот shortlist проверяется в отдельной
+high-fidelity lane: Strict OPM Flow, physical constraints и только затем
+`OfficialChddAdapter`.
+
+Surrogate prediction — **не physical truth**. Кандидат с лучшим surrogate score
+не становится final winner автоматически. Физически нужно проверить несколько
+разнообразных кандидатов; победитель выбирается только среди кандидатов,
+прошедших physical validation и финальные ограничения.
 
 MAS работает в обоих режимах. Без `POLZA_API_KEY` система использует
 offline/typed MAS и сохраняет весь numerical optimization pipeline. При
@@ -227,28 +234,79 @@ offline/typed MAS и сохраняет весь numerical optimization pipeline
 
 ~~~mermaid
 flowchart LR
-    A[OptimizationScenario] --> B{MAS ON/OFF}
-    B --> C[Typed intents]
-    C --> D[SearchPlanCompiler]
-    D --> E[Sparse hierarchical optimizer]
-    E --> F[ConstraintEngine]
-    F --> G[TrajectoryProvider]
-    G --> H[TrajectoryValidator]
-    H --> I[CandidateEvaluator]
-    I --> J[OfficialChddAdapter]
-    J --> K[RunResult / top candidates]
-    K --> L[wells_schedule.inc]
-    M[PhysicalVerificationService] -. separate lane .-> N[Strict OPM]
-    N --> J
+    A[Organizer input / history] --> B[Frozen AIOS state]
+    B --> C[MAS / SearchPlan]
+    C --> D[Numerical candidate pool]
+    D --> E[Repairs + deterministic constraints]
+    E --> F[Surrogate screening]
+    F --> G[Diverse shortlist]
+    G --> H[Strict OPM Flow]
+    H --> I[Physical constraints]
+    I --> J[Official CHDD]
+    J --> K[Best physically valid candidate]
 ~~~
+
+## Как воспроизвести физический ЧДД
+
+UI/API демонстрирует workflow принятия решений и поиска AIOS: формирование
+`SearchPlan`, candidate pool, screening, diagnostics и экспорт schedule. Это не
+physical replay. High-fidelity validation выполняется отдельно через Strict OPM
+lane; для неё должны быть доступны Docker Desktop и Docker CLI. Используется
+OPM Flow версии `2026.04`.
+
+Generic-команда для проверки materialized candidate:
+
+~~~powershell
+python experiments/phase2_opm_recovery/strict_opm_runner.py `
+  --schedule <candidate.inc> `
+  --output <contract.json> `
+  --record-output <replay.json> `
+  --working-root <fresh-working-root> `
+  --source-root external/organizer/model_z/original/extracted/Model_Z `
+  --base-schedule external/organizer/model_z/original/extracted/Model_Z/Model_Z_sch.inc `
+  --baseline-record experiments/campaign/replays/baseline_local_strict_opm.json `
+  --candidate-id <candidate-id> `
+  --womt-source well_volume `
+  --months 224 `
+  --timeout-seconds 1800
+~~~
+
+Параметр `--womt-source well_volume` обязателен для scoring. Путь вычислений:
+
+~~~text
+candidate.inc
+-> compatibility preparation
+-> OPM Flow
+-> SMSPEC/UNSMRY
+-> physical trajectory
+-> Official CHDD
+~~~
+
+Известное воспроизведение `R1-W6-RATE195` дважды вернуло
+`11919.928708790138 M RUB`; absolute difference между повторами — `0.0`.
+
+## Что считается финальной отправкой
+
+Финальная отправка — это точный `wells_schedule.inc` и рассчитанный именно по
+нему Official CHDD. SHA-256 отправляемого schedule обязан совпадать с SHA-256
+schedule, прошедшего physical replay; candidate id, schedule SHA-256 и CHDD
+фиксируются как одна связанная запись.
+
+Management/scoring period Track 2: `2007-01-01` inclusive → `2025-09-01`
+exclusive. Submitted `wells_schedule.inc` не содержит historical controls, а
+submitted CHDD не включает historical economics. FINAL download остаётся
+fail-closed, пока кандидат не прошёл physical validation и не получил
+`SUBMISSION_APPROVED`.
 
 ## Результаты и evidence
 
-### Current physical evidence: R1-W6-RATE195
+### Legacy physical evidence: R1-W6-RATE195
 
-Это отдельная локальная Strict OPM lane для текущего manifest-approved
-incumbent. Она не является predicted surrogate screening и не подтверждает
-organizer-native parity.
+Статус кандидата: `PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE`. Это полезное и
+точно воспроизводимое Strict OPM evidence, но оно **не одобрено** под новые
+финальные ограничения и **не является** final submission candidate. Evidence
+не относится к predicted surrogate screening и не подтверждает organizer-native
+parity.
 
 | Показатель | Значение |
 |---|---:|
@@ -262,7 +320,10 @@ organizer-native parity.
 | Organizer-native uplift | <code>NOT CONFIRMED</code> |
 
 R1-W6-RATE195 меняет control injector well <code>6</code> на <code>RATE 195</code> в окне
-<code>2007-01-01</code> — <code>2025-08-01</code>. С schedule hash и control audit можно
+<code>2007-01-01</code> — <code>2025-08-01</code>. В новом final profile на well 6
+обязателен repair `2009-12-01` → `2010-04-01` exclusive, которого в legacy
+schedule нет. Поэтому `OLD_INCUMBENT_FINAL_CONSTRAINT_COMPLIANT=false` и
+`OLD_INCUMBENT_SUBMISSION_APPROVED=false`. С schedule hash и control audit можно
 ознакомиться в [<code>docs/physical-verification.md</code>](docs/physical-verification.md)
 и [текущем реестре](experiments/physical_optimization_campaign/physical_incumbent.json).
 
