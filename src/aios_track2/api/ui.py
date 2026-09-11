@@ -51,13 +51,13 @@ def render_ui(*, model: str, provider: str) -> bytes:
 <section id="view-overview" class="view">
   <div id="overview-notice" class="notice"><strong>Evaluator snapshot.</strong> Состояние системы загружается из API.</div>
   <div id="h14-overview" class="hero-grid">
-    <article class="card hero-card hero-main"><div class="hero-icon">∿</div><h2>Текущий физический incumbent</h2><p>R1-W6-RATE195 · скважина 6 · injector <span class="hero-arrow">→</span> RATE195</p><div class="hero-metrics"><div><span>Физический ЧДД</span><strong id="h14-candidate">—</strong><small id="h14-baseline">Базовый: —</small></div><div><span>Прирост</span><strong id="h14-delta">—</strong><small id="h14-uplift">—</small></div><div><span>Воспроизведения</span><strong id="h14-repro">—</strong><small id="h14-diff">Абсолютная разница: —</small></div></div></article>
+    <article class="card hero-card hero-main"><div class="hero-icon">∿</div><p class="kicker">BEST PHYSICAL RESULT · CURRENT INCUMBENT</p><h2 id="current-physical-heading">Текущий лучший физически подтвержденный кандидат</h2><p id="current-physical-control">Данные candidate и control загружаются из authoritative physical registry.</p><div class="hero-metrics"><div><span>Physical / Official CHDD</span><strong id="h14-candidate">—</strong><small id="h14-baseline">Baseline: —</small></div><div><span>Delta CHDD</span><strong id="h14-delta">—</strong><small id="h14-uplift">Uplift: —</small></div><div><span>Reproductions</span><strong id="h14-repro">—</strong><small id="h14-diff">Absolute diff: —</small></div></div><div class="hero-footer"><span id="h14-fidelity" class="status-badge warn">Fidelity: —</span><span id="h14-parity" class="status-badge warn">Organizer parity: —</span><button class="secondary" data-action="go-physical">Открыть физические доказательства →</button></div></article>
     <article class="card hero-card claim-card"><div><div class="hero-icon">▷</div><h3>Что можно запустить сейчас</h3><p id="overview-run-detail">Загрузка доступности траекторий.</p></div><button class="secondary" data-action="go-optimize">Открыть запуск →</button></article>
     <article class="card hero-card claim-card predicted"><div><div class="hero-icon">▥</div><h3>Прогнозный результат</h3><span id="overview-surrogate" class="claim-value">—</span><small>Модельно-относительная оценка для скрининга</small></div></article>
     <article class="card hero-card claim-card organizer"><div><div class="hero-icon">▤</div><h3>Граница отправки</h3><span id="overview-organizer" class="claim-value">—</span><small>Организаторская эквивалентность</small></div></article>
   </div>
   <div class="section-title"><div><p class="kicker">Evaluator path · Логика решения</p><h3>Как AIOS принимает решение</h3></div><p>Поиск управляется сценарием и ограничениями, а строгий OPM остаётся отдельной линией.</p></div>
-  <div class="pipeline"><div class="pipeline-step"><span class="pipeline-num">1</span><strong>Сценарий</strong><span>103 скважины · начальное состояние</span></div><div class="pipeline-step"><span class="pipeline-num">2</span><strong>План MAS</strong><span>Координатор и планировщики · по запросу</span></div><div class="pipeline-step"><span class="pipeline-num">3</span><strong>Поиск</strong><span>Ограниченные кандидаты</span></div><div class="pipeline-step"><span class="pipeline-num">4</span><strong>Суррогатная модель</strong><span>Прогноз траекторий</span></div><div class="pipeline-step"><span class="pipeline-num">5</span><strong>Official CHDD</strong><span>Ранжирование экономики</span></div></div>
+  <div class="pipeline stepper stepper-overview"><div class="pipeline-step"><span class="pipeline-num stepper-num">1</span><strong>Сценарий</strong><span>103 скважины · начальное состояние</span></div><div class="pipeline-step"><span class="pipeline-num stepper-num">2</span><strong>План MAS</strong><span>Координатор и планировщики · по запросу</span></div><div class="pipeline-step"><span class="pipeline-num stepper-num">3</span><strong>Поиск</strong><span>Ограниченные кандидаты</span></div><div class="pipeline-step"><span class="pipeline-num stepper-num">4</span><strong>Суррогатная модель</strong><span>Прогноз траекторий</span></div><div class="pipeline-step"><span class="pipeline-num stepper-num">5</span><strong>Official CHDD</strong><span>Ранжирование экономики</span></div></div>
   <div class="two-col" style="margin-top:14px"><article class="card action-card"><h3>Рекомендуемые действия</h3><p>Короткий путь для проверки текущего окружения.</p><div class="action-row"><div><strong>Запустить каноническую оптимизацию</strong><span>Поиск по командной surrogate-модели, если артефакт доступен</span></div><button class="primary" data-action="canonical">Запустить каноническую оптимизацию →</button></div><div class="action-row"><div><strong>Просмотреть физические доказательства</strong><span>Сохранённый H14 и текущая возможность replay</span></div><button class="secondary" data-action="go-physical">Открыть доказательства</button></div></article><article class="card action-card"><h3>Передача трекеру</h3><p>Что можно передать из конкретного завершённого запуска.</p><div class="handoff-list"><div class="handoff-item"><div><strong>wells_schedule.inc</strong><span>Расписание выбранного запуска</span></div><span class="status-badge" id="handoff-schedule">После запуска</span></div><div class="handoff-item"><div><strong>ЧДД / NPV</strong><span>С указанием уровня доказательности</span></div><span class="status-badge warn">Проверить границы</span></div><div class="handoff-item"><div><strong>Трасса и provenance</strong><span>Параметры, кандидаты и диагностика</span></div><span class="status-badge info">Доступны в запуске</span></div></div></article></div>
 <div class="notice" style="margin-top:14px"><strong>Важно для интерпретации результатов.</strong> Прогнозный ЧДД — скрининговое доказательство, а текущий R1 incumbent — provisional physical evidence. H14-001 показывается только как исторический результат; organizer-native parity — отдельный gate.</div>
 </section>
@@ -68,12 +68,12 @@ def render_ui(*, model: str, provider: str) -> bytes:
   <div class="form-shell" style="margin-top:14px"><article class="card form-card"><h3 id="form-title">Настройка canonical-запуска</h3><p id="form-subtitle">Параметры оптимизации, рекомендуемые для канонического benchmark.</p><div class="form-grid">
     <label class="full">Сценарий<select id="scenario" aria-describedby="scenario-help"></select><span id="scenario-help" class="form-help">Используется только утверждённый каталог сценариев.</span></label>
     <label>Модель траектории<select id="provider"></select></label>
-    <label>Мультиагентное планирование<select id="mas"><option value="false">MAS OFF · детерминированный план</option><option value="true">MAS ON · планирование агентами</option></select></label>
+    <label>Мультиагентное планирование<select id="mas"><option value="false">MAS OFF · детерминированный план</option><option value="true">MAS ON · live / typed planning</option></select><span id="mas-capability" class="form-help">Offline/typed MAS доступен; live provider проверяется runtime.</span></label>
     <label>Политика поиска<select id="search-preset"><option value="recommended_wide_16">Рекомендуемая Wide-16</option><option value="benchmark_narrow">Эталонная · узкая</option><option value="custom">Пользовательская</option></select></label>
     <label>Модель LLM<input id="model" value="__MODEL__" readonly></label>
     <label>Провайдер LLM<input id="llm-provider" value="__PROVIDER__" readonly></label>
   </div><details class="advanced"><summary>Расширенные настройки · seed, ширина, бюджет и технические идентификаторы</summary><div class="form-grid" style="margin-top:14px"><label>Seed<input id="seed" type="number" value="42" inputmode="numeric"></label><label>Бюджет оценки<input id="budget" type="number" min="1" value="256" inputmode="numeric"></label><label>Ширина поиска / максимум кандидатов<input id="search-width" type="number" min="1" max="256" value="16" inputmode="numeric"></label><label>Профиль поиска<select id="search-profile"><option value="normal" selected>Обычный</option><option value="conservative">Консервативный</option><option value="wide">Широкий</option></select></label></div></details><div class="form-action"><button id="run" class="primary" type="button">▷&nbsp; Запустить каноническую оптимизацию</button><span id="status" class="form-status" role="status" aria-live="polite">Готово к запуску.</span></div></article>
-    <aside class="card readiness-side provider-availability"><h3>Готовность перед запуском · Readiness gates</h3><p>Состояние компонентов вычисляется из текущего runtime.</p><div id="run-readiness" class="check-list"><div class="empty">Загрузка readiness...</div></div><div class="section-title" style="margin-top:20px"><div><h3 style="font-size:15px">Что будет дальше</h3></div></div><div class="check-list"><div class="check"><span class="check-mark">1</span><div><strong>Запуск поиска</strong><span>Генерация кандидатов с учётом ограничений</span></div></div><div class="check"><span class="check-mark">2</span><div><strong>Оценка траекторий</strong><span>Расчёт CHDD через выбранный provider</span></div></div><div class="check"><span class="check-mark">3</span><div><strong>Проверка и ranking</strong><span>Финальный кандидат остаётся за numerical runtime</span></div></div></div></aside>
+    <aside class="card readiness-side provider-availability"><h3>Готовность перед запуском · Readiness gates</h3><p>Состояние компонентов вычисляется из текущего runtime.</p><div id="run-readiness" class="check-list"><div class="empty">Загрузка readiness...</div></div><div class="section-title" style="margin-top:20px"><div><h3 style="font-size:15px">Что будет дальше</h3></div></div><div class="check-list stepper stepper-result"><div class="check"><span class="check-mark stepper-num">1</span><div><strong>Запуск поиска</strong><span>Генерация кандидатов с учётом ограничений</span></div></div><div class="check"><span class="check-mark stepper-num">2</span><div><strong>Оценка траекторий</strong><span>Расчёт CHDD через выбранный provider</span></div></div><div class="check"><span class="check-mark stepper-num">3</span><div><strong>Проверка и ranking</strong><span>Финальный кандидат остаётся за numerical runtime</span></div></div></div></aside>
   </div><div id="run-context" class="context-bar">Выберите сценарий, чтобы увидеть горизонт, провайдер и фактическую политику поиска.</div><section class="card" style="margin-top:14px;padding:20px"><div class="section-title" style="margin:0 0 12px"><div><p class="kicker">Сценарий</p><h3>Scenario inspector</h3></div><p>Technical JSON доступен по требованию.</p></div><div id="scenario-facts" class="facts"><div class="empty">Загрузка сценария...</div></div><details class="technical-json"><summary>Technical scenario JSON</summary><pre id="scenario-inspector">Загрузка...</pre></details></section>
 </section>
 
@@ -112,7 +112,7 @@ const jsonText=v=>JSON.stringify(v??{},null,2);
 const fmt=v=>v===null||v===undefined||v===''?'—':typeof v==='number'?(Number.isFinite(v)?v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'):String(v);
 const pct=v=>v===null||v===undefined?'—':`${fmt(v)}%`;
 const money=v=>v===null||v===undefined?'—':`${fmt(v)} млн ₽`;
-const providerLabel=v=>({known_stub:'Известный stub · разработка',synthetic_mock:'Синтетический mock · разработка',team_surrogate:'Командный surrogate · прогнозный',team_surrogate_challenger:'Командный surrogate · challenger',team_surrogate_ensemble:'Командный surrogate · ensemble',model_z:'Model Z · недоступен'}[v]||v||'—');
+const providerLabel=v=>({known_stub:'Известный stub · разработка',synthetic_mock:'Синтетический mock · разработка',team_surrogate:'Командный surrogate · прогнозный',team_surrogate_challenger:'Командный surrogate · challenger',team_surrogate_ensemble:'Командный surrogate · ensemble',model_z:'Model Z'}[v]||v||'—');
 const SEARCH_PRESET_DEFAULTS={benchmark_narrow:{label:'Эталонный · узкий',width:2},recommended_wide_16:{label:'Рекомендуемая · Wide-16',width:16}};
 function scenarioLabel(x){return x.id==='baseline-real-initial-state-v1'?'Канонический сценарий · 224 месяца · 103 скважины':x.id==='phase1-known-stub'?'Быстрый тест · 1 месяц · демо':x.label||x.id}
 function economicStatusLabel(value){return ({predicted_unverified_by_model_z:'Прогнозный · Model Z не подтвержден',development_only:'Только разработка',predicted:'Прогнозный',verified:'Подтверждено'}[value]||value||'—')}
@@ -223,6 +223,35 @@ init();
 .replay-integrity strong{display:block;margin-top:4px;font-size:13px;color:var(--teal-dark)}
 @media(max-width:900px){#view-overview .hero-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.run-cards{grid-template-columns:1fr}}
 @media(max-width:520px){html,body{width:100%;max-width:100%;overflow-x:hidden}#view-overview .hero-grid{display:block!important;width:100%}#view-overview .hero-card{width:100%;max-width:100%;margin-bottom:12px}.view-head h2,.topbar h1,.hero-card h2{font-size:22px;overflow-wrap:anywhere;word-break:break-word}.run-card-metrics{grid-template-columns:1fr 1fr}.metrics,.technical-grid,.compare-grid,.setup-grid{grid-template-columns:1fr!important}.two-col,.form-grid{grid-template-columns:1fr!important}.replay-integrity{grid-template-columns:1fr!important}.content,.view,.topbar,.view-head,.hero-grid,.hero-grid>*,#view-optimize .preset-grid,#view-optimize .preset,#view-optimize .form-shell{min-width:0;max-width:100%;width:100%}.content{overflow-x:hidden}.content pre,.technical-json pre,.table-wrap{max-width:100%;overflow-x:auto}#view-optimize .preset p{overflow-wrap:anywhere;word-break:break-word}}
+@media(max-width:520px){.physical-reference-card .reference-grid{grid-template-columns:1fr 1fr}.hero-footer{align-items:stretch;flex-direction:column}.hero-footer button{width:100%}.physical-details-grid{grid-template-columns:1fr!important}}
+.stepper-num,.pipeline-num{box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:center!important;inline-size:26px;block-size:26px;min-inline-size:26px;min-block-size:26px;flex:0 0 26px;margin:0!important;padding:0!important;line-height:1!important;text-align:center;vertical-align:middle}
+.stepper .pipeline-step,.stepper .check{min-width:0}
+.stepper .pipeline-step>strong,.stepper .pipeline-step>span:not(.pipeline-num),.stepper .check>div{min-width:0;overflow-wrap:anywhere}
+.stepper-result .check{align-items:center}
+.hero-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hero-footer button{margin-left:auto}
+.physical-reference-card{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:18px;align-items:center;margin-top:14px;padding:18px;border-top:3px solid var(--teal);background:linear-gradient(135deg,#fff 0%,#f3fbfa 100%)}
+.physical-reference-card h3{margin:3px 0 5px;font-size:20px}
+.physical-reference-card p{margin:0;color:var(--muted);font-size:12px}
+.reference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.reference-grid>div{padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.72)}
+.reference-grid span,.result-physical-facts span{display:block;color:var(--muted);font-size:10px}
+.reference-grid strong,.result-physical-facts strong{display:block;margin-top:3px;color:var(--teal-dark);font-size:14px;overflow-wrap:anywhere}
+.reference-footer{display:flex;grid-column:1/-1;align-items:center;gap:10px;flex-wrap:wrap}
+.reference-footer button{margin-left:auto}
+.download-note{margin:8px 0 0;color:var(--muted);font-size:11px;line-height:1.4}
+.result-separation-note{margin-top:14px;border-left:3px solid var(--amber)}
+.result-physical-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.result-physical-facts>div{padding:8px 9px;border-radius:7px;background:#f7fafc}
+.physical-details{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.physical-details>summary{padding:15px 18px;color:var(--teal-dark);cursor:pointer;font-weight:850;list-style-position:inside}
+.physical-details[open]>summary{border-bottom:1px solid var(--line);background:#f7fbfb}
+.physical-details-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
+.physical-detail-panel{padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.physical-detail-panel h3{margin:0 0 10px;font-size:14px}
+.physical-detail-panel .summary-list{margin-bottom:8px}
+.historical-reference{grid-column:1/-1;padding:11px 12px;border-radius:8px;background:#fff8e7;color:#76531c;font-size:11px;line-height:1.45}
+.physical-facts .fact strong{overflow-wrap:anywhere}
 </style>
 <script>
 /* Presentation glue only: no runtime facts or numerical values are invented here. */
@@ -262,7 +291,7 @@ init();
     'Team surrogate / provisional':'Командный surrogate · прогнозный',
     'Team surrogate challenger':'Командный surrogate · challenger',
     'Team surrogate ensemble':'Командный surrogate · ensemble',
-    'Model Z / unavailable':'Model Z · недоступен',
+    'Model Z / unavailable':'Model Z',
     'Canonical Model Z':'Канонический Model Z',
     'Canonical 224-month benchmark':'Канонический benchmark · 224 месяца',
     'Budget accounting':'Учёт бюджета',
@@ -391,11 +420,11 @@ init();
 <script>
 /* Current physical incumbent presentation stays separate from historical H14 evidence. */
 (function(){
-  const currentEvidence=s=>s?.physical_incumbent?.status==='AVAILABLE'?s.physical_incumbent:(s?.h14_evidence||{});
+  const currentEvidence=s=>s?.physical_incumbent||{};
   const strictEvidence=s=>currentEvidence(s).provisional_strict_opm||{};
   function applyCurrentEvidence(s){
-    const evidence=currentEvidence(s), strict=strictEvidence(s), id=evidence.incumbent_id||'R1-W6-RATE195';
-    const display=evidence.display_name||'well 6 injector RATE195';
+    const evidence=currentEvidence(s), strict=strictEvidence(s), id=evidence.incumbent_id||'—';
+    const display=evidence.display_name||'Current physical registry';
     const setText=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value};
     setText('h14-candidate',money(strict.candidate_chdd_m));
     setText('h14-baseline',`Базовый: ${money(strict.baseline_chdd_m)}`);
@@ -445,7 +474,7 @@ init();
       ].join('');
     }
     document.querySelectorAll('span').forEach(node=>{
-      if(node.textContent==='Сохранённый H14 и текущая возможность replay')node.textContent='Текущий R1-W6-RATE195; H14-001 оставлен в историческом evidence';
+      if(node.textContent==='Сохранённый H14 и текущая возможность replay')node.textContent=`Текущий ${id}; H14-001 оставлен в историческом evidence`;
     });
   }
   const priorStatus=renderStatus;
@@ -458,7 +487,8 @@ init();
     const button=document.getElementById('verify-physical');
     if(!button||button.disabled)return;
     const status=document.getElementById('physical-verification-status');
-    const incumbentId=state.status?.physical_incumbent?.incumbent_id||state.status?.physical_verification?.current_incumbent_id||'R1-W6-RATE195';
+    const incumbentId=state.status?.physical_incumbent?.incumbent_id||'';
+    if(!incumbentId){if(status)status.textContent='Current physical incumbent недоступен в authoritative registry.';return}
     button.disabled=true;
     if(status)status.textContent='Strict OPM replay выполняется…';
     try{const p=await api('/api/physical-verifications',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incumbent_id:incumbentId})});if(status)status.textContent=`Проверка ${incumbentId}: ${p.status||'report доступен'}`;await loadPhysical()}catch(e){if(status)status.textContent=errorCopy(e)}
@@ -472,11 +502,11 @@ init();
 /* Final evidence presentation: expose the current physical registry without
    changing the verification or optimization paths. */
 (function(){
-  const currentEvidence=s=>s?.physical_incumbent?.status==='AVAILABLE'?s.physical_incumbent:(s?.h14_evidence||{});
+  const currentEvidence=s=>s?.physical_incumbent||{};
   const value=v=>v===undefined||v===null||v===''?'—':String(v);
   function paintCurrentEvidence(s){
     const evidence=currentEvidence(s), strict=evidence.provisional_strict_opm||{}, controls=evidence.control_summary||{}, window=controls.window||{}, schedule=evidence.schedule||{};
-    const id=evidence.incumbent_id||'R1-W6-RATE195';
+    const id=evidence.incumbent_id||'—';
     const set=(selector,text)=>{const node=document.querySelector(selector);if(node)node.textContent=text};
     set('#view-physical .view-head h2',`${id} · Текущий physical incumbent`);
     set('#view-physical .view-head p','Текущее physical evidence отделено от возможности окружения повторно запустить Strict OPM; H14-001 сохранён только как исторический reference.');
@@ -484,7 +514,7 @@ init();
     set('#view-runs .compare-card.physical p',`${id} · исторический H14-001 отдельно`);
     set('#view-runs .compare-card.physical small',`${id} · PROVISIONAL_STRICT_OPM`);
     set('#h14-overview .hero-main h2','Текущий физический incumbent');
-    set('#h14-overview .hero-main p',`${id} · ${evidence.display_name||'well 6 injector RATE195'}`);
+    set('#h14-overview .hero-main p',`${id} · ${evidence.display_name||'Current physical registry'}`);
     document.querySelectorAll('#view-physical button').forEach(button=>{
       button.textContent=button.textContent.replace(/H14-001/g,id);
     });
@@ -519,6 +549,162 @@ init();
   const previousResult=renderResult;
   renderResult=function(payload){previousResult(payload);const note=document.getElementById('mas-truth');if(note)note.textContent=payload.mas_enabled?'MAS ON · advisory planning; numerical optimizer remains the authority':'MAS OFF · deterministic plan; no agent trace was run';paintCurrentEvidence(state.status)};
   if(state.status)paintCurrentEvidence(state.status);
+})();
+</script>
+<script>
+/* Final evaluator-facing binding: current physical evidence and predicted runs
+   remain separate presentation entities. No numerical or production path is changed. */
+(function(){
+  'use strict';
+  const current=()=>state.status?.physical_incumbent||{};
+  const expected=()=>current().provisional_strict_opm||{};
+  const controls=()=>current().control_summary||{};
+  const schedule=()=>current().schedule||{};
+  const value=v=>v===null||v===undefined||v===''?'—':String(v);
+  const precise=v=>v===null||v===undefined||v===''?'—':typeof v==='number'?v.toLocaleString('ru-RU',{useGrouping:true,maximumFractionDigits:16}):String(v);
+  const setText=(id,text)=>{const node=$(id);if(node)node.textContent=value(text)};
+  const controlLabel=()=>{
+    const c=controls(), event=Array.isArray(c.typed_events)&&c.typed_events[0]||{};
+    const well=c.well_id??event.well_id, role=c.role??event.target_mode, mode=c.control_mode;
+    const rate=c.candidate_rate??event.target_rate;
+    return `Скважина ${value(well)} · ${value(role)} · ${value(mode)}${rate===null||rate===undefined?'':` ${precise(rate)}`}`;
+  };
+  const reproductionLabel=()=>{
+    const count=Number(expected().reproduction_count||0);
+    return expected().reproduction_count===undefined?'— / —':`${count} / ${count}`;
+  };
+  const organizerLabel=()=>value(current().organizer_reference?.status||'NOT_CONFIRMED');
+  const physicalAvailable=()=>Boolean(current().incumbent_id);
+  function metricLabel(id,label){const node=$(id);const span=node?.parentElement?.querySelector('span');if(span)span.textContent=label}
+  function ensureMasLegend(){
+    const anchor=$('mas-capability');if(!anchor)return null;
+    let legend=$('mas-mode-legend');
+    if(!legend){legend=document.createElement('div');legend.id='mas-mode-legend';legend.className='mode-legend';anchor.after(legend)}
+    const live=state.status?.readiness?.live_llm?.available===true||state.status?.live_llm?.available===true;
+    legend.innerHTML=`<span>MAS OFF · deterministic plan</span><span>Offline/typed MAS · available</span><span class="${live?'live':'pending'}">Live MAS · ${live?'Polza available':'provider not configured'}</span>`;
+    anchor.textContent=live?'Live MAS available · Polza':'Offline/typed MAS available · live provider not configured';
+    $('mas')?.setAttribute('aria-describedby','mas-capability');
+    return legend;
+  }
+  function ensureOptimizationReference(){
+    const view=$('view-optimize'), presets=view?.querySelector('.preset-grid');if(!view||!presets)return null;
+    let card=$('optimization-physical-reference');
+    if(!card){
+      card=document.createElement('article');card.id='optimization-physical-reference';card.className='card physical-reference-card';
+      card.innerHTML='<div><p class="kicker">PHYSICAL REFERENCE · НЕ МЕНЯЕТСЯ ОТ НОВОГО RUN</p><h3>Текущий physical incumbent</h3><p id="opt-physical-control">Загружается из authoritative registry.</p></div><div class="reference-grid"><div><span>Candidate</span><strong id="opt-physical-id">—</strong></div><div><span>Physical CHDD</span><strong id="opt-physical-chdd">—</strong></div><div><span>Uplift</span><strong id="opt-physical-uplift">—</strong></div></div><div class="reference-footer"><span id="opt-physical-status" class="status-badge warn">Verification: —</span><button class="secondary" data-action="go-physical">Открыть физические доказательства →</button></div>';
+      presets.before(card);
+    }
+    const e=expected(), id=current().incumbent_id;
+    setText('opt-physical-id',id);setText('opt-physical-chdd',money(e.candidate_chdd_m));setText('opt-physical-uplift',pct(e.uplift_percent));setText('opt-physical-control',physicalAvailable()?`${id} · ${controlLabel()}`:'Authoritative physical registry unavailable');
+    setText('opt-physical-status',physicalAvailable()?`Verification: ${value(current().fidelity||'PROVISIONAL_STRICT_OPM')}`:'Verification: unavailable');
+    return card;
+  }
+  function ensureCurrentDetails(){
+    const view=$('view-physical'), card=view?.querySelector(':scope > .card');if(!card)return;
+    let details=$('current-physical-details');
+    if(!details){details=document.createElement('div');details.id='current-physical-details';details.className='card physical-current-details';card.insertAdjacentElement('afterend',details)}
+    const e=expected(), c=controls(), w=c.window||{}, s=schedule(), id=current().incumbent_id;
+    details.innerHTML='<div class="section-title" style="margin:0 0 10px"><div><p class="kicker">CURRENT REGISTRY</p><h3>Идентичность текущего physical evidence</h3></div><p>Historical H14-001 не используется в current incumbent fields.</p></div><div class="facts physical-facts">'+[
+      ['Candidate',id],['Control',controlLabel()],['Control window',`${value(w.start)} — ${value(w.end)} · ${value(w.date_count)} monthly points`],['Schedule SHA-256',s.sha256],['Exact CHDD',precise(e.candidate_chdd_m)],['Reproductions',reproductionLabel()]
+    ].map(([label,item])=>`<div class="fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value(item))}</strong></div>`).join('')+'</div>';
+  }
+  function ensurePhysicalDetails(s){
+    const view=$('view-physical');if(!view||$('physical-technical-details'))return;
+    const legacy=[...view.querySelectorAll(':scope > .two-col')].find(node=>node.querySelector('#physical-economics')&&node.querySelector('#physical-claim-boundary'));
+    if(!legacy)return;
+    const economics=$('physical-economics'), claim=$('physical-claim-boundary'), help=economics?.nextElementSibling;
+    const details=document.createElement('details');details.id='physical-technical-details';details.className='physical-details';
+    const summary=document.createElement('summary');summary.textContent='Технические детали физической проверки';
+    const body=document.createElement('div');body.className='physical-details-body';
+    const econPanel=document.createElement('article');econPanel.className='physical-detail-panel';econPanel.innerHTML='<h3>Official CHDD · экономическая декомпозиция</h3>';
+    const claimPanel=document.createElement('article');claimPanel.className='physical-detail-panel';claimPanel.innerHTML='<h3>Границы claim</h3>';
+    if(economics)econPanel.append(economics);if(help)econPanel.append(help);if(claim)claimPanel.append(claim);
+    body.append(econPanel,claimPanel);
+    const historical=s?.h14_evidence?.provisional_strict_opm||{};
+    const historicalId=s?.h14_evidence?.candidate_id||s?.h14_evidence?.incumbent_id||'H14-001';
+    if(Object.keys(historical).length){const note=document.createElement('div');note.id='historical-h14-summary';note.className='historical-reference';note.textContent=`Historical reference only: ${historicalId} · stored evidence. It is not the current physical incumbent.`;body.append(note)}
+    details.append(summary,body);legacy.replaceWith(details);
+  }
+  function paintReadiness(s){
+    const live=s?.readiness?.live_llm?.available===true||s?.live_llm?.available===true;
+    const physical=s?.physical_verification||{}, count=Number(s?.physical_incumbent?.provisional_strict_opm?.reproduction_count||0);
+    const strictState=physical.current_replay_executable===true?'available':count>0?'warn':'blocked';
+    const strictText=physical.current_replay_executable===true?'Strict OPM replay available in current environment':count>0?`Strict OPM replay unavailable in current environment · Saved physical evidence: ${count}/${count}`:'No executable replay or saved physical evidence';
+    const replace=(root,label,status,detail)=>{if(!root)return;const row=[...root.querySelectorAll('.check')].find(x=>x.querySelector('strong')?.textContent===label);if(row)row.outerHTML=readinessItem(label,status,detail)};
+    ['run-readiness','environment-readiness'].forEach(id=>{const root=$(id);replace(root,'MAS / LLM',live?'available':'warn',live?'Live MAS available · Polza':'Offline/typed MAS available · live provider not configured');replace(root,'Strict OPM',strictState,strictText)});
+    ensureMasLegend();
+  }
+  function paintOverview(s){
+    const e=s?.physical_incumbent?.provisional_strict_opm||{}, id=s?.physical_incumbent?.incumbent_id;
+    setText('current-physical-heading','Текущий лучший физически подтвержденный кандидат');setText('current-physical-control',id?`${id} · ${controlLabel()}`:'Authoritative physical registry unavailable');
+    setText('h14-candidate',money(e.candidate_chdd_m));setText('h14-baseline',`Baseline: ${money(e.baseline_chdd_m)}`);setText('h14-delta',money(e.delta_chdd_m));setText('h14-uplift',`Uplift: ${pct(e.uplift_percent)}`);setText('h14-repro',reproductionLabel());setText('h14-diff',`Absolute diff: ${precise(e.reproduction_absolute_diff)}`);setText('h14-fidelity',`Fidelity: ${value(s?.physical_incumbent?.fidelity)}`);setText('h14-parity',`Organizer parity: ${organizerLabel()}`);
+    if($('overview-notice'))$('overview-notice').innerHTML='<strong>Как читать результат.</strong> BEST PHYSICAL RESULT загружен из authoritative registry. Любой новый run ниже — отдельный predicted surrogate result и не заменяет physical incumbent.';
+    if($('overview-organizer'))$('overview-organizer').textContent=organizerLabel();
+    if($('overview-surrogate'))$('overview-surrogate').textContent=s?.team_surrogate?.artifact_available?'Доступен · только прогнозный':'Недоступен';
+  }
+  function paintPhysical(s){
+    const e=s?.physical_incumbent||{}, x=e.provisional_strict_opm||{}, o=e.organizer_reference||{}, c=e.control_summary||{}, w=c.window||{}, sch=e.schedule||{}, id=e.incumbent_id;
+    const currentLabel=id?`${id} · ${controlLabel()}`:'Authoritative physical registry unavailable';
+    const title=$('view-physical')?.querySelector('.view-head h2'), intro=title?.nextElementSibling;
+    if(title)title.textContent=id?`Текущий physical incumbent · ${id}`:'Текущий physical incumbent';
+    if(intro)intro.textContent='Current physical evidence загружен из registry; historical H14-001 показан только как отдельный reference.';
+    const firstBadge=$('view-physical')?.querySelector(':scope > .card .status-badge');if(firstBadge)firstBadge.textContent='CURRENT PHYSICAL INCUMBENT';
+    setText('physical-baseline',money(x.baseline_chdd_m));setText('physical-candidate',money(x.candidate_chdd_m));setText('physical-delta',money(x.delta_chdd_m));setText('physical-uplift',pct(x.uplift_percent));setText('physical-reproductions',reproductionLabel());setText('physical-absolute-diff',`Reproduction absolute diff: ${precise(x.reproduction_absolute_diff)}`);setText('physical-organizer',value(o.status||'NOT_CONFIRMED'));
+    const exactLabel=(id,number,label='Точное значение')=>{const node=$(id);if(node){node.title=precise(number);const small=node.parentElement?.querySelector('small');if(small)small.textContent=`${label}: ${precise(number)}`}};
+    exactLabel('physical-baseline',x.baseline_chdd_m);exactLabel('physical-candidate',x.candidate_chdd_m);exactLabel('physical-delta',x.delta_chdd_m);setText('physical-uplift',`Uplift: ${pct(x.uplift_percent)}`);setText('physical-absolute-diff',`Reproduction absolute diff: ${precise(x.reproduction_absolute_diff)}`);
+    const chain=$('physical-chain');if(chain)chain.innerHTML=[readinessItem('Current candidate identity',Boolean(id),currentLabel),readinessItem('Schedule SHA-256',Boolean(sch.sha256),value(sch.sha256)),readinessItem('Local Strict OPM',Number(x.reproduction_count||0)>0,`Reproduced: ${reproductionLabel()}`),readinessItem('Official CHDD',x.candidate_chdd_m!==undefined,`Exact CHDD: ${precise(x.candidate_chdd_m)}`),readinessItem('Organizer parity','warn',value(o.status||'NOT_CONFIRMED'))].join('');
+    const cap=s?.physical_verification||{}, replayState=cap.current_replay_executable===true?'available':Number(x.reproduction_count||0)>0?'warn':'blocked', capBox=$('physical-capability');if(capBox)capBox.innerHTML=[readinessItem('Saved physical evidence',Number(x.reproduction_count||0)>0,`Local Strict OPM: ${reproductionLabel()}`),readinessItem('Strict OPM replay',replayState,cap.current_replay_executable===true?'Available in current environment':'Unavailable in current environment'),readinessItem('Fidelity',Boolean(e.fidelity),value(e.fidelity||'—')),readinessItem('Organizer parity','warn',value(o.status||'NOT_CONFIRMED'))].join('');
+    const verify=$('verify-physical');if(verify){verify.disabled=cap.current_replay_executable!==true;verify.textContent=id?`Проверить ${id} через Strict OPM`:'Проверить current physical incumbent';}
+    const status=$('physical-verification-status');if(status)status.textContent=cap.current_replay_executable===true?'Strict OPM replay available for current incumbent.':Number(x.reproduction_count||0)>0?`Strict OPM replay unavailable in current environment · Saved physical evidence: ${reproductionLabel()}`:'No current physical evidence available.';
+    const econ=e.economic_effect||{}, d=econ.delta||{}, unavailable='Не опубликовано в current registry';
+    if($('physical-economics'))$('physical-economics').innerHTML=[['Δ inflow',d.discounted_inflow_m??unavailable],['Δ outflow',d.discounted_outflow_m??unavailable],['Δ FCF',d.fcf_m??unavailable],['Official CHDD delta',d.chdd_m??x.delta_chdd_m??unavailable],['Authority',econ.authority||'Official CHDD']].map(([label,item])=>`<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(typeof item==='number'?money(item):value(item))}</strong></div>`).join('');
+    if($('physical-claim-boundary'))$('physical-claim-boundary').textContent=`${id||'Current registry unavailable'} · ${value(e.fidelity||'—')}. Organizer parity: ${value(o.status||'NOT_CONFIRMED')}. Historical H14-001 is not this candidate.`;
+    ensureCurrentDetails();ensurePhysicalDetails(s);
+  }
+  function ensureResultPhysical(){
+    const card=document.querySelector('#view-runs .compare-card.physical');if(!card)return;
+    if(!$('result-physical-facts')){const facts=document.createElement('div');facts.id='result-physical-facts';facts.className='result-physical-facts';facts.innerHTML='<div><span>Physical CHDD</span><strong id="result-physical-chdd">—</strong></div><div><span>Physical uplift</span><strong id="result-physical-uplift">—</strong></div><div><span>Verification</span><strong id="result-physical-verification">—</strong></div><div><span>Candidate</span><strong id="result-physical-id">—</strong></div>';card.append(facts)}
+  }
+  function paintResult(p){
+    ensureResultPhysical();
+    const physicalRun=p?.high_fidelity_verified===true||p?.replay?.physical_replay_verified===true;
+    const e=current(), x=e.provisional_strict_opm||{};
+    setText('result-tier',physicalRun?'PHYSICAL REPLAY · VERIFIED':'ПРОГНОЗНЫЙ РЕЗУЛЬТАТ · SURROGATE');
+    metricLabel('baseline',physicalRun?'Run baseline ЧДД':'Predicted baseline ЧДД');metricLabel('optimized',physicalRun?'Run winner ЧДД':'Predicted winner ЧДД');metricLabel('delta',physicalRun?'Run delta ЧДД':'Predicted delta ЧДД');metricLabel('uplift',physicalRun?'Run uplift':'Predicted uplift');
+    const download=$('download');if(download){download.textContent='Скачать wells_schedule.inc этого запуска';download.setAttribute('aria-label','Скачать run-specific wells_schedule.inc этого запуска')}
+    const actions=document.querySelector('#result-panel .result-actions');if(actions&&!$('download-note')){const note=document.createElement('p');note.id='download-note';note.className='download-note';actions.append(note)}
+    setText('download-note',physicalRun?'Run-specific schedule этого replay; physical submission claim показывается только через repository evidence.':'Прогнозный schedule этого run. Не является физически подтвержденным submission candidate.');
+    const panel=$('result-panel'), metrics=panel?.querySelector('.metrics');if(panel&&metrics&&!$('result-separation-note')){const note=document.createElement('div');note.id='result-separation-note';note.className='notice result-separation-note';note.innerHTML='<strong>Границы подтверждения.</strong> Прогнозный победитель не заменяет physical incumbent до отдельной физической проверки.';metrics.after(note)}
+    const compare=document.querySelector('#view-runs .compare-card.physical');if(compare){const h=compare.querySelector('h3'), text=compare.querySelector('p'), small=compare.querySelector('small');if(h)h.textContent='CURRENT PHYSICAL INCUMBENT';if(text)text.textContent=e.incumbent_id?`${e.incumbent_id} · отдельная physical evidence линия`:'Physical registry unavailable';if(small)small.textContent=`${value(e.fidelity||'PROVISIONAL_STRICT_OPM')} · Organizer parity: ${organizerLabel()}`}
+    setText('physical-compare',pct(x.uplift_percent));setText('result-physical-chdd',money(x.candidate_chdd_m));setText('result-physical-uplift',pct(x.uplift_percent));setText('result-physical-verification',x.reproduction_count===undefined?'—':`Local Strict OPM ${reproductionLabel()}`);setText('result-physical-id',e.incumbent_id);
+    const chain=$('decision-chain');if(chain){chain.classList.add('stepper','stepper-result-chain');chain.querySelectorAll('.pipeline-num').forEach(node=>node.classList.add('stepper-num'))}
+    const truth=$('mas-truth');if(truth)truth.textContent=p.mas_enabled?'MAS ON · MAS trace доступна в технических деталях; numerical optimizer остаётся authority':'MAS OFF · использован deterministic plan; agent trace не запускалась';
+  }
+  function paintScenarioContext(p){
+    const scenario=p||state.scenario;if(!scenario||!$('run-context'))return;
+    const h=scenario.optimization_horizon||{}, i=scenario.initial_state||{};
+    $('run-context').innerHTML=`<strong>${escapeHtml(scenarioLabel({id:scenario.scenario_id,label:scenario.label}))}</strong> · ${escapeHtml(scenario.well_count??'—')} скважин · ${escapeHtml(providerLabel($('provider')?.value))} · MAS ${$('mas')?.value==='true'?'ON':'OFF'} · бюджет ${escapeHtml($('budget')?.value)} · width ${escapeHtml($('search-width')?.value)} · начальное состояние ${escapeHtml(i.date||'демо')}`;
+  }
+  function normalizeLabels(){
+    const root=document.querySelector('.app-shell')||document, walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+    while(node=walker.nextNode()){const parent=node.parentElement;if(parent&&['SCRIPT','STYLE','PRE'].includes(parent.tagName))continue;node.nodeValue=node.nodeValue.replace(/224 месяца\s*·\s*224 месяца/g,'224 месяца').replace(/\(недоступен\)\s*\(недоступен\)/g,'(недоступен)')}
+    document.querySelectorAll('.stepper-overview .pipeline-num,.stepper-result .stepper-num,#decision-chain .pipeline-num').forEach(node=>node.classList.add('stepper-num'));
+  }
+  function paintAll(){
+    ensureOptimizationReference();ensureMasLegend();
+    if(state.status){paintOverview(state.status);paintReadiness(state.status);paintPhysical(state.status)}
+    if(state.result)paintResult(state.result);
+    normalizeLabels();
+  }
+  const priorReadiness=renderReadiness;renderReadiness=function(s){priorReadiness(s);paintReadiness(s)};
+  const priorStatus=renderStatus;renderStatus=function(s){priorStatus(s);state.status=s;paintAll()};
+  const priorPhysical=renderPhysical;renderPhysical=function(s,cap){priorPhysical(s,cap);paintAll()};
+  const priorResult=renderResult;renderResult=function(p){priorResult(p);state.result=p;paintAll()};
+  const priorInspector=renderInspector;renderInspector=function(p){priorInspector(p);paintScenarioContext(p);ensureOptimizationReference();ensureMasLegend()};
+  const priorContext=renderScenarioContext;renderScenarioContext=function(){priorContext();paintScenarioContext();ensureMasLegend()};
+  const priorNav=nav;nav=function(view){priorNav(view);paintAll()};
+  paintAll();
+  setTimeout(paintAll,0);
 })();
 </script>
 </html>'''
