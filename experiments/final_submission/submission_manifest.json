@@ -1,0 +1,48 @@
+{
+  "schema_version": "aios.track2.final-submission-manifest.v1",
+  "candidate_id": "R1-W6-RATE195",
+  "candidate_state": "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE",
+  "git_commit_sha": "7b731006e8aceb85d11cc7c42c1e10b3317452fa",
+  "constraint_profile_id": "aios-2026-track2-final-v1",
+  "constraint_profile_sha256": "37c66dfc6f24cbb76a3e16869b39f60d14c666e04d835656a6e8567ce92e9036",
+  "constraint_profile_source": "src/aios_track2/constraints/final_profile.py",
+  "management_start": "2007-01-01",
+  "management_end_exclusive": "2025-09-01",
+  "schedule_path": "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
+  "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+  "CHDD_m_rub": 11919.928708790138,
+  "CHDD_method": "OfficialChddAdapter/Official CHDD",
+  "CHDD_period_start": "2007-01-01",
+  "CHDD_period_end_exclusive": "2025-09-01",
+  "CHDD_historical_rows_included": 0,
+  "trajectory_fidelity": "provisional_strict_opm_pre_final_constraints",
+  "mandatory_repairs_count": 16,
+  "constraint_status": {
+    "total_injection": "not_revalidated_under_final_profile",
+    "total_liquid": "not_revalidated_under_final_profile",
+    "compensation": "not_revalidated_under_final_profile",
+    "reservoir_pressure": "not_revalidated_under_final_profile",
+    "producer_bhp": "not_revalidated_under_final_profile",
+    "injector_bhp": "not_revalidated_under_final_profile",
+    "repair_calendar": "violated",
+    "AIOS_period_only": "satisfied"
+  },
+  "physical_replay_ids": ["R1-W6-RATE195", "R1-W6-RATE195-well-volume"],
+  "source_registries": [
+    "experiments/physical_optimization_campaign/physical_incumbent.json",
+    "experiments/physical_optimization_campaign/candidate_materialization.json"
+  ],
+  "binding": {
+    "candidate_id": "R1-W6-RATE195",
+    "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "CHDD_m_rub": 11919.928708790138,
+    "CHDD_schedule_binding_pass": true
+  },
+  "submission_status": "BLOCKED_PRE_FINAL_CONSTRAINTS",
+  "submission_ready": false,
+  "submission_schedule_available": false,
+  "blockers": [
+    "mandatory well-6 repair 2009-12-01 to 2010-04-01 is absent",
+    "trajectory constraints have not been revalidated under the final profile"
+  ]
+}

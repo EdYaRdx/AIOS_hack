@@ -24,10 +24,7 @@
     "metadata_path": "../initial_state/initial_state_metadata.json"
   },
   "constraints": {
-    "max_producer_liquid_rate": 500.0,
-    "max_injection_rate": null,
-    "max_rate_change": null,
-    "allow_producer_to_injector_conversion": true
+    "constraint_profile_id": "aios-2026-track2-final-v1"
   },
   "provider": {
     "type": "team_surrogate",

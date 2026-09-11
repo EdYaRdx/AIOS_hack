@@ -77,6 +77,7 @@ from .search_plan import (
 )
 from .candidate_set import CandidateSet
 from .reference import REFERENCE_CANDIDATE_SCHEMA, ReferenceCandidate, VerifiedIncumbent, load_reference_candidate
+from .submission import FinalSubmissionUnavailable, final_submission_schedule, load_final_submission_manifest
 
 __all__ = [
     "ArtifactConfig",
@@ -108,6 +109,9 @@ __all__ = [
     "ReferenceCandidate",
     "VerifiedIncumbent",
     "load_reference_candidate",
+    "FinalSubmissionUnavailable",
+    "final_submission_schedule",
+    "load_final_submission_manifest",
     "EvidenceStatus",
     "ReadinessSnapshot",
     "build_readiness_snapshot",

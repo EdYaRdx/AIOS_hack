@@ -193,14 +193,14 @@ class ModelZScheduleWriter:
                 lines.append("WCONPROD")
                 for control in producers:
                     lines.append(
-                        f" '{control.well_id}' 'OPEN' 'LRAT' 1* 1* 1* {control.target_rate:.6g} 1* 50 1* 1* /"
+                        f" '{control.well_id}' 'OPEN' 'LRAT' 1* 1* 1* {control.target_rate:.17g} 1* 50 1* 1* /"
                     )
                 lines.extend(("/", ""))
             if injectors:
                 lines.append("WCONINJE")
                 for control in injectors:
                     lines.append(
-                        f" '{control.well_id}' 'WATER' 'OPEN' 'RATE' {control.target_rate:.6g} 1* 300 1* 1* /"
+                        f" '{control.well_id}' 'WATER' 'OPEN' 'RATE' {control.target_rate:.17g} 1* 300 1* 1* /"
                     )
                 lines.extend(("/", ""))
             if shut:

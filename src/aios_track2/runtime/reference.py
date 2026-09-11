@@ -12,6 +12,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from aios_track2.constraints import FINAL_TRACK2_CONSTRAINT_PROFILE, audit_final_schedule
 from aios_track2.data import ModelZScheduleParser
 from aios_track2.domain import Candidate
 from aios_track2.paths import discover_repo_root
@@ -53,14 +54,16 @@ class ReferenceCandidate:
     reproduction_count: int
     evidence_source: str
     schedule_relative_path: str
-    candidate_state: str = "INCUMBENT"
+    constraint_compliance: Mapping[str, Any]
+    candidate_state: str = "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE"
 
     def __post_init__(self) -> None:
         if not self.candidate.candidate_id.strip():
             raise ValueError("reference candidate id must not be blank")
-        if self.candidate_state != "INCUMBENT":
-            raise ValueError("verified reference candidate must remain INCUMBENT")
+        if self.candidate_state != "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE":
+            raise ValueError("historical physical reference must retain its pre-final-constraints state")
         object.__setattr__(self, "controls", _freeze(self.controls))
+        object.__setattr__(self, "constraint_compliance", _freeze(self.constraint_compliance))
 
     @property
     def candidate_id(self) -> str:
@@ -96,6 +99,15 @@ class ReferenceCandidate:
             "selected_well_slot_consumed": False,
             "beam_ranked": False,
             "automatic_promotion": False,
+            "constraint_profile_id": FINAL_TRACK2_CONSTRAINT_PROFILE.profile_id,
+            "constraint_profile_sha256": FINAL_TRACK2_CONSTRAINT_PROFILE.sha256,
+            "constraint_compliance": _thaw(self.constraint_compliance),
+            "submission_eligible": False,
+            "management_period": {
+                "start": FINAL_TRACK2_CONSTRAINT_PROFILE.management_start.isoformat(),
+                "end_exclusive": FINAL_TRACK2_CONSTRAINT_PROFILE.management_end_exclusive.isoformat(),
+                "months": FINAL_TRACK2_CONSTRAINT_PROFILE.management_months,
+            },
         }
 
 
@@ -107,6 +119,7 @@ def load_reference_candidate(repo_root: str | Path | None = None) -> ReferenceCa
     schedule_relative_path = str(registry["schedule"]["relative_path"])
     schedule_path = root / schedule_relative_path
     schedule = ModelZScheduleParser().parse(schedule_path).schedule
+    compliance = audit_final_schedule(schedule)
     reproduction = registry.get("independent_reproduction", {})
     replay_status = (
         "LOCAL_STRICT_OPM_REPRODUCED_2_OF_2"
@@ -117,7 +130,7 @@ def load_reference_candidate(repo_root: str | Path | None = None) -> ReferenceCa
         str(registry["candidate_id"]),
         schedule,
         metadata={
-            "candidate_state": "INCUMBENT",
+            "candidate_state": "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE",
             "reference_candidate": True,
             "immutable": True,
             "schedule_sha256": registry["schedule"]["sha256"],
@@ -138,6 +151,11 @@ def load_reference_candidate(repo_root: str | Path | None = None) -> ReferenceCa
         reproduction_count=int(reproduction.get("reproduction_count", 0)),
         evidence_source=str(registry.get("verification_source", "current_physical_incumbent_registry")),
         schedule_relative_path=schedule_relative_path,
+        constraint_compliance={
+            **compliance,
+            "final_constraint_compliant": False,
+            "reason": "mandatory well-6 repair is absent from the immutable historical schedule",
+        },
     )
 
 

@@ -200,6 +200,16 @@ class OptimizationRunReport:
             else "NOT_VALIDATION_READY"
         )
         payload["submission_ready"] = self.flags.get("submission_ready", False)
+        payload["candidate_state"] = self.optimized.candidate_state
+        payload["physical_validation_candidate_export_available"] = self.flags.get(
+            "physical_validation_candidate_export_available", False
+        )
+        payload["surrogate_unknown_does_not_block_opm_candidate_export"] = self.flags.get(
+            "surrogate_unknown_does_not_block_opm_candidate_export", False
+        )
+        payload["final_submission_download_remains_fail_closed"] = self.flags.get(
+            "final_submission_download_remains_fail_closed", True
+        )
         payload["search_feasible"] = self.flags.get("search_feasible", False)
         payload["validation_ready"] = self.flags.get("validation_ready", False)
         payload["trajectory_validated"] = self.flags.get("trajectory_validated", False)
@@ -265,9 +275,9 @@ class OptimizationRunReport:
             "required_for_incumbent": "PHYSICAL_VERIFIED",
             "allowed_states": [
                 "PREDICTED",
-                "PHYSICAL_PENDING",
+                "SCREENING",
+                "PHYSICAL_VALIDATION_REQUIRED",
                 "PHYSICAL_VERIFIED",
-                "INCUMBENT",
                 "SUBMISSION_APPROVED",
             ],
         }

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Mapping
+from typing import Any, Mapping
 
 from aios_track2.domain import ControlSchedule
 
@@ -47,6 +47,8 @@ class RepairOperation:
     date: str
     before: float
     after: float
+    before_mode: str | None = None
+    after_mode: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +61,7 @@ class ConstraintReport:
     constraint_status: Mapping[str, ConstraintStatus] = field(default_factory=dict)
     unknown_constraints: tuple[str, ...] = ()
     trajectory_checked: bool = False
+    diagnostics: Mapping[str, Any] = field(default_factory=dict)
 
     @property
     def hard_violations(self) -> tuple[ConstraintViolation, ...]:
@@ -82,6 +85,8 @@ class ConstraintReport:
         statuses.update(report.constraint_status)
         unknown = tuple(dict.fromkeys((*self.unknown_constraints, *report.unknown_constraints)))
         violations = (*self.violations, *report.violations)
+        diagnostics = dict(self.diagnostics)
+        diagnostics.update(report.diagnostics)
         hard = any(item.kind is ConstraintKind.HARD_REJECT for item in violations)
         return ConstraintReport(
             feasible=not hard,
@@ -92,6 +97,7 @@ class ConstraintReport:
             constraint_status=statuses,
             unknown_constraints=unknown,
             trajectory_checked=True,
+            diagnostics=diagnostics,
         )
 
 
@@ -101,3 +107,4 @@ class TrajectoryConstraintReport:
     constraint_status: Mapping[str, ConstraintStatus] = field(default_factory=dict)
     violations: tuple[ConstraintViolation, ...] = ()
     unknown_constraints: tuple[str, ...] = ()
+    diagnostics: Mapping[str, Any] = field(default_factory=dict)

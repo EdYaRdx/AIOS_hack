@@ -114,7 +114,7 @@ def test_repository_provenance_degrades_when_git_is_unavailable(
 
 
 def test_public_ensemble_paths_redact_external_and_resolve_relative_members(tmp_path: Path) -> None:
-    external = tmp_path / "private" / "model"
+    external = ROOT.parent / "external-private" / "model"
     payload = _public_provider_item(
         {
             "type": "team_surrogate_ensemble",

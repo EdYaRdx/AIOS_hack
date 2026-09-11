@@ -32,6 +32,9 @@ from aios_track2.runtime import (
     check_artifacts,
     load_current_physical_incumbent,
     load_reference_candidate,
+    FinalSubmissionUnavailable,
+    final_submission_schedule,
+    load_final_submission_manifest,
 )
 from aios_track2.runtime.explanation import build_scenario_inspector
 from aios_track2.paths import discover_repo_root
@@ -54,7 +57,6 @@ logger = logging.getLogger(__name__)
 
 _H14_GOLDEN_MANIFEST = Path("experiments/phase17/golden_physical_incumbent.json")
 _H14_REPRODUCTION = Path("experiments/phase17/product_reproduction.json")
-_PHYSICAL_SUBMISSION_SCHEDULE = Path("experiments/final_submission/wells_schedule.inc")
 
 
 class ScenarioCatalogError(ValueError):
@@ -141,7 +143,7 @@ def _load_current_physical_evidence(repo_root: str | Path) -> dict[str, Any]:
             "status": "AVAILABLE",
             "incumbent_id": manifest["incumbent_id"],
             "candidate_id": manifest["candidate_id"],
-            "label": "CURRENT_PHYSICAL_INCUMBENT",
+            "label": "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE",
             "display_name": "well 6 injector RATE195",
             "historical_incumbent_id": GOLDEN_INCUMBENT_ID,
             "predicted_surrogate": {
@@ -195,8 +197,8 @@ def _load_current_physical_evidence(repo_root: str | Path) -> dict[str, Any]:
         }
 
 
-def _physical_submission_schedule(repo_root: str | Path) -> tuple[Path, dict[str, Any]]:
-    """Return the submitted physical schedule after validating registry identity."""
+def _physical_reference_schedule(repo_root: str | Path) -> tuple[Path, dict[str, Any]]:
+    """Return the immutable historical reference after registry validation."""
 
     root = Path(repo_root).resolve()
     registry = load_current_physical_incumbent(root)
@@ -212,24 +214,24 @@ def _physical_submission_schedule(repo_root: str | Path) -> tuple[Path, dict[str
         or not schedule_metadata.get("sha256")
     ):
         raise PhysicalVerificationError(
-            "PHYSICAL_SUBMISSION_METADATA_INVALID",
-            "current physical submission metadata is invalid",
+            "PHYSICAL_REFERENCE_METADATA_INVALID",
+            "historical physical reference metadata is invalid",
             status_code=503,
         )
 
-    schedule_path = root / _PHYSICAL_SUBMISSION_SCHEDULE
+    schedule_path = root / str(schedule_metadata["relative_path"])
     if not schedule_path.is_file():
         raise PhysicalVerificationError(
-            "PHYSICAL_SUBMISSION_SCHEDULE_UNAVAILABLE",
-            "authoritative physical submission schedule is unavailable",
+            "PHYSICAL_REFERENCE_SCHEDULE_UNAVAILABLE",
+            "historical physical reference schedule is unavailable",
             status_code=503,
         )
     actual_hash = hashlib.sha256(schedule_path.read_bytes()).hexdigest()
     expected_hash = str(schedule_metadata["sha256"]).lower()
     if actual_hash != expected_hash:
         raise PhysicalVerificationError(
-            "PHYSICAL_SUBMISSION_SCHEDULE_HASH_MISMATCH",
-            "authoritative physical submission schedule does not match current registry",
+            "PHYSICAL_REFERENCE_SCHEDULE_HASH_MISMATCH",
+            "historical physical reference schedule does not match its registry",
             status_code=503,
         )
     return schedule_path, registry
@@ -343,6 +345,10 @@ def build_status_payload() -> dict[str, Any]:
     )
     h14_evidence = _load_h14_evidence(root)
     current_physical_evidence = _load_current_physical_evidence(root)
+    try:
+        final_submission = load_final_submission_manifest(root)
+    except FinalSubmissionUnavailable as exc:
+        final_submission = {"submission_ready": False, "submission_status": "UNAVAILABLE", "error": str(exc)}
     strict_opm = check_strict_opm_capability(root).to_dict()
     try:
         artifact_delivery = check_artifacts(root)
@@ -382,6 +388,7 @@ def build_status_payload() -> dict[str, Any]:
         "h14_evidence": h14_evidence,
         "physical_incumbent": current_physical_evidence,
         "verified_physical_incumbent": _reference_metadata_payload(root),
+        "final_submission": final_submission,
         "physical_verification": {
             "stored_h14_status": h14_evidence.get("status", "UNAVAILABLE"),
             "stored_h14_evidence_available": h14_evidence.get("status") == "AVAILABLE",
@@ -474,7 +481,7 @@ def _html() -> bytes:
 </section>
 
 <section id='result' class='workspace-section' hidden>
-<div class='result-head'><div><p class='section-kicker'>Results</p><h2 id='result-title'>Run result</h2></div><a id='download' class='download' href='#'>Download wells_schedule.inc</a></div>
+<div class='result-head'><div><p class='section-kicker'>Results</p><h2 id='result-title'>Run result</h2></div><a id='download' class='download' href='#'>Download predicted-run schedule</a></div>
 <span id='result-tier' class='result-tier'>PREDICTED_SURROGATE / PROVISIONAL</span>
 <div class='metrics'><div class='metric'><span class='metric-label'>Predicted baseline CHDD</span><strong id='baseline'>-</strong><small>Official CHDD on provider trajectory</small></div><div class='metric'><span class='metric-label'>Predicted optimized CHDD</span><strong id='optimized'>-</strong><small>Selected candidate</small></div><div class='metric'><span class='metric-label'>Predicted delta CHDD</span><strong id='delta'>-</strong><small>Candidate minus baseline</small></div><div class='metric'><span class='metric-label'>Predicted uplift %</span><strong id='uplift'>-</strong><small>Relative predicted change</small></div><div class='metric'><span class='metric-label'>Runtime</span><strong id='runtime'>-</strong><small>Server execution time</small></div></div>
 <p class='provenance' id='run-provenance'></p><div class='badges' id='badges'></div><p class='muted' id='provider-status'></p><p class='muted' id='search-accounting'></p><p class='status error' id='run-warning'></p>
@@ -1174,7 +1181,7 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
     @app.get("/api/physical-incumbent/schedule")
     def download_physical_incumbent_schedule() -> Any:
         try:
-            schedule_path, registry = _physical_submission_schedule(root)
+            schedule_path, registry = _physical_reference_schedule(root)
             expected = registry["expected_result"]
             schedule_hash = registry["schedule"]["sha256"]
             return FileResponse(
@@ -1185,6 +1192,7 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
                     "X-AIOS-Physical-Candidate": str(registry["candidate_id"]),
                     "X-AIOS-Physical-CHDD-M": str(expected["official_chdd_m"]),
                     "X-AIOS-Physical-SHA256": str(schedule_hash),
+                    "X-AIOS-Candidate-State": "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE",
                 },
             )
         except PhysicalVerificationError as exc:
@@ -1192,6 +1200,30 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
                 status_code=exc.status_code,
                 detail={"code": exc.code, "message": str(exc)},
             ) from exc
+
+    @app.get("/api/final-submission")
+    def final_submission_status() -> dict[str, Any]:
+        try:
+            return load_final_submission_manifest(root)
+        except FinalSubmissionUnavailable as exc:
+            raise HTTPException(status_code=503, detail={"code": exc.code, "message": str(exc)}) from exc
+
+    @app.get("/api/final-submission/schedule")
+    def download_final_submission_schedule() -> Any:
+        try:
+            schedule_path, manifest = final_submission_schedule(root)
+            return FileResponse(
+                schedule_path,
+                filename="wells_schedule.inc",
+                media_type="text/plain",
+                headers={
+                    "X-AIOS-Final-Candidate": str(manifest["candidate_id"]),
+                    "X-AIOS-Final-SHA256": str(manifest["schedule_sha256"]),
+                    "X-AIOS-Submission-Status": "SUBMISSION_APPROVED",
+                },
+            )
+        except FinalSubmissionUnavailable as exc:
+            raise HTTPException(status_code=409, detail={"code": exc.code, "message": str(exc)}) from exc
 
     @app.post("/api/physical-verifications")
     def create_physical_verification(request: Any = Body(...)) -> dict[str, Any]:
@@ -1273,7 +1305,22 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
     @app.get("/api/runs/{run_id}/schedule")
     def download_schedule(run_id: str) -> Any:
         try:
-            return FileResponse(service.schedule_path(run_id), filename="wells_schedule.inc", media_type="text/plain")
+            schedule = service.schedule_path(run_id)
+            try:
+                payload = service.get(run_id)
+            except KeyError:
+                payload = {}
+            candidate_state = str(payload.get("candidate_state", "PHYSICAL_VALIDATION_REQUIRED"))
+            return FileResponse(
+                schedule,
+                filename="wells_schedule.inc",
+                media_type="text/plain",
+                headers={
+                    "X-AIOS-Artifact-Class": "physical-validation-candidate",
+                    "X-AIOS-Candidate-State": candidate_state,
+                    "X-AIOS-Final-Submission": "false",
+                },
+            )
         except KeyError as exc:
             raise HTTPException(status_code=404, detail={"code": "RUN_NOT_FOUND", "message": "run not found"}) from exc
 

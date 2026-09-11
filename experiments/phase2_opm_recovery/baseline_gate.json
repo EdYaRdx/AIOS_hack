@@ -1,0 +1,55 @@
+{
+  "schema_version": "aios.track2.phase2-baseline-gate.v1",
+  "runner_type": "dedicated_research_container",
+  "candidate_id": "R1-W6-RATE195",
+  "schedule": "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
+  "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+  "months": 224,
+  "simulator_name": "strict-opm-flow",
+  "simulator_version": "2026.04",
+  "opm_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+  "womt_source": "well_volume",
+  "baseline_gate": {
+    "schedule_identity": "PASS",
+    "simulation": "PASS",
+    "trajectory_extraction": "PASS",
+    "official_chdd": "PASS",
+    "overall": "PASS"
+  },
+  "known_incumbent_replay": {
+    "status": "SUCCEEDED",
+    "official_chdd_m": 11919.928708790138,
+    "expected_chdd_m": 11919.928708790138,
+    "absolute_diff_m": 0.0,
+    "baseline_chdd_m": 11773.948156824054,
+    "delta_chdd_m": 145.98055196608402,
+    "uplift_percent": 1.2398606654427577,
+    "replay_schedule_sha256": "36C9DA6ECEE130B26F171AB867B025345BA574CE3A552ECA8BD236B8A5B0E612",
+    "compatibility_manifest_sha256": "dff4eb4db8b626c1bce07f379c92ad62422c032d62530840eef771232033b70b",
+    "flow_runtime_s": 1117.9089377000055,
+    "runtime_s": 1164.3798893999774,
+    "trajectory_source_max_date": "2025-08-01",
+    "official_chdd_diagnostics": {
+      "duplicateWellMonths": 0,
+      "invalidDates": 0,
+      "negativeDiffRows": 0,
+      "negativeNonOilDiffRows": 0,
+      "negativeOilRows": 0,
+      "outOfRangeRates": 0,
+      "technicalResetRows": 0,
+      "warnings": []
+    },
+    "record": "experiments/phase2_opm_recovery/runs/R1-W6-RATE195-well-volume.opm-replay.json",
+    "contract": "experiments/phase2_opm_recovery/runs/R1-W6-RATE195-well-volume.json"
+  },
+  "configuration_diagnostic": {
+    "first_attempt_womt_source": "completion_volume",
+    "first_attempt_official_chdd_m": 11924.003255722224,
+    "first_attempt_absolute_diff_m": 4.07454693208638,
+    "first_attempt_status": "SUCCEEDED_BUT_NOT_BASELINE_MATCH",
+    "first_attempt_contract": "experiments/phase2_opm_recovery/runs/R1-W6-RATE195.json",
+    "resolution": "Use the historical well_volume scoring setting; no numerical production code was changed."
+  },
+  "new_physical_candidates_allowed": true,
+  "rate190_run_in_phase2": false
+}

@@ -124,22 +124,28 @@ def test_canonical_scenario_runs_through_api_with_team_surrogate(tmp_path):
     assert response.status_code == 200, response.text
     payload = response.json()
     assert payload["scenario_id"] == "baseline-real-initial-state-v1"
-    assert payload["baseline_npv_m"] == pytest.approx(5185.243088568884, abs=1e-6)
-    assert payload["optimized_npv_m"] == pytest.approx(5233.225587624789, abs=1e-6)
-    assert payload["delta_npv_m"] == pytest.approx(47.982499055905464, abs=1e-6)
+    assert payload["baseline_npv_m"] is None
+    assert payload["optimized_npv_m"] is None
+    assert payload["delta_npv_m"] is None
+    assert payload["constraint_summary"]["constraint_status"]["total_injection"] == "violated"
+    assert payload["constraint_summary"]["constraint_status"]["total_liquid"] == "violated"
+    assert payload["constraint_summary"]["constraint_status"]["reservoir_pressure"] == "unknown"
+    assert payload["submission_ready"] is False
+    assert payload["candidate_state"] == "PHYSICAL_VALIDATION_REQUIRED"
+    assert payload["physical_validation_candidate_export_available"] is True
+    assert payload["surrogate_unknown_does_not_block_opm_candidate_export"] is True
+    assert payload["final_submission_download_remains_fail_closed"] is True
     assert payload["provider_status"]["artifact"]["artifact_id"] == "wellst-v1-ec95df7f7c95"
     assert payload["scenario_inspector"]["optimization_horizon"]["months"] == 224
     assert payload["scenario_inspector"]["evaluation_horizon"]["months"] == 224
     assert payload["schedule_parseback"]["supported_subset_match"] is True
-    assert payload["economics"]["predicted"]["baseline"]["basis"]["authority"] == (
-        "OfficialChddAdapter/Official CHDD"
-    )
-    assert payload["economics"]["decomposition"]["delta"]["chdd_m"] == pytest.approx(
-        payload["delta_npv_m"]
-    )
     assert payload["replay"]["semantic_status"] == "SUPPORTED_SUBSET_PARSED_NOT_PHYSICALLY_REPLAYED"
     assert payload["replay"]["physical_replay_verified"] is False
-    assert client.get(f"/api/runs/{payload['run_id']}/schedule").status_code == 200
+    candidate_download = client.get(f"/api/runs/{payload['run_id']}/schedule")
+    assert candidate_download.status_code == 200
+    assert candidate_download.headers["X-AIOS-Candidate-State"] == "PHYSICAL_VALIDATION_REQUIRED"
+    assert candidate_download.headers["X-AIOS-Final-Submission"] == "false"
+    assert client.get("/api/final-submission/schedule").status_code == 409
 
 
 def test_ui_exposes_canonical_and_quick_demo_provenance():

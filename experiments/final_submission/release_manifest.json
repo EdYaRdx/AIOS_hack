@@ -1,11 +1,14 @@
 ﻿{
     "schema_version":  "aios.track2.final-submission.release-manifest.v1",
-    "release_kind":  "local_release_candidate",
+    "release_kind":  "legacy_pre_final_constraints_snapshot",
+    "superseded_by":  "experiments/final_submission/submission_manifest.json",
     "generated_at":  "2026-09-10",
     "current_physical_incumbent":  {
                                        "candidate_id":  "R1-W6-RATE195",
                                        "schedule_relative_path":  "experiments/physical_optimization_campaign/schedules/R1-W6-RATE195.inc",
-                                       "final_submission_schedule":  "experiments/final_submission/wells_schedule.inc",
+                                       "legacy_schedule_snapshot":  "experiments/final_submission/wells_schedule.inc",
+                                       "candidate_state":  "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE",
+                                       "submission_eligible":  false,
                                        "schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
                                        "schedule_size_bytes":  1063391,
                                        "AIOS_management_start":  "2007-01-01",
@@ -69,7 +72,8 @@
                               "artifact_id":  "wellst-v1-ec95df7f7c95",
                               "checkpoint_sha256":  "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444",
                               "install_path":  "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
-                              "weights_included_in_release_zip":  false,
+                              "weights_tracked_in_repository":  true,
+                              "weights_in_legacy_release_zip":  false,
                               "missing_artifact_behavior":  "typed provider-unavailable error"
                           },
     "predicted_lane":  {
@@ -99,7 +103,7 @@
                            "economic_authority":  "OfficialChddAdapter/Official CHDD"
                        },
     "organizer_native_status":  "NOT_CONFIRMED",
-    "release_zip_excludes":  [
+    "legacy_release_zip_excludes":  [
                                  ".env",
                                  "tokens",
                                  "venv",

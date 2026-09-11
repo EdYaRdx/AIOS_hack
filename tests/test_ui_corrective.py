@@ -67,11 +67,12 @@ def test_physical_and_predicted_schedule_downloads_are_explicit_and_separate(tmp
     registry = load_current_physical_incumbent(ROOT)
     final_schedule = ROOT / "experiments" / "final_submission" / "wells_schedule.inc"
 
-    assert "Скачать wells_schedule.inc physical incumbent" in html
+    assert "Скачать physical reference" in html
+    assert "Скачать FINAL wells_schedule.inc для сдачи" in html
     assert "/api/physical-incumbent/schedule" in html
     assert "Обычный запуск выполняет MAS + numerical optimization на surrogate и формирует прогнозный результат." in html
     assert "Он не заменяет current physical incumbent без отдельного Strict OPM replay." in html
-    assert "R1-W6-RATE195 — сохранённый физически проверенный incumbent." in html
+    assert "PRE-FINAL-CONSTRAINTS PHYSICAL REFERENCE" in html
     assert "Повторный Strict OPM replay в текущем Docker environment недоступен" in html
     assert "Это schedule конкретного predicted run. Он не является current physical submission candidate." in html
     assert ("1" + ".29%") not in html

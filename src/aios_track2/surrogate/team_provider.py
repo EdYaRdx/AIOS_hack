@@ -158,6 +158,7 @@ class EnsembleTeamSurrogateTrajectoryProvider:
                 "uncertainty_available": False,
                 "uncertainty_calibrated": False,
                 "ood_status": "not_available_in_uncalibrated_ensemble",
+                "available_fields": list(self._TARGET_FIELDS),
             }
         )
         return Trajectory(

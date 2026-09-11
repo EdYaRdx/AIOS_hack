@@ -3,7 +3,7 @@
     "current":  {
                     "candidate_id":  "R1-W6-RATE195",
                     "lane":  "physical",
-                    "status":  "CURRENT_PHYSICAL_INCUMBENT",
+                    "status":  "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE",
                     "fidelity":  "provisional_strict_opm",
                     "well_id":  "6",
                     "role":  "injector",

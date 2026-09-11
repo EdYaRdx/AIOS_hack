@@ -10,11 +10,51 @@ trajectory surrogate и официальным расчётом чистого �
 траекторию, а <code>OfficialChddAdapter</code> считает экономику. На выходе создаются
 <code>RunResult</code>, диагностический отчёт и <code>wells_schedule.inc</code>.
 
-> **Статус:** release candidate. Основной runtime, API/UI и воспроизводимый
-> контур расчётов готовы к демонстрации. Текущий физический результат
-> воспроизведён в двух независимых локальных Strict OPM расчётах.
-> Organizer-native Model Z validation остаётся отдельным внешним этапом и в
-> текущих результатах не заявляется.
+> **Статус:** production-hardening candidate. `R1-W6-RATE195` воспроизведён
+> Strict OPM дважды, но является только
+> `PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE`: в нём отсутствует обязательный
+> ремонт скважины 6. Поэтому final submission download закрыт до появления
+> нового physical-verified кандидата под финальным профилем.
+
+> `CODE_FREEZE_READY=true` and `SUBMISSION_READY=false` are intentionally
+> independent. A run schedule marked `PHYSICAL_VALIDATION_REQUIRED` is a
+> non-final Strict OPM input with SHA/provenance; only
+> `/api/final-submission/schedule` is the fail-closed final submission download.
+
+## FINAL Track 2 constraints
+
+Единый runtime profile `aios-2026-track2-final-v1` задаёт период управления
+AIOS `2007-01-01` → `2025-09-01` exclusive (224 месячных точки), суммарную
+закачку воды `<=600 m3/day`, суммарную добычу жидкости `<=600 m3/day`,
+предпочтительный trailing 3-month коэффициент компенсации `0.85..1.15`,
+среднее пластовое давление `>=108 atm`, BHP добывающих `>=50 atm`, BHP
+нагнетательных `<=300 atm` и 16 обязательных `[start,end)` repair windows.
+
+History до `2006-12-31` разрешена только для initialization/context. Она не
+попадает ни в выдаваемый `.inc`, ни в submitted CHDD. Compensation — warning и
+ranking preference, а не выдуманный hard threshold. Если provider не выдаёт
+reservoir pressure, результат явно получает
+`UNVALIDATED_AT_SURROGATE_FIDELITY` и не может стать submission-approved.
+
+Predicted run, historical physical reference, current-profile physical
+verification и final submission — разные состояния и разные download
+границы. Единственный authoritative submission state находится в
+`experiments/final_submission/submission_manifest.json`; exact schedule bytes,
+candidate id и CHDD связаны SHA-256 binding.
+
+### Evaluator-facing interpretation
+
+- UI demonstrates the AIOS decision-making pipeline; it is not evidence of a
+  physical reservoir replay.
+- Surrogate outputs are predicted screening results, not physical truth.
+- A non-final `wells_schedule.inc` may be exported with candidate SHA-256 and
+  provenance for Strict OPM validation.
+- Strict OPM is the separate high-fidelity physical-validation lane.
+- The FINAL submission download remains fail-closed until physical validation
+  and submission approval.
+- Final CHDD must be bound to the exact submitted schedule SHA-256.
+- Track 2 submitted schedule and CHDD cover only `2007-01-01` through
+  `2025-09-01` exclusive; historical controls and economics are excluded.
 
 ## Быстрый запуск через Docker
 
@@ -151,7 +191,7 @@ diagnostics, history и скачивание <code>wells_schedule.inc</code>.
 | Экономика | immutable organizer CHDD через <code>OfficialChddAdapter</code> |
 | UI/API | FastAPI, локальный <code>http://127.0.0.1:8000</code> |
 | Python | <code>&gt;=3.11,&lt;3.13</code> |
-| Local release candidate | <code>READY</code>: код, конфигурация, Docker Compose, artifact и final packet находятся в checkout |
+| Code freeze gate | <code>READY</code>: constraints, repairs, AIOS-only export, fail-closed submission, tracked artifact, fresh-snapshot checks and tests pass; host-side Docker build/runtime/UI/API validation passed |
 | External submission gate | <code>OPEN</code>: organizer-native validation и защищённые labels не доступны локально |
 
 ## Идея решения

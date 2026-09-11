@@ -1,0 +1,81 @@
+{
+  "candidate_id": "R1-W6-RATE195",
+  "failure_code": null,
+  "hashes": {
+    "compatibility_manifest_sha256": "e56ca210947f3fa110ee0b6e8dab596708c4c505001efc6006a074737074c3fb",
+    "input_schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "replay_schedule_sha256": "36C9DA6ECEE130B26F171AB867B025345BA574CE3A552ECA8BD236B8A5B0E612",
+    "trajectory_output": {
+      "files_sha256": {
+        "controls.npy": "82da21f4ed5e65f26edefde49360d75b2cf87fefef6b1cc39f4d11bcbb4e656e",
+        "initial_dynamic_state.npy": "c782fdc54015bb10b68909e34beddb7acee03d36d04096bcf8d151cde9386fef",
+        "native_completion_summary.csv": "c64d93682e2f68408bd96e4c1e32763a182841d35539b2c64410b128a1469e68",
+        "native_summary.csv": "6e06c4a1746b76a6b4311a2531aec35af4459f7b3805879135ca29eba6b46dff",
+        "native_summary_full.csv": "e05a063764f6ce53f15d5b10cfcc2931ccc7ae2a4de2009ba7fc1a868f2bea17",
+        "pre_start_cumulative.npz": "ca1ead769eb402a062156563922239781f32f879cd6d0dce9c159f49fa77f054",
+        "raw.csv": "fa75785498dc642a659e235b7159102858d25ee7534220512ab17dabc2300175",
+        "scenario.json": "96bd5d63f77f6b7b863bf416eda99ab34490ad52cd6fb71168fd3a1b7b9648c8",
+        "static_well_features.npy": "3d0ea2eb6972ac900317b6506fb3f0bfaedeb8152bfdb5e408dab98db60fc1bc"
+      },
+      "path": "C:\\Projects\\AIOS_hack\\outputs\\phase2_opm_recovery\\R1-W6-RATE195.opm_case\\labels",
+      "provenance": "provisional_strict_opm",
+      "scenario_id": "opm-provisional-R1-W6-RATE195.opm_case",
+      "scenario_sha256": "96bd5d63f77f6b7b863bf416eda99ab34490ad52cd6fb71168fd3a1b7b9648c8",
+      "womt_source": "completion_volume"
+    }
+  },
+  "logs": {
+    "case_root": "outputs/phase2_opm_recovery/R1-W6-RATE195.opm_case",
+    "stderr": {
+      "bytes": 0,
+      "path": "outputs/phase2_opm_recovery/R1-W6-RATE195.opm_case/opm_output/flow.stderr.log",
+      "present": true
+    },
+    "stdout": {
+      "bytes": 1075747,
+      "path": "outputs/phase2_opm_recovery/R1-W6-RATE195.opm_case/opm_output/flow.stdout.log",
+      "present": true
+    }
+  },
+  "official_chdd": {
+    "diagnostics": {
+      "duplicateWellMonths": 0,
+      "excludedNegativeDates": [],
+      "excludedNegativeRows": 0,
+      "ignoredBlankWells": 0,
+      "invalidDates": 0,
+      "negativeDiffRows": 0,
+      "negativeNonOilDiffRows": 0,
+      "negativeOilRows": 0,
+      "outOfRangeRates": 0,
+      "sourceMaxDate": "2025-08-01",
+      "technicalResetDates": [],
+      "technicalResetRows": 0,
+      "warnings": []
+    },
+    "status": "PASS",
+    "value_m": 11924.003255722224
+  },
+  "physical_output": {
+    "baseline_chdd_m": 11773.948156824054,
+    "delta_chdd_m": 150.0550988981704,
+    "evidence_source": "local_strict_opm",
+    "fidelity": "provisional_strict_opm",
+    "official_chdd_m": 11924.003255722224,
+    "status": "PASS",
+    "uplift_percent": 1.2744671277595194
+  },
+  "replay_record_path": "experiments/phase2_opm_recovery/runs/R1-W6-RATE195.opm-replay.json",
+  "resumed": true,
+  "runner_type": "dedicated_research_container",
+  "schema_version": "aios.track2.strict-opm-runner-contract.v1",
+  "simulation": {
+    "failure_code": null,
+    "flow_runtime_s": 1144.3292707999935,
+    "runtime_s": 1188.1906771000067,
+    "simulator_name": "strict-opm-flow",
+    "simulator_version": "2026.04",
+    "status": "PASS"
+  },
+  "status": "SUCCEEDED"
+}

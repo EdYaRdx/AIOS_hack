@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import json
 from pathlib import Path
 
 import pytest
@@ -50,13 +51,16 @@ def test_reference_is_injected_without_challenger_budget_or_promotion(tmp_path: 
     scenario = load_optimization_scenario(ROOT / "configs/phase1.known_stub.json")
     scenario = replace(scenario, artifacts=replace(scenario.artifacts, output_root=tmp_path / "runs"))
 
-    payload = optimize_scenario(scenario).to_dict()
+    result = optimize_scenario(scenario)
+    payload = result.to_dict()
     reference = payload["verified_physical_incumbent"]
     pool = payload["candidate_pool"]
     accounting = payload["optimizer_diagnostics"]["budget_accounting"]
 
     assert reference["candidate_id"] == "R1-W6-RATE195"
-    assert reference["candidate_state"] == "INCUMBENT"
+    assert reference["candidate_state"] == "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE"
+    assert reference["submission_eligible"] is False
+    assert reference["constraint_compliance"]["repair_calendar_pass"] is False
     assert reference["challenger_budget_consumed"] is False
     assert reference["automatic_promotion"] is False
     assert reference["predicted_score"] is None
@@ -69,6 +73,23 @@ def test_reference_is_injected_without_challenger_budget_or_promotion(tmp_path: 
     assert payload["selected"]["candidate_id"] != "R1-W6-RATE195"
     assert payload["promotion_gate"]["automatic_promotion"] is False
     assert payload["promotion_gate"]["required_for_incumbent"] == "PHYSICAL_VERIFIED"
+    assert payload["candidate_state"] == "PHYSICAL_VALIDATION_REQUIRED"
+    assert payload["selected"]["candidate_state"] == "PHYSICAL_VALIDATION_REQUIRED"
+    assert payload["physical_validation_candidate_export_available"] is True
+    assert payload["surrogate_unknown_does_not_block_opm_candidate_export"] is True
+    assert payload["final_submission_download_remains_fail_closed"] is True
+    manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
+    assert manifest["physical_validation_candidate"]["export_available"] is True
+    assert manifest["physical_validation_candidate"]["schedule_sha256"] == manifest["schedule_sha256"]
+    assert manifest["CHDD_m_rub"] is None
+    assert manifest["predicted_CHDD_m_rub"] is not None
+    assert manifest["submission_ready"] is False
+    client = TestClient(create_app(repo_root=ROOT, output_root=tmp_path / "runs"))
+    candidate_download = client.get(f"/api/runs/{result.run_id}/schedule")
+    assert candidate_download.status_code == 200
+    assert candidate_download.headers["X-AIOS-Candidate-State"] == "PHYSICAL_VALIDATION_REQUIRED"
+    assert candidate_download.headers["X-AIOS-Final-Submission"] == "false"
+    assert client.get("/api/final-submission/schedule").status_code == 409
 
 
 def test_ui_and_api_expose_score_separation_and_promotion_gate() -> None:
@@ -87,6 +108,7 @@ def test_ui_and_api_expose_score_separation_and_promotion_gate() -> None:
     assert response.status_code == 200, response.text
     payload = response.json()
     assert payload["candidate_id"] == "R1-W6-RATE195"
-    assert payload["candidate_state"] == "INCUMBENT"
+    assert payload["candidate_state"] == "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE"
+    assert payload["submission_eligible"] is False
     assert payload["verified_physical_score"] == 11919.928708790138
     assert payload["reproduction_count"] == 2

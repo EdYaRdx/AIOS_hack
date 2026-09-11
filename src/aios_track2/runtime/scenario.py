@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from aios_track2.config import get_polza_settings, load_json_config
-from aios_track2.constraints import ConstraintConfig
+from aios_track2.constraints import ConstraintConfig, constraint_config_from_payload
 from aios_track2.data import ModelZScheduleParser
 from aios_track2.domain import (
     ControlSchedule,
@@ -202,7 +202,7 @@ def load_optimization_scenario(path: str | Path) -> OptimizationScenario:
                 date.fromisoformat(str(evaluation_horizon_payload["start"])),
                 int(evaluation_horizon_payload["months"]),
             ),
-            constraints=ConstraintConfig(**payload["constraints"]),
+            constraints=constraint_config_from_payload(payload["constraints"]),
             provider=ProviderConfig(
                 str(payload["provider"]["type"]),
                 _parse_provider_settings(payload["provider"], source_path.parent),

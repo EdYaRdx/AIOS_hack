@@ -1,6 +1,32 @@
 ﻿{
     "schema_version":  "aios.track2.authoritative-release-state.v1",
-    "generated_at":  "2026-09-10",
+    "generated_at":  "2026-09-11",
+    "submission_gate_authority":  "experiments/final_submission/submission_manifest.json",
+    "host_side_docker_validation":  {
+                                         "evidence_source":  "host_operator_attestation_outside_restricted_codex_shell",
+                                         "validated_at":  "2026-09-11",
+                                         "docker_compose_build":  "PASS",
+                                         "docker_compose_up":  "PASS",
+                                         "docker_compose_ps":  "UP_HEALTHY",
+                                         "container_healthy":  true,
+                                         "ui_root_http":  "PASS",
+                                         "fastapi_docs_http":  "PASS",
+                                         "api_smoke_pass":  true,
+                                         "ui_smoke_pass":  true
+                                     },
+    "gate_semantics":  {
+                            "CODE_FREEZE_READY":  true,
+                            "SUBMISSION_READY":  false,
+                            "PHYSICAL_VALIDATION_CANDIDATE_EXPORT_AVAILABLE":  true,
+                            "SURROGATE_UNKNOWN_DOES_NOT_BLOCK_OPM_CANDIDATE_EXPORT":  true,
+                            "FINAL_SUBMISSION_DOWNLOAD_REMAINS_FAIL_CLOSED":  true,
+                            "candidate_lifecycle":  [
+                                                        "PREDICTED_OR_SCREENING",
+                                                        "PHYSICAL_VALIDATION_REQUIRED",
+                                                        "PHYSICAL_VERIFIED",
+                                                        "SUBMISSION_APPROVED"
+                                                    ]
+                        },
     "track":  2,
     "product":  {
                     "name":  "AIOS Track 2",
@@ -30,8 +56,10 @@
                           "official_chdd_authority":  "OfficialChddAdapter/Official CHDD",
                           "organizer_native_status":  "NOT_CONFIRMED",
                           "historical_incumbent_id":  "H14-001-consensus-injector-6-rate-200",
-                          "final_schedule_relative_path":  "experiments/final_submission/wells_schedule.inc",
-                          "final_schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b"
+                          "legacy_schedule_relative_path":  "experiments/final_submission/wells_schedule.inc",
+                          "legacy_schedule_sha256":  "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+                          "candidate_state":  "PRE_FINAL_CONSTRAINTS_PHYSICAL_REFERENCE",
+                          "submission_eligible":  false
                       },
     "predicted_lane":  {
                            "provider":  "team_surrogate",
@@ -49,9 +77,9 @@
     "runtime":  {
                     "docker_image_tag":  "aios-track2:compose",
                     "docker_image_id":  null,
-                    "test_count":  244,
-                    "test_result":  "238 passed, 6 skipped",
-                    "git_head":  "f130a557c06c7c55dd04ec46311f3d1eec165752",
+                    "test_count":  277,
+                    "test_result":  "271 passed, 6 skipped",
+                    "git_head":  "7b731006e8aceb85d11cc7c42c1e10b3317452fa",
                     "git_worktree_state":  "dirty_uncommitted_changes_present",
                     "pushed":  false,
                     "committed":  false
@@ -61,23 +89,35 @@
                       "core_runtime_ready":  true,
                       "api_ready":  true,
                       "current_physical_incumbent_verified":  true,
-                      "final_schedule_verified":  true,
-                      "final_schedule_parseback_pass":  true,
-                      "final_tracker_packet_ready":  true,
+                      "final_schedule_verified":  false,
+                      "final_schedule_parseback_pass":  false,
+                      "final_tracker_packet_ready":  false,
                       "portability_ready":  true,
                       "security_ready":  true,
                       "clean_acceptance_pass":  true,
-                      "docker_pass":  null,
-                      "docker_acceptance":  "NOT_RUN_DAEMON_UNAVAILABLE; compose config is validated",
+                      "docker_pass":  true,
+                      "docker_build_pass":  true,
+                      "docker_runtime_pass":  true,
+                      "container_healthy":  true,
+                      "ui_smoke_pass":  true,
+                      "api_smoke_pass":  true,
+                      "docker_acceptance":  "HOST_SIDE_PASS; Codex shell Docker unavailability was environmental only",
                       "tests_pass":  true,
-                      "final_release_zip_created":  true,
+                      "candidate_schedule_materialization_ready":  true,
+                      "physical_validation_candidate_export_available":  true,
+                      "surrogate_unknown_does_not_block_opm_candidate_export":  true,
+                      "final_submission_download_remains_fail_closed":  true,
+                      "code_freeze_ready":  true,
+                      "submission_ready":  false,
+                      "organizer_reproducibility_ready":  true,
+                      "final_release_zip_created":  false,
                       "high_critical_defects":  0
                   },
     "release_zip":  {
                         "filename":  "outputs/aios-track2-release-candidate-20260910.zip",
                         "sha256":  "0d9a80acda491151d79e4952a97f76aef05221170f2a9c2188492e32b69140c1",
                         "canonical_sha256":  "e3cbc9f86e4d630658026cecdf8c0b909d9c61d95bd9aba50723289640b47b6d",
-                        "status":  "created",
+                        "status":  "historical_pre_final_constraints_archive_not_current_delivery_authority",
                         "size_bytes":  18273275
                     }
 }

@@ -757,6 +757,7 @@ class WellSTBackend:
                 "device": self.info.device,
                 "units": dict(TRAJECTORY_UNITS),
                 "source_units": dict(self.context["units"]),
+                "available_fields": list(REQUIRED_TARGETS),
                 "uncertainty_available": False,
                 "baseline_reference_available": self.config.prediction_mode == "baseline_response",
                 "ood_status": "not_available_in_single_artifact",

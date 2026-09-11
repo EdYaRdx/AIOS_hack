@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 import hashlib
 import json
@@ -7,7 +8,12 @@ from math import inf
 from time import perf_counter
 from typing import Any, Mapping
 
-from aios_track2.constraints import ConstraintEngine, TrajectoryConstraintEngine
+from aios_track2.constraints import (
+    ConstraintEngine,
+    TrajectoryConstraintEngine,
+    audit_chdd_records,
+    get_final_constraint_profile,
+)
 from aios_track2.domain import Candidate, ControlSchedule, FieldState, Provenance
 from aios_track2.economics import OfficialChddAdapter
 from aios_track2.simulator import (
@@ -123,13 +129,22 @@ class CandidateEvaluator:
                 )
             stage_started = perf_counter()
             records = self.chdd.records_from_trajectory(trajectory)
+            profile = get_final_constraint_profile(self.constraint_engine.config.constraint_profile_id)
+            chdd_period = audit_chdd_records(records, profile) if profile is not None else None
+            if chdd_period is not None and not chdd_period["AIOS_period_only"]:
+                raise ValueError("CHDD_PERIOD_VIOLATION: submitted economics must contain only the AIOS management period")
             chdd_result = self.chdd.evaluate(records, name=candidate.candidate_id)
             chdd_result = _with_economic_context(
                 chdd_result,
-                candidate=candidate,
+                candidate=repaired_candidate,
                 trajectory=trajectory,
                 context=self.economic_context,
             )
+            if chdd_period is not None:
+                chdd_result = replace(
+                    chdd_result,
+                    basis={**dict(chdd_result.basis), "chdd_input_period": chdd_period},
+                )
             timings["chdd_ms"] = (perf_counter() - stage_started) * 1000.0
         except Exception as exc:  # boundary converts provider/evaluator failures into evidence
             failure_type = getattr(exc, "code", type(exc).__name__)
@@ -186,8 +201,6 @@ class CandidateEvaluator:
 
 
 def _with_economic_context(result, *, candidate, trajectory, context: Mapping[str, Any]):
-    from dataclasses import replace
-
     schedule_payload = [
         {
             "date": step.date.isoformat(),

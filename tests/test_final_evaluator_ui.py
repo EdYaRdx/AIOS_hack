@@ -46,7 +46,7 @@ def test_evaluator_ui_separates_current_physical_and_predicted_run_entities() ->
         "Predicted delta ЧДД",
         "Predicted uplift",
         "Прогнозный победитель не заменяет physical incumbent до отдельной физической проверки.",
-        "Скачать wells_schedule.inc этого запуска",
+        "Скачать schedule прогнозного запуска",
         "Это schedule конкретного predicted run. Он не является current physical submission candidate.",
         "MAS trace доступна в технических деталях",
     ):

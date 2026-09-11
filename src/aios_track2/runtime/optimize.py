@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -9,7 +9,7 @@ import subprocess
 from time import perf_counter
 from typing import Any, Mapping
 
-from aios_track2.constraints import ConstraintEngine
+from aios_track2.constraints import ConstraintEngine, audit_final_schedule, get_final_constraint_profile
 from aios_track2.data import ModelZScheduleParser, ModelZScheduleWriter
 from aios_track2.domain import Candidate, ControlSchedule
 from aios_track2.economics import OfficialChddAdapter
@@ -370,7 +370,7 @@ def optimize_scenario(
             "reference_candidate": {
                 "injected": reference_candidate is not None,
                 "candidate_id": reference_candidate.candidate_id if reference_candidate else None,
-                "candidate_state": "INCUMBENT" if reference_candidate else "UNAVAILABLE",
+                "candidate_state": reference_candidate.candidate_state if reference_candidate else "UNAVAILABLE",
                 "challenger_budget_consumed": False,
                 "selected_well_slot_consumed": False,
                 "beam_ranked": False,
@@ -465,6 +465,16 @@ def optimize_scenario(
 
     ModelZScheduleWriter().write(decision.selected_candidate.schedule, schedule_path)
     parseback = validate_supported_schedule_parseback(decision.selected_candidate.schedule, schedule_path)
+    final_profile = get_final_constraint_profile(scenario.constraints.constraint_profile_id)
+    final_schedule_audit = (
+        audit_final_schedule(ModelZScheduleParser().parse(schedule_path).schedule, final_profile)
+        if final_profile is not None
+        else None
+    )
+    if final_schedule_audit is not None:
+        parseback["final_constraints"] = final_schedule_audit
+        if not parseback["supported_subset_match"] or not final_schedule_audit["AIOS_period_only"] or not final_schedule_audit["repair_calendar_pass"]:
+            raise RuntimeError("FINAL_SCHEDULE_GATE_FAILED: parse-back, AIOS period, or repair calendar mismatch")
     provider_status = {
         "name": provider.name,
         "available": status.available,
@@ -484,15 +494,34 @@ def optimize_scenario(
         region_map=region_map,
         baseline_evaluation=baseline_evaluation,
     )
-    optimized_summary = RunCandidateSummary.from_evaluation(
-        decision.selected_evaluation,
-        baseline_evaluation,
+    selected_evaluation = decision.selected_evaluation
+    candidate_export_available = bool(
+        parseback["readable"]
+        and parseback["supported_subset_match"]
+        and (
+            final_schedule_audit is None
+            or (
+                final_schedule_audit["AIOS_period_only"]
+                and final_schedule_audit["repair_calendar_pass"]
+            )
+        )
+    )
+    high_fidelity_verified = selected_evaluation.economic_value_status == "high_fidelity_verified"
+    selected_candidate_state = (
+        "PHYSICAL_VERIFIED"
+        if high_fidelity_verified
+        else "PHYSICAL_VALIDATION_REQUIRED"
+        if candidate_export_available
+        else "SCREENING"
+    )
+    optimized_summary = replace(
+        RunCandidateSummary.from_evaluation(selected_evaluation, baseline_evaluation),
+        candidate_state=selected_candidate_state,
     )
     baseline_chdd = baseline_evaluation.predicted_chdd_m
     optimized_chdd = optimized_summary.predicted_chdd_m
     delta_chdd = optimized_chdd - baseline_chdd if optimized_chdd is not None and baseline_chdd is not None else None
     delta_percent, delta_percent_status, uplift_percent = npv_change_percent(baseline_chdd, optimized_chdd)
-    selected_evaluation = decision.selected_evaluation
     economics_payload = build_economics_payload(
         baseline_evaluation,
         selected_evaluation,
@@ -516,7 +545,6 @@ def optimize_scenario(
             "logical_schedule_sha256": logical_schedule_hash,
         },
     }
-    high_fidelity_verified = selected_evaluation.economic_value_status == "high_fidelity_verified"
     constraint_summary = analytics.get_constraint_summary().to_dict()
     constraint_summary.update(
         {
@@ -528,6 +556,39 @@ def optimize_scenario(
             "known_constraint_failures": to_jsonable(selected_evaluation.constraint_report.known_constraint_failures),
             "submission_feasible": selected_evaluation.constraint_report.submission_feasible,
             "trajectory_checked": selected_evaluation.constraint_report.trajectory_checked,
+            "diagnostics": to_jsonable(selected_evaluation.constraint_report.diagnostics),
+        }
+    )
+    chdd_period = (
+        dict(selected_evaluation.chdd.basis.get("chdd_input_period", {}))
+        if selected_evaluation.chdd is not None
+        else {}
+    )
+    chdd_schedule_binding_pass = bool(
+        selected_evaluation.chdd is not None
+        and parseback["supported_subset_match"]
+        and (final_schedule_audit is None or final_schedule_audit["AIOS_period_only"])
+        and (not chdd_period or chdd_period.get("AIOS_period_only"))
+        and selected_evaluation.chdd.basis.get("candidate_id") == selected_evaluation.candidate.candidate_id
+    )
+    final_constraint_pass = bool(
+        high_fidelity_verified
+        and final_profile is not None
+        and selected_evaluation.constraint_report.submission_feasible
+        and final_schedule_audit is not None
+        and final_schedule_audit["AIOS_period_only"]
+        and final_schedule_audit["repair_calendar_pass"]
+    )
+    final_chdd_available = bool(final_constraint_pass and chdd_schedule_binding_pass)
+    selected_payload = CandidateSummary.from_evaluation(selected_evaluation).to_dict()
+    selected_payload.update(
+        {
+            "candidate_state": selected_candidate_state,
+            "physical_validation_candidate_export_available": candidate_export_available,
+            "strict_opm_input_eligible": candidate_export_available,
+            "final_constraint_pass": final_constraint_pass,
+            "final_chdd_m_rub": selected_evaluation.predicted_chdd_m if final_chdd_available else None,
+            "submission_approved": False,
         }
     )
     verification = {
@@ -539,9 +600,19 @@ def optimize_scenario(
         "organizer_validation_ready": high_fidelity_verified and selected_evaluation.validation_ready,
         "not_validation_ready": not (high_fidelity_verified and selected_evaluation.validation_ready),
         "submission_ready": False,
+        "candidate_state": selected_candidate_state,
+        "physical_validation_candidate_export_available": candidate_export_available,
+        "surrogate_unknown_does_not_block_opm_candidate_export": candidate_export_available,
+        "final_submission_download_remains_fail_closed": True,
+        "final_constraint_pass": final_constraint_pass,
+        "final_chdd_available": final_chdd_available,
         "economic_value_status": selected_evaluation.economic_value_status,
         "submission_feasible": selected_evaluation.constraint_report.submission_feasible,
         "unknown_constraints": list(selected_evaluation.constraint_report.unknown_constraints),
+        "constraint_profile_id": scenario.constraints.constraint_profile_id,
+        "schedule_audit": final_schedule_audit,
+        "chdd_input_period": chdd_period,
+        "chdd_schedule_binding_pass": chdd_schedule_binding_pass,
     }
     fallback_trace = ToolTrace(
         AgentRole.FIELD_COORDINATOR,
@@ -686,7 +757,7 @@ def optimize_scenario(
         objective=scenario.objective,
         mode=report_mode,
         accepted_by_pipeline=decision.accepted,
-        selected=CandidateSummary.from_evaluation(selected_evaluation).to_dict(),
+        selected=selected_payload,
         baseline=CandidateSummary.from_evaluation(baseline_evaluation).to_dict(),
         optimized=optimized_summary,
         baseline_chdd_m=baseline_chdd,
@@ -725,6 +796,9 @@ def optimize_scenario(
             "organizer_validation_ready": high_fidelity_verified and selected_evaluation.validation_ready,
             "not_validation_ready": not (high_fidelity_verified and selected_evaluation.validation_ready),
             "submission_ready": False,
+            "physical_validation_candidate_export_available": candidate_export_available,
+            "surrogate_unknown_does_not_block_opm_candidate_export": candidate_export_available,
+            "final_submission_download_remains_fail_closed": True,
             "search_feasible": decision.accepted,
             "validation_ready": selected_evaluation.validation_ready,
             "trajectory_validated": selected_evaluation.trajectory_validated,
@@ -810,6 +884,44 @@ def optimize_scenario(
             "seed": report.seed,
             "runtime_ms": report.runtime_ms,
             "schedule_hash": report.schedule_hash,
+            "schedule_sha256": selected_schedule_hash,
+            "candidate_id": selected_evaluation.candidate.candidate_id,
+            "candidate_state": selected_candidate_state,
+            "constraint_profile_id": scenario.constraints.constraint_profile_id,
+            "constraint_profile_sha256": final_profile.sha256 if final_profile is not None else None,
+            "management_start": final_profile.management_start.isoformat() if final_profile is not None else scenario.evaluation_horizon.start.isoformat(),
+            "management_end_exclusive": final_profile.management_end_exclusive.isoformat() if final_profile is not None else scenario.evaluation_horizon.end.isoformat(),
+            "CHDD_m_rub": selected_evaluation.predicted_chdd_m if final_chdd_available else None,
+            "predicted_CHDD_m_rub": selected_evaluation.predicted_chdd_m,
+            "CHDD_status": "FINAL" if final_chdd_available else "PREDICTED_NOT_FINAL",
+            "CHDD_method": "OfficialChddAdapter/Official CHDD",
+            "CHDD_period_start": chdd_period.get("period_start"),
+            "CHDD_period_end_exclusive": chdd_period.get("period_end_exclusive"),
+            "trajectory_fidelity": selected_evaluation.economic_value_status,
+            "mandatory_repairs_count": len(final_profile.repairs) if final_profile is not None else 0,
+            "constraint_status": constraint_summary.get("constraint_status", {}),
+            "schedule_audit": final_schedule_audit,
+            "chdd_input_period": chdd_period,
+            "binding": {
+                "candidate_id": selected_evaluation.candidate.candidate_id,
+                "schedule_sha256": selected_schedule_hash,
+                "CHDD_m_rub": selected_evaluation.predicted_chdd_m if final_chdd_available else None,
+                "predicted_CHDD_m_rub": selected_evaluation.predicted_chdd_m,
+                "predicted_CHDD_schedule_binding_pass": chdd_schedule_binding_pass,
+                "final_CHDD_schedule_binding_pass": final_chdd_available,
+            },
+            "physical_validation_candidate": {
+                "export_available": candidate_export_available,
+                "strict_opm_input_eligible": candidate_export_available,
+                "schedule_sha256": selected_schedule_hash,
+                "candidate_id": selected_evaluation.candidate.candidate_id,
+                "provenance": status.provenance.value,
+                "non_final": selected_candidate_state == "PHYSICAL_VALIDATION_REQUIRED",
+            },
+            "final_constraint_pass": final_constraint_pass,
+            "final_chdd_available": final_chdd_available,
+            "submission_ready": False,
+            "submission_status": f"{selected_candidate_state}_NOT_SUBMISSION_AUTHORITY",
             "economics": report.economics,
             "replay": report.replay,
             "code_head": report.code_head,
@@ -869,6 +981,7 @@ def _repository_provenance(root: Path) -> tuple[str | None, bool | None, str | N
 
     status_text = status.stdout or ""
     relevant_untracked: list[str] = []
+    relevant_status: list[str] = []
     dirty = False
     for line in status_text.splitlines():
         if len(line) < 3:
@@ -876,6 +989,7 @@ def _repository_provenance(root: Path) -> tuple[str | None, bool | None, str | N
         path = line[3:].split(" -> ")[-1]
         if line[:2] != "??" or _relevant_untracked_path(path):
             dirty = True
+            relevant_status.append(line)
         if line[:2] == "??" and _relevant_untracked_path(path):
             relevant_untracked.append(path)
 
@@ -890,7 +1004,7 @@ def _repository_provenance(root: Path) -> tuple[str | None, bool | None, str | N
         return head, dirty, None
     digest = hashlib.sha256()
     digest.update(diff.stdout or b"")
-    digest.update(status_text.encode("utf-8", errors="replace"))
+    digest.update("\n".join(relevant_status).encode("utf-8", errors="replace"))
     for relative_path in sorted(relevant_untracked):
         path = root / relative_path
         digest.update(relative_path.encode("utf-8", errors="replace"))
@@ -1065,7 +1179,7 @@ def _candidate_pool_payload(
         entries.append(
             {
                 "candidate_id": reference_candidate.candidate_id,
-                "candidate_state": "INCUMBENT",
+                "candidate_state": reference_candidate.candidate_state,
                 "pool_role": "verified_reference",
                 "budget_consumed": False,
                 "selected_well_slot_consumed": False,
