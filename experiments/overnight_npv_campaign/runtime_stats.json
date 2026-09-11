@@ -1,0 +1,17 @@
+{
+  "campaign_wall_time_seconds": 1336.2120035999978,
+  "current_incumbent_changed": false,
+  "live_mas_available": true,
+  "live_mas_runs": 1,
+  "official_chdd_changed": false,
+  "offline_mas_runs": 1,
+  "physical_failed_count": 0,
+  "physical_run_count": 0,
+  "physical_runner_available": false,
+  "schema_version": "aios.track2.overnight-runtime-stats.v1",
+  "screening_average_runtime_ms": 148468.00039999976,
+  "screening_failed_count": 0,
+  "screening_run_count": 9,
+  "screening_total_runtime_ms": 1336212.0035999978,
+  "surrogate_artifact_changed": false
+}

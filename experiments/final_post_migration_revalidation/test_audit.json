@@ -1,0 +1,81 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.test-audit.v1",
+  "pytest_command": ".venv\\Scripts\\python.exe -m pytest -q",
+  "pytest_exit_code": 1,
+  "test_count": 243,
+  "passed": 219,
+  "failed": 18,
+  "skipped": 6,
+  "tests_pass": false,
+  "compileall": "PASS",
+  "pip_check": "PASS: No broken requirements found.",
+  "git_diff_check": "PASS",
+  "native_known_stub": "PASS",
+  "native_canonical_team_surrogate": "FAIL: InitialStateValidationError: initial-state CSV hash mismatch",
+  "native_ui_api": {
+    "root": 200,
+    "api_status": 200,
+    "api_providers": 200,
+    "api_scenarios": 200,
+    "canonical_scenario_in_catalog": false,
+    "canonical_scenario_inspector": 404
+  },
+  "current_failures": [
+    "tests/test_phase10_pre_vnext.py::test_canonical_scenario_is_discoverable_with_real_initial_state",
+    "tests/test_phase10_pre_vnext.py::test_canonical_inspector_exposes_provenance_and_physical_reference",
+    "tests/test_phase10_pre_vnext.py::test_canonical_scenario_runs_through_api_with_team_surrogate",
+    "tests/test_phase10_pre_vnext.py::test_api_injects_catalog_artifact_for_selected_provider",
+    "tests/test_phase10_pre_vnext.py::test_pre_vnext_manifest_hashes_match_compact_package",
+    "tests/test_phase12_surrogate.py::test_candidate_set_round_trip_preserves_frozen_schedule",
+    "tests/test_phase12_surrogate.py::test_candidate_set_can_freeze_generator_output_once",
+    "tests/test_phase13_1_hardening.py::test_strict_opm_capability_accepts_a_valid_configured_project_runner",
+    "tests/test_phase15_ui.py::test_phase15_ui_status_and_scenario_catalog_are_available",
+    "tests/test_phase19_operational.py::test_phase19_unavailable_provider_is_rejected_before_runtime",
+    "tests/test_phase8_6_opm.py::test_pinned_upstream_sources_are_hash_checked",
+    "tests/test_phase8_6_opm.py::test_upstream_pipeline_orchestrates_export_and_score",
+    "tests/test_phase8_6_opm.py::test_upstream_pipeline_records_flow_failure_without_claiming_score",
+    "tests/test_phase8_campaign.py::test_real_initial_state_loader_validates_identity_and_provenance",
+    "tests/test_self_contained_portability.py::test_canonical_config_keeps_all_project_paths_relative",
+    "tests/test_surrogate_acceptance.py::test_valid_fixture_runs_full_horizon_without_copying_weights",
+    "tests/test_surrogate_acceptance.py::test_acceptance_rejects_nonfinite_trajectory",
+    "tests/test_ui_corrective.py::test_unavailable_provider_writes_failed_status_without_fallback"
+  ],
+  "failure_clusters": {
+    "initial_state_csv_hash_mismatch": {
+      "failed_tests": 13,
+      "expected_metadata_sha256": "7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61",
+      "git_blob_lf_sha256": "7416bdfeddd37631bfc18be8cfa6f510d3b694007622f856a8f7e02aa6126e61",
+      "working_tree_sha256": "72d05e072fd2ed520c63a1c69bb47c5b0cddf225095225c7fa433aaea272d0d7",
+      "working_tree_line_endings": "CRLF",
+      "effect": "canonical scenario is silently excluded from catalog and direct CLI loading fails"
+    },
+    "pinned_upstream_source_hash_mismatch": {
+      "failed_tests": 4,
+      "file": "src/aios_track2/runtime/upstream_opm/prepare_opm_product_replay.py",
+      "expected_sha256": "F21028DAA53D53A66CB151E866B704639D6DE5BBCAA3228A50550C123CF4EC3E",
+      "working_tree_sha256": "81AC240D624D8AA7CF8C8A3D4334A5328DB068EAA4592B5EA89B9E66A4B1F6C6",
+      "lf_normalized_sha256": "5E510F58CD22E118CD96D577ECACB30CB0F1C6101D3B2AC3C03730A1BFD919BF",
+      "effect": "strict OPM capability/input gate fails before the configured runner or mocked flow"
+    },
+    "stale_phase10_compact_manifest": {
+      "failed_tests": 1,
+      "file": "experiments/surrogate_benchmark/phase10_pre_vnext/manifest.json",
+      "mismatched_entry": "README.md",
+      "expected_sha256": "08ad92aaf01db15690f46cca359cf82e3cc08125c2bf2a08788cf4b97985535f",
+      "actual_sha256": "6e7e8fa6e3f8f8de67c1960fc757501a0658f200b85700d6d2b4c6b6353a8bc0"
+    }
+  },
+  "historical_staging_five_failures": {
+    "status": "CURRENTLY_REPRODUCED",
+    "historical_report_stored_node_ids": false,
+    "best_supported_exact_node_set": [
+      "tests/test_phase10_pre_vnext.py::test_pre_vnext_manifest_hashes_match_compact_package",
+      "tests/test_phase13_1_hardening.py::test_strict_opm_capability_accepts_a_valid_configured_project_runner",
+      "tests/test_phase8_6_opm.py::test_pinned_upstream_sources_are_hash_checked",
+      "tests/test_phase8_6_opm.py::test_upstream_pipeline_orchestrates_export_and_score",
+      "tests/test_phase8_6_opm.py::test_upstream_pipeline_records_flow_failure_without_claiming_score"
+    ],
+    "classification": "not_historical_resolved; the five category-matching tests fail in the current root run",
+    "cause_classification": "source/manifest integrity mismatch, not Strict OPM execution"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.git-state.v1",
+  "audited_at": "2026-09-10",
+  "branch": "main",
+  "local_head_sha": "f130a557c06c7c55dd04ec46311f3d1eec165752",
+  "worktree_clean_before_audit": true,
+  "uncommitted_changes_before_audit": 0,
+  "untracked_nonignored_files_before_audit": 0,
+  "post_audit_state": "only the allowed untracked experiments/final_post_migration_revalidation report directory exists",
+  "ignored_runtime_files_present": true,
+  "github_remote": "https://github.com/EdYaRdx/AIOS_hack.git",
+  "official_gitlab_remote": "https://hackathon-aios.gitlab.yandexcloud.net/anishchenko/romashka_misis_guap_udgu_izhgtu.git",
+  "github_main_sha": "f130a557c06c7c55dd04ec46311f3d1eec165752",
+  "gitlab_main_sha": null,
+  "remote_parity": "PARTIAL_UNVERIFIED",
+  "recent_commits": [
+    "f130a55 Record GitLab blocker for laptop migration",
+    "267fb20 Record offline laptop backup",
+    "b2627e3 Record remote parity for laptop migration",
+    "36f35e2 Record remote acceptance for laptop migration",
+    "9079812 Preserve canonical artifact bytes across clones",
+    "c19a98d Make AIOS Track 2 self-contained for deployment",
+    "69fd764 Finalize AIOS Track 2 release candidate",
+    "09f21df Finalize AIOS Track 2 production release candidate",
+    "3c350a5 Productionize evidence-gated MAS search",
+    "8ff6f61 Finalize AIOS Track 2 release and research evidence"
+  ],
+  "query_evidence": {
+    "github": "git ls-remote origin refs/heads/main returned f130a557c06c7c55dd04ec46311f3d1eec165752",
+    "gitlab": "git ls-remote gitlab refs/heads/main failed before returning a ref"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "live_mas_available": true,
+  "plans": [
+    {
+      "allowed_events": [
+        "rate_plateau_change",
+        "stop"
+      ],
+      "candidate_wells": [],
+      "intent_types": [
+        "production_adjustment",
+        "injection_balance"
+      ],
+      "mode": "offline_typed_mas",
+      "run_id": "overnight-E-offline-mas-balanced",
+      "schedule_sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+      "source": "OFFLINE_MAS",
+      "spec_id": "E-offline-mas-balanced",
+      "stage": "E_MAS_HYBRID_CHALLENGERS",
+      "status": "OFFLINE_TYPED"
+    },
+    {
+      "allowed_events": [
+        "injector_regional_scale",
+        "producer_regional_scale",
+        "rate_plateau_change",
+        "stop"
+      ],
+      "candidate_wells": [],
+      "intent_types": [
+        "exploit",
+        "injection_balance"
+      ],
+      "mode": "live_mas",
+      "run_id": "overnight-E-live-mas-balanced",
+      "schedule_sha256": "c12d817f712c23e49a3e29b8ad9d86eb54b76df595fc170926cdb1f21c6ebf16",
+      "source": "LIVE_MAS",
+      "spec_id": "E-live-mas-balanced",
+      "stage": "E_MAS_HYBRID_CHALLENGERS",
+      "status": "LIVE_SUCCEEDED"
+    }
+  ],
+  "schema_version": "aios.track2.overnight-mas-hypotheses.v1"
+}

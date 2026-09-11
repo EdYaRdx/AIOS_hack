@@ -1,0 +1,181 @@
+{
+  "not_promoted": [
+    "Every new screening schedule remains unverified because Strict OPM runner is unavailable.",
+    "Surrogate predicted CHDD is not a physical rejection or promotion decision."
+  ],
+  "physical_rejections": [
+    {
+      "baseline_chdd_m": 11773.948156824054,
+      "candidate_id": "R1-W6-RATE195",
+      "controls": {
+        "candidate_rate": 195.0,
+        "control_mode": "RATE",
+        "mode": "injector",
+        "role": "injector",
+        "well_id": "6"
+      },
+      "delta_vs_baseline_m": 145.98055196608402,
+      "delta_vs_incumbent_m": 0.0,
+      "failure": null,
+      "official_chdd_m": 11919.928708790138,
+      "rank": 1,
+      "reproductions": 2,
+      "runtime_s": null,
+      "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+      "source": "CURRENT_AUTHORITATIVE_INCUMBENT",
+      "status": "CURRENT_PHYSICAL_INCUMBENT",
+      "uplift_vs_baseline_percent": 1.2398606654427577
+    },
+    {
+      "baseline_chdd_m": 11773.948156824054,
+      "candidate_id": "H14-001-consensus-injector-6-rate-200",
+      "controls": {
+        "candidate_rate": 200.0,
+        "control_mode": "RATE",
+        "role": "injector",
+        "well_id": "6"
+      },
+      "delta_vs_baseline_m": 144.3385514060301,
+      "delta_vs_incumbent_m": -1.6420005600539298,
+      "failure": null,
+      "official_chdd_m": 11918.286708230084,
+      "rank": 2,
+      "reproductions": 1,
+      "runtime_s": 923.1199677000004,
+      "schedule_sha256": null,
+      "source": "EXISTING_PHASE14_PHYSICAL",
+      "status": "PHYSICAL_REPLAY_RECORDED",
+      "uplift_vs_baseline_percent": 1.2259146166052466
+    },
+    {
+      "baseline_chdd_m": 11773.948156824054,
+      "candidate_id": "H14-002-diverse-injector-13-stop",
+      "controls": {
+        "candidate_rate": 0.0,
+        "control_mode": "STOP",
+        "role": "injector",
+        "well_id": "13"
+      },
+      "delta_vs_baseline_m": 3.6320792200731375,
+      "delta_vs_incumbent_m": -142.34847274601088,
+      "failure": null,
+      "official_chdd_m": 11777.580236044127,
+      "rank": 5,
+      "reproductions": 1,
+      "runtime_s": 912.8681769999966,
+      "schedule_sha256": null,
+      "source": "EXISTING_PHASE14_PHYSICAL",
+      "status": "PHYSICAL_REPLAY_RECORDED",
+      "uplift_vs_baseline_percent": 0.030848439042667465
+    },
+    {
+      "baseline_chdd_m": 11773.948156824054,
+      "candidate_id": "H14-003-rate-refinement-injector-65-rate-135",
+      "controls": {
+        "candidate_rate": 135.0,
+        "control_mode": "RATE",
+        "role": "injector",
+        "well_id": "65"
+      },
+      "delta_vs_baseline_m": 129.4061887409498,
+      "delta_vs_incumbent_m": -16.57436322513422,
+      "failure": null,
+      "official_chdd_m": 11903.354345565003,
+      "rank": 3,
+      "reproductions": 1,
+      "runtime_s": 889.8555718999996,
+      "schedule_sha256": null,
+      "source": "EXISTING_PHASE14_PHYSICAL",
+      "status": "PHYSICAL_REPLAY_RECORDED",
+      "uplift_vs_baseline_percent": 1.0990891671792131
+    },
+    {
+      "baseline_chdd_m": 11773.948156824054,
+      "candidate_id": "H14-004-producer-stop-well-1",
+      "controls": {
+        "candidate_rate": 0.0,
+        "control_mode": "STOP",
+        "role": "producer",
+        "well_id": "1"
+      },
+      "delta_vs_baseline_m": 9.475951825768789,
+      "delta_vs_incumbent_m": -136.50460014031523,
+      "failure": null,
+      "official_chdd_m": 11783.424108649822,
+      "rank": 4,
+      "reproductions": 1,
+      "runtime_s": 900.6874259000033,
+      "schedule_sha256": null,
+      "source": "EXISTING_PHASE14_PHYSICAL",
+      "status": "PHYSICAL_REPLAY_RECORDED",
+      "uplift_vs_baseline_percent": 0.0804823641106032
+    },
+    {
+      "baseline_chdd_m": null,
+      "candidate_id": "BASELINE_REAL_INITIAL_STATE_V1",
+      "controls": {},
+      "delta_vs_baseline_m": null,
+      "delta_vs_incumbent_m": -145.98055196608402,
+      "failure": null,
+      "official_chdd_m": 11773.948156824054,
+      "rank": 6,
+      "reproductions": 1,
+      "runtime_s": 863.3946731999749,
+      "schedule_sha256": "013A37DEB58409E7D1EEF09DEE90E16FF2242702D212DE40148A9FBB7A34AAC7",
+      "source": "EXISTING_CAMPAIGN_REPLAY",
+      "status": "PHYSICAL_REPLAY_RECORDED",
+      "uplift_vs_baseline_percent": null
+    },
+    {
+      "baseline_chdd_m": 1640.425997,
+      "candidate_id": "n0007",
+      "controls": {},
+      "delta_vs_baseline_m": -1.160921,
+      "delta_vs_incumbent_m": -10280.663632790138,
+      "failure": null,
+      "official_chdd_m": 1639.265076,
+      "rank": 8,
+      "reproductions": 1,
+      "runtime_s": null,
+      "schedule_sha256": "1AE5B9A4D3AA598FED49C3A857AE9A4006CF739DB6E13272A3BEE64F7CE175A6",
+      "source": "EXISTING_CAMPAIGN_REPLAY",
+      "status": "PHYSICAL_REPLAY_RECORDED",
+      "uplift_vs_baseline_percent": -0.070769
+    },
+    {
+      "baseline_chdd_m": 1640.425997,
+      "candidate_id": "n0015",
+      "controls": {},
+      "delta_vs_baseline_m": 6.10084,
+      "delta_vs_incumbent_m": -10273.401871790138,
+      "failure": null,
+      "official_chdd_m": 1646.526837,
+      "rank": 7,
+      "reproductions": 1,
+      "runtime_s": null,
+      "schedule_sha256": "770D9141BB3D12000C443EDD8ED40DA1CC25B6DB134D2C7E188729FFB0C15EE0",
+      "source": "EXISTING_CAMPAIGN_REPLAY",
+      "status": "PHYSICAL_REPLAY_RECORDED",
+      "uplift_vs_baseline_percent": 0.371906
+    },
+    {
+      "baseline_chdd_m": 1640.425997,
+      "candidate_id": "n0017",
+      "controls": {},
+      "delta_vs_baseline_m": -1.490581,
+      "delta_vs_incumbent_m": -10280.993292790137,
+      "failure": null,
+      "official_chdd_m": 1638.935416,
+      "rank": 9,
+      "reproductions": 1,
+      "runtime_s": null,
+      "schedule_sha256": "6767D11F47398B717691BF4ADD4D20298583B564725ADDA9F89675A8D2BFA5E0",
+      "source": "EXISTING_CAMPAIGN_REPLAY",
+      "status": "PHYSICAL_REPLAY_RECORDED",
+      "uplift_vs_baseline_percent": -0.090865
+    }
+  ],
+  "physical_runner_available": false,
+  "schema_version": "aios.track2.overnight-rejected-candidates.v1",
+  "screening_failures": []
+}

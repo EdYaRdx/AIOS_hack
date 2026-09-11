@@ -1,0 +1,8 @@
+{
+  "schema_version": "aios.track2.overnight-best-verified-challenger.v1",
+  "status": "NONE",
+  "physical_runner_available": false,
+  "reason": "No candidate entered Strict OPM because the approved physical runner is unavailable in the current environment.",
+  "promotion_recommended": false,
+  "current_incumbent_unchanged": true
+}

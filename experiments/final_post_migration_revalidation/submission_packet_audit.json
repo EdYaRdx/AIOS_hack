@@ -1,0 +1,73 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.submission-packet-audit.v1",
+  "packet_path": "experiments/final_submission",
+  "packet_tracked": true,
+  "packet_files": [
+    "README.md",
+    "candidate_inventory.json",
+    "release_manifest.json",
+    "release_state.json",
+    "tracker_receipt.json",
+    "wells_schedule.inc"
+  ],
+  "required_packet_files_present": true,
+  "required_packet_files_tracked": true,
+  "repository_has_source": true,
+  "repository_has_build": true,
+  "repository_has_config": true,
+  "repository_has_readme": true,
+  "repository_has_run_instructions": true,
+  "repository_has_run_results": true,
+  "schedule": {
+    "path": "experiments/final_submission/wells_schedule.inc",
+    "bytes": 1063391,
+    "sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "byte_identical_to_campaign_schedule": true,
+    "date_count": 224,
+    "first_date": "2007-01-01",
+    "last_date": "2025-08-01",
+    "semantic_well_count": 103,
+    "changed_well": "6",
+    "changed_well_role": "injector",
+    "changed_well_control": "RATE 195"
+  },
+  "local_submission_metadata": {
+    "candidate_id": "R1-W6-RATE195",
+    "submitted_chdd_m_rub": 11919.928708790138,
+    "schedule_and_chdd_same_candidate": true,
+    "historical_economics_included": false,
+    "historical_controls_in_submission": false,
+    "organizer_native_validation": false
+  },
+  "invalid_or_stale_references": [
+    {
+      "path": "experiments/final_submission/release_manifest.json",
+      "field": "current_physical_incumbent.final_submission_schedule",
+      "value": "outputs/final_submission/wells_schedule.inc",
+      "exists_now": false,
+      "severity": "HIGH"
+    },
+    {
+      "path": "experiments/final_submission/release_state.json",
+      "field": "runtime.git_head",
+      "value": "09f21df5a21ffaf5ab520d6387a13d829cff46ac",
+      "actual": "f130a557c06c7c55dd04ec46311f3d1eec165752",
+      "severity": "HIGH"
+    },
+    {
+      "path": "experiments/final_submission/release_state.json",
+      "field": "runtime.git_worktree_state",
+      "value": "dirty_uncommitted_changes_present",
+      "actual": "clean",
+      "severity": "HIGH"
+    },
+    {
+      "path": "experiments/final_submission/release_state.json",
+      "field": "release_zip.filename",
+      "value": "outputs/aios-track2-release-candidate-20260910.zip",
+      "exists_now": false,
+      "severity": "MEDIUM"
+    }
+  ],
+  "status": "PASS_LOCAL_PACKET_WITH_STALE_METADATA_REFERENCES"
+}

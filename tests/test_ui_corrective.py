@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+import hashlib
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
@@ -8,6 +9,7 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 
 from aios_track2.api.server import ExperimentService, _html, _public_run_payload, create_app
+from aios_track2.runtime.physical import load_current_physical_incumbent
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +60,43 @@ def test_ui_presentation_contract_has_human_friendly_navigation_and_results() ->
     assert "Изменено скважин" in html
     assert "Выберите завершённый запуск" in html
     assert "VALIDATION_READY" in html
+
+
+def test_physical_and_predicted_schedule_downloads_are_explicit_and_separate(tmp_path: Path) -> None:
+    html = _html().decode("utf-8")
+    registry = load_current_physical_incumbent(ROOT)
+    final_schedule = ROOT / "experiments" / "final_submission" / "wells_schedule.inc"
+
+    assert "Скачать wells_schedule.inc physical incumbent" in html
+    assert "/api/physical-incumbent/schedule" in html
+    assert "Обычный запуск выполняет MAS + numerical optimization на surrogate и формирует прогнозный результат." in html
+    assert "Он не заменяет current physical incumbent без отдельного Strict OPM replay." in html
+    assert "R1-W6-RATE195 — сохранённый физически проверенный incumbent." in html
+    assert "Повторный Strict OPM replay в текущем Docker environment недоступен" in html
+    assert "Это schedule конкретного predicted run. Он не является current physical submission candidate." in html
+    assert ("1" + ".29%") not in html
+    assert ("1" + ",29%") not in html
+    assert "$('download').href=`/api/runs/${encodeURIComponent(p.run_id)}/schedule`" in html
+
+    client = TestClient(create_app(repo_root=ROOT, output_root=tmp_path / "runs"))
+    physical = client.get("/api/physical-incumbent/schedule")
+    assert physical.status_code == 200, physical.text
+    assert physical.content == final_schedule.read_bytes()
+    assert physical.headers["x-aios-physical-candidate"] == registry["candidate_id"]
+    assert physical.headers["x-aios-physical-chdd-m"] == str(registry["expected_result"]["official_chdd_m"])
+    assert physical.headers["x-aios-physical-sha256"] == registry["schedule"]["sha256"]
+    assert hashlib.sha256(physical.content).hexdigest() == registry["schedule"]["sha256"]
+
+    predicted_schedule = tmp_path / "runs" / "predicted-ui-contract" / "wells_schedule.inc"
+    predicted_bytes = b"-- predicted run schedule, intentionally not the physical submission\n"
+    predicted_schedule.parent.mkdir(parents=True)
+    predicted_schedule.write_bytes(predicted_bytes)
+    predicted = client.get("/api/runs/predicted-ui-contract/schedule")
+    assert predicted.status_code == 200, predicted.text
+    assert predicted.content == predicted_bytes
+    assert predicted.content != physical.content
+    assert str(physical.url).endswith("/api/physical-incumbent/schedule")
+    assert str(predicted.url).endswith("/api/runs/predicted-ui-contract/schedule")
 
 
 def test_api_run_status_and_public_payload_are_safe(monkeypatch, tmp_path: Path) -> None:

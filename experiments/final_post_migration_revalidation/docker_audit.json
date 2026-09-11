@@ -1,0 +1,19 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.docker-audit.v1",
+  "dockerfile_present": true,
+  "compose_present": false,
+  "primary_docker_command": "docker build -t aios-track2:release .; docker run --rm -p 8000:8000 -v \"$($PWD.Path)\\outputs:/app/outputs\" --name aios-track2 aios-track2:release",
+  "docker_client_version": "29.7.2",
+  "docker_daemon_available": false,
+  "daemon_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+  "docker_one_command_ready": "UNVERIFIED_DAEMON_BLOCKED",
+  "fresh_image_build": "NOT_RUN",
+  "artifacts_verify_inside_container": "NOT_RUN",
+  "known_stub_smoke": "NOT_RUN",
+  "canonical_team_surrogate_smoke": "NOT_RUN",
+  "ui_api_smoke": "NOT_RUN",
+  "strict_opm_run": "NOT_RUN_BY_INSTRUCTION",
+  "static_docker_copy_sources_exist": true,
+  "static_docker_copy_source_count": 22,
+  "dockerfile_canonical_artifact_policy": "repository-owned narrow allow-list"
+}

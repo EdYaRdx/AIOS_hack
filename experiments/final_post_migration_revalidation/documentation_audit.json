@@ -1,0 +1,42 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.documentation-audit.v1",
+  "active_documents_checked": [
+    "README.md",
+    "docs/README.md",
+    "docs/getting-started.md",
+    "docs/operator-guide.md",
+    "docs/artifacts.md",
+    "docs/reproducibility.md",
+    "docs/user-guide.md",
+    "docs/physical-verification.md",
+    "docs/economics-and-chdd.md",
+    "docs/limitations.md",
+    "docs/release-readiness.md",
+    "docs/requirements-compliance.md",
+    "docs/EVALUATOR_BRIEF.md",
+    "docs/JUDGE_QA.md",
+    "docs/DEMO_5_MIN.md"
+  ],
+  "markdown_links_checked": 85,
+  "broken_relative_links": 0,
+  "readme_current": "PARTIAL",
+  "readme_findings": [
+    "release candidate wording is present",
+    "R1-W6-RATE195 is current and H14 is historical",
+    "canonical artifact is documented as repository-owned",
+    "Submission=false wording remains potentially misleading because it does not distinguish local readiness from pending organizer-native external validation"
+  ],
+  "active_release_readiness_current": "FAIL_STALE",
+  "active_release_readiness_findings": [
+    "claims corrective changes are uncommitted while actual worktree is clean",
+    "records HEAD 09f21df while actual HEAD is f130a557",
+    "references release ZIP absent from current checkout",
+    "lists official GitLab as an SSH URL while configured remote is HTTPS",
+    "flags PREPRODUCTION_READY=false despite current independent-review evidence having recorded true"
+  ],
+  "artifact_documentation": "PASS",
+  "docker_documentation": "STATIC_ONLY_DAEMON_UNVERIFIED",
+  "old_migration_reports": "HISTORICAL_RECEIPTS_NOT_CURRENT_TRUTH",
+  "h14_current_claims_in_active_docs": "NONE_FOUND; H14 is labelled historical",
+  "documentation_current": "PARTIAL"
+}

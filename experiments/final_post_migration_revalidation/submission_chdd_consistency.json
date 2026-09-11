@@ -1,0 +1,32 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.submission-chdd-consistency.v1",
+  "candidate_id": "R1-W6-RATE195",
+  "baseline_chdd": 11773.948156824054,
+  "physical_candidate_chdd": 11919.928708790138,
+  "submitted_chdd": 11919.928708790138,
+  "tracker_chdd": null,
+  "tracker_chdd_local_receipt": 11919.928708790138,
+  "same_candidate": true,
+  "schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+  "status": "PASS_LOCAL_PACKET_UNVERIFIED_EXTERNAL_TRACKER",
+  "local_packet_proof": {
+    "schedule_candidate_id": "R1-W6-RATE195",
+    "chdd_candidate_id": "R1-W6-RATE195",
+    "schedule_and_chdd_same_candidate": true,
+    "schedule_period_only": true,
+    "chdd_period_only": true
+  },
+  "external_tracker": {
+    "receipt_available_in_current_checkout": false,
+    "external_tracker_chdd_verified": false,
+    "reason": "tracker_receipt.json is a tracked local handoff receipt; official tracker/GitLab was not queryable in this audit"
+  },
+  "evidence_paths": [
+    "experiments/final_submission/tracker_receipt.json",
+    "experiments/final_submission/candidate_inventory.json",
+    "experiments/final_submission/release_manifest.json",
+    "experiments/physical_optimization_campaign/physical_incumbent.json",
+    "experiments/final_submission/wells_schedule.inc"
+  ],
+  "historical_baseline_receipt_is_not_current_submission_truth": true
+}

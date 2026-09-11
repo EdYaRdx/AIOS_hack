@@ -1,0 +1,26 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.portability-audit.v1",
+  "canonical_artifact_tracked": true,
+  "organizer_chdd_runtime_tracked": true,
+  "model_z_runtime_inputs_tracked": true,
+  "project_specific_files_only_on_old_pc": 0,
+  "manual_model_download_required": false,
+  "active_runtime_absolute_paths": 0,
+  "historical_absolute_paths": "present only in docs/internal/review_current_state.md and historical experiment records; not in active runtime config",
+  "fresh_clone_pass": "UNVERIFIED_EXTERNAL_TLS_BLOCKED",
+  "remote_clone_pass": "UNVERIFIED_EXTERNAL_TLS_BLOCKED",
+  "github_clone_errors": [
+    "fatal: unable to access 'https://github.com/EdYaRdx/AIOS_hack.git/': schannel: failed to receive handshake, SSL/TLS connection failed"
+  ],
+  "native_canonical_pass": false,
+  "docker_canonical_pass": "NOT_RUN_DAEMON_UNAVAILABLE",
+  "offline_backup": {
+    "outputs/laptop_migration_present": false,
+    "runtime_critical_information_lost": false,
+    "reason": "required runtime files are tracked in Git; old ignored backup is absent"
+  },
+  "required_tracked_counts": {
+    "external_organizer_chdd_and_model_z_files": 35,
+    "canonical_artifact_files": 7
+  }
+}

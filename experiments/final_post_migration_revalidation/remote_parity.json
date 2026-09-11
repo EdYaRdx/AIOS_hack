@@ -1,0 +1,13 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.remote-parity.v1",
+  "local_head_sha": "f130a557c06c7c55dd04ec46311f3d1eec165752",
+  "github_main_sha": "f130a557c06c7c55dd04ec46311f3d1eec165752",
+  "gitlab_main_sha": null,
+  "local_github_parity": true,
+  "official_gitlab_query": "UNVERIFIED",
+  "remote_parity": "PARTIAL_UNVERIFIED",
+  "gitlab_query_error": "fatal: unable to access 'https://hackathon-aios.gitlab.yandexcloud.net/anishchenko/romashka_misis_guap_udgu_izhgtu.git/': schannel: failed to receive handshake, SSL/TLS connection failed",
+  "github_query_command": "git ls-remote origin refs/heads/main",
+  "gitlab_query_command": "git ls-remote gitlab refs/heads/main",
+  "historical_gitlab_sha_not_used_as_current_truth": true
+}

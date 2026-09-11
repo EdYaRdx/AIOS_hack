@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from dataclasses import replace
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -52,6 +53,7 @@ logger = logging.getLogger(__name__)
 
 _H14_GOLDEN_MANIFEST = Path("experiments/phase17/golden_physical_incumbent.json")
 _H14_REPRODUCTION = Path("experiments/phase17/product_reproduction.json")
+_PHYSICAL_SUBMISSION_SCHEDULE = Path("experiments/final_submission/wells_schedule.inc")
 
 
 class ScenarioCatalogError(ValueError):
@@ -190,6 +192,46 @@ def _load_current_physical_evidence(repo_root: str | Path) -> dict[str, Any]:
             "reason": str(exc),
             "organizer_reference": {"label": "ORGANIZER_REFERENCE", "status": "NOT_CONFIRMED"},
         }
+
+
+def _physical_submission_schedule(repo_root: str | Path) -> tuple[Path, dict[str, Any]]:
+    """Return the submitted physical schedule after validating registry identity."""
+
+    root = Path(repo_root).resolve()
+    registry = load_current_physical_incumbent(root)
+    candidate_id = registry.get("candidate_id")
+    expected_result = registry.get("expected_result")
+    schedule_metadata = registry.get("schedule")
+    if (
+        registry.get("incumbent_id") != CURRENT_PHYSICAL_INCUMBENT_ID
+        or candidate_id != CURRENT_PHYSICAL_INCUMBENT_ID
+        or not isinstance(expected_result, dict)
+        or not isinstance(schedule_metadata, dict)
+        or expected_result.get("official_chdd_m") is None
+        or not schedule_metadata.get("sha256")
+    ):
+        raise PhysicalVerificationError(
+            "PHYSICAL_SUBMISSION_METADATA_INVALID",
+            "current physical submission metadata is invalid",
+            status_code=503,
+        )
+
+    schedule_path = root / _PHYSICAL_SUBMISSION_SCHEDULE
+    if not schedule_path.is_file():
+        raise PhysicalVerificationError(
+            "PHYSICAL_SUBMISSION_SCHEDULE_UNAVAILABLE",
+            "authoritative physical submission schedule is unavailable",
+            status_code=503,
+        )
+    actual_hash = hashlib.sha256(schedule_path.read_bytes()).hexdigest()
+    expected_hash = str(schedule_metadata["sha256"]).lower()
+    if actual_hash != expected_hash:
+        raise PhysicalVerificationError(
+            "PHYSICAL_SUBMISSION_SCHEDULE_HASH_MISMATCH",
+            "authoritative physical submission schedule does not match current registry",
+            status_code=503,
+        )
+    return schedule_path, registry
 
 
 def _public_provider_item(item: dict[str, Any], repo_root: str | Path) -> dict[str, Any]:
@@ -1094,6 +1136,28 @@ def create_app(*, repo_root: str | Path | None = None, output_root: str | Path =
     @app.get("/api/physical-verifications/capability")
     def physical_verification_capability() -> dict[str, Any]:
         return physical_service.capability()
+
+    @app.get("/api/physical-incumbent/schedule")
+    def download_physical_incumbent_schedule() -> Any:
+        try:
+            schedule_path, registry = _physical_submission_schedule(root)
+            expected = registry["expected_result"]
+            schedule_hash = registry["schedule"]["sha256"]
+            return FileResponse(
+                schedule_path,
+                filename="wells_schedule.inc",
+                media_type="text/plain",
+                headers={
+                    "X-AIOS-Physical-Candidate": str(registry["candidate_id"]),
+                    "X-AIOS-Physical-CHDD-M": str(expected["official_chdd_m"]),
+                    "X-AIOS-Physical-SHA256": str(schedule_hash),
+                },
+            )
+        except PhysicalVerificationError as exc:
+            raise HTTPException(
+                status_code=exc.status_code,
+                detail={"code": exc.code, "message": str(exc)},
+            ) from exc
 
     @app.post("/api/physical-verifications")
     def create_physical_verification(request: Any = Body(...)) -> dict[str, Any]:

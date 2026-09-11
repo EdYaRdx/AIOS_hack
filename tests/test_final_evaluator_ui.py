@@ -47,7 +47,7 @@ def test_evaluator_ui_separates_current_physical_and_predicted_run_entities() ->
         "Predicted uplift",
         "Прогнозный победитель не заменяет physical incumbent до отдельной физической проверки.",
         "Скачать wells_schedule.inc этого запуска",
-        "Прогнозный schedule этого run. Не является физически подтвержденным submission candidate.",
+        "Это schedule конкретного predicted run. Он не является current physical submission candidate.",
         "MAS trace доступна в технических деталях",
     ):
         assert marker in html

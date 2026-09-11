@@ -63,6 +63,7 @@ def render_ui(*, model: str, provider: str) -> bytes:
 </section>
 
 <section id="view-optimize" class="view" hidden>
+  <div id="predicted-physical-explanation" class="notice blue">Обычный запуск выполняет MAS + numerical optimization на surrogate и формирует прогнозный результат. Он не заменяет current physical incumbent без отдельного Strict OPM replay.</div>
   <div class="view-head"><div><p class="kicker">Запуск</p><h2>Запуск оптимизации</h2><p>Начните с готового пресета. Расширенные настройки открываются только при необходимости.</p></div><div class="top-tags"><span class="tag" id="opt-wells">— скважин</span><span class="tag blue" id="opt-months">— месяцев</span></div></div>
   <div class="preset-grid"><button class="preset selected" data-preset-card="canonical"><span class="preset-kicker">РЕКОМЕНДУЕТСЯ</span><h3>Канонический Model Z</h3><p>Канонический сценарий с реальным начальным состоянием и рекомендованным поиском.</p></button><button class="preset" data-preset-card="smoke"><span class="preset-kicker">БЫСТРЫЙ ТЕСТ</span><h3>Быстрый тест</h3><p>Короткий прогон для проверки настройки и работоспособности.</p></button><button class="preset" data-preset-card="advanced"><span class="preset-kicker">ИССЛЕДОВАНИЕ</span><h3>Исследование / расширенный режим</h3><p>Гибкая конфигурация провайдера, бюджета, политики поиска и MAS.</p></button></div>
   <div class="form-shell" style="margin-top:14px"><article class="card form-card"><h3 id="form-title">Настройка canonical-запуска</h3><p id="form-subtitle">Параметры оптимизации, рекомендуемые для канонического benchmark.</p><div class="form-grid">
@@ -84,6 +85,8 @@ def render_ui(*, model: str, provider: str) -> bytes:
 </section>
 
 <section id="view-physical" class="view" hidden>
+  <div id="physical-incumbent-explanation" class="notice blue">R1-W6-RATE195 — сохранённый физически проверенный incumbent. Local Strict OPM reproductions: 2/2. Повторный Strict OPM replay в текущем Docker environment недоступен, поэтому обычная кнопка оптимизации не воспроизводит physical CHDD.</div>
+  <div class="card physical-download-card" style="margin-top:14px;padding:18px"><div><p class="kicker">PHYSICAL SUBMISSION ARTIFACT</p><h3>Current physical incumbent</h3><p class="download-note">Источник: experiments/final_submission/wells_schedule.inc. Candidate, CHDD и SHA проверяются API перед выдачей.</p></div><a id="physical-download" class="primary" href="/api/physical-incumbent/schedule">Скачать wells_schedule.inc physical incumbent</a></div>
   <div class="view-head"><div><p class="kicker">Физическая верификация</p><h2>H14-001 · Физическая верификация</h2><p>Сохранённые строгие OPM-доказательства отделены от возможности текущего окружения запустить replay.</p></div><div class="top-tags"><span class="tag">103 скважины</span><span class="tag blue">224 месяца</span></div></div><div class="card" style="padding:18px"><div class="top-tags" style="justify-content:flex-start"><span class="status-badge">ЛУЧШИЙ ИЗВЕСТНЫЙ ФИЗИЧЕСКИЙ РЕЗУЛЬТАТ</span><span class="status-badge warn">PROVISIONAL STRICT OPM</span></div><div class="metrics"><div class="metric"><span>Базовый результат</span><strong id="physical-baseline">—</strong><small>Official CHDD</small></div><div class="metric"><span>Кандидат</span><strong id="physical-candidate">—</strong><small>Official CHDD</small></div><div class="metric"><span>Прирост</span><strong id="physical-delta">—</strong><small id="physical-uplift">—</small></div><div class="metric"><span>Воспроизведения</span><strong id="physical-reproductions">—</strong><small id="physical-absolute-diff">—</small></div><div class="metric purple"><span>Organizer-native</span><strong id="physical-organizer">—</strong><small>Отдельная граница claim</small></div></div></div><div class="two-col" style="margin-top:14px"><article class="card card-pad"><h3>Цепочка верификации</h3><p class="form-help">Состояние сохранённого evidence, не скрытая замена текущей capability.</p><div id="physical-chain" class="check-list"></div></article><article class="card card-pad"><h3>Текущее окружение · Strict OPM evidence status</h3><p class="form-help">Возможность повторно запустить проверку в этой среде.</p><div id="physical-capability" class="check-list"></div><button id="verify-physical" class="primary" type="button" disabled style="margin-top:15px">Проверить H14-001 через Strict OPM</button><p id="physical-verification-status" class="form-status" style="margin-top:10px">Проверка capability...</p></article></div><div class="two-col" style="margin-top:14px"><article class="card card-pad"><h3>Экономическая интерпретация · Economic basis and replay</h3><div id="physical-economics" class="summary-list"></div><p class="form-help">Official CHDD decomposition — описательное evidence, не причинная атрибуция.</p></article><article class="card card-pad"><h3>Граница claim</h3><p id="physical-claim-boundary" class="muted">—</p></article></div>
 </section>
 
@@ -180,6 +183,9 @@ init();
 .view-head[hidden]{display:none!important}
 .view-head{padding-top:4px}
 .physical-current-details{padding:18px;margin-top:14px}
+.physical-download-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.physical-download-card h3{margin:0 0 4px;font-size:17px}
+.physical-download-card a{padding:11px 13px;text-decoration:none;font-size:12px;white-space:nowrap}
 .physical-facts .fact strong{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
 .view-head h2{font-size:32px}
 .view-head p{max-width:820px}
@@ -597,10 +603,13 @@ init();
     const e=expected(), id=current().incumbent_id;
     setText('opt-physical-id',id);setText('opt-physical-chdd',money(e.candidate_chdd_m));setText('opt-physical-uplift',pct(e.uplift_percent));setText('opt-physical-control',physicalAvailable()?`${id} · ${controlLabel()}`:'Authoritative physical registry unavailable');
     setText('opt-physical-status',physicalAvailable()?`Verification: ${value(current().fidelity||'PROVISIONAL_STRICT_OPM')}`:'Verification: unavailable');
+    let explanation=$('optimization-physical-explanation');
+    if(!explanation){explanation=document.createElement('p');explanation.id='optimization-physical-explanation';explanation.className='download-note';card.after(explanation)}
+    explanation.textContent='Обычный запуск выполняет MAS + numerical optimization на surrogate и формирует прогнозный результат. Он не заменяет current physical incumbent без отдельного Strict OPM replay.';
     return card;
   }
   function ensureCurrentDetails(){
-    const view=$('view-physical'), card=view?.querySelector(':scope > .card');if(!card)return;
+    const view=$('view-physical'), card=[...(view?.querySelectorAll(':scope > .card')||[])].find(node=>node.querySelector('#physical-baseline'));if(!card)return;
     let details=$('current-physical-details');
     if(!details){details=document.createElement('div');details.id='current-physical-details';details.className='card physical-current-details';card.insertAdjacentElement('afterend',details)}
     const e=expected(), c=controls(), w=c.window||{}, s=schedule(), id=current().incumbent_id;
@@ -648,7 +657,7 @@ init();
     const title=$('view-physical')?.querySelector('.view-head h2'), intro=title?.nextElementSibling;
     if(title)title.textContent=id?`Текущий physical incumbent · ${id}`:'Текущий physical incumbent';
     if(intro)intro.textContent='Current physical evidence загружен из registry; historical H14-001 показан только как отдельный reference.';
-    const firstBadge=$('view-physical')?.querySelector(':scope > .card .status-badge');if(firstBadge)firstBadge.textContent='CURRENT PHYSICAL INCUMBENT';
+    const firstBadge=[...($('view-physical')?.querySelectorAll(':scope > .card .status-badge')||[])][0];if(firstBadge)firstBadge.textContent='CURRENT PHYSICAL INCUMBENT';
     setText('physical-baseline',money(x.baseline_chdd_m));setText('physical-candidate',money(x.candidate_chdd_m));setText('physical-delta',money(x.delta_chdd_m));setText('physical-uplift',pct(x.uplift_percent));setText('physical-reproductions',reproductionLabel());setText('physical-absolute-diff',`Reproduction absolute diff: ${precise(x.reproduction_absolute_diff)}`);setText('physical-organizer',value(o.status||'NOT_CONFIRMED'));
     const exactLabel=(id,number,label='Точное значение')=>{const node=$(id);if(node){node.title=precise(number);const small=node.parentElement?.querySelector('small');if(small)small.textContent=`${label}: ${precise(number)}`}};
     exactLabel('physical-baseline',x.baseline_chdd_m);exactLabel('physical-candidate',x.candidate_chdd_m);exactLabel('physical-delta',x.delta_chdd_m);setText('physical-uplift',`Uplift: ${pct(x.uplift_percent)}`);setText('physical-absolute-diff',`Reproduction absolute diff: ${precise(x.reproduction_absolute_diff)}`);
@@ -696,7 +705,7 @@ init();
     metricLabel('baseline',physicalRun?'Run baseline ЧДД':'Predicted baseline ЧДД');metricLabel('optimized',physicalRun?'Run winner ЧДД':'Predicted winner ЧДД');metricLabel('delta',physicalRun?'Run delta ЧДД':'Predicted delta ЧДД');metricLabel('uplift',physicalRun?'Run uplift':'Predicted uplift');
     const download=$('download');if(download){download.textContent='Скачать wells_schedule.inc этого запуска';download.setAttribute('aria-label','Скачать run-specific wells_schedule.inc этого запуска')}
     const actions=document.querySelector('#result-panel .result-actions');if(actions&&!$('download-note')){const note=document.createElement('p');note.id='download-note';note.className='download-note';actions.append(note)}
-    setText('download-note',physicalRun?'Run-specific schedule этого replay; physical submission claim показывается только через repository evidence.':'Прогнозный schedule этого run. Не является физически подтвержденным submission candidate.');
+    setText('download-note',physicalRun?'Run-specific schedule этого replay; physical submission claim показывается только через repository evidence.':'Это schedule конкретного predicted run. Он не является current physical submission candidate.');
     const panel=$('result-panel'), metrics=panel?.querySelector('.metrics');if(panel&&metrics&&!$('result-separation-note')){const note=document.createElement('div');note.id='result-separation-note';note.className='notice result-separation-note';note.innerHTML='<strong>Границы подтверждения.</strong> Прогнозный победитель не заменяет physical incumbent до отдельной физической проверки.';metrics.after(note)}
     const compare=document.querySelector('#view-runs .compare-card.physical');if(compare){const h=compare.querySelector('h3'), text=compare.querySelector('p'), small=compare.querySelector('small');if(h)h.textContent='CURRENT PHYSICAL INCUMBENT';if(text)text.textContent=e.incumbent_id?`${e.incumbent_id} · отдельная physical evidence линия`:'Physical registry unavailable';if(small)small.textContent=`${value(e.fidelity||'PROVISIONAL_STRICT_OPM')} · Organizer parity: ${organizerLabel()}`}
     setText('physical-compare',pct(x.uplift_percent));setText('result-physical-chdd',money(x.candidate_chdd_m));setText('result-physical-uplift',pct(x.uplift_percent));setText('result-physical-verification',x.reproduction_count===undefined?'—':`Local Strict OPM ${reproductionLabel()}`);setText('result-physical-id',e.incumbent_id);

@@ -1,0 +1,109 @@
+{
+  "campaign_id": "aios-track2-overnight-npv-v1",
+  "capability": {
+    "STRICT_OPM_DOCKER_AVAILABLE": false,
+    "STRICT_OPM_EXECUTABLE": false,
+    "STRICT_OPM_INPUTS_AVAILABLE": true,
+    "STRICT_OPM_NATIVE_AVAILABLE": false,
+    "STRICT_OPM_PROJECT_RUNNER_AVAILABLE": false,
+    "docker_available": true,
+    "docker_image": "openporousmedia/opmreleases@sha256:18c497f6a918c160cd290081d4163abf6e2c349797e18e3b5669c9095044adff",
+    "docker_image_pinned": true,
+    "docker_image_present": false,
+    "docker_opm_available": false,
+    "docker_version": "29.7.2",
+    "executable": false,
+    "inputs_available": true,
+    "native_available": false,
+    "native_commands": {
+      "flow": false,
+      "mpirun": false,
+      "opm": false
+    },
+    "project_runner_available": false,
+    "project_runner_configured": false,
+    "project_runner_valid": false,
+    "reasons": [
+      "native_flow_or_opm_missing",
+      "pinned_opm_image_not_present",
+      "project_runner_not_configured",
+      "no_executable_strict_opm_path"
+    ],
+    "required_inputs": {
+      "model_z_archive": true,
+      "model_z_data": true,
+      "model_z_grid": true,
+      "model_z_root": true,
+      "model_z_schedule": true,
+      "model_z_summary": true,
+      "pinned_docker_config": true,
+      "pinned_upstream_sources": true,
+      "replay_scripts": true
+    },
+    "schema_version": "aios.track2.strict-opm-capability.v1"
+  },
+  "completed_spec_ids": [
+    "A-local-refinement-seed42",
+    "A-local-refinement-seed43",
+    "B-single-well-wide",
+    "C-time-window-early",
+    "C-time-window-late",
+    "C-time-window-mid",
+    "D-pairs-balanced-seed48",
+    "E-live-mas-balanced",
+    "E-offline-mas-balanced"
+  ],
+  "finished_at": "2026-09-11T02:17:58.713534+00:00",
+  "incumbent": {
+    "candidate_id": "R1-W6-RATE195",
+    "current_chdd": 11919.928708790138,
+    "current_controls": {
+      "candidate_rate": 195.0,
+      "control_mode": "RATE",
+      "mode": "injector",
+      "role": "injector",
+      "well_id": "6"
+    },
+    "current_delta": 145.98055196608402,
+    "current_reproductions": 2,
+    "current_schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+    "current_uplift": 1.2398606654427577,
+    "fidelity": "provisional_strict_opm",
+    "organizer_native_verified": false,
+    "reproduction_absolute_diff_m": 0.0
+  },
+  "live_mas_available": true,
+  "local_commit_created": false,
+  "local_commit_sha": null,
+  "physical_failed_count": 0,
+  "physical_runner_available": false,
+  "physical_runs": 0,
+  "rollback_reference": {
+    "current_incumbent": {
+      "candidate_id": "R1-W6-RATE195",
+      "current_chdd": 11919.928708790138,
+      "current_controls": {
+        "candidate_rate": 195.0,
+        "control_mode": "RATE",
+        "mode": "injector",
+        "role": "injector",
+        "well_id": "6"
+      },
+      "current_delta": 145.98055196608402,
+      "current_reproductions": 2,
+      "current_schedule_sha256": "001334e2bf32e9583e2a65605fd4e7cf25990574a09f15c9b31fdedf8ec5257b",
+      "current_uplift": 1.2398606654427577,
+      "fidelity": "provisional_strict_opm",
+      "organizer_native_verified": false,
+      "reproduction_absolute_diff_m": 0.0
+    },
+    "git_head": "fe1fe4298a8d50495f15a460164cf94664f2a5fe",
+    "git_status": "?? experiments/final_post_migration_revalidation/\n?? experiments/overnight_npv_campaign/"
+  },
+  "schema_version": "aios.track2.overnight-npv-campaign.v1",
+  "screening_runs_completed": 9,
+  "screening_runs_planned": 9,
+  "started_at": "2026-09-11T01:55:25.350329+00:00",
+  "status": "screening_complete_physical_runner_unavailable",
+  "wall_time_seconds": 1336.2120035999978
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.findings.v1",
+  "policy": "findings only; no automatic corrections performed",
+  "critical": [
+    {
+      "id": "CRIT-CANONICAL-RUNTIME-HASH",
+      "title": "Canonical 224-month scenario cannot load in current Windows worktree",
+      "evidence": [
+        "experiments/campaign/initial_state/initial_state_metadata.json",
+        "experiments/campaign/initial_state/initial_state_2007-01-01.csv",
+        "tests/test_phase10_pre_vnext.py",
+        "native canonical optimize result"
+      ],
+      "fact": "metadata/Git LF hash is 7416bdf..., but current working-tree CRLF bytes hash to 72d05e...; canonical CLI loading raises InitialStateValidationError and the UI catalog omits the canonical scenario",
+      "corrective_action": "Make the initial-state hash contract platform-stable: ensure checkout/runtime bytes are canonical LF or hash the canonical normalized representation, then regenerate only the verified metadata if required and rerun the full suite plus native canonical smoke"
+    }
+  ],
+  "high": [
+    {
+      "id": "HIGH-PINNED-OPM-SOURCE-HASH",
+      "title": "Vendored Strict OPM source does not match pinned hash",
+      "fact": "prepare_opm_product_replay.py expected F21028..., actual LF-normalized 5E510F... and Windows working-tree 81AC24...",
+      "corrective_action": "Reconcile the vendored source bytes, local patch declaration and pinned hash only after verifying the intended source revision; rerun OPM unit tests without running Strict OPM Flow"
+    },
+    {
+      "id": "HIGH-GITLAB-PARITY-UNVERIFIED",
+      "title": "Official GitLab current HEAD cannot be queried",
+      "fact": "configured remote exists, but git ls-remote failed with Schannel TLS handshake error",
+      "corrective_action": "Retry from a working network/tracker environment, query refs/heads/main, compare with local/GitHub SHA and verify final packet presence before claiming official parity"
+    },
+    {
+      "id": "HIGH-ACTIVE-RELEASE-METADATA-STALE",
+      "title": "Tracked release metadata describes an older worktree",
+      "fact": "release_state.json records HEAD 09f21df, dirty worktree and a missing ZIP; actual HEAD is f130a557 and worktree is clean; release_manifest points final schedule to missing outputs/final_submission path",
+      "corrective_action": "Regenerate release_state/release_manifest after the intended corrective commit and make every packet path resolve to an existing tracked artifact; rebuild and hash the release ZIP"
+    },
+    {
+      "id": "HIGH-CURRENT-FULL-SUITE-RED",
+      "title": "Current full test suite is not green",
+      "fact": "219 passed, 18 failed, 6 skipped; canonical runtime failure is blocking and not merely historical staging fragility",
+      "corrective_action": "Resolve the two integrity contracts and update the stale benchmark manifest, then rerun pytest, native known_stub/canonical flows and UI/API acceptance"
+    }
+  ],
+  "medium": [
+    {
+      "id": "MEDIUM-README-SUBMISSION-WORDING",
+      "title": "README submission wording is ambiguous",
+      "corrective_action": "Clarify that the local release candidate and packet are present while organizer-native validation/protected labels remain externally pending"
+    },
+    {
+      "id": "MEDIUM-PHASE10-MANIFEST",
+      "title": "Phase10 compact benchmark manifest contains stale file hashes",
+      "corrective_action": "Regenerate the manifest hashes from the intended immutable benchmark bytes or explicitly freeze the matching historical snapshot"
+    },
+    {
+      "id": "MEDIUM-DOCKER-UNVERIFIED",
+      "title": "Fresh Docker acceptance was blocked by unavailable daemon",
+      "corrective_action": "Run the documented Docker build and smoke matrix when Docker Desktop daemon is available; do not claim Docker pass from static inspection"
+    },
+    {
+      "id": "MEDIUM-REMOTE-CLONE-UNVERIFIED",
+      "title": "Fresh GitHub clone was blocked by Schannel TLS failure",
+      "corrective_action": "Repeat shallow clone and canonical runtime checks from a network environment that can complete TLS"
+    },
+    {
+      "id": "MEDIUM-OFFLINE-BACKUP-ABSENT",
+      "title": "Historical ignored laptop backup is absent",
+      "corrective_action": "If GitLab remains unavailable, recreate an offline backup outside the repository; this is not a runtime defect while tracked runtime inputs remain present"
+    }
+  ],
+  "low": []
+}

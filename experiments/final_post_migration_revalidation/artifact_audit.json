@@ -1,0 +1,35 @@
+{
+  "schema_version": "aios.track2.final-post-migration-revalidation.artifact-audit.v1",
+  "canonical_artifact_tracked": true,
+  "canonical_artifact_id": "wellst-v1-ec95df7f7c95",
+  "canonical_artifact_repo_path": "artifacts/team_surrogate/model_z_opm_data_batch_20260902_unique01_04_spatial_physical_seed42",
+  "artifact_verify_pass": true,
+  "manual_artifact_download_required": false,
+  "project_specific_external_runtime_files": 0,
+  "total_size_bytes": 1117761,
+  "file_count": 7,
+  "runtime_files": {
+    "manifest.json": {"size_bytes": 2738, "sha256": "d60a3e7223fed58bfa980af0372a5e93bfc18763b71ce84068cff5012e6c8951"},
+    "metrics.json": {"size_bytes": 1608, "sha256": "51557e7f36745b40007ee937266bc85f1219d04e7b0458d51c662e8af831189b"},
+    "model_config.json": {"size_bytes": 491, "sha256": "f4c51db2e8d6690f5c12aa991705059c6ef71ebe18af10c3d6c452133fdd90ae"},
+    "model_state_dict.pt": {"size_bytes": 1105746, "sha256": "ec95df7f7c9564f1b72623d45f2f15f58a8200428140355e7e1d168dcc05d444"},
+    "normalization.json": {"size_bytes": 785, "sha256": "ec5f0a77ceaa30b908c3dae39f4a454c88b94c321d19f5f0f3ef4412b154f384"},
+    "runtime_context.json": {"size_bytes": 2966, "sha256": "2203bbda01b36acc69c5d9e17840142ed18281058e4fc547fe37564e03551616"},
+    "runtime_context.npz": {"size_bytes": 3427, "sha256": "f185dddb31e079acfb00234c973fb2773670c89338622e819180ccff7d8ad45d"}
+  },
+  "git_tracking": {
+    "tracked_runtime_file_count": 7,
+    "generic_artifact_rules_remain": true,
+    "env_ignored": true,
+    "env_example_tracked": true,
+    "binary_weights_text_normalization_disabled": true
+  },
+  "absolute_dependency_scan": {
+    "active_artifact_metadata_absolute_paths": 0,
+    "active_runtime_config_absolute_paths": 0
+  },
+  "cli_checks": {
+    "artifacts_status": "PASS",
+    "artifacts_verify": "PASS"
+  }
+}
