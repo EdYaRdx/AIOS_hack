@@ -807,5 +807,460 @@ init();
   if(state.result)paintReferenceResult(state.result);
 })();
 </script>
+<script>
+/* Jury-facing presentation layer. It only rearranges existing DOM and displays
+   organizer-provided results; it does not change API, search, or evidence logic. */
+(() => {
+  'use strict';
+  const overview = document.getElementById('view-overview');
+  const physical = document.getElementById('view-physical');
+  if (!overview || !physical) return;
+
+  const archiveView = (view, id, title, description) => {
+    const details = document.createElement('details');
+    details.id = id;
+    details.className = 'legacy-evidence-archive';
+    details.innerHTML = `<summary>${title}</summary><p>${description}</p>`;
+    const content = document.createElement('div');
+    content.className = 'legacy-evidence-content';
+    while (view.firstChild) content.append(view.firstChild);
+    details.append(content);
+    return details;
+  };
+
+  const overviewArchive = archiveView(
+    overview,
+    'legacy-overview-archive',
+    'Архив интерфейса и локальные исследовательские данные',
+    'Свернутый снимок прежней рабочей панели. Значения R1/H14 ниже относятся к pre-final research и не являются финальной валидацией организаторов.'
+  );
+  const physicalArchive = archiveView(
+    physical,
+    'historical-research-archive',
+    'Исторические physical/research evidence · PRE-FINAL · не финальная заявка',
+    'Сохранённые локальные replay и файлы показаны только для аудита истории. Они не заменяют официальный candidate CANDIDATE_SAFE.'
+  );
+
+  overview.innerHTML = `
+    <section class="jury-hero" aria-labelledby="jury-title">
+      <div class="jury-hero-copy">
+        <p class="jury-eyebrow">AIOS 2026 · Track 2 · Model Z · Multi-Agent Reservoir Optimization</p>
+        <h2 id="jury-title">Финалист хакатона — 3-е место в Track 2</h2>
+        <p>Управляющая последовательность AIOS прошла организаторскую оценку в OPM Flow и tNavigator. Ниже отдельно показаны результаты AIOS, классического решения и межсимуляторное расхождение.</p>
+        <div class="jury-badges"><span class="jury-badge accepted">ОРГАНИЗАТОРСКАЯ ВАЛИДАЦИЯ</span><span class="jury-badge">103 скважины</span><span class="jury-badge">224 месячные точки</span><span class="jury-badge">2 симулятора</span></div>
+        <nav class="jury-quick-nav" aria-label="Переход к разделам итоговой оценки"><button type="button" data-scroll-target="comparison-title">Сравнить результаты</button><button type="button" data-scroll-target="pipeline-title">Как работает AIOS</button><button type="button" data-action="go-physical">Открыть Trust Center</button></nav>
+      </div>
+      <div class="jury-rank"><span>Итог Track 2</span><strong>3<span>-е</span></strong><small>место · финал</small></div>
+    </section>
+
+    <section class="jury-kpis" aria-label="Официальные результаты AIOS">
+      <article class="jury-kpi"><span>AIOS · OPM Flow CHDD</span><strong>4 666,4</strong><small>млн ₽ · результат организаторов</small></article>
+      <article class="jury-kpi"><span>AIOS · tNavigator CHDD</span><strong>4 678,4</strong><small>млн ₽ · результат организаторов</small></article>
+      <article class="jury-kpi accent"><span>Расхождение AIOS между симуляторами</span><strong>12,0</strong><small>млн ₽ · 0,26% от OPM Flow</small></article>
+      <article class="jury-kpi"><span>Кандидат финальной защиты</span><strong class="candidate-name">CANDIDATE_SAFE</strong><small>официально оценённая управляющая последовательность</small></article>
+    </section>
+
+    <section class="jury-section" aria-labelledby="comparison-title">
+      <div class="jury-section-head"><div><p class="jury-overline">СРАВНЕНИЕ РЕЗУЛЬТАТОВ</p><h3 id="comparison-title">AIOS и классический подход</h3></div><span class="jury-unit">CHDD, млн ₽ · большее значение — выше · шкала полос 0–5 500</span></div>
+      <div class="jury-compare-grid">
+        <article class="jury-compare-card"><div class="jury-compare-title"><h4>OPM Flow</h4><span>одна модель симулятора</span></div>
+          <div class="jury-bar-row"><span>AIOS</span><div class="jury-bar-track" role="img" aria-label="AIOS: 4 666,4 из 5 500 млн рублей"><i class="aios-bar" style="width:84.8%"></i></div><b>4 666,4</b></div>
+          <div class="jury-bar-row"><span>Классика</span><div class="jury-bar-track" role="img" aria-label="Классика: 5 102,7 из 5 500 млн рублей"><i class="classic-bar" style="width:92.8%"></i></div><b>5 102,7</b></div>
+          <div class="jury-delta"><span>AIOS − классика</span><strong>−436,3 млн ₽ · −8,55%</strong></div>
+        </article>
+        <article class="jury-compare-card"><div class="jury-compare-title"><h4>tNavigator</h4><span>одна модель симулятора</span></div>
+          <div class="jury-bar-row"><span>AIOS</span><div class="jury-bar-track" role="img" aria-label="AIOS: 4 678,4 из 5 500 млн рублей"><i class="aios-bar" style="width:85.1%"></i></div><b>4 678,4</b></div>
+          <div class="jury-bar-row"><span>Классика</span><div class="jury-bar-track" role="img" aria-label="Классика: 5 141,3 из 5 500 млн рублей"><i class="classic-bar" style="width:93.5%"></i></div><b>5 141,3</b></div>
+          <div class="jury-delta"><span>AIOS − классика</span><strong>−462,9 млн ₽ · −9,00%</strong></div>
+        </article>
+      </div>
+      <div class="jury-interpretation"><span class="interpretation-icon" aria-hidden="true">↔</span><p><strong>Наблюдение по этому validation case:</strong> CHDD AIOS различается между OPM Flow и tNavigator на 12,0 млн ₽ (0,26%), у классического решения — на 38,6 млн ₽ (0,76%). Это сравнение межсимуляторного расхождения, а не утверждение о точности или универсальном превосходстве; классическое решение показало больший CHDD в обоих симуляторах.</p></div>
+      <p class="jury-method-note">Значения приведены по итогам организаторской оценки двух симуляторов. Разность AIOS − классика рассчитана отдельно внутри каждого симулятора; причинность отличий по отдельным скважинам без сопоставимого well-level evidence не заявляется.</p>
+    </section>
+
+    <section class="jury-section" aria-labelledby="method-title">
+      <div class="jury-section-head"><div><p class="jury-overline">МЕТОД И ГРАНИЦЫ ВЫВОДА</p><h3 id="method-title">Как интерпретировать различие стратегий</h3></div><span class="jury-unit">Без неподтверждённых причинных выводов</span></div>
+      <div class="jury-method-card"><p>В каждой модели отдельно сопоставлены CHDD управляющей последовательности AIOS и классического решения; межсимуляторное расхождение рассчитано внутри каждой последовательности. В этом validation case расхождение AIOS меньше, однако это не мера точности относительно истинного пласта и не доказательство универсального преимущества.</p><p>Локальная копия не содержит сопоставимой пары финальных AIOS и классической сеток с подтверждённой идентичностью. Поэтому здесь не приписываются различия отдельным решениям по закачке, отбору, остановкам, ремонтам, BHP или времени управления.</p></div>
+    </section>
+
+    <section class="jury-actions" aria-label="Демонстрационный маршрут">
+      <div><p class="jury-overline">ЗАЩИТА · 2–3 МИНУТЫ</p><h3>Короткий маршрут по системе</h3><p>Сначала итог и сравнение, затем граница прогноза и физической проверки, после — детали конкретного запуска.</p></div>
+      <div class="jury-action-buttons"><button class="jury-button primary" data-action="go-physical">Официальная валидация →</button><button class="jury-button secondary" data-action="go-optimize">Открыть запуск →</button><button class="jury-button secondary" data-action="go-runs">История запусков →</button></div>
+    </section>
+    <div class="jury-run-note overview-run-note"><strong>Граница результата:</strong> обычный запуск сочетает MAS и численную оптимизацию с surrogate-оценкой. Он создаёт predicted result и сам по себе не заменяет официально оценённый physical candidate.</div>
+
+    <section class="jury-section" aria-labelledby="pipeline-title">
+      <div class="jury-section-head"><div><p class="jury-overline">КАК ПОЛУЧЕН РЕЗУЛЬТАТ</p><h3 id="pipeline-title">Контур принятия решения AIOS</h3></div><span class="jury-unit">LLM задаёт типизированный план; численный runtime оценивает и выбирает rates</span></div>
+      <ol class="jury-pipeline">
+        <li><span>01</span><strong>Сценарий</strong><small>Model Z · исходное состояние и горизонт</small></li>
+        <li><span>02</span><strong>MAS-планирование</strong><small>Production Planner · Injection Planner · Coordinator</small></li>
+        <li><span>03</span><strong>Численный поиск</strong><small>Создание и ранжирование управляющих кандидатов</small></li>
+        <li><span>04</span><strong>Surrogate-скрининг</strong><small>Быстрая оценка траекторий для поиска</small></li>
+        <li><span>05</span><strong>Ограничения и CHDD</strong><small>Фильтрация и экономическая оценка</small></li>
+        <li><span>06</span><strong>Физическая оценка</strong><small>Организаторские результаты OPM Flow / tNavigator</small></li>
+        <li><span>07</span><strong>Управляющий файл</strong><small>wells_schedule.inc для оценённого кандидата</small></li>
+      </ol>
+      <div class="jury-mas-note"><strong>Граница MAS и numerical logic</strong><span>MAS задаёт ограниченное направление поиска и формирует typed SearchPlan; при доступном Polza API могут работать live LLM-агенты, иначе используется offline/typed MAS. Численный оптимизатор выбирает управляющие воздействия, surrogate оценивает траектории, слой ограничений проверяет controls, а физический симулятор остаётся источником физической проверки. LLM не назначает авторитетные rates и не подменяет CHDD.</span></div>
+    </section>
+
+    <section class="jury-section" aria-labelledby="constraints-title">
+      <div class="jury-section-head"><div><p class="jury-overline">КОНВЕРТ КЕЙСА</p><h3 id="constraints-title">Условия задачи и статус локальных метрик</h3></div><span class="jury-unknown">UNKNOWN · per-metric evidence в локальном пакете отсутствует</span></div>
+      <div class="jury-constraint-grid">
+        <article><span>Период управления</span><strong>01.01.2007 — 01.09.2025</strong><small>правая граница не включается</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+        <article><span>Нагнетание</span><strong>≤ 600 м³/сут</strong><small>суммарный лимит</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+        <article><span>Добыча жидкости</span><strong>≤ 600 м³/сут</strong><small>суммарный лимит</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+        <article><span>Компенсация отбора</span><strong>0,85–1,15</strong><small>предпочтительная цель · среднее за 3 месяца</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+        <article><span>Среднее пластовое давление</span><strong>≥ 108 атм</strong><small>ограничение модели</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+        <article><span>Забойное давление добывающих</span><strong>≥ 50 атм</strong><small>ограничение модели</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+        <article><span>Забойное давление нагнетательных</span><strong>≤ 300 атм</strong><small>ограничение модели</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+        <article><span>Ремонтные окна и режимы</span><strong>Ремонты · STOP/RESTART · добывающая → нагнетательная</strong><small>103 скважины · 224 месячные точки</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+      </div>
+      <p class="jury-footnote">Статус финалиста и официальные значения CHDD показаны отдельно от локальной поэлементной проверки ограничений. UNKNOWN не означает PASS или нарушение.</p>
+    </section>
+    ${overviewArchive.outerHTML}`;
+
+  physical.innerHTML = `
+    <section class="trust-hero" aria-labelledby="trust-title">
+      <div><p class="jury-overline">TRUST CENTER · РЕЗУЛЬТАТЫ ОРГАНИЗАТОРОВ</p><h2 id="trust-title">Финальная валидация Track 2</h2><p>Официально оценённый кандидат: <strong>CANDIDATE_SAFE</strong>. Команда ROMASHKA_misis_guap_udgu_izhgtu заняла 3-е место.</p></div>
+      <span class="jury-badge accepted">ACCEPTED · FINALIST</span>
+    </section>
+    <div class="trust-results">
+      <article><span>OPM Flow · AIOS</span><strong>4 666,4 <small>млн ₽</small></strong><b>ОРГАНИЗАТОРСКАЯ ВАЛИДАЦИЯ</b></article>
+      <article><span>tNavigator · AIOS</span><strong>4 678,4 <small>млн ₽</small></strong><b>ОРГАНИЗАТОРСКАЯ ВАЛИДАЦИЯ</b></article>
+      <article><span>Межсимуляторное расхождение</span><strong>12,0 <small>млн ₽ · 0,26%</small></strong><b>AIOS · данный validation case</b></article>
+    </div>
+    <section class="trust-card"><div class="jury-section-head"><div><p class="jury-overline">IDENTITY И HANDOFF</p><h3>Финальный кандидат защиты</h3></div><span class="jury-badge accepted">CANDIDATE_SAFE</span></div>
+      <dl class="trust-identity"><div><dt>Команда</dt><dd>ROMASHKA_misis_guap_udgu_izhgtu</dd></div><div><dt>Трек / модель</dt><dd>Track 2 / Model Z</dd></div><div><dt>Место</dt><dd>3-е место в Track 2</dd></div><div><dt>Файл handoff</dt><dd>wells_schedule.inc</dd></div><div><dt>Результат OPM Flow</dt><dd>4 666,4 млн ₽ · организаторская оценка</dd></div><div><dt>Результат tNavigator</dt><dd>4 678,4 млн ₽ · организаторская оценка</dd></div><div><dt>Локальный SHA-256 финальной сетки</dt><dd><details class="trust-hash"><summary>Показать, если подтверждён</summary><code id="jury-final-hash">Не подтверждён в локальном submission packet</code></details></dd></div></dl>
+      <div class="final-download-row"><div><strong>Файл финального candidate · wells_schedule.inc</strong><p id="jury-final-download-note" role="status" aria-live="polite">Загрузка статуса локального submission packet…</p></div><a id="jury-final-download" class="jury-button primary is-disabled" aria-disabled="true">Финальная сетка недоступна в этой копии</a></div>
+      <p class="jury-footnote">Локальный endpoint остаётся fail-closed: ссылка появится только при совпадающих статусе SUBMISSION_APPROVED, candidate CANDIDATE_SAFE и SHA-256 в API. Историческая R1-сетка не используется как замена.</p>
+    </section>
+    <section class="trust-card simulator-validation" aria-labelledby="simulator-validation-title"><div class="jury-section-head"><div><p class="jury-overline">ОРГАНИЗАТОРСКАЯ ФИЗИЧЕСКАЯ ОЦЕНКА</p><h3 id="simulator-validation-title">Результат подтверждён в двух симуляторах</h3></div><span class="jury-badge accepted">2 / 2 RESULT SETS</span></div><ul class="simulator-checks"><li><span aria-hidden="true">✓</span><div><strong>OPM Flow</strong><small>CHDD 4 666,4 млн ₽ · результат организаторской оценки</small></div><b>РЕЗУЛЬТАТ ПОЛУЧЕН</b></li><li><span aria-hidden="true">✓</span><div><strong>tNavigator</strong><small>CHDD 4 678,4 млн ₽ · результат организаторской оценки</small></div><b>РЕЗУЛЬТАТ ПОЛУЧЕН</b></li></ul><p class="jury-footnote">Это опубликованные результаты организаторов, а не локальный повтор Strict OPM. Локальный per-metric статус ограничений остаётся UNKNOWN без соответствующих отчётов.</p></section>
+    <section class="trust-card"><div class="jury-section-head"><div><p class="jury-overline">ЧЕСТНОЕ СРАВНЕНИЕ</p><h3>Результаты AIOS и классического решения</h3></div><span class="jury-unit">CHDD, млн ₽</span></div>
+      <div class="trust-table-wrap"><table class="trust-table"><thead><tr><th>Управляющая последовательность</th><th>OPM Flow CHDD</th><th>tNavigator CHDD</th><th>Разница OPM ↔ tNavigator</th></tr></thead><tbody><tr><th>AIOS · CANDIDATE_SAFE</th><td>4 666,4</td><td>4 678,4</td><td>12,0 · 0,26%</td></tr><tr><th>Классическое решение</th><td>5 102,7</td><td>5 141,3</td><td>38,6 · 0,76%</td></tr></tbody></table></div>
+      <p class="jury-interpretation compact"><strong>Интерпретация:</strong> на данном validation case управляющая последовательность AIOS показала меньшее расхождение ЧДД между OPM Flow и tNavigator. Разница AIOS − классика составляет −436,3 млн ₽ (−8,55%) в OPM Flow и −462,9 млн ₽ (−9,00%) в tNavigator. Это не мера точности и не универсальное свойство; классическое решение имеет больший CHDD в обеих моделях.</p>
+    </section>
+    <section class="trust-card"><div class="jury-section-head"><div><p class="jury-overline">ПЕРИМЕТР ПРОВЕРКИ</p><h3>Ограничения Model Z</h3></div><span class="jury-unknown">UNKNOWN · нет локального per-metric report</span></div><p class="jury-method-note">Кейс включает 103 скважины и 224 месячные точки в окне 01.01.2007–01.09.2025 [правая граница не включается]. Лимиты: закачка и добыча жидкости ≤600 м³/сут; компенсация 0,85–1,15 как предпочтительная цель по скользящему среднему за 3 месяца; среднее пластовое давление ≥108 атм; BHP добывающих ≥50 атм и нагнетательных ≤300 атм; обязательные ремонты, временные STOP/RESTART и разрешённые конверсии добывающая → нагнетательная. Каждый локальный per-metric статус остаётся UNKNOWN без соответствующего отчёта; общий финальный результат организаторов показан отдельно.</p></section>
+    <section class="trust-research-notice"><strong>О воспроизводимости</strong><span>Официальные организаторские CHDD здесь не смешиваются с локальными pre-final OPM replay. Локальный повтор Strict OPM в текущем Docker environment недоступен. PRE-FINAL записи R1/H14 находятся ниже, в свернутом исследовательском архиве.</span></section>
+    <button class="jury-text-button" data-action="go-runs">Перейти к отдельным запускам →</button>`;
+  physical.append(physicalArchive);
+
+  document.title = 'AIOS · Финал Track 2 / Model Z';
+  const byId = (id) => document.getElementById(id);
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-scroll-target]');
+    if (!button) return;
+    const target = byId(button.dataset.scrollTarget);
+    if (!target) return;
+    target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+    target.tabIndex = -1;
+    target.focus({preventScroll: true});
+  });
+  const pageTitles = {overview:'Итоги организаторской оценки',optimize:'Демонстрационный запуск оптимизации',runs:'История запусков',physical:'Финальная валидация · Trust Center',setup:'Среда и готовность компонентов',technical:'Expert Mode · Технические детали'};
+  const applyPageTitle = () => {
+    const view = location.hash.slice(1) || 'overview';
+    if (byId('page-title')) byId('page-title').textContent = pageTitles[view] || pageTitles.overview;
+    const subtitle = document.querySelector('.topbar .subtitle');
+    if (subtitle) subtitle.textContent = 'Официальные результаты AIOS 2026 Track 2 и прозрачная граница между прогнозом, физической проверкой и локальной готовностью.';
+  };
+  const priorNav = window.nav;
+  if (typeof priorNav === 'function') window.nav = function(view) { priorNav(view); applyPageTitle(); };
+  applyPageTitle();
+  const navLabels = {overview:'Итог защиты',optimize:'Запуск',runs:'Запуски',physical:'Валидация',setup:'Среда',technical:'Expert Mode'};
+  document.querySelectorAll('.nav-link[data-view]').forEach(button => {
+    const label = button.querySelector('span:last-child');
+    if (label && navLabels[button.dataset.view]) label.textContent = navLabels[button.dataset.view];
+  });
+  const previousStatus = window.renderStatus;
+  if (typeof previousStatus === 'function') {
+    let finalDownloadCheck = 0;
+    window.renderStatus = function (payload) {
+      previousStatus(payload);
+      const release = byId('sidebar-release');
+      const releaseDetail = byId('sidebar-release-detail');
+      if (release) release.textContent = 'Финалист · 3-е место';
+      if (releaseDetail) releaseDetail.textContent = 'Организаторские результаты: OPM Flow и tNavigator.';
+      if (byId('app-state')) byId('app-state').textContent = 'Финалист · Track 2';
+      if (byId('app-state-detail')) byId('app-state-detail').textContent = '3-е место · официальная оценка OPM Flow и tNavigator.';
+      const hash = byId('jury-final-hash');
+      const link = byId('jury-final-download');
+      const note = byId('jury-final-download-note');
+      const final = payload?.final_submission || {};
+      const sha = String(final.schedule_sha256 || '');
+      const safe = final.submission_ready === true
+        && final.submission_status === 'SUBMISSION_APPROVED'
+        && final.submission_schedule_available === true
+        && final.candidate_id === 'CANDIDATE_SAFE'
+        && /^[a-f0-9]{64}$/i.test(sha);
+      if (hash) hash.textContent = 'Не подтверждён в локальном submission packet';
+      if (link && note) {
+        const checkId = ++finalDownloadCheck;
+        const disableDownload = (message) => {
+          link.removeAttribute('href');
+          link.textContent = 'Финальная сетка недоступна в этой копии';
+          link.classList.add('is-disabled');
+          link.setAttribute('aria-disabled', 'true');
+          note.textContent = message;
+        };
+        if (!safe) {
+          disableDownload('Локальный manifest сейчас указывает на pre-final R1 и не подтверждает CANDIDATE_SAFE; кнопка скачивания отключена.');
+        } else if (link.dataset.verifiedSha === sha) {
+          if (hash) hash.textContent = sha;
+          link.href = '/api/final-submission/schedule';
+          link.textContent = 'Скачать финальный wells_schedule.inc';
+          link.classList.remove('is-disabled');
+          link.removeAttribute('aria-disabled');
+          note.textContent = 'Manifest и локальный endpoint подтвердили CANDIDATE_SAFE и совпадающий SHA-256.';
+        } else {
+          if (hash) hash.textContent = 'Проверяется локальный файл и его SHA-256…';
+          disableDownload('Проверяется доступность schedule и identity через fail-closed API…');
+          void (async () => {
+            try {
+              const response = await fetch('/api/final-submission/schedule', {cache: 'no-store'});
+              const endpointCandidate = response.headers.get('x-aios-final-candidate');
+              const endpointSha = response.headers.get('x-aios-final-sha256');
+              const endpointStatus = response.headers.get('x-aios-submission-status');
+              const endpointMatches = response.ok
+                && endpointCandidate === 'CANDIDATE_SAFE'
+                && endpointSha?.toLowerCase() === sha.toLowerCase()
+                && endpointStatus === 'SUBMISSION_APPROVED';
+              if (response.body) await response.body.cancel().catch(() => {});
+              if (checkId !== finalDownloadCheck) return;
+              if (!endpointMatches) {
+                if (hash) hash.textContent = 'Manifest задан, но локальная identity/file binding не подтверждена';
+                disableDownload('Локальный API не подтвердил доступный schedule с совпадающими candidate и SHA-256.');
+                return;
+              }
+              if (hash) hash.textContent = sha;
+              link.dataset.verifiedSha = sha;
+              link.href = '/api/final-submission/schedule';
+              link.textContent = 'Скачать финальный wells_schedule.inc';
+              link.classList.remove('is-disabled');
+              link.removeAttribute('aria-disabled');
+              note.textContent = 'Manifest и fail-closed API подтвердили candidate, файл и SHA-256.';
+            } catch {
+              if (checkId === finalDownloadCheck) {
+                if (hash) hash.textContent = 'Локальный schedule не подтверждён';
+                disableDownload('Не удалось подтвердить финальный schedule через локальный API; скачивание выключено.');
+              }
+            }
+          })();
+        }
+      }
+    };
+  }
+
+  const previousResult = window.renderResult;
+  if (typeof previousResult === 'function') {
+    window.renderResult = function (payload) {
+      previousResult(payload);
+      const official = payload?.organizer_validation?.status === 'ORGANIZER_VALIDATED'
+        || payload?.candidate_state === 'ORGANIZER_VALIDATED';
+      const verified = payload?.replay?.physical_replay_verified === true
+        || payload?.candidate_state === 'PHYSICAL_VERIFIED';
+      const tier = byId('result-tier');
+      const download = byId('download');
+      if (tier) tier.textContent = official ? 'ORGANIZER VALIDATED' : verified ? 'PHYSICAL VERIFIED' : 'PREDICTED / SURROGATE';
+      if (download) download.textContent = 'Скачать wells_schedule.inc этого запуска';
+      const panel = byId('result-panel');
+      if (panel && !byId('jury-predicted-download-note')) {
+        const note = document.createElement('p');
+        note.id = 'jury-predicted-download-note';
+        note.className = 'jury-run-note';
+        note.textContent = 'Это schedule конкретного predicted run. Он не является current physical submission candidate.';
+        panel.querySelector('.result-hero')?.insertAdjacentElement('afterend', note);
+      }
+      const compare = document.querySelector('#view-runs .compare-card.physical');
+      if (compare) {
+        compare.classList.remove('physical');
+        compare.classList.add('official-context');
+        compare.innerHTML = '<h3>Отдельная организаторская оценка</h3><p>Финальные CHDD AIOS: OPM Flow 4 666,4 млн ₽ · tNavigator 4 678,4 млн ₽. Это не значение выбранного run.</p>';
+      }
+    };
+  }
+
+  const optimize = byId('view-optimize');
+  if (optimize) {
+    const explanation = byId('predicted-physical-explanation');
+    if (explanation) explanation.textContent = 'Обычный запуск выполняет MAS + численную оптимизацию на surrogate и формирует прогнозный результат. Он не заменяет current physical incumbent без отдельного Strict OPM replay.';
+    const presets = optimize.querySelectorAll('[data-preset-card]');
+    presets.forEach(card => card.setAttribute('aria-pressed', String(card.classList.contains('selected'))));
+    document.addEventListener('click', event => {
+      const selected = event.target.closest('#view-optimize [data-preset-card]');
+      if (!selected) return;
+      queueMicrotask(() => presets.forEach(card => card.setAttribute('aria-pressed', String(card.classList.contains('selected')))));
+    });
+    if (presets[0]) { presets[0].querySelector('.preset-kicker').textContent = 'РЕКОМЕНДУЕМЫЙ'; presets[0].setAttribute('aria-label', 'Рекомендуемый запуск'); }
+    if (presets[1]) { presets[1].querySelector('.preset-kicker').textContent = 'БЫСТРЫЙ ТЕСТ'; }
+    if (presets[2]) { presets[2].querySelector('.preset-kicker').textContent = 'ЭКСПЕРТ / ИССЛЕДОВАНИЕ'; }
+    const mas = byId('mas');
+    mas?.querySelector('option[value="false"]')?.replaceChildren('MAS OFF · deterministic typed plan');
+    mas?.querySelector('option[value="true"]')?.replaceChildren('MAS ON · agent-assisted typed SearchPlan');
+    const masHelp = byId('mas-capability');
+    if (masHelp) masHelp.textContent = 'MAS ON: live LLM-агенты через Polza при настроенном API; иначе offline/typed MAS. MAS OFF: детерминированный план без агентов. В обоих режимах numerical optimizer выбирает управляющие воздействия.';
+    const advanced = optimize.querySelector('details.advanced');
+    if (advanced) {
+      advanced.open = false;
+      const summary = advanced.querySelector('summary');
+      if (summary) summary.textContent = 'Расширенные настройки · seed, бюджет, ширина поиска и LLM metadata';
+    }
+  }
+
+  const oldFinalLink = physicalArchive.querySelector('a[href="/api/final-submission/schedule"]');
+  if (oldFinalLink) {
+    oldFinalLink.removeAttribute('href');
+    oldFinalLink.setAttribute('aria-disabled', 'true');
+    oldFinalLink.textContent = 'Локальная финальная сетка недоступна';
+    const note = oldFinalLink.closest('.physical-download-card')?.querySelector('.download-note');
+    if (note) note.textContent = 'Старый локальный submission packet не подтверждает финальный candidate; endpoint остаётся fail-closed.';
+  }
+
+  const setup = byId('view-setup');
+  const artifact = setup?.querySelector('.setup-grid .setup-card:nth-child(2)');
+  if (artifact && !artifact.querySelector('details')) {
+    const details = document.createElement('details');
+    details.className = 'artifact-advanced';
+    details.innerHTML = '<summary>Пути, идентификаторы и проверки artifact</summary>';
+    const content = document.createElement('div');
+    while (artifact.children.length > 2) content.append(artifact.children[2]);
+    details.append(content);
+    artifact.append(details);
+    const title = artifact.querySelector('h3');
+    const paragraph = artifact.querySelector(':scope > p');
+    if (title) title.textContent = 'Артефакт и модель';
+    if (paragraph) paragraph.textContent = 'Статус доступности показан ниже; технические пути и проверки свернуты.';
+  }
+  const setupHeading = setup?.querySelector('.view-head h2');
+  if (setupHeading) setupHeading.textContent = 'Среда и готовность компонентов';
+  const technical = byId('view-technical');
+  if (technical) {
+    const heading = technical.querySelector('.view-head');
+    if (heading) {
+      const label = document.createElement('span');
+      label.className = 'jury-badge expert-mode';
+      label.textContent = 'EXPERT MODE';
+      heading.querySelector('.top-tags')?.replaceChildren(label);
+    }
+  }
+
+  const runFilters = document.createElement('div');
+  runFilters.id = 'jury-run-filters';
+  runFilters.className = 'jury-run-filters';
+  runFilters.setAttribute('aria-label', 'Фильтр уровня подтверждения запусков');
+  runFilters.innerHTML = '<span>Уровень evidence</span><button type="button" data-run-filter="all" aria-pressed="true">Все</button><button type="button" data-run-filter="official">Организаторские / physical</button><button type="button" data-run-filter="predicted">Predicted / surrogate</button><button type="button" data-run-filter="research">Research</button><button type="button" data-run-filter="failed">Failed</button><span class="run-sort-note">Сортировка: evidence → свежие</span>';
+  const historyHeading = document.querySelector('#view-runs > .section-title');
+  historyHeading?.insertAdjacentElement('afterend', runFilters);
+  const classifyRun = (card) => {
+    if (card.dataset.juryClassified === 'true') return;
+    const link = card.querySelector('[data-run-id]');
+    const id = link?.dataset.runId || '';
+    const row = [...document.querySelectorAll('#history-body tr')].find(item => item.querySelector('[data-run-id]')?.dataset.runId === id);
+    const raw = `${id} ${row?.cells?.[14]?.textContent || ''}`.toUpperCase();
+    let category = 'predicted', label = 'PREDICTED / SURROGATE';
+    if (/ORGANIZER_VALIDATED|ORGANIZER_APPROVED/.test(raw)) { category = 'official'; label = 'ORGANIZER VALIDATED'; }
+    else if (/PHYSICAL_VERIFIED|STRICT_OPM_PASS|OPM_REPLAY_PASS/.test(raw)) { category = 'official'; label = 'PHYSICAL VERIFIED'; }
+    else if (/RESEARCH|EXPERIMENT/.test(raw)) { category = 'research'; label = 'HISTORICAL / RESEARCH'; }
+    else if (/FAILED|CANCELLED|ERROR/.test(raw)) { category = 'failed'; label = 'FAILED · NO RESULT'; }
+    card.dataset.evidenceCategory = category;
+    card.dataset.juryClassified = 'true';
+    const badge = card.querySelector('.run-card-status');
+    if (badge) { badge.textContent = label; badge.classList.toggle('good', category === 'official'); }
+  };
+  const applyRunFilter = (filter) => {
+    runFilters.querySelectorAll('[data-run-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.runFilter === filter)));
+    document.querySelectorAll('#run-cards .run-card').forEach(card => {
+      classifyRun(card);
+      card.hidden = filter !== 'all' && card.dataset.evidenceCategory !== filter;
+    });
+  };
+  const sortRunCards = (cards) => {
+    const rows = new Map([...document.querySelectorAll('#history-body tr')].map(row => [
+      row.querySelector('[data-run-id]')?.dataset.runId,
+      Date.parse(row.cells?.[1]?.textContent || '')
+    ]));
+    const categoryOrder = {official: 0, predicted: 1, research: 2, failed: 3};
+    const items = [...cards.querySelectorAll(':scope > .run-card')];
+    items.forEach((card, index) => {
+      if (!card.dataset.juryInsertionOrder) card.dataset.juryInsertionOrder = String(index);
+    });
+    const ordered = [...items].sort((left, right) => {
+      const categoryDifference = (categoryOrder[left.dataset.evidenceCategory] ?? 9) - (categoryOrder[right.dataset.evidenceCategory] ?? 9);
+      if (categoryDifference) return categoryDifference;
+      const leftId = left.querySelector('[data-run-id]')?.dataset.runId;
+      const rightId = right.querySelector('[data-run-id]')?.dataset.runId;
+      const leftTime = rows.get(leftId);
+      const rightTime = rows.get(rightId);
+      const validLeft = Number.isFinite(leftTime) ? leftTime : -Infinity;
+      const validRight = Number.isFinite(rightTime) ? rightTime : -Infinity;
+      return validRight - validLeft || Number(left.dataset.juryInsertionOrder) - Number(right.dataset.juryInsertionOrder);
+    });
+    if (ordered.some((card, index) => cards.children[index] !== card)) ordered.forEach(card => cards.append(card));
+  };
+  runFilters.addEventListener('click', event => {
+    const button = event.target.closest('[data-run-filter]');
+    if (button) applyRunFilter(button.dataset.runFilter);
+  });
+  const attachRunObserver = () => {
+    const cards = byId('run-cards');
+    if (!cards || cards.dataset.juryObserver === 'true') return false;
+    cards.dataset.juryObserver = 'true';
+    const observer = new MutationObserver(() => {
+      cards.querySelectorAll('.run-card').forEach(classifyRun);
+      sortRunCards(cards);
+      applyRunFilter(runFilters.querySelector('[aria-pressed="true"]')?.dataset.runFilter || 'all');
+    });
+    observer.observe(cards, { childList: true, subtree: true });
+    cards.querySelectorAll('.run-card').forEach(classifyRun);
+    sortRunCards(cards);
+    return true;
+  };
+  if (!attachRunObserver()) {
+    const observer = new MutationObserver(() => {
+      if (attachRunObserver()) observer.disconnect();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `
+    :root{--jury-ink:#142a42;--jury-muted:#62758b;--jury-line:#d9e4ed;--jury-blue:#166b8e;--jury-teal:#078e83;--jury-soft:#f3f7fa}
+    #view-overview,#view-physical{color:var(--jury-ink)}
+    .jury-hero,.trust-hero{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:28px;align-items:center;padding:30px 34px;border-radius:18px;background:linear-gradient(120deg,#102c43 0%,#174c66 64%,#087d78 100%);color:#f2fbff;box-shadow:0 18px 34px rgba(16,44,67,.16)}
+    .jury-hero-copy{max-width:880px}.jury-eyebrow,.jury-overline{margin:0 0 7px;font-size:10px;font-weight:900;letter-spacing:.13em;color:#61ddcf}.jury-hero h2,.trust-hero h2{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.08;letter-spacing:-.03em}.jury-hero-copy>p:not(.jury-eyebrow),.trust-hero p:not(.jury-overline){max-width:760px;margin:12px 0 0;color:#d0e6ed;font-size:14px;line-height:1.55}.jury-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}.jury-badge{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid rgba(211,237,246,.23);border-radius:20px;background:rgba(255,255,255,.08);color:#e6f5f9;font-size:10px;font-weight:850;letter-spacing:.02em}.jury-badge.accepted{border-color:rgba(72,221,177,.4);background:rgba(33,171,128,.18);color:#b7ffe6}.jury-rank{display:grid;justify-items:center;padding:21px 15px;border:1px solid rgba(225,247,250,.24);border-radius:15px;background:rgba(255,255,255,.09);text-align:center}.jury-rank span,.jury-rank small{font-size:11px;color:#d0e6ed}.jury-rank strong{margin:1px 0;font-size:65px;line-height:1;color:#70ead6}.jury-rank strong span{font-size:25px;color:#70ead6}.jury-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0 28px}.jury-kpi{min-width:0;padding:17px 18px;border:1px solid var(--jury-line);border-radius:13px;background:#fff;box-shadow:0 7px 18px rgba(33,64,91,.045)}.jury-kpi>span,.jury-kpi small{display:block;color:var(--jury-muted);font-size:11px;line-height:1.4}.jury-kpi strong{display:block;margin:10px 0 3px;color:#124b66;font-size:30px;line-height:1;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.jury-kpi.accent{border-top:3px solid #0c9d91}.jury-kpi.accent strong{color:#087f73}.jury-kpi .candidate-name{font-size:21px;overflow-wrap:anywhere}.jury-section{margin:26px 0}.jury-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:13px}.jury-section-head h3,.jury-actions h3,.trust-card h3{margin:0;font-size:21px;letter-spacing:-.02em}.jury-overline{color:#147a77}.jury-unit{color:#637b8b;font-size:11px}.jury-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.jury-compare-card,.trust-card{min-width:0;padding:19px;border:1px solid var(--jury-line);border-radius:13px;background:#fff;box-shadow:0 7px 20px rgba(33,64,91,.045)}.jury-compare-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:16px}.jury-compare-title h4{margin:0;font-size:16px}.jury-compare-title span{color:var(--jury-muted);font-size:10px}.jury-bar-row{display:grid;grid-template-columns:77px minmax(80px,1fr) 70px;align-items:center;gap:10px;margin:12px 0;font-size:11px}.jury-bar-row>b{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}.jury-bar-track{height:13px;overflow:hidden;border-radius:8px;background:#edf2f6}.jury-bar-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#119b92,#41c5ac)}.jury-bar-track i.classic-bar{background:linear-gradient(90deg,#6c89a7,#93a9be)}.jury-delta{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:12px;border-top:1px solid #e7edf2;color:var(--jury-muted);font-size:11px}.jury-delta strong{color:#344e63;text-align:right}.jury-interpretation{display:flex;gap:13px;align-items:flex-start;margin-top:14px;padding:14px 16px;border-left:4px solid #138f88;border-radius:8px;background:#eaf8f5;color:#315d61;font-size:12px;line-height:1.55}.jury-interpretation p{margin:0}.interpretation-icon{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:#d2f1e9;color:#087f73;font-weight:900}.jury-method-note,.jury-footnote{margin:10px 0;color:var(--jury-muted);font-size:11px;line-height:1.55}.jury-actions{display:flex;justify-content:space-between;align-items:center;gap:22px;margin:26px 0;padding:19px 21px;border:1px solid #cfdfeb;border-radius:13px;background:#f6fafc}.jury-actions h3{font-size:18px}.jury-actions>div:first-child>p:last-child{margin:5px 0 0;color:var(--jury-muted);font-size:11px}.jury-action-buttons{display:flex;flex-wrap:wrap;gap:8px}.jury-button{display:inline-flex;justify-content:center;align-items:center;min-height:39px;padding:9px 13px;border-radius:7px;text-decoration:none;font-size:11px;font-weight:850;white-space:nowrap}.jury-button.primary{border:1px solid #087f78;background:#087f78;color:#fff}.jury-button.secondary{border:1px solid #c2d3df;background:#fff;color:#26445b}.jury-button.is-disabled{border-color:#ccd6df;background:#e8edf1;color:#697b89;cursor:not-allowed;text-decoration:none}.jury-pipeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}.jury-pipeline li{display:flex;flex-direction:column;min-width:0;min-height:137px;padding:13px 12px;border:1px solid var(--jury-line);border-radius:10px;background:#fff}.jury-pipeline li>span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#dff4f0;color:#087f78;font-size:10px;font-weight:900}.jury-pipeline strong{margin-top:10px;font-size:11px;line-height:1.35}.jury-pipeline small{margin-top:5px;color:var(--jury-muted);font-size:9px;line-height:1.4}.jury-mas-note{display:grid;gap:4px;margin-top:12px;padding:12px 15px;border:1px solid #d5e4ee;border-radius:8px;background:#f6f9fc;color:#425d70;font-size:11px;line-height:1.5}.jury-mas-note strong{color:#183f58}.jury-unknown{display:inline-flex;padding:6px 9px;border-radius:14px;background:#fff4df;color:#8e5a0b;font-size:10px;font-weight:850}.jury-constraint-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.jury-constraint-grid article{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid var(--jury-line);border-radius:9px;background:#fff}.jury-constraint-grid article>span{color:var(--jury-muted);font-size:10px}.jury-constraint-grid article>strong{font-size:13px;line-height:1.35}.jury-constraint-grid article>small{color:var(--jury-muted);font-size:9px;line-height:1.35}.unknown-state{margin-top:3px;color:#865b16;font-size:9px;font-weight:750;line-height:1.4}.legacy-evidence-archive{margin:28px 0 0;border:1px solid #d8e0e6;border-radius:9px;background:#f0f3f5;color:#63717b}.legacy-evidence-archive>summary{padding:12px 14px;cursor:pointer;font-size:11px;font-weight:850}.legacy-evidence-archive>p{margin:0;padding:0 14px 12px;font-size:10px}.legacy-evidence-content{padding:14px;border-top:1px solid #d8e0e6}.trust-hero{grid-template-columns:minmax(0,1fr) auto;margin-bottom:15px}.trust-hero h2{font-size:29px}.trust-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:15px}.trust-results article{display:grid;gap:7px;padding:16px;border:1px solid var(--jury-line);border-top:3px solid #087f78;border-radius:12px;background:#fff}.trust-results article>span{color:var(--jury-muted);font-size:11px}.trust-results article>strong{font-size:26px;font-variant-numeric:tabular-nums}.trust-results article>strong small{font-size:11px;color:var(--jury-muted)}.trust-results article>b{color:#087c66;font-size:9px;letter-spacing:.06em}.trust-card{margin:13px 0}.trust-identity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0}.trust-identity>div{padding:11px;border-radius:8px;background:#f5f8fa}.trust-identity dt{color:var(--jury-muted);font-size:10px}.trust-identity dd{margin:4px 0 0;font-size:12px;font-weight:750;overflow-wrap:anywhere}.final-download-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px;padding:13px;border:1px solid #dfe7ed;border-radius:9px;background:#f8fafc}.final-download-row p{margin:4px 0 0;color:var(--jury-muted);font-size:10px}.trust-table-wrap{max-width:100%;overflow-x:auto}.trust-table{min-width:760px;border-collapse:collapse}.trust-table th,.trust-table td{padding:11px 10px;border-bottom:1px solid #e5edf2;font-size:11px;white-space:nowrap}.trust-table thead th{background:#f4f8fa;color:#506b7d}.trust-table tbody th{text-align:left}.jury-interpretation.compact{padding:11px 13px}.trust-research-notice{display:grid;gap:5px;padding:14px 16px;border-left:4px solid #d69a31;border-radius:8px;background:#fff6e4;color:#76531b;font-size:11px;line-height:1.5}.jury-text-button{margin:10px 0;padding:7px 0;border:0;background:transparent;color:#087f78;font-size:12px;font-weight:850}.jury-run-filters{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0}.jury-run-filters>span{margin-right:5px;color:#5c7082;font-size:10px;font-weight:800}.jury-run-filters button{padding:7px 10px;border:1px solid #cbd9e3;border-radius:18px;background:#fff;color:#3a5268;font-size:10px;font-weight:750}.jury-run-filters button[aria-pressed="true"]{border-color:#087f78;background:#e6f6f2;color:#087568}.run-card[hidden]{display:none!important}.run-card-status{max-width:100%;white-space:normal}.jury-run-note{margin:12px 0;padding:11px 13px;border-left:4px solid #277fc2;border-radius:7px;background:#eaf3fc;color:#345c81;font-size:11px;line-height:1.5}.compare-card.official-context{border-top:3px solid #2a83a3}.compare-card.official-context p{margin-top:8px;line-height:1.5}.artifact-advanced{margin-top:14px;padding-top:11px;border-top:1px solid #dfe7ed}.artifact-advanced summary{cursor:pointer;color:#087b73;font-size:11px;font-weight:800}.artifact-advanced>div{padding-top:8px}.expert-mode{margin-left:auto}.jury-text-button:focus-visible,.jury-button:focus-visible,.jury-run-filters button:focus-visible,.legacy-evidence-archive summary:focus-visible{outline:3px solid #63cdbd;outline-offset:3px}.jury-button[aria-disabled="true"]{pointer-events:none}
+    @media(max-width:1120px){.jury-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.jury-pipeline{grid-template-columns:repeat(4,minmax(0,1fr))}.jury-constraint-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:780px){.jury-hero,.trust-hero{grid-template-columns:1fr;padding:23px}.jury-rank{justify-self:start;grid-template-columns:auto auto auto;align-items:center;gap:8px;padding:9px 12px}.jury-rank strong{font-size:37px}.jury-rank strong span{font-size:16px}.jury-compare-grid,.trust-results{grid-template-columns:1fr}.jury-actions{display:block}.jury-action-buttons{margin-top:13px}.jury-pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.jury-constraint-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jury-section-head{align-items:flex-start;flex-direction:column}.trust-identity{grid-template-columns:1fr 1fr}}
+    @media(max-width:520px){.jury-hero,.trust-hero{padding:19px}.jury-hero h2,.trust-hero h2{font-size:25px}.jury-kpis{grid-template-columns:1fr 1fr;gap:8px}.jury-kpi{padding:13px}.jury-kpi strong{font-size:23px}.jury-kpi .candidate-name{font-size:16px}.jury-compare-card,.trust-card{padding:14px}.jury-bar-row{grid-template-columns:63px minmax(45px,1fr) 60px;gap:6px}.jury-delta{display:grid}.jury-delta strong{text-align:left}.jury-pipeline,.jury-constraint-grid{grid-template-columns:1fr}.jury-pipeline li{min-height:0}.jury-action-buttons{display:grid}.jury-button{width:100%;white-space:normal;text-align:center}.jury-unknown{white-space:normal}.trust-identity{grid-template-columns:1fr}.final-download-row{align-items:stretch;flex-direction:column}.legacy-evidence-content{padding:9px}.jury-run-filters>span{flex-basis:100%}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  `;
+  document.head.append(style);
+
+  const polishStyle = document.createElement('style');
+  polishStyle.textContent = `
+    .jury-hero,.trust-hero{background:#123b52;border:1px solid #28556a;border-left:5px solid #15978d;box-shadow:none}
+    .jury-bar-track i{background:#148f86}.jury-bar-track i.classic-bar{background:#8299ad}
+    .jury-quick-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .jury-quick-nav button{min-height:37px;padding:8px 11px;border:1px solid #6b8997;border-radius:7px;background:#1c4b60;color:#f2fbff;font-size:11px;font-weight:800}
+    .jury-quick-nav button:hover{background:#276276}
+    .jury-method-card{display:grid;gap:10px;padding:17px 19px;border:1px solid var(--jury-line);border-radius:12px;background:#fff;color:#40586c;font-size:12px;line-height:1.6}
+    .jury-method-card p{margin:0}
+    .simulator-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+    .simulator-checks li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0;padding:13px;border:1px solid #d7e7e1;border-radius:9px;background:#f7fbf9}
+    .simulator-checks li>span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#d8f2e5;color:#137451;font-weight:900}
+    .simulator-checks li strong,.simulator-checks li small{display:block}.simulator-checks li strong{font-size:12px}.simulator-checks li small{margin-top:3px;color:var(--jury-muted);font-size:10px;line-height:1.4}
+    .simulator-checks li>b{color:#147154;font-size:9px;text-align:right}
+    .trust-hash summary{cursor:pointer;color:#087b73;font-size:11px;font-weight:800}
+    .trust-hash code{display:block;margin-top:6px;overflow-wrap:anywhere;font-size:10px;font-weight:500}
+    .run-sort-note{margin-left:auto;color:var(--jury-muted);font-size:10px}
+    [data-scroll-target]:focus-visible{outline:3px solid #63cdbd;outline-offset:3px}
+    @media(max-width:780px){.simulator-checks{grid-template-columns:1fr}.run-sort-note{flex-basis:100%;margin-left:0}}
+    @media(max-width:520px){.jury-quick-nav{display:grid;grid-template-columns:1fr}.jury-quick-nav button{width:100%}.simulator-checks li{grid-template-columns:28px minmax(0,1fr)}.simulator-checks li>b{grid-column:2;text-align:left}.jury-method-card{padding:14px}}
+  `;
+  document.head.append(polishStyle);
+
+  const runNav = document.querySelector('.nav-link[data-view="runs"]');
+  if (runNav) runNav.setAttribute('aria-label', 'Запуски и история результатов');
+  const physicalNav = document.querySelector('.nav-link[data-view="physical"]');
+  if (physicalNav) physicalNav.setAttribute('aria-label', 'Официальная валидация и исторический архив');
+})();
+</script>
 </html>'''
     return html.replace('__MODEL__', model).replace('__PROVIDER__', provider).encode('utf-8')

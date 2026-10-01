@@ -122,3 +122,132 @@ def test_evaluator_ui_exposes_structured_multi_agent_trace_summary() -> None:
         "DETERMINISTIC_COVERAGE",
     ):
         assert marker in html
+
+
+def test_jury_overview_uses_official_results_and_balanced_classical_comparison() -> None:
+    html = _html().decode("utf-8")
+
+    for marker in (
+        "jury-title",
+        "Финалист хакатона — 3-е место в Track 2",
+        "CANDIDATE_SAFE",
+        "4 666,4",
+        "4 678,4",
+        "5 102,7",
+        "5 141,3",
+        "−436,3 млн ₽ · −8,55%",
+        "−462,9 млн ₽ · −9,00%",
+        "12,0 млн ₽ (0,26%)",
+        "38,6 млн ₽ (0,76%)",
+        "не утверждение о точности или универсальном превосходстве",
+        "Численный оптимизатор выбирает управляющие воздействия",
+        "01.01.2007 — 01.09.2025",
+        "≤ 600 м³/сут",
+        "0,85–1,15",
+        "≥ 108 атм",
+        "≥ 50 атм",
+        "≤ 300 атм",
+        "UNKNOWN · локальный отчёт не приложен",
+        "legacy-overview-archive",
+        "historical-research-archive",
+    ):
+        assert marker in html
+
+    assert "1.29%" not in html
+    assert "1,29%" not in html
+    assert "PREDICTED / SURROGATE" in html
+    assert "Это schedule конкретного predicted run. Он не является current physical submission candidate." in html
+
+
+def test_final_download_is_fail_closed_and_run_taxonomy_does_not_promote_validation_ready() -> None:
+    html = _html().decode("utf-8")
+    final_script = html.rsplit("<script>", 1)[-1]
+    run_taxonomy = final_script.split("const classifyRun = (card) =>", 1)[1].split("const applyRunFilter", 1)[0]
+    status = build_status_payload()["final_submission"]
+
+    assert 'id="jury-final-download"' in html
+    assert "final.submission_ready === true" in final_script
+    assert "final.submission_status === 'SUBMISSION_APPROVED'" in final_script
+    assert "final.submission_schedule_available === true" in final_script
+    assert "final.candidate_id === 'CANDIDATE_SAFE'" in final_script
+    assert "fetch('/api/final-submission/schedule'" in final_script
+    assert "x-aios-final-candidate" in final_script
+    assert "x-aios-final-sha256" in final_script
+    assert "removeAttribute('href')" in final_script
+    assert "oldFinalLink.removeAttribute('href')" in final_script
+    assert "/api/final-submission/schedule" in final_script
+    assert "ORGANIZER_VALIDATED" in run_taxonomy
+    assert "PHYSICAL_VERIFIED" in run_taxonomy
+    assert "VALIDATION_READY" not in run_taxonomy
+    assert "PREDICTED / SURROGATE" in run_taxonomy
+    assert status["candidate_id"] != "CANDIDATE_SAFE"
+    assert status["submission_ready"] is False
+
+
+def test_jury_pages_have_responsive_filters_and_visible_focus_states() -> None:
+    html = _html().decode("utf-8")
+
+    for marker in (
+        "data-run-filter=\"all\"",
+        "data-run-filter=\"official\"",
+        "data-run-filter=\"predicted\"",
+        "data-run-filter=\"research\"",
+        "data-run-filter=\"failed\"",
+        "@media(max-width:1120px)",
+        "@media(max-width:780px)",
+        "@media(max-width:520px)",
+        ".jury-button:focus-visible",
+        "aria-pressed",
+        "role=\"status\"",
+        "EXPERT MODE",
+    ):
+        assert marker in html
+
+
+def test_jury_handoff_and_simulator_results_are_explicit_and_fail_closed() -> None:
+    html = _html().decode("utf-8")
+
+    for marker in (
+        "Файл handoff",
+        "wells_schedule.inc",
+        "Результат OPM Flow",
+        "Результат tNavigator",
+        "Показать, если подтверждён",
+        "Результат подтверждён в двух симуляторах",
+        "CHDD 4 666,4 млн ₽ · результат организаторской оценки",
+        "CHDD 4 678,4 млн ₽ · результат организаторской оценки",
+        "это не мера точности",
+        "сопоставимой пары финальных AIOS и классической сеток",
+        "не приписываются различия отдельным решениям",
+        "без соответствующих отчётов",
+    ):
+        assert marker in html
+
+    assert "id=\"jury-final-hash\"" in html
+    assert "submission_ready === true" in html
+    assert "oldFinalLink.removeAttribute('href')" in html
+    assert "1.29%" not in html
+    assert "1,29%" not in html
+
+
+def test_jury_navigation_modes_and_run_sorting_remain_presentation_only() -> None:
+    html = _html().decode("utf-8")
+    final_script = html.rsplit("<script>", 1)[-1]
+
+    for marker in (
+        'data-scroll-target="comparison-title"',
+        "target.scrollIntoView(",
+        "MAS ON: live LLM-агенты через Polza при настроенном API; иначе offline/typed MAS.",
+        "MAS OFF · deterministic typed plan",
+        "agent-assisted typed SearchPlan",
+        "current physical incumbent без отдельного Strict OPM replay",
+        "sortRunCards",
+        "const categoryOrder = {official: 0, predicted: 1, research: 2, failed: 3}",
+        "Date.parse(row.cells?.[1]?.textContent || '')",
+        "aria-pressed",
+        "Расширенные настройки · seed, бюджет, ширина поиска и LLM metadata",
+        "Среда и готовность компонентов",
+    ):
+        assert marker in final_script
+
+    assert "#comparison-title" not in final_script
