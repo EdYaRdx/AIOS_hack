@@ -1,272 +1,59 @@
-# Многоагентная архитектура AIOS — файл для защиты
+# MAS: фактическая архитектура и границы полномочий
 
-## Короткий ответ: да, архитектура агентской системы является центральной частью решения
+## Кодовый срез
 
-Она не декоративная. В frozen runtime реализован отдельный planning layer с тремя ролями и обязательной typed boundary перед численным optimizer:
+Проверены frozen branch на freeze 68fff03c2184c83cee5b165884046e4fd67704dd, MAS contracts, src/aios_track2/mas/live.py и src/aios_track2/runtime/optimize.py. Документ описывает реализацию, не идеализированную схему.
 
-```
-ScenarioAnalytics
-   ├─> Production Planner
-   └─> Injection Planner
-            │
-       typed intents
-            │
-        Coordinator
-            │
-   CoordinatorDecision
-            │
-   SearchPlanCompiler
-            │
-        SearchPlan
-            │
- Numerical Optimizer
-```
+## Поток данных
 
-Repository evidence:
-- `docs/mas-architecture.md`
-- `docs/architecture.md`
-- `docs/aios_architecture.md`
-- `src/aios_track2/mas/`
-- `src/aios_track2/runtime/search_plan.py`
+Scenario/evidence → Production Planner intent + Injection Planner intent → coordination evidence / Coordinator invocation → scope-filtered typed intents → SearchPlanCompiler → typed SearchPlan → numerical optimizer → schedule-level constraints and repair → trajectory provider / trajectory constraints → Official CHDD.
+→ Official CHDD.
 
----
+Coordinator не задаёт финальные rates. SearchPlanCompiler передаёт optimizer структурированные разрешения поиска, а optimizer создаёт численные well controls.
 
-# 1. Зачем MAS
+## Роли и контексты
 
-У месторождения есть конфликтующие локальные задачи:
-- producer-side: увеличить нефтяной отбор, но не разрушить BHP/pressure/field caps;
-- injector-side: распределить ограниченную воду так, чтобы поддержать полезный reservoir response;
-- field-side: максимизировать общий CHDD, а не сумму локальных «хороших» решений.
+### Production Planner
+Работает с bounded producer-oriented context. Формирует ProductionSearchIntent: well/region scope, временное окно, допустимые event types, направления и классы изменения, приоритеты, reason/confidence и exploration metadata. Финальных target rate на скважину контракт не содержит.
 
-Поэтому мы разделили **planning authority** и **numerical authority**.
+### Injection Planner
+Работает с bounded injector/region context. Формирует InjectionSearchIntent аналогичного typed вида. Числовые rate recommendations в intent не являются командой управления и контракт не кодирует финальные controls.
 
-MAS отвечает:
-> где, по каким скважинам и каким типом воздействия искать.
+### Coordinator
+В live path вызывается отдельно от planner roles и получает typed intents обоих планировщиков, provider/evidence context и сведения о допустимости/конфликтах. Реальное число LLM requests может отличаться от трёх из-за retries, tools и optional review.
 
-Numerical optimizer отвечает:
-> какие конкретные rates войдут в candidate.
+Coordination evidence может создать PlannerConflict, например при пересекающихся scopes, противоположных regional directions либо превышении общего well budget. Typed result несёт selected scope и acceptance/conflict metadata. Scope selection влияет на planner intents, которые compiler получит далее.
 
----
+Важная оговорка: поля accepted/rejected IDs, conflict IDs и resolution summary фиксируют trace/decision metadata. Не следует утверждать, что каждое из них является исполняемым veto: downstream optimizer потребляет compiled SearchPlan, а не полную CoordinatorDecision как численную директиву.
 
-# 2. Production Planner
+## Live и offline
 
-Контекст ограничен producer-side фактами.
-
-Типовые решения:
-- candidate producers;
-- regions;
-- rate direction;
-- STOP/START intent;
-- rate plateau change;
-- exploration vs exploitation priority;
-- scope/window.
+**Offline:** OfflineTypedMasRunner строит typed intents для трёх ролей без внешних LLM calls. Затем используется общий compile → numerical search → constraints → provider → CHDD path.
 
-Он **не пишет финальный rate**.
+**Live:** при настроенном POLZA_API_KEY live agents через Polza возвращают typed intents. При выбранных ошибках LLM/config/validation runtime может отбросить эти intents и продолжить с deterministic default/coverage-floor scope. Этот exception fallback не следует называть запуском OfflineTypedMasRunner.
 
-Пример:
-```
-intent:
-  role = producer
-  wells = [55, 66, 75]
-  action_family = rate_plateau_change
-  direction = down/up exploration
-  window = 6 months
-  priority = medium
-```
+Совместимый local LLM можно архитектурно подключить через provider/transport, но отдельное production deployment таким образом не подтверждено.
 
-Дальше это лишь запрос в SearchPlanCompiler.
+## Что MAS делает и чего не делает
 
----
+- Выбирает и ограничивает области, направления и семейства поиска.
+- Передаёт структурированный intent в SearchPlanCompiler.
+- Не рассчитывает физику пласта, official CHDD или итоговый NPV.
+- Не выдаёт финальные дебиты скважин.
+- Не гарантирует, что его решение улучшает NPV: matched A/B uplift evaluation отсутствует.
 
-# 3. Injection Planner
+## Saved post-freeze search: не путать с финальным candidate
 
-Работает отдельно с injector-side context.
+Отдельный post-freeze run использовал offline mode и маленький custom budget. В его evidence зафиксированы 15 challengers плюс baseline, 0 surrogate calls и 0 Official CHDD calls. Поэтому нельзя использовать эту запись как evidence, что AIOS scored/ranked candidate или что она породила CANDIDATE_SAFE.
 
-Основной предметный конфликт:
-- вода ограничена 600 m³/day;
-- одинаковая field injection не означает одинаковый reservoir effect;
-- injectors отличаются приёмистостью, связностью и фактическим откликом producers.
+## Рекомендуемый ответ на вопрос «Это MAS или три prompt-а?»
 
-Intent может включать:
-- какие injectors/regions исследовать;
-- rate up / rate down / STOP / START;
-- regional redistribution;
-- pressure-support oriented scope.
+«Это три раздельные role-scoped typed invocations с отдельными зонами контекста и downstream coordination/compiler boundary. Техническое содержание здесь — не число prompts, а контракты, conflict evidence, ограничение полномочий и общий детерминированный численный путь. При этом мы не заявляем, что Coordinator обладает безусловным veto или что MAS сам по себе повышает NPV».
 
-Опять же: agent не выдаёт authoritative RATE.
+## Источники в repository
 
----
-
-# 4. Coordinator
-
-Coordinator получает оба typed intent.
-
-Задачи:
-1. сопоставить scopes;
-2. зафиксировать конфликты;
-3. не дать локальному producer/injector решению стать глобальным решением без согласования;
-4. сформировать `CoordinatorDecision`;
-5. передать decision в SearchPlanCompiler.
-
-Пример конфликта:
-- Production Planner хочет поднять отбор в регионе A;
-- Injection Planner сообщает, что water budget и pressure support там уже tight;
-- Coordinator не «считает физику», а ограничивает допустимый search intent: например, разрешает поднятие producer rates только вместе с поиском injector redistribution.
-
----
-
-# 5. SearchPlanCompiler — обязательная safety boundary
-
-Это одна из самых важных деталей защиты.
-
-LLM output никогда не попадает напрямую в schedule.
-
-Compiler проверяет:
-- scenario identity;
-- horizon;
-- roles;
-- well ids;
-- supported action families;
-- windows;
-- regional scope;
-- budgets/provenance.
-
-Output:
-`typed executable SearchPlan`.
-
-Если план неисполняем, runtime может применить bounded deterministic fallback; второй «творческий» LLM вызов не используется для обхода ограничений.
-
----
-
-# 6. Чего агенты НЕ могут делать
-
-| Действие | MAS |
-|---|---|
-| Выбрать wells/regions для поиска | Да |
-| Выбрать direction / action family | Да |
-| Задать search priority | Да |
-| Задать финальные numeric rates | **Нет** |
-| Создать authoritative Candidate напрямую | **Нет** |
-| Предсказать reservoir trajectory вне provider | **Нет** |
-| Посчитать CHDD | **Нет** |
-| Обойти ConstraintEngine | **Нет** |
-| Назначить final winner | **Нет** |
-
-Это наша основная safety-story.
-
----
-
-# 7. Live и offline режим
-
-```
-POLZA_API_KEY present
-→ live role prompts
-→ typed planner outputs
-→ Coordinator
-→ SearchPlan
-
-POLZA_API_KEY absent
-→ deterministic offline typed planners
-→ Coordinator
-→ SearchPlan
-```
-
-Дальнейший numerical pipeline одинаков.
-
-Если live provider недоступен:
-- фиксируется `LIVE_FAILED`;
-- фиксируется `OFFLINE_FALLBACK`;
-- fallback не маскируется как live success.
-
----
-
-# 8. Как локальные решения согласуются с глобальным CHDD
-
-Это прямой критерий жюри.
-
-Связь:
-
-```
-local typed intents
-      ↓
-bounded SearchPlan
-      ↓
-candidate controls
-      ↓
-ConstraintEngine
-      ↓
-predicted field trajectory
-      ↓
-Official CHDD
-      ↓
-global ranking
-```
-
-То есть агент не получает «награду» за локальное увеличение rate. Candidate выигрывает только если после field-level response и economics его **общий CHDD** выше и он допустим.
-
----
-
-# 9. Почему это лучше unrestricted LLM
-
-Unrestricted LLM может:
-- галлюцинировать units;
-- дать несуществующую well;
-- нарушить cap;
-- смешать producer/injector roles;
-- оптимизировать локальный дебит вместо field economics.
-
-Typed MAS ограничивает LLM семантической ролью planner-а.
-
-Формулировка:
-> Мы используем LLM там, где полезен reasoning по пространству действий, но не там, где нужна численная или физическая достоверность.
-
----
-
-# 10. Что нельзя преувеличивать
-
-Evidence подтверждает:
-- роли реально реализованы;
-- typed traces есть;
-- live/offline modes есть;
-- SearchPlanCompiler обязателен.
-
-Evidence **не подтверждает**, что MAS ON сам по себе дал лучший CHDD, чем MAS OFF.
-
-Корректно:
-> MAS — функциональный planning/orchestration layer.
-
-Некорректно:
-> «Агенты дали +X% к NPV».
-
----
-
-# 11. Слайд архитектуры MAS
-
-Использовать:
-
-```
-        Field / Scenario Analytics
-             /             \
-            v               v
-  Production Planner   Injection Planner
-            \               /
-             \ typed intents
-                  v
-              Coordinator
-                  |
-       conflict resolution /
-         bounded decision
-                  |
-          SearchPlanCompiler
-                  |
-              SearchPlan
-                  |
-      Sparse Numerical Optimizer
-                  |
-        Constraints + WellST
-                  |
-            Official CHDD
-```
-
-Подпись:
-**LLM controls the search intent, not the wells.**
+- src/aios_track2/mas/live.py
+- typed ProductionSearchIntent / InjectionSearchIntent / CoordinatorDecision contracts
+- src/aios_track2/runtime/optimize.py
+- SearchPlanCompiler и compiler tests
+- docs/decisions/ — принятые границы ответственности

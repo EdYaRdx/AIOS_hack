@@ -1,5 +1,7 @@
 # Physical verification
 
+> **Registry scope notice (2026-10-02).** The sections below document the prior application registry, which names R1-W6-RATE195. The defense brief identifies CANDIDATE_SAFE as a separate final candidate; its local packet is not in Git and the reviewed UI registry was not updated. Do not transfer R1 evidence to CANDIDATE_SAFE. The final local BHP audit is HOLD pending a consistent bara/atm comparison; see [the defense audit](defense/10_DOCUMENTATION_FINAL_AUDIT.md).
+
 ## Current campaign state
 
 The active provisional incumbent is `R1-W6-RATE195`, not a hardcoded H14

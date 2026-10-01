@@ -1,5 +1,7 @@
 # Demo на 5 минут
 
+> **Предыдущий UI/demo snapshot.** Этот сценарий показывает прежний app registry R1-W6-RATE195 и не является маршрутом защиты для CANDIDATE_SAFE. Для финальной защиты используйте [docs/defense/05_DEMO_SCRIPT.md](defense/05_DEMO_SCRIPT.md); не переносите старые incumbent/result labels в final презентацию.
+
 Цель demo — показать управляемый поиск и честное разделение predicted и physical
 evidence. Не запускать Strict OPM во время короткого показа.
 

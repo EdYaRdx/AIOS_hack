@@ -1,5 +1,7 @@
 # AIOS Track 2: demo and defense
 
+> **Superseded for final defense (2026-10-02).** This earlier guide describes the prior R1 product registry/UI snapshot. Its historical run path is not the final CANDIDATE_SAFE identity. Use [docs/defense/README.md](defense/README.md), especially the updated [presentation](defense/01_PRESENTATION_7MIN.md), [demo](defense/05_DEMO_SCRIPT.md), and [audit](defense/10_DOCUMENTATION_FINAL_AUDIT.md). The final physical BHP gate is currently HOLD pending unit-aware revalidation.
+
 This is the judge-facing story for the current repository. It is deliberately
 conservative: predicted surrogate screening, local strict OPM evidence and
 organizer-native validation are separate evidence levels.

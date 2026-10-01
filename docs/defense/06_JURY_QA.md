@@ -1,195 +1,75 @@
-# Judge Q&A — технические ответы
+# Вопросы жюри и короткие ответы
 
-## 1. Где здесь агентная система?
+Ответы рассчитаны примерно на 20–40 секунд. При недостатке evidence прямо говорите UNKNOWN / UNVERIFIED.
 
-Production Planner и Injection Planner независимо формируют role-scoped typed intents. Coordinator сопоставляет их, фиксирует конфликты и возвращает CoordinatorDecision. SearchPlanCompiler превращает это в bounded executable SearchPlan. После этого rates создаёт numerical optimizer.
+## Зачем три агента, если оптимизатор всё считает?
+«Задачи добычи и закачки имеют разные контексты и trade-offs; bounded planner roles формируют раздельные typed intents, Coordinator сводит их к общему scope. Финальные rates остаются у numerical optimizer. Это организация поиска, не доказанный источник NPV uplift».
 
----
+## Это MAS или три prompt-а?
+«Есть три role-scoped invocations, разные контексты и typed contracts; код строит conflict evidence и передаёт intents через compiler в численный pipeline. Число prompts не является метрикой качества, и мы не приписываем Coordinator безусловный veto».
 
-## 2. Зачем MAS, если optimizer всё равно считает?
+## Как агенты общаются?
+«Planner intents типизированы: scope, временное окно, action family, direction, priority и rationale. Coordination сравнивает scope/direction/budget, compiler строит SearchPlan. Финальные rates между агентами не передаются».
 
-Потому что это две разные задачи:
-- MAS — planning/search-space problem;
-- optimizer — numerical control problem.
+## Где global objective?
+«CHDD/NPV — цель downstream candidate evaluation. Agents не считают экономику напрямую; numerical search создаёт candidates, provider даёт trajectory, Official CHDD adapter оценивает результат. Screening result остаётся подвержен surrogate error».
 
-MAS позволяет использовать предметный reasoning и operational context, не передавая LLM authority над rates, physics и economics.
+## Зачем LLM? Почему не optimizer без него?
+«Optimizer может работать с offline typed MAS и deterministic defaults без внешнего LLM. Live LLM — гибкий planner scope и направления поиска; полезность именно этого слоя должна подтверждаться matched ablation, которого нет. Это архитектурная опция, не доказанная необходимость».
 
----
+## Доказан ли MAS uplift?
+«Нет. Нет matched A/B, где менялся бы только MAS при одинаковых optimizer, budget, seed и evaluation path. Нельзя выводить uplift из итогового CHDD».
 
-## 3. Агенты реально взаимодействуют?
+## Насколько хорош surrogate? Где test set?
+«Canonical artifact помечен provisional_pretrain, blind_metrics=null; split manifest рядом не найден. Записанные target metrics нельзя называть test accuracy или blind generalization. Следующий шаг — независимый split и high-fidelity top-K replay».
 
-Да. Coordinator получает outputs обоих planners, сравнивает scopes/intent и выдаёт typed decision. В runtime сохраняется trace конфликта и compiled SearchPlan.
+## Почему BHP MAE такой большой?
+«Artifact сообщает MAE 30.851624 в raw target units; без полного split/unit contract нельзя трактовать его как accuracy. Для safety есть отдельная unit-aware trajectory validation. Кроме того, в финальном local audit обнаружено несоответствие bara/atm».
 
----
+## Почему Classical лучше по CHDD?
+«В сообщённых validation results Classical выше примерно на 8.5–9%. Schedule snapshots показывают разные granular per-well rates и injection allocation; surrogate error и search coverage — возможные факторы. Без matching trajectories и ablation это hypotheses, не причина, установленная экспериментом».
 
-## 4. Какая LLM?
+## Что конкретно потеряли по добыче?
+«Matching trajectories из общего simulator run для обеих schedules нет. Можно сравнить CHDD и schedule setpoints, но нельзя вычислить cumulative oil/liquid/injection response. Точный production delta — UNVERIFIED».
 
-Live transport поддерживает Polza через `PolzaLlmProvider`. При отсутствии ключа система работает с offline typed planners. Numerical pipeline после SearchPlan одинаков.
+## Почему не сделали continuous optimization?
+«Основной путь — sparse hierarchical candidate search. DifferentialEvolution есть как optional utility, но defaults равны нулю и это не основной production path. Эффект continuous refinement надо измерить отдельным воспроизводимым экспериментом».
 
-Не привязывать value architecture к одному конкретному LLM provider.
+## Что даст ещё неделя?
+«Сначала unit-aware BHP revalidation и organizer receipt, связанные с schedule hash. Затем matching AIOS/Classical trajectories, независимый blind split и targeted high-fidelity labels WellST. Это закроет главные evidence gaps».
 
----
+## Почему не RL?
+«RL требует устойчивых simulator interactions, достаточных high-fidelity episodes и надёжной reward/constraint handling. Эти предпосылки ограничены; bounded typed planning и numerical search были менее рискованным путём. Это не доказывает, что RL в принципе хуже».
 
-## 5. Почему LLM не выдаёт rate?
+## Что переносится на другое месторождение?
+«Переиспользуются contracts, compiler, optimizer/provider boundaries и economics adapter. Well inventory, features, regions, simulator mapping, constraints, economics и surrogate data field-specific и требуют валидации. Zero-shot transfer не подтверждён».
 
-Rate — физически опасный authoritative control. Поэтому LLM может сказать «исследовать снижение/повышение в таком scope», а exact rates создаёт bounded optimizer и проверяет ConstraintEngine.
+## Сколько стоит один optimization cycle?
+«Подтверждённой API цены или полного end-to-end benchmark в evidence нет. Local final OPM replay занял около 1007 секунд в dedicated container; это не цена ordinary surrogate search и не hardware-normalized benchmark. API cost — UNVERIFIED».
 
----
+## Нужен ли интернет?
+«Нет для offline typed MAS/core numerical path при локально доступных inputs и artifacts. Для live Polza нужны внешний API и ключ. Local LLM provider — архитектурная возможность, но production deployment не подтверждён».
 
-## 6. Как локальные решения связаны с глобальным NPV?
+## Что при LLM failure?
+«Для некоторых LLM/config/validation errors runtime отбрасывает live intents и использует deterministic default/coverage-floor scope. Это отдельный exception fallback, не OfflineTypedMasRunner. Дальше pipeline продолжится, если его зависимости доступны».
 
-Ни один локальный intent не выигрывает автоматически. Он превращается в candidate schedule, строится field trajectory, затем тот же OfficialChddAdapter считает field-level CHDD. Ranking идёт по глобальной экономике.
+## Что при missing pressure target?
+«Отсутствующий metric должен быть UNKNOWN, а не автоматически PASS. Но fail-closed поведение всего promotion path можно утверждать только после проверки всех веток UNKNOWN. Final BHP case ещё требует unit-aware перепроверки».
 
----
+## Как гарантируется safety?
+«Есть schedule-level feasibility/repair и trajectory-level checks. OPM metric BHP в bara, поэтому порог atm требует conversion. Сейчас local audit сравнил 50.0 bara с 50.0 без conversion; мы не утверждаем, что final physical safety доказана».
 
-## 7. Surrogate заменяет OPM?
+## Чем AIOS отличается от optimizer wrapper?
+«В коде есть role-scoped typed planning, coordination evidence, compiled search plan, bounded candidate generation, trajectory provider, constraints и organizer CHDD adapter. Но архитектура сама по себе не доказывает лучший CHDD: в этом validation Classical выше».
 
-Нет. Surrogate нужен для дешёвого screening большого числа candidates. Physical simulator остаётся отдельным verification lane.
+## Меньший OPM↔tNavigator spread доказывает стабильность?
+«Нет. Только case-specific наблюдение: spread меньше в этих переданных validation values. Один case и две среды не доказывают универсальную точность или stability».
 
----
+## 4544.52, 4666.4 и 11919.93 — почему разные?
+«Это разные evidence surfaces: local pre-submission replay, organizer validation и historical pre-final R1 campaign. Отличаются candidate/config/environment/provenance; это не последовательные точки uplift».
 
-## 8. Что за WellST?
+## Был ли final packet загружен организатору?
+«Local manifest говорит ready_to_upload. Receipt в просмотренном комплекте отсутствует, поэтому факт получения организатором — UNVERIFIED».
 
-Per-well temporal neural surrogate:
-- well embedding;
-- encoders static/initial/control;
-- fusion;
-- GRU1;
-- set pooling по wells;
-- context encoder + gated mixing;
-- GRU2;
-- linear head на 8 targets.
-
----
-
-## 9. Какие targets?
-
-WLPR, WOMR, WWIR, BHP, THP, monthly liquid, monthly oil, monthly injection.
-
----
-
-## 10. Насколько модель точна?
-
-Мы показываем реальные artifact MAE, но не называем их blind-test accuracy. Текущий artifact — `provisional_pretrain`; чистого organizer-native blind evidence нет.
-
----
-
-## 11. Почему ваш ЧДД ниже classical?
-
-Classical выше примерно на 9%. Наблюдаемое отличие — более fine-grained well-level control и другое spatial allocation ограниченной воды. Наш final candidate был bounded/safety-first, а surrogate имел ограниченную physical fidelity. Мы доказали допустимость schedule, но не исчерпали continuous physical search space.
-
----
-
-## 12. Значит classical лучше?
-
-На этом конкретном validation case — **по абсолютному ЧДД да**.
-
-AIOS решает более широкий system problem: автоматическая переоптимизация при новых ограничениях, дешёвый screening, audit trail, typed agent planning и reproducible delivery. Не смешиваем system capability с NPV leaderboard.
-
----
-
-## 13. Почему injector 6 так отличается?
-
-В январе 2007 classical и AIOS распределили water budget по injectors совершенно иначе. Это хорошая иллюстрация spatial allocation. Но мы не утверждаем, что одна well причинно дала весь NPV gap — нужен matched ablation.
-
----
-
-## 14. Почему нельзя просто дать 600 всем лучшим producers?
-
-Потому что target rate не равен physical response. Ограничения BHP/pressure, productivity, connectivity, water breakthrough и injection support определяют фактический oil/liquid response.
-
----
-
-## 15. Как учитываются ремонты?
-
-Final constraint profile содержит 16 mandatory [start,end) windows. Repair overlay имеет authority ниже planner/optimizer, то есть arbitrary proposal не может отменить обязательный ремонт.
-
----
-
-## 16. А compensation 0.85–1.15 — hard constraint?
-
-По кейсу формулировка «преимущественно». В нашей системе это preference/diagnostic, а не выдуманный hard reject. Hard constraints — field caps, pressure/BHP, repairs и т.д.
-
----
-
-## 17. Как считается экономика?
-
-Preserved organizer implementation через OfficialChddAdapter. Учитываются revenue, deductions, OPEX, active wells/pumps, events, taxes, FCF и annual discounting. LLM и surrogate не имеют собственной альтернативной формулы NPV.
-
----
-
-## 18. Почему используете Beam Search?
-
-Action space смешанный и огромный. Sparse hierarchical candidate generation позволяет сначала исследовать discrete/region/well changes, bounded search budget ограничивает cost, а top candidates можно затем уточнять continuous method.
-
----
-
-## 19. Где Differential Evolution?
-
-Это deterministic continuous utility для local refinement; в архитектуре он не отменяет Beam/hierarchical search и не имеет authority над constraints/economics.
-
----
-
-## 20. Почему не RL/MARL?
-
-На текущем объёме high-fidelity labels MARL повышал риск оптимизации surrogate bias, усложнял credit assignment и reproducibility. Мы вынесли multi-agent часть в bounded planning, а numerical control оставили детерминированным.
-
----
-
-## 21. Как переносить на другое месторождение?
-
-Переиспользуются:
-- domain contracts;
-- MAS protocol;
-- SearchPlanCompiler;
-- optimizer;
-- constraints framework;
-- provider interface;
-- API/UI;
-- provenance.
-
-Нужно заменить/переобучить:
-- well inventory/features;
-- region map;
-- initial state;
-- surrogate;
-- field constraint/economic profile.
-
----
-
-## 22. Можно ли работать без интернета?
-
-Core — да:
-- Docker;
-- offline typed MAS;
-- local surrogate;
-- optimizer;
-- constraints;
-- local Official CHDD;
-- UI/API.
-
-Live external LLM — optional и может быть заменена локальной compatible LLM.
-
----
-
-## 23. Что гарантирует reproducibility?
-
-Freeze commit, seed, artifact hashes, schedule SHA, pinned simulator image, manifests, parse-back, tests и separation of evidence levels.
-
----
-
-## 24. Почему локально у вас было 4544.52, а organizer получил 4666.4?
-
-4544.52 — наш pre-submission local strict replay на organizer-converted compatibility lane. 4666.4 — authoritative organizer validation result на их environment. На защите официальным является 4666.4; локальный result используется только как provenance/evidence. Мы не вводили correction factor.
-
----
-
-## 25. Что сделали бы ещё за неделю?
-
-1. targeted physical labels вокруг surrogate disagreement;
-2. explicit train/dev/blind split;
-3. continuous top-K refinement;
-4. uncertainty/OOD acquisition;
-5. classical-seeded search prior;
-6. matched well-level ablations;
-7. richer per-well explanation.
+## Почему BHP ограничение под вопросом?
+«Case задаёт минимум 50 atm, то есть 50.6625 bara. В OPM metric trajectory наблюдается active producer BHP 50.0 bara; прежний audit сравнил 50 и 50 без conversion. Нужен unit-aware повторный audit/replay, а не декларация PASS».

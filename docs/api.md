@@ -1,5 +1,7 @@
 # Stable HTTP API
 
+> **Application-registry scope.** This API document describes the frozen product endpoints, whose physical evidence route still references the earlier R1 registry. It does not register the separate final-defense CANDIDATE_SAFE local packet; see [the defense audit](defense/10_DOCUMENTATION_FINAL_AUDIT.md).
+
 Запуск API/UI:
 
 ~~~powershell

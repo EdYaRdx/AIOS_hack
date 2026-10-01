@@ -1,5 +1,7 @@
 # Evaluator brief
 
+> **Earlier product snapshot.** This brief describes the prior R1-W6-RATE195 application registry. It is not the final CANDIDATE_SAFE defense record. Use [the reviewed defense pack](defense/README.md); the local final producer-BHP status is HOLD pending a unit-aware recheck.
+
 Короткий production-facing путь для evaluator и оператора demo. Источник
 численных значений — machine-readable reports и manifests, а не скриншот.
 

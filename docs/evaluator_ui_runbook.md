@@ -1,5 +1,7 @@
 # Evaluator UI runbook
 
+> **UI snapshot notice (2026-10-02).** This runbook describes the older UI/product registry. The committed ui branch has not received the local UI review fixes; its R1 labels do not identify the final CANDIDATE_SAFE packet. Follow [the defense demo script](defense/05_DEMO_SCRIPT.md) and verify the exact build before presenting.
+
 This is the short path through the current evaluator-facing workspace. It
 does not replace the API or change the numerical runtime.
 

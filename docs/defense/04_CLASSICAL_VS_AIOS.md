@@ -1,211 +1,66 @@
-# Classical vs AIOS — обязательный нефтяной блок защиты
+# Classical Model Z vs AIOS — результаты и расписания
 
-## 1. Официальный количественный результат
+## Сравнение CHDD
 
-| Simulator | AIOS | Classical | AIOS gap |
-|---|---:|---:|---:|
-| OPM Flow | **4666.4** | **5102.7** | **−436.3 млн ₽ / −8.55%** |
-| tNavigator | **4678.4** | **5141.3** | **−462.9 млн ₽ / −9.00%** |
+Значения ниже переданы командой как organizer validation results; первичная таблица/receipt не приложена к проверенному комплекту. До приложения источника provenance точных строк остаётся UNVERIFIED.
 
-Межсимуляторный spread:
-- AIOS: 12.0 млн ₽ (~0.257%)
-- Classical: 38.6 млн ₽ (~0.754%)
+| Система | OPM Flow, млн руб. | tNavigator, млн руб. |
+|---|---:|---:|
+| AIOS | 4666.4 | 4678.4 |
+| Classical Model Z | 5102.7 | 5141.3 |
+| AIOS минус Classical | −436.3 (−8.55%) | −462.9 (−9.00%) |
 
-Что можно сказать:
-> Classical выше по абсолютному ЧДД. AIOS на данном опубликованном case имеет меньшее расхождение между двумя simulator implementations.
+Classical выше по абсолютному CHDD в этом validation case. AIOS OPM↔tNavigator spread — 12.0 млн (~0.26%), Classical — 38.6 млн (~0.76%). Допустим лишь вывод о меньшем расхождении на этих двух результатах; это не доказывает универсальную точность, стабильность или physical superiority.
 
-Что нельзя:
-> «AIOS точнее/устойчивее вообще».
+## Источники и пределы сравнения
 
----
+- Classical schedule: локальный Model_Z_Validation_max_sch.inc, SHA-256 232FC6B60B202B81F42EE71E4E00FC4F5D4D9C58067D42A65E57011D3BCAE0B6; файл не tracked.
+- AIOS schedule: CANDIDATE_SAFE из ignored local output, SHA-256 7ec93189cdb22c2d4b3731492a4af9c4da60e6a82295bec07a448fc1108a8b9e.
+- Это schedule-level controls, не matching trajectory simulations. Classical содержит 370 control steps / 102 IDs; candidate — 224 monthly steps / 103 IDs.
+- Общие realized cumulative oil/liquid/injection trajectories для двух schedules отсутствуют.
 
-# 2. Что требует организатор
+## Повторно проверенные snapshots
 
-Не просто показать таблицу NPV. Нужно объяснить:
-1. где AIOS управляет иначе;
-2. почему это имеет нефтяной смысл;
-3. какой эффект по добыче;
-4. какой эффект по закачке;
-5. как это связано с ЧДД.
+| Дата / показатель | Classical | CANDIDATE_SAFE | Источник |
+|---|---:|---:|---|
+| 2007-01-01: активные producers | 59 | 60 | parsed schedule statuses |
+| 2007-01-01: injectors | 13 | 13 | parsed schedule statuses |
+| 2007-01-01: explicit shut wells | 14 | 30 | parsed statuses; знаменатели отличаются |
+| 2007-01-01: producer LRAT setpoint total | 406.841979 м³/сут | 600 м³/сут | schedule setpoints |
+| 2007-01-01: injection setpoint total | 595 м³/сут | 550 м³/сут | schedule setpoints |
+| 2007-01-01: well 6 injection setpoint | 79.256559 м³/сут | 10 м³/сут | schedule setpoint |
+| 2010-01-01: active producers | 61 | 61 | parsed schedule statuses |
+| 2010-01-01: injectors | 20 | 18 | parsed schedule statuses |
+| 2010-01-01: explicit shut wells | 9 | 24 | parsed statuses; inventory scope differs |
+| 2010-01-01: producer LRAT setpoint total | 541.019609 м³/сут | 600 м³/сут | schedule setpoints |
+| 2010-01-01: injection setpoint total | 594.999998 м³/сут | 600 м³/сут | schedule setpoints |
+| 2010-04: well 6 after shut interval | 74.484718 м³/сут | 8.9552238806 м³/сут | reopening month setpoint |
 
----
+Число shut wells нельзя напрямую сопоставлять без общего inventory знаменателя. В snapshots Classical имеет больше distinct per-well rate values; candidate — больше повторяющихся levels. Это только наблюдение по двум schedules, не универсальное правило quantization optimizer. Не называйте controls «continuous» без доказательства. Перед показом перепроверьте parser output и даты.
 
-# 3. Что видно непосредственно из schedule-level анализа
+## Well 6: безопасная интерпретация
 
-## 3.1. Classical — fine-grained well-by-well control
+Наблюдение: в январе 2007 Classical задаёт injection setpoint well 6 около 79.26 м³/сут, CANDIDATE_SAFE — 10; field totals — 595 и 550 м³/сут. После shut interval в апреле 2010 указаны 74.484718 и 8.9552238806 м³/сут.
 
-В classical schedule много индивидуальных continuous rates:
-- 79.256559
-- 40.778055
-- 106.001051
-- 12.571445
-- и т.п.
+Это разные control allocations. Данные не доказывают изменение нефтеотдачи или вклад well 6 в CHDD gap.
 
-AIOS final SAFE заметно чаще использует масштабированные/квантизованные уровни:
-- 2.6667
-- 8
-- 10.6667
-- 13.3333
-- 18.6667
-- и т.п.
+## Petroleum interpretation: fact, mechanism, hypothesis
 
-**Наблюдаемый вывод:** classical тоньше использует continuous control space.
+**Observed:** сообщённые CHDD results и отличающиеся schedule setpoints/statuses на выбранных датах.
 
----
+**Mechanism:** ценность injector зависит не только от объёма, но от injectivity, pressure support, движения displacement front, producer response lag/amplitude, water breakthrough, drawdown и пространственного распределения. Это общий petroleum mechanism из материалов организаторов, не причинный анализ данного schedule.
 
-## 3.2. Срез 01.01.2007
+**Hypothesis:** различия allocation/timing могли повлиять на CHDD gap. Matching AIOS/Classical Strict OPM trajectories и matched per-well ablation не найдены.
 
-Из проведённого schedule audit:
+**Для causal proof:** одинаковые initial state, simulator/version, conversion/economics; monthly oil/liquid/injection/pressure outputs; затем controlled well/regional ablations.
 
-Classical:
-- 73 producer commands;
-- 59 OPEN / 14 SHUT;
-- producer LRAT setpoints суммарно ~406.84 m³/day;
-- 13 injectors;
-- injection setpoint ~595 m³/day.
+## Что известно
 
-AIOS SAFE:
-- другое распределение active fund и rates;
-- total injection setpoint ~550 m³/day в стартовом месяце.
+- CHDD: значения предоставлены как organizer validation; receipt нужен.
+- Production/injection controls: известны setpoints в перечисленных snapshots.
+- Реализованные cumulative production/injection: общие trajectories отсутствуют.
+- Well-level economic attribution: неизвестна без matching replay/ablation.
 
-Это не значит «595 всегда лучше 550». Это показывает более агрессивную раннюю pressure-support strategy у classical.
+## Формулировка для защиты
 
----
-
-## 3.3. Конкретный пример: injector 6
-
-01.01.2007:
-- Classical: ~79.26 m³/day
-- AIOS: 10 m³/day
-
-Field injection:
-- Classical ~595
-- AIOS ~550
-
-**Нефтяной смысл:** при ограниченном общем water budget важно не только количество воды, а её spatial placement.
-
-Нефтяная лекция организаторов прямо подчёркивает:
-- ценность injector определяется полезным гидродинамическим откликом, а не Qinj сам по себе;
-- одинаковая компенсация может соответствовать как эффективному вытеснению, так и неэффективной циркуляции;
-- перераспределение отбора и закачки меняет поле давлений и вовлечение зон.
-
-Поэтому корректная формулировка:
-> Classical и AIOS распределили ограниченный water budget между injectors по-разному. Это могло привести к различной pressure support, фронту вытеснения и oil response.
-
-Некорректно:
-> «well 6 дал нам −436 млн ₽».
-
-Для причинности нужен matched simulator ablation.
-
----
-
-# 4. Почему один field cap ничего не гарантирует
-
-Условия:
-- Qinj field ≤ 600;
-- Qliq field ≤ 600.
-
-Но:
-`600 m³/day` через эффективные injectors ≠ `600 m³/day` через неэффективные injectors.
-
-И:
-высокий producer target ≠ фактически достижимый liquid/oil response.
-
-На нашем local strict replay для final candidate:
-- schedule production setpoint max = 600;
-- physical total liquid max = ~447.38;
-- physical injection max = ~598.54.
-
-Это наглядно показывает:
-> control setpoint и фактический reservoir response — разные величины.
-
----
-
-# 5. Почему classical получил выше ЧДД: наиболее защищаемые причины
-
-## A. Более тонкий continuous well-level control
-Подтверждено schedule structure.
-
-## B. Иное spatial allocation injection
-Подтверждено well-level rates, но causal economic contribution каждой well не доказан.
-
-## C. Более агрессивное использование раннего injection budget
-В январе 2007 classical ближе к cap. Из-за WACC 10% ранний oil response экономически весит больше позднего. Это **гипотеза causal mechanism**, а не доказанный ablation.
-
-## D. AIOS final candidate был safety-first
-Подтверждено final audit:
-- 16 repairs;
-- period-only;
-- field caps;
-- BHP;
-- FPR;
-- strict replay.
-
-## E. Ограниченная fidelity surrogate
-Подтверждено artifact status и campaign disagreement. Это объясняет, почему optimizer не мог идеально ранжировать весь physical space.
-
-## F. Недостаточный continuous physical refinement
-Архитектура позволяла bounded/sparse search, но финальная campaign не исчерпала continuous rate space. Classical benchmark показывает оставшийся economic headroom.
-
----
-
-# 6. Что говорить про добычу и закачку
-
-Пока без organizer trajectory files нельзя честно приписать весь −9% конкретному cumulative oil/injection delta.
-
-Поэтому в основной презентации:
-- показываем official CHDD;
-- показываем schedule/control differences;
-- объясняем petroleum mechanism;
-- явно отмечаем, что causal attribution требует matched replay.
-
-Если удастся получить/выгрузить одинаковые simulator trajectories для обоих schedules, обязательные графики:
-1. oil rate vs time;
-2. cumulative oil;
-3. liquid rate;
-4. injection rate;
-5. FPR;
-6. active well count;
-7. discounted cash flow.
-
----
-
-# 7. Сильный тезис без overclaim
-
-> Наш AIOS не проиграл потому, что «агенты плохо рассуждают». Финальный gap сформировался на уровне качества numerical/physical search: bounded action space, provisional surrogate и ограниченный budget физического refinement. Classical использует более fine-grained well-level control. Наша архитектура специально разделяет эти уровни, поэтому следующий шаг — улучшить surrogate и continuous refinement, не меняя safety boundaries MAS/constraints/economics.
-
----
-
-# 8. В чём AIOS имеет системное преимущество при меньшем NPV
-
-Не говорить «лучше classical по экономике».
-
-Говорить про system capability:
-- автоматически перестраивает search при новом repair/cap;
-- может быстро screen many candidates surrogate-моделью;
-- хранит provenance каждого решения;
-- отделяет agent reasoning от numeric truth;
-- fail-closed constraints;
-- reproduce-by-hash;
-- может работать без внешнего LLM;
-- переносится на другое field через новый inventory/features/surrogate/constraint profile.
-
----
-
-# 9. Что добавить на comparative slide
-
-Минимальный блок:
-
-```
-AIOS          4666.4 OPM / 4678.4 tNav
-Classical     5102.7 OPM / 5141.3 tNav
-
-Why gap?
-1) fine-grained continuous controls
-2) different spatial water allocation
-3) stronger case-specific tuning
-4) provisional surrogate / limited physical refinement
-
-What AIOS adds?
-automatic constrained re-optimization + auditability + scalable screening
-```
+«В приведённых validation values Classical выше по абсолютному CHDD. На schedule level различаются well-specific rates и распределение закачки, например по well 6. Petroleum mechanisms объясняют, почему allocation может иметь значение, но matching trajectories нет; мы не утверждаем причинный вклад конкретной скважины или точное снижение добычи».

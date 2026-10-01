@@ -1,5 +1,7 @@
 # Пользовательский guide
 
+> **UI snapshot notice.** This guide describes the earlier application registry and screen copy. For final defense, verify the exact build and follow [the current demo script](defense/05_DEMO_SCRIPT.md); do not treat R1 labels as the CANDIDATE_SAFE final identity.
+
 ## Перед запуском
 
 Откройте UI и сначала проверьте верхний статус. Важные состояния:

@@ -1,216 +1,88 @@
-# Финальная презентация: структура + речь на 7 минут
+# Сценарий защиты — 7 минут
 
-## Принцип
+**Общее время: 7:00.** Числа результата следует сопровождать пометкой, что это organizer validation values, предоставленные командой; точный organizer receipt ещё нужно приложить. Не смешивать их с local replay и историческим R1.
 
-Не рассказывать историю «у нас есть агенты, ML и UI». Рассказать инженерную историю:
+## Слайд 1 — Результат и рамка
 
-**задача → безопасная архитектура → быстрый surrogate search → проверяемый schedule → результат → честный разбор gap к classical.**
+- **TITLE:** AIOS Track 2 / Model Z: результат и границы доказательств
+- **CORE MESSAGE:** Мы построили управляемый AIOS pipeline; сообщённый organizer validation результат — третье место Track 2.
+- **WHAT IS ON SLIDE:** OPM/tNavigator значения AIOS и Classical; компактная схема pipeline; одна строка «validation, не local replay».
+- **EXACT NUMBERS:** AIOS OPM 4666.4 млн руб.; tNavigator 4678.4 млн руб.; место 3. Classical: 5102.7 / 5141.3 млн руб. Эти значения переданы как опубликованные результаты; добавить ссылку/скрин организатора в итоговый PDF.
+- **WHAT TO SAY:** «Мы решали задачу управления Model Z на 103 скважинах и 224 месячных шагах. По переданным нам organizer validation results AIOS занял третье место Track 2: 4666.4 млн рублей в OPM и 4678.4 в tNavigator. Сегодня покажу, как разделены планирование, численный поиск, физическая оценка и экономика, а также где результат уступает classical benchmark».
+- **MAX TIME:** 0:35
+- **TRANSITION TO NEXT SLIDE:** «Сначала — точная постановка задачи и ограничения».
+- **POSSIBLE JURY QUESTION:** «Эти числа из local Strict OPM?» — «Нет, это отдельная organizer validation surface; локальный replay имеет другое значение и не подменяет validation».
 
-Памятка требует: официальный ЧДД, формальную постановку, путь к решению, архитектуру AIOS, surrogate, classical comparison, нефтяное объяснение, воспроизводимость, масштабируемость, closed contour и explainability по скважине.
+## Слайд 2 — Формальная задача
 
----
+- **TITLE:** Максимизировать CHDD при технологических ограничениях
+- **CORE MESSAGE:** Objective экономический, а control space подчинён давлению, лимитам и обязательным ремонтам.
+- **WHAT IS ON SLIDE:** Model Z; monthly horizon; production/injection controls; твердые ограничения отдельно от compensation preference.
+- **EXACT NUMBERS:** 103 wells; 224 месяца; 2007-01-01 inclusive — 2025-09-01 exclusive; injection ≤600 м³/сут; liquid ≤600 м³/сут; reservoir pressure ≥108 atm; producer BHP ≥50 atm; injector BHP ≤300 atm; 16 repair windows; compensation ratio 0.85–1.15 — preference/diagnostic.
+- **WHAT TO SAY:** «Это не просто максимизация дебита. Нужно выбрать месячные режимы добычи и закачки, соблюдая лимиты жидкости, воды, давления и ремонтные окна. Компенсационный диапазон в данном case — предпочтение, а не жёсткое ограничение».
+- **MAX TIME:** 0:50
+- **TRANSITION TO NEXT SLIDE:** «Чтобы решать эту задачу безопасно, мы разделили полномочия между слоями».
+- **POSSIBLE JURY QUESTION:** «Компенсация — hard constraint?» — «Нет, в case это preference/diagnostic 0.85–1.15».
 
-## Слайд 1 — Результат и one-line solution — 35–40 сек
+## Слайд 3 — Архитектура и authority boundaries
 
-### На слайде
-**AIOS Track 2 / Model Z**
-- OPM Flow: **4666.4 млн ₽**
-- tNavigator: **4678.4 млн ₽**
-- **3 место Track 2**
-- 103 скважины · 224 месяца
+- **TITLE:** LLM планирует область поиска, численный слой задаёт controls
+- **CORE MESSAGE:** У агентов нет прямого физического, экономического или rate-setting authority.
+- **WHAT IS ON SLIDE:** Scenario/evidence → два planner intents → Coordinator → SearchPlanCompiler → numerical optimizer → constraints → WellST → Official CHDD; physical replay показан отдельной дорожкой.
+- **EXACT NUMBERS:** Три роли: Production Planner, Injection Planner, Coordinator. Четыре ключевые границы: typed intent, SearchPlan, trajectory, Official CHDD.
+- **WHAT TO SAY:** «Планировщики работают каждый со своим контекстом и предлагают ограниченные search intents. Coordinator формирует typed coordination; compiler проверяет scope и разрешённые actions. Только numerical optimizer конкретизирует controls. Суррогат прогнозирует trajectory, а CHDD считается сохранённой реализацией организаторов. Strict OPM — отдельная физическая проверка».
+- **MAX TIME:** 1:05
+- **TRANSITION TO NEXT SLIDE:** «Покажу, что именно обменивают агенты и как это превращается в поиск».
+- **POSSIBLE JURY QUESTION:** «Coordinator может запретить решение?» — «Он влияет на выбранные scopes и фиксирует coordination metadata; не следует описывать trace IDs как downstream veto».
 
-Схема одной строкой:
+## Слайд 4 — MAS и bounded optimizer
 
-`MAS → SearchPlan → numerical optimizer → constraints → WellST → Official CHDD → physical validation → wells_schedule.inc`
+- **TITLE:** Typed multi-agent planning → bounded numerical search
+- **CORE MESSAGE:** MAS структурирует намерение поиска; candidate controls создаёт оптимизатор.
+- **WHAT IS ON SLIDE:** Production Planner / Injection Planner → conflict evidence → Coordinator → SearchPlanCompiler → sparse hierarchical candidates / Beam Search; live/offline modes.
+- **EXACT NUMBERS:** В кодовых defaults: beam width 4, 3 iterations, rate step 10, budget 256, coverage floor on; continuous refinement default 0. Post-freeze saved search использовал другой budget 16 и выполнил 0 surrogate/CHDD evaluations — это не lineage финального кандидата.
+- **WHAT TO SAY:** «Это MAS не сводится к свободному тексту: роли отдают typed scope, direction и event intent, после чего compiler ограничивает план. Offline typed MAS работает без внешнего API. В live режиме Polza вызывает отдельные role-scoped агенты; при некоторых ошибках runtime переходит к deterministic default scope, а не запускает тот же offline runner».
+- **MAX TIME:** 1:05
+- **TRANSITION TO NEXT SLIDE:** «Для быстрого screening trajectories используется WellST, но мы не выдаём её за физический симулятор».
+- **POSSIBLE JURY QUESTION:** «Доказал ли MAS uplift?» — «Нет, matched A/B с одинаковым optimizer и search budget не проводился».
 
-### Что говорить
-> Наша задача — автоматически сформировать управляющую последовательность для Model Z на 224 месяца и 103 скважины при жёстких технологических ограничениях. Мы получили подтверждённый организаторами ЧДД 4666.4 млн рублей в OPM Flow и 4678.4 млн в tNavigator. Архитектурно это гибридная AIOS: агенты управляют областью поиска, но не имеют права напрямую задавать финальные дебиты; численные controls формирует optimizer, trajectory быстро оценивает surrogate, а экономика и physical validation остаются независимыми.
+## Слайд 5 — WellST surrogate и качество evidence
 
----
+- **TITLE:** WellST ускоряет screening, но остаётся provisional
+- **CORE MESSAGE:** Модель оценивает многоскважинную временную динамику; physical truth и NPV authority остаются отдельно.
+- **WHAT IS ON SLIDE:** Encoders + well embedding → GRU → cross-well pooling/context → gated mixing → GRU → 8 targets; пометка provisional_pretrain / blind metrics null.
+- **EXACT NUMBERS:** 103 wells; 17 static + 8 initial + 7 controls; embedding 24; hidden 128; 8 targets. Примеры MAE: WLPR 2.528555; WOMR 1.494583; WWIR 7.584164; BHP 30.851624; monthly oil 28.540523, в target units artifact.
+- **WHAT TO SAY:** «WellST объединяет статические, начальные и управляющие признаки, моделирует временную динамику по скважинам, агрегирует межскважинный контекст и выдаёт восемь targets. Artifact помечен provisional_pretrain, blind_metrics отсутствуют, поэтому эти ошибки не называем test accuracy и не делаем claim о blind generalization».
+- **MAX TIME:** 1:00
+- **TRANSITION TO NEXT SLIDE:** «Теперь сравним систему с Classical — по CHDD и только тем control-различиям, которые реально измерены».
+- **POSSIBLE JURY QUESTION:** «Почему BHP MAE такой большой?» — «Метрика записана в artifact units; без split/units context и целевого анализа нельзя трактовать её как accuracy или объяснять причину одним фактором».
 
-## Слайд 2 — Формальная задача — 45 сек
+## Слайд 6 — Classical comparison
 
-### На слайде
-**Объект:** Model Z, полный runtime inventory 103 wells, 01.01.2007–01.09.2025.
+- **TITLE:** Classical выше по CHDD; schedule показывает разные стратегии управления
+- **CORE MESSAGE:** Экономический проигрыш признаём; наблюдения расписаний не доказывают причинность.
+- **WHAT IS ON SLIDE:** Таблица CHDD; OPM/tNavigator spreads; один schedule snapshot well 6; labels “reported validation” и “schedule-level”.
+- **EXACT NUMBERS:** Δ OPM −436.3 млн (−8.55%); Δ tNavigator −462.9 млн (−9.00%). Simulator spread: AIOS 12.0 млн (~0.26%), Classical 38.6 млн (~0.76%). 2007-01 well 6 injection setpoint: Classical 79.256559, CANDIDATE_SAFE 10 м³/сут; field injection totals 595 и 550 м³/сут соответственно.
+- **WHAT TO SAY:** «Classical получил больший CHDD — разница по приведённым validation значениям составляет около 8.5–9%. В расписании различается распределение закачки: в январе 2007 у well 6 заданы 79.26 против 10 м³/сут. Это observation setpoints, не доказательство изменения нефтеотдачи. Мы не располагаем matching physical trajectories и не приписываем gap одной скважине».
+- **MAX TIME:** 1:20
+- **TRANSITION TO NEXT SLIDE:** «Завершу тем, что воспроизводится уже сейчас и что необходимо закрыть до сильного физического claim».
+- **POSSIBLE JURY QUESTION:** «Почему Classical выше?» — «Есть проверяемые hypotheses о распределении, timing, search coverage и surrogate error, но причинный ответ требует matched replay/ablation».
 
-**Controls:**
-- producer/injector rates;
-- STOP/START;
-- regional scaling;
-- producer→injector conversion.
+## Слайд 7 — Reproducibility, limitation, next steps
 
-**Objective:** maximize Official CHDD / NPV.
+- **TITLE:** Проверяемость важнее чрезмерного claim
+- **CORE MESSAGE:** Candidate identity и local replay задокументированы, но BHP unit audit требует разрешения.
+- **WHAT IS ON SLIDE:** Freeze commit, candidate/hash, OPM version, local value явно отделён от official; красная пометка HOLD по BHP и список следующих evidence gates.
+- **EXACT NUMBERS:** Freeze 68fff03c2184c83cee5b165884046e4fd67704dd; schedule SHA-256 7ec93189cdb22c2d4b3731492a4af9c4da60e6a82295bec07a448fc1108a8b9e; OPM Flow 2026.04; local CHDD 4544.521476075557 млн руб.; minimum observed active producer BHP 50.0 bara при требовании 50 atm = 50.6625 bara.
+- **WHAT TO SAY:** «У нас зафиксированы freeze, schedule hash и локальный OPM replay. Но независимая проверка обнаружила, что local audit сравнил 50 bara с порогом 50 atm без конверсии. Поэтому статус прохождения этого ограничения — HOLD до повторной корректной проверки. Следующий шаг — сверить BHP, приложить receipt организатора и получить matching trajectories для причинного анализа».
+- **MAX TIME:** 1:05
+- **TRANSITION TO NEXT SLIDE:** «Спасибо; готовы разобрать кодовые границы, evidence и план проверки».
+- **POSSIBLE JURY QUESTION:** «Значит local candidate не прошёл?» — «Доступные данные указывают на непрохождение порога в наблюдаемом активном ряду; сначала нужна unit-aware повторная проверка полного report. Мы не утверждаем PASS».
 
-**Constraints:**
-- injection ≤ 600 m³/day;
-- liquid ≤ 600 m³/day;
-- pressure ≥ 108 atm;
-- producer BHP ≥ 50;
-- injector BHP ≤ 300;
-- 16 mandatory repair windows;
-- compensation 0.85–1.15 — preference/diagnostic.
+## Тайминг
 
-### Что говорить
-> Ключевая сложность — это не просто увеличить добычу. Вода для ППД ограничена 600 кубами в сутки, жидкость также ограничена 600, есть BHP, пластовое давление и обязательные ремонты. Поэтому задача — найти не максимальные rates, а пространственно и во времени выгодное распределение ограниченного ресурса управления.
+35 + 50 + 65 + 65 + 60 + 80 + 65 секунд = **420 секунд (7:00)**.
 
----
+## Запреты для спикера
 
-## Слайд 3 — Архитектура AIOS и агенты — 60 сек
-
-### На слайде
-```
-Scenario Analytics
-      │
- ┌────┴───────────┐
- │                │
-Production     Injection
-Planner        Planner
- │                │
- └──────┬─────────┘
-      Coordinator
-           │
-   CoordinatorDecision
-           │
-   SearchPlanCompiler
-           │
-       SearchPlan
-           │
- Numerical Optimizer
-           │
- ConstraintEngine
-           │
-       WellST
-           │
-   Official CHDD
-           │
-    Physical gate
-```
-
-Три красных запрета:
-- LLM ≠ final rates
-- LLM ≠ physics
-- LLM ≠ CHDD
-
-### Что говорить
-> Агентная система состоит из трёх ролей. Production Planner анализирует добывающий фонд и предлагает bounded scope поиска. Injection Planner отдельно работает с нагнетательным фондом и распределением воды. Coordinator получает оба typed intent, фиксирует конфликт и формирует согласованное решение. После этого обязательный SearchPlanCompiler валидирует horizon, wells, roles и action families. Только numerical optimizer формирует конкретные rates. Поэтому LLM не является ни физическим, ни экономическим authority.
-
----
-
-## Слайд 4 — Numerical core + surrogate — 60 сек
-
-### На слайде
-**Search**
-- hierarchical sparse candidates;
-- STOP / START / rate up/down;
-- regional producer/injector scale;
-- Beam Search;
-- Differential Evolution utility;
-- bounded budgets + deduplication.
-
-**WellST-v1**
-- 103 wells;
-- embedding 24;
-- static/initial/control encoders;
-- GRU → set pooling/context → GRU;
-- 8 targets.
-
-Основные per-target MAE:
-- WLPR 2.53
-- WOMR 1.49
-- WWIR 7.58
-- BHP 30.85
-- monthly oil 28.54
-
-### Что говорить
-> Высокоточная гидродинамика слишком дорогая для тысяч candidate evaluations, поэтому normal search использует surrogate. WellST кодирует статические, начальные и управляющие признаки каждой скважины, первый GRU моделирует временной отклик, set-pooling формирует field context, затем gated context возвращается в well-level representation и второй GRU выдаёт восемь физических targets. Важно: surrogate — screening model, не final truth. Мы не делаем claim о blind generalization: текущий artifact имеет provisional_pretrain.
-
----
-
-## Слайд 5 — Trust / reproducibility — 50 сек
-
-### На слайде
-- ConstraintEngine до provider;
-- TrajectoryValidator;
-- trajectory constraints после provider;
-- OfficialChddAdapter = один economic authority;
-- schedule parse-back;
-- SHA-256 binding;
-- Docker;
-- pinned OPM Flow 2026.04.
-
-Final local candidate:
-- `CANDIDATE_SAFE`
-- schedule SHA: `7ec93189...`
-- 16/16 repairs
-- all final local gates pass.
-
-### Что говорить
-> Мы специально разделили predicted и physical evidence. Candidate сначала проверяется структурно и по ограничениям, затем одинаковым organizer CHDD calculator оценивается экономика. Финальный schedule был связан SHA-256 с replay evidence и отдельно проверен в OPM. Это позволяет воспроизводить не только число, но и точные bytes управляющей последовательности.
-
----
-
-## Слайд 6 — AIOS vs Classical — 80–90 сек
-
-### На слайде
-| | AIOS | Classical |
-|---|---:|---:|
-| OPM Flow | **4666.4** | **5102.7** |
-| tNavigator | **4678.4** | **5141.3** |
-| OPM gap | | **−8.55% AIOS** |
-| tNav gap | | **−9.00% AIOS** |
-| OPM↔tNav spread | **12.0** | **38.6** |
-| control style | bounded / hierarchical | fine-grained well-by-well |
-
-Добавить 1 well example:
-- injector 6, 01.2007:
-  - Classical ~79.26 m³/day
-  - AIOS 10 m³/day
-- field injection 01.2007:
-  - Classical ~595
-  - AIOS ~550
-
-### Что говорить
-> Classical объективно сильнее по абсолютному ЧДД примерно на 9%, и мы это не скрываем. Schedule-level анализ показывает другое качество управления: classical использует гораздо более тонкие well-specific rates и другое пространственное распределение закачки. Например, уже в январе 2007 одна и та же ограниченная вода распределяется по injectors иначе. С нефтяной точки зрения это критично: ценность нагнетательной скважины определяется не объёмом закачки сам по себе, а полезным гидродинамическим откликом добывающего фонда. Наш final SAFE был более bounded и safety-first, а continuous well-level refinement и physical search budget были ограничены. Поэтому основной резерв — не «повысить field cap», а лучше распределять отбор и ППД между скважинами и во времени.
-
-Обязательная оговорка:
-> Мы не утверждаем, что well 6 причинно объясняет весь gap — для этого нужен matched ablation.
-
----
-
-## Слайд 7 — Что даёт AIOS как система + roadmap — 55 сек
-
-### На слайде
-**Что уже есть**
-- автоматическая перестройка при repair/cap changes;
-- typed MAS;
-- surrogate screening;
-- auditable candidates;
-- closed contour;
-- Docker/UI/API;
-- portable contracts.
-
-**Следующая итерация**
-1. more physical labels / active learning;
-2. explicit train/dev/blind split;
-3. uncertainty/OOD;
-4. continuous local refinement top-K;
-5. classical-seeded prior;
-6. per-well causal replay.
-
-### Финальная фраза
-> На этом validation case classical schedule лучше по NPV. Но наша работа показывает production-like AIOS architecture: она отделяет reasoning от numerical authority, быстро исследует пространство вариантов, автоматически применяет ограничения и формирует воспроизводимый wells_schedule.inc. Следующий прирост экономики лежит в более сильном surrogate и continuous physical refinement, а не в переписывании всей системы.
-
----
-
-# Что вынести в appendix
-
-P1 — видео/live demo  
-P2 — evolution of solution  
-P3 — подробная MAS architecture  
-P4 — WellST architecture + metrics  
-P5 — reproducibility/hashes  
-P6 — classical schedule diff  
-P7 — scalability  
-P8 — literature  
-P9 — commands/hardware/runtime  
-P10 — closed contour
+Не говорить: global optimum; MAS uplift; high-fidelity/test-accurate surrogate; AIOS beats Classical; smaller spread proves universal stability; конкретная скважина вызвала экономическую разницу; local 4544.52 или historical 11919.93 равны organizer validation; все physical constraints PASS; organizer получил пакет без receipt.

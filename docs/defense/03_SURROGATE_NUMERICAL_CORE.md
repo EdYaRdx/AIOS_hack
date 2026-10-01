@@ -1,233 +1,93 @@
-# Surrogate и численное ядро — технический файл для защиты
+# WellST surrogate и numerical search
 
-# 1. Зачем surrogate в Track 2
+## Коротко
 
-ТЗ Track 2 требует обучаемую модель, которая ускоряет прогнозирование поведения месторождения и участвует в выработке управления, сохраняя возможность финальной проверки полной ГДМ.
+WellST — screening surrogate для trajectory targets, не simulator и не источник authoritative NPV. Numerical optimizer — основной создатель candidate controls. Внешний LLM/agents ограничивают область поиска через typed intent, а Official CHDD оценивает экономику через сохранённый organizer implementation.
 
-Наша схема:
+## WellST artifact
 
-```
-many control candidates
-→ WellST trajectory screening
-→ constraints + Official CHDD
-→ top-K
-→ expensive physical replay for finalists
-```
+Canonical artifact: wellst-v1-ec95df7f7c95.
 
-Surrogate не заменяет high-fidelity simulator.
+Manifest фиксирует fidelity=provisional_pretrain, blind_metrics=null, high_fidelity_top_k_status=not_run, seed 42, два сценария, 46 350 valid points и dataset version model-z-opm-reconciled-plus-pilot-20260902-unique01-04. В директории artifact нет split manifest, который позволил бы отнести приведённые метрики к независимому test/blind set.
 
----
+### Конфигурация
 
-# 2. WellST-v1: реальная архитектура frozen artifact
-
-Artifact:
-- `wellst-v1-ec95df7f7c95`
-- architecture: `WellST-v1`
-- seed: 42
-- fidelity: `provisional_pretrain`
-- wells: 103
-
-Config:
-- static features: 17
-- initial features: 8
-- control features: 7
-- target features: 8
-- well embedding: 24
-- static hidden: 48
-- control hidden: 48
-- hidden: 128
-- GRU1: 1 layer
-- GRU2: 1 layer
-- dropout: 0.05
-- mixer: `set`
-- prediction mode: `absolute`
-
-## Архитектура по коду
-
-```
-well id ────────────────> Embedding(24)
-static features ────────> MLP(48)
-initial state ──────────> MLP(48)
-controls(t) ────────────> MLP(48)
-                         │
-                         └─ concat/fusion MLP → hidden 128
-                                              │
-                                      GRU1 over time
-                                              │
-                         set pooling across wells at each t
-                                              │
-                                      context MLP
-                                              │
-                           gated mix(context, per-well state)
-                                              │
-                                      GRU2 over time
-                                              │
-                                      Linear head
-                                              │
-                                         8 targets
-```
-
-Почему `set` mixer полезен: field context строится симметрично по множеству скважин, а затем возвращается в representation каждой well через gate. Это позволяет модели учитывать не только локальный control, но и состояние фонда.
-
----
-
-# 3. Inputs
-
-Initial features:
-- is_producer
-- is_injector
-- is_shut
-- WLPR
-- WOMR
-- WWIR
-- BHP
-- THP
-
-Control features canonical v1:
-- target_rate
-- role flags
-- shut flag
-- delta_target_rate
-- mode_changed
-- time_since_change_months
-
-Static feature count: 17. Конкретная field-specific schema фиксируется artifact hash и runtime context.
-
----
-
-# 4. Outputs
-
-8 targets:
-- WLPR
-- WOMR
-- WWIR
-- BHP
-- THP
-- monthly_liquid
-- monthly_oil
-- monthly_injection
-
-Surrogate возвращает project-owned `Trajectory`, а не torch tensors наружу runtime boundary.
-
----
-
-# 5. Training artifact
-
-Manifest:
-- best epoch: 92
-- best validation loss: 420.8995
-- precision: bf16
-- training device: CUDA
-- runtime provenance: Python 3.12.10 / Torch 2.9.1+cu128 / RTX 5070
-- valid points: 46,350
-- scenario_count in metrics: 2
-
-Per-target MAE:
-| target | MAE |
+| Параметр | Значение |
 |---|---:|
-| WLPR | 2.5286 |
-| WOMR | 1.4946 |
-| WWIR | 7.5842 |
-| BHP | 30.8516 |
-| THP | 24.0775 |
-| monthly_liquid | 33.1840 |
-| monthly_oil | 28.5405 |
-| monthly_injection | 39.0242 |
+| Well count | 103 |
+| Static / initial / controls / targets | 17 / 8 / 7 / 8 |
+| Well embedding | 24 |
+| Static hidden / control hidden | 48 / 48 |
+| Hidden dimension | 128 |
+| GRU layers | 1 + 1 |
+| Dropout | 0.05 |
+| Mixer | set |
+| Prediction mode | absolute |
 
-Field aggregate MAE:
-- injection: 1162.07
-- liquid: 928.31
-- oil: 553.48
+### Forward path
 
-Final cumulative MAE:
-- injection: 5864.83
-- liquid: 2877.27
-- oil: 2122.27
+Кодовый путь в src/aios_track2/surrogate/wellst_backend.py:
 
-## Важная честная оговорка
+1. Static, initial-state и control encoders на каждую скважину плюс well-ID embedding.
+2. Feature fusion.
+3. Per-well GRU1 для временного отклика.
+4. Masked cross-well mean pooling и context encoder.
+5. Sigmoid gate смешивает well representation с межскважинным контекстом.
+6. Per-well GRU2 и output head выдают trajectory targets.
 
-Metrics artifact не дают достаточно чистого train/dev/test/blind separation для сильного generalization claim.
+Targets в точном contract order: WLPR, WOMR, WWIR, BHP, THP, monthly_liquid, monthly_oil, monthly_injection.
 
-Поэтому:
-- можно показать реальные MAE;
-- нельзя говорить «точность X% на test»;
-- нельзя назвать модель high-fidelity truth;
-- нельзя утверждать calibrated uncertainty.
+### Artifact metrics
 
----
+Значения из metrics.json; MAE/RMSE/bias указаны в raw target units. Единицы и split semantics следует брать только из сопровождающего dataset contract; отдельного split manifest рядом нет.
 
-# 6. Наблюдаемый failure mode surrogate
+| Target | MAE | RMSE | Bias |
+|---|---:|---:|---:|
+| BHP | 30.851624 | 43.272717 | 0.157065 |
+| monthly_injection | 39.024178 | 112.720222 | 4.957013 |
+| monthly_liquid | 33.184040 | 59.463691 | 4.253778 |
+| monthly_oil | 28.540523 | 52.409107 | 3.549118 |
+| THP | 24.077490 | 34.703589 | 2.770935 |
+| WLPR | 2.528555 | 4.224727 | −1.491383 |
+| WOMR | 1.494583 | 2.925848 | −0.605212 |
+| WWIR | 7.584164 | 23.547817 | −6.875522 |
 
-Из campaign evidence:
-- optimism на injector STOP/rate;
-- optimism на regional injector counterfactuals;
-- несколько predicted-positive challengers после strict OPM оказались physical-negative.
+Прочие artifact aggregates: field_aggregate_mae — injection 1162.065516, liquid 928.307160, oil 553.482612; final_cumulative_mae — injection 5864.826932, liquid 2877.266978, oil 2122.272452. Это записанные метрики, не проценты accuracy. Они не заменяют physical replay.
 
-Это хороший инженерный вывод:
-> следующий прирост нужен не за счёт ещё более агрессивного optimizer tuning на том же surrogate, а за счёт targeted physical labels именно в областях disagreement.
+Manifest training provenance: best epoch 92, best validation loss 420.8995, NVIDIA RTX 5070, CUDA 12.8, Python 3.12.10, torch 2.9.1+cu128. Это характеристики записанного training run, не hardware claim для deployment.
 
----
+### Безопасная интерпретация
 
-# 7. Numerical optimizer
+- Допустимо: «WellST используется для ускоренного trajectory screening».
+- Допустимо: «Artifact provisional_pretrain; blind metrics отсутствуют».
+- Нельзя: «high-fidelity surrogate», «test accuracy», «validated generalization».
+- Нельзя объяснять высокий BHP MAE одним фактором без разбора target units, split и residuals.
+- Физическая проверка и unit-aware constraint audit остаются отдельными gates.
 
-Production path:
-- `HierarchicalCandidateGenerator`
-- `BeamSearchOptimizer`
-- `DifferentialEvolution` utility
-- bounded budgets
-- deduplication
-- sparse events
+## Numerical optimizer
 
-Action families:
-- STOP
-- START
-- RATE PLATEAU CHANGE
-- regional scale
-- producer regional scale
-- injector regional scale
-- producer→injector conversion
+### Основной путь
 
-Rate delta profiles:
-| Profile | Producer | Injector |
-|---|---|---|
-| conservative | ±5 | ±5, ±10 |
-| normal | ±5, ±10 | ±5, ±10, ±15, ±20 |
-| wide | ±5, ±10 | ±5, ±10, ±15, ±20, ±25 |
+SearchPlanCompiler превращает typed role intents в ограниченный SearchPlan. Основной обычный search path — HierarchicalCandidateGenerator с BeamSearchOptimizer, sparse candidate generation, deduplication и ограниченным budget. Кодовые defaults: beam width 4; iterations 3; rate step 10; total budget 256; max discrete 64; max regions 8; max selected wells 8; coverage floor on; continuous population/iterations 0.
 
-Historical changes используются только как search priors/order, не как hard physics.
+Доступные action families включают START, STOP, PROD_TO_INJ, RATE_PLATEAU_CHANGE, REGIONAL_SCALE и producer/injector regional scaling, если их разрешает compiled plan/config. Это доступный action space, не обещание, что каждый event был применён в финальном schedule.
 
----
+DifferentialEvolution доступен для optional continuous refinement при соответствующей конфигурации. Это не основной default production optimizer path.
 
-# 8. Coverage floor
+### Отдельная post-freeze search запись
 
-Если MAS выдал слишком узкий plan, production path старается сохранить представителей:
-- STOP;
-- RATE DOWN;
-- RATE UP.
+Сохранённая запись относится к малому offline run: width 1, одна iteration, step 5, budget 16, max region 1, selected wells до 8, continuous population/iterations 0; compiled plan разрешал rate_plateau_change и stop. Она зафиксировала 15 challengers плюс baseline, но 0 surrogate и 0 CHDD calls. Не считать это оценённым optimization result и не связывать без provenance с CANDIDATE_SAFE.
 
-Это deterministic safety net, который не выбирает winner и не меняет constraints.
+## Constraints и экономика
 
----
+ConstraintEngine проверяет/чинит schedule-level условия до provider; TrajectoryConstraintEngine оценивает trajectory-level ограничения. Case thresholds: injection ≤600 м³/сут, liquid ≤600 м³/сут, reservoir pressure ≥108 atm, producer BHP ≥50 atm, injector BHP ≤300 atm; compensation 0.85–1.15 — preference, 16 repairs mandatory.
 
-# 9. Почему мы отказались от MARL как critical path
+В OPM metric BHP выражается bara. Минимум 50 atm равен 50.6625 bara. Доступный local final audit сообщает 50.0 bara, но сравнивает число с лимитом 50.0; до исправления unit-aware проверки итоговый BHP status — HOLD.
 
-Аргументы:
-- мало high-fidelity labels;
-- сложный credit assignment на 103 wells × 224 months;
-- policy может переобучиться на surrogate bias;
-- reproducibility и causal explanation хуже;
-- difficult safety/constraint guarantees.
+OfficialChddAdapter передаёт trajectory preserved organizer CHDD implementation. Суррогат не считает authoritative NPV. Точные replay economics config не полностью привязаны к manifest; исходные значения defaults не следует выдавать за доказанную конфигурацию этого конкретного replay.
 
-Выбранный гибрид:
-> typed MAS + deterministic numerical search + surrogate screening + physical verification.
+## Один слайд numerical story
 
----
+Role intent → SearchPlan → bounded Beam Search → WellST screening → constraints → Official CHDD ranking → separate Strict OPM physical evidence.
 
-# 10. Что улучшать
-
-1. Targeted OPM acquisition вокруг injector/control disagreements.
-2. Train/dev/acquired-eval/blind split.
-3. Reservoir pressure target.
-4. Ensemble/OOD diagnostics, но не выдавать disagreement за calibrated uncertainty.
-5. Continuous refinement around top-K.
-6. Ranking metrics: sign accuracy, Top-K hit rate, rank correlation, regret.
+На слайде рядом с WellST обязательно писать provisional_pretrain / blind metrics null.

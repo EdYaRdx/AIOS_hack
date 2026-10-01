@@ -1,12 +1,16 @@
 # Independent UI / Product / Runtime Review
 
-Дата проверки: 2026-09-08  
-Объект: текущая оболочка AIOS Track 2, FastAPI API и локальный evaluator-facing workflow.  
+> **Dated review snapshot (2026-09-08).** Findings below describe the UI state inspected on that date. A later local review is preserved but not published on origin/ui; use [the final defense demo notes](defense/05_DEMO_SCRIPT.md) and verify the actual build before presentation.
+
+Дата проверки: 2026-09-08
+
+Объект: текущая оболочка AIOS Track 2, FastAPI API и локальный evaluator-facing workflow.
+
 Режим: read-only review. Runtime, UI, Dockerfile и тестовая логика в рамках этой проверки не изменялись.
 
 ## Вердикт
 
-`UI_REVIEW_PASS = false`  
+`UI_REVIEW_PASS = false`
 `PRODUCTION_UI_READY = false`
 
 Интерфейс уже представляет цельный evaluator workflow: есть Overview, запуск, результат, History, physical evidence, setup и technical view; API возвращает утверждённый каталог, provider availability, run report, trace и `wells_schedule.inc`. Claim boundaries в целом сформулированы честно.

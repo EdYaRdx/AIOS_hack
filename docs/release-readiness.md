@@ -1,5 +1,7 @@
 # Release readiness
 
+> **Dated snapshot notice (2026-10-02).** The table below records an earlier main-branch release snapshot and is not the final defense candidate registry. For defense status and evidence gaps, use [docs/defense/README.md](defense/README.md) and [the final audit](defense/10_DOCUMENTATION_FINAL_AUDIT.md).
+
 Этот документ — единственный active release-readiness документ. Старые
 <code>docs/RELEASE_READINESS.md</code>, <code>docs/final_status.md</code> и phase
 status-файлы сохранены как historical snapshots.

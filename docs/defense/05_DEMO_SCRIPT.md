@@ -1,142 +1,45 @@
-# Live demo — 2–3 минуты внутри защиты
+# Demo script и соответствие UI
 
-## Цель demo
+## Перед показом
 
-Не доказывать всю систему live. Показать:
-1. система реально запускается;
-2. architecture visible;
-3. candidate trace объясним;
-4. predicted и physical evidence разделены;
-5. финальный artifact скачивается.
+Проверенная UI branch ui имеет маршруты: **Обзор**, **Оптимизация**, **Запуски**, **Физическая верификация**, **Настройка**, **Техническое**. Remote ui commit содержит старые labels/ссылки на R1/current physical incumbent. Исправления local UI review сохранены в незакоммиченном stash, но не попали в origin/ui. UI branch и stash этим документационным проходом не менялись.
 
-Памятка разрешает UI-доработки в ветке `ui`, но демонстрация должна опираться на frozen solution logic.
+1. Сверьте labels с build, который реально открыт.
+2. Если отображается R1-W6-RATE195 или «current physical incumbent», называйте это historical/reference, не CANDIDATE_SAFE.
+3. Не обещайте кнопку physical download, пока она не видна и не протестирована именно в демонстрируемом build.
+4. Не выдавайте обычный Optimization run за Strict OPM replay.
+5. Спрячьте API keys и secrets; подготовьте screenshots/video fallback.
 
----
+## Безопасный 5-минутный маршрут
 
-# Happy path
+### 1. Обзор
+Покажите только то, что реально присутствует в целевом build. Разделите organizer validation, local replay и historical campaign. Если result receipt не приложен, укажите, что validation numbers переданы командой.
 
-## 00:00–00:20 — Overview
+### 2. Оптимизация
+Покажите параметры и MAS/numerical pipeline. Скажите: «Обычный запуск создаёт predicted/surrogate result; это не Strict OPM replay». Не обещайте, что predicted CHDD равен physical CHDD. При наличии старого incumbent назовите его источник и candidate identity; иначе пропустите block.
 
-Показать:
-- Track 2 / Model Z;
-- 103 wells / 224 months;
-- official validation:
-  - 4666.4 OPM
-  - 4678.4 tNavigator
-- organizer validated;
-- AIOS vs Classical mini-comparison.
+### 3. Запуски
+Откройте конкретный run ID, покажите mode, budgets, calls и статус. Отдельный post-freeze run имел 0 surrogate и 0 CHDD evaluations; не представляйте его как scored candidate или provenance CANDIDATE_SAFE.
 
-Фраза:
-> На overview мы разделяем официальный validation result, текущие screening runs и historical research evidence.
+### 4. Физическая верификация
+Показывайте evidence только при совпадении schedule SHA. Сообщите о producer BHP discrepancy: observed minimum 50.0 bara при требовании 50 atm = 50.6625 bara. До unit-aware revalidation не говорите PASS.
 
----
+### 5. Техническое
+При необходимости покажите OPM version, Docker/image и hashes. Hardware/performance claims требуют реального benchmark.
 
-## 00:20–00:45 — Decision pipeline
+## Нельзя делать
 
-Показать схему:
-MAS → SearchPlanCompiler → optimizer → constraints → surrogate → Official CHDD → physical validation.
+- Называть optimizer output physical incumbent или Strict OPM replay.
+- Показывать historical R1 schedule как CANDIDATE_SAFE.
+- Выводить local CHDD 4544.521476075557 как organizer score.
+- Заявлять all final gates passed при unit mismatch.
+- Утверждать, что organizer получил final packet без receipt.
+- Кликать/обещать ссылку, существование которой не проверено в target build.
 
-Фраза:
-> Ключевой safety boundary: агенты не пишут rates.
+## Если UI расходится с текстом
 
----
+Остановите walkthrough на этом экране: «Этот UI build пока показывает старую подпись; для технического утверждения опираемся на подтверждённый code/evidence». Перейдите к проверенному screenshot/PDF. UI label не является authority для physics, CHDD или candidate identity.
 
-## 00:45–01:15 — MAS trace
+## Короткий narration
 
-Открыть один сохранённый run.
-
-Показать:
-- Production Planner intent;
-- Injection Planner intent;
-- Coordinator decision;
-- compiled SearchPlan.
-
-Выбрать один конкретный well/event.
-
-Фраза:
-> Здесь видно не chain-of-thought, а typed decision trace: почему скважина попала в search scope, какой action family разрешён и как Coordinator согласовал роли.
-
----
-
-## 01:15–01:40 — Candidate explorer
-
-Показать:
-- baseline;
-- candidate;
-- changed wells;
-- predicted CHDD label = screening;
-- constraint status;
-- provider/artifact identity.
-
-Обязательно проговорить:
-> predicted CHDD — не physical truth.
-
----
-
-## 01:40–02:10 — Physical validation / trust center
-
-Показать:
-- final submitted candidate identity;
-- schedule SHA;
-- strict OPM evidence;
-- constraints;
-- organizer official result отдельным блоком.
-
-Historical R1-W6-RATE195 должен быть в collapse/archive и не выглядеть как final submission.
-
----
-
-## 02:10–02:30 — Classical comparison
-
-Показать:
-- 4666.4 vs 5102.7 OPM;
-- 4678.4 vs 5141.3 tNav;
-- one-well example;
-- control style difference.
-
----
-
-## 02:30–02:45 — Download
-
-Нажать/показать download `wells_schedule.inc`.
-
-Фраза:
-> Output системы — не текстовый совет, а конкретный воспроизводимый schedule artifact.
-
----
-
-# Что НЕ запускать live
-
-- новый strict OPM replay — слишком долго;
-- случайную wide optimization без подготовленного artifact;
-- live Polza, если сеть нестабильна;
-- anything that may display secrets;
-- исторические evidence lanes как «current result».
-
----
-
-# Fallback plan
-
-Если Docker/UI падает:
-1. открыть записанное видео;
-2. показать stored screenshots;
-3. открыть run report / MAS trace;
-4. показать schedule hash и final audit;
-5. показать official validation slide.
-
-Формулировка:
-> Live environment недоступен, поэтому показываем сохранённый воспроизводимый run с тем же frozen commit.
-
----
-
-# Что приготовить заранее
-
-- Docker image rebuilt;
-- UI branch checkout;
-- browser zoom 100%;
-- one canonical run pinned in history;
-- MAS trace pre-opened;
-- final candidate pre-opened;
-- classical comparison loaded;
-- local backup video;
-- no API keys on screen.
+«Агенты формируют bounded intent. Numerical optimizer строит candidate controls; WellST даёт screening trajectory; Official CHDD считает экономику. Отдельный Strict OPM replay проверяет физический сценарий. Эти поверхности не взаимозаменяемы. Local final candidate связан hash-ом с replay, однако producer BHP требует корректной unit-aware проверки».

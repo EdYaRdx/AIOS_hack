@@ -1,5 +1,7 @@
 # AIOS Track 2 — Multi-Agent Reservoir Optimization
 
+> **Срез продуктовой ветки, не актуальный final defense registry.** Этот README и связанная UI/API документация описывают состояние приложения, где в physical registry фигурирует R1-W6-RATE195. Defense brief отдельно идентифицирует CANDIDATE_SAFE; его локальный пакет не добавлен в Git и не подтверждён organizer receipt. Не смешивайте эти identities и значения. Для защиты используйте [актуальный defense pack](docs/defense/README.md) и [audit](docs/defense/10_DOCUMENTATION_FINAL_AUDIT.md). В local evidence также открыт HOLD по producer BHP: 50.0 bara против порога 50 atm = 50.6625 bara.
+
 Многоагентная система для поиска управляющих воздействий на скважины с
 trajectory surrogate и официальным расчётом чистого дисконтированного дохода
 (ЧДД, <code>CHDD</code>).

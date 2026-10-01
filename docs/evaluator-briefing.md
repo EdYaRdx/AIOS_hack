@@ -1,5 +1,7 @@
 # Evaluator briefing
 
+> **Superseded for the 2026-10-02 final defense review.** The incumbent and click path below describe an earlier product/UI snapshot. Do not present R1-W6-RATE195 as the final CANDIDATE_SAFE artifact. Use the current [defense pack](defense/README.md), [demo route](defense/05_DEMO_SCRIPT.md), and [final audit](defense/10_DOCUMENTATION_FINAL_AUDIT.md). Local final producer-BHP status is HOLD until bara/atm are reconciled.
+
 Этот документ — короткая внешняя инструкция для evaluator, tracker и
 оператора demo. Он фиксирует, что показывать, какие числа допустимо называть
 и какие evidence surfaces нельзя смешивать.

@@ -1,5 +1,7 @@
 # Judge Q&A
 
+> **Superseded for the final defense pass.** Use [docs/defense/06_JURY_QA.md](defense/06_JURY_QA.md) for current candidate identity, results and limitations. This earlier Q&A predates the CANDIDATE_SAFE evidence review.
+
 Короткие ответы для защиты. Расширенная версия сохранена в
 [judge-qa.md](judge-qa.md).
 

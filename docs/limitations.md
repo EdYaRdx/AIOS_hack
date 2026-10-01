@@ -1,5 +1,7 @@
 # Limitations и claims policy
 
+> **Earlier evidence snapshot.** References below to the current R1 registry describe the prior product state, not the final defense candidate. For updated claims and the BHP HOLD, use [the final audit](defense/10_DOCUMENTATION_FINAL_AUDIT.md) and [evidence matrix](defense/08_EVIDENCE_MATRIX.md).
+
 ## Что можно утверждать
 
 - Проект предоставляет working offline optimization runtime с

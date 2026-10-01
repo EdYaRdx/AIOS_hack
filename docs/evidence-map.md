@@ -1,5 +1,7 @@
 # Evidence map
 
+> **Earlier campaign evidence map.** Rows about H14/R1 and predicted screening are historical/product-snapshot evidence; they do not identify CANDIDATE_SAFE. Use [the final defense evidence matrix](defense/08_EVIDENCE_MATRIX.md) for current claims and unresolved gates.
+
 Use this map when preparing slides, speaking notes or a tracker handoff. The
 safe wording column is the strongest wording supported by the current evidence.
 

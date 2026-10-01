@@ -1,5 +1,7 @@
 # MAS / Search Policy
 
+> **Earlier campaign snapshot.** The physical incumbent and CHDD below refer to the prior R1 campaign; they are not the final CANDIDATE_SAFE result. For the current final-defense description and remaining validation gate, see [the defense pack](defense/README.md) and [audit](defense/10_DOCUMENTATION_FINAL_AUDIT.md).
+
 ## Current production boundary
 
 The current physical campaign does not support MAS as a physically better
