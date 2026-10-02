@@ -70,11 +70,11 @@ def test_physical_and_predicted_schedule_downloads_are_explicit_and_separate(tmp
     assert "Скачать physical reference" in html
     assert "Скачать FINAL wells_schedule.inc для сдачи" in html
     assert "/api/physical-incumbent/schedule" in html
-    assert "Обычный запуск выполняет MAS + numerical optimization на surrogate и формирует прогнозный результат." in html
-    assert "Он не заменяет current physical incumbent без отдельного Strict OPM replay." in html
-    assert "PRE-FINAL-CONSTRAINTS PHYSICAL REFERENCE" in html
-    assert "Повторный Strict OPM replay в текущем Docker environment недоступен" in html
-    assert "Это schedule конкретного predicted run. Он не является current physical submission candidate." in html
+    assert "Обычный запуск выполняет MAS и численную оптимизацию на surrogate и формирует прогноз." in html
+    assert "не выполняет Strict OPM replay и не заменяет результат отдельной физической проверки." in html
+    assert "PRE-FINAL / RESEARCH" in html
+    assert "current_replay_executable===true?'Strict OPM replay доступен в текущем окружении.'" in html
+    assert "Это schedule конкретного predicted run; он не является финальной физической заявкой." in html
     assert ("1" + ".29%") not in html
     assert ("1" + ",29%") not in html
     assert "$('download').href=`/api/runs/${encodeURIComponent(p.run_id)}/schedule`" in html

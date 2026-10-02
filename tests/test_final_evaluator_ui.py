@@ -32,29 +32,36 @@ def test_current_physical_incumbent_is_the_authoritative_ui_source() -> None:
     assert current["organizer_reference"]["status"] == "NOT_CONFIRMED"
 
 
-def test_evaluator_ui_separates_current_physical_and_predicted_run_entities() -> None:
+def test_evaluator_ui_separates_historical_local_evidence_from_predicted_run() -> None:
     html = _html().decode("utf-8")
 
     for marker in (
-        "BEST PHYSICAL RESULT",
-        "CURRENT PHYSICAL INCUMBENT",
-        "Текущий лучший физически подтвержденный кандидат",
         "optimization-physical-reference",
+        "Новый screening run",
+        "▷  Запустить screening run",
+        "Историческая physical reference · PRE-FINAL / RESEARCH · не финальная заявка",
+        "Историческая локальная проверка",
+        "Это локальное исследовательское evidence, не результат организаторов и не финальная заявка.",
         "ПРОГНОЗНЫЙ РЕЗУЛЬТАТ",
         "Predicted baseline ЧДД",
         "Predicted winner ЧДД",
         "Predicted delta ЧДД",
         "Predicted uplift",
-        "Прогнозный победитель не заменяет physical incumbent до отдельной физической проверки.",
-        "Скачать schedule прогнозного запуска",
-        "Это schedule конкретного predicted run. Он не является current physical submission candidate.",
+        "Обычный запуск выполняет MAS и численную оптимизацию на surrogate и формирует прогноз.",
+        "не заменяет результат отдельной физической проверки",
+        "Скачать wells_schedule.inc этого запуска",
+        "Это schedule конкретного predicted run. Он не является текущей физической заявкой и не содержит organizer replay.",
         "MAS trace доступна в технических деталях",
     ):
         assert marker in html
 
+    final_script = html.rsplit("<script>", 1)[-1]
+    assert "card=document.createElement('details');card.id='optimization-physical-reference'" in html
+    assert "details.open" not in final_script
+    assert "card.innerHTML=`<div class=\"section-title\"" in html
+    assert "note.id='result-separation-note'" not in html
     assert "current().provisional_strict_opm" in html
     assert "s?.physical_incumbent?.provisional_strict_opm" in html
-    final_script = html.rsplit("<script>", 1)[-1]
     assert "state.status?.h14_evidence?.provisional_strict_opm" not in final_script
     assert "11918.286708230084" not in html
 
@@ -67,29 +74,32 @@ def test_physical_page_keeps_exact_binding_and_historical_h14_isolation() -> Non
         "Технические детали физической проверки",
         "physical-absolute-diff",
         "Schedule SHA-256",
-        "Exact CHDD",
-        "Reproductions",
+        "Локальное physical evidence",
+        "Не organizer-native результат и не финальная заявка.",
+        "Повторы Strict OPM",
         "Δ inflow",
         "Δ outflow",
         "Δ FCF",
         "Official CHDD delta",
         "Historical reference only",
-        "Historical H14-001 не используется в current incumbent fields.",
+        "H14-001 сохранён только как исторический reference.",
     ):
         assert marker in html
 
     assert "const current=()=>state.status?.physical_incumbent||{}" in html
     assert "historical-h14-summary" in html
+    assert "PRE-FINAL · RESEARCH" in html
+    assert "currentLabel=id?`${id} · ${controlLabel()}`" in html
     assert "H14-001 · исторический H14-001 отдельно" not in html
 
 
 def test_evaluator_ui_has_truthful_readiness_and_stable_steppers() -> None:
     html = _html().decode("utf-8")
 
-    assert "Live MAS available · Polza" in html
-    assert "Offline/typed MAS available · live provider not configured" in html
-    assert "Strict OPM replay unavailable in current environment" in html
-    assert "Saved physical evidence" in html
+    assert "OPTIONAL · используется offline/typed MAS; live provider не настроен" in html
+    assert "Повторный replay недоступен здесь" in html
+    assert "Повторный Strict OPM replay" in html
+    assert "Недоступен в текущем окружении" in html
     assert "stepper-overview" in html
     assert "stepper-result" in html
     assert ".stepper-num,.pipeline-num" in html
@@ -129,7 +139,8 @@ def test_jury_overview_uses_official_results_and_balanced_classical_comparison()
 
     for marker in (
         "jury-title",
-        "Финалист хакатона — 3-е место в Track 2",
+        "AIOS Track 2 / Model Z",
+        "Результат Track 2",
         "CANDIDATE_SAFE",
         "4 666,4",
         "4 678,4",
@@ -137,26 +148,27 @@ def test_jury_overview_uses_official_results_and_balanced_classical_comparison()
         "5 141,3",
         "−436,3 млн ₽ · −8,55%",
         "−462,9 млн ₽ · −9,00%",
-        "12,0 млн ₽ (0,26%)",
-        "38,6 млн ₽ (0,76%)",
-        "не утверждение о точности или универсальном превосходстве",
-        "Численный оптимизатор выбирает управляющие воздействия",
+        "классическое решение имеет больший CHDD в обеих моделях.",
+        "не доказывает точность или общее превосходство",
+        "численный optimizer выбирает rates",
         "01.01.2007 — 01.09.2025",
         "≤ 600 м³/сут",
         "0,85–1,15",
         "≥ 108 атм",
         "≥ 50 атм",
         "≤ 300 атм",
-        "UNKNOWN · локальный отчёт не приложен",
+        "Локальная per-metric проверка не загружена",
         "legacy-overview-archive",
         "historical-research-archive",
+        "Методика сравнения и ограничения вывода",
+        "классическое решение имеет больший CHDD в обеих моделях.",
     ):
         assert marker in html
 
     assert "1.29%" not in html
     assert "1,29%" not in html
     assert "PREDICTED / SURROGATE" in html
-    assert "Это schedule конкретного predicted run. Он не является current physical submission candidate." in html
+    assert "Это schedule конкретного predicted run. Он не является текущей физической заявкой и не содержит organizer replay." in html
 
 
 def test_final_download_is_fail_closed_and_run_taxonomy_does_not_promote_validation_ready() -> None:
@@ -184,6 +196,16 @@ def test_final_download_is_fail_closed_and_run_taxonomy_does_not_promote_validat
     assert status["submission_ready"] is False
 
 
+def test_local_final_physical_evidence_surfaces_bhp_unit_hold() -> None:
+    html = _html().decode("utf-8")
+
+    assert "producer BHP: HOLD" in html
+    assert "50,0 bara при требовании 50 атм = 50,6625 bara" in html
+    assert "прежняя проверка сравнила 50,0 с 50,0 без конверсии" in html
+    assert "BHP gate не PASS до unit-aware пересчёта" in html
+    assert "BHP добывающих ≥50; BHP нагнетательных ≤300" not in html
+
+
 def test_jury_pages_have_responsive_filters_and_visible_focus_states() -> None:
     html = _html().decode("utf-8")
 
@@ -204,26 +226,51 @@ def test_jury_pages_have_responsive_filters_and_visible_focus_states() -> None:
         assert marker in html
 
 
+def test_expert_mode_empty_state_has_context_and_history_call_to_action() -> None:
+    html = _html().decode("utf-8")
+
+    for marker in (
+        "Выберите завершённый запуск",
+        "После выбора отчёта здесь доступны:",
+        "MAS trace и typed planner intents",
+        "ранжирование кандидатов",
+        "диагностика численного optimizer",
+        "Official CHDD decomposition",
+        "provenance и raw JSON",
+        'data-action=\"go-runs\">Перейти к истории запусков',
+    ):
+        assert marker in html
+
+
 def test_jury_handoff_and_simulator_results_are_explicit_and_fail_closed() -> None:
     html = _html().decode("utf-8")
 
     for marker in (
-        "Файл handoff",
+        "Файл управляющей последовательности",
         "wells_schedule.inc",
         "Результат OPM Flow",
         "Результат tNavigator",
-        "Показать, если подтверждён",
-        "Результат подтверждён в двух симуляторах",
-        "CHDD 4 666,4 млн ₽ · результат организаторской оценки",
-        "CHDD 4 678,4 млн ₽ · результат организаторской оценки",
-        "это не мера точности",
-        "сопоставимой пары финальных AIOS и классической сеток",
-        "не приписываются различия отдельным решениям",
-        "без соответствующих отчётов",
+        "Локальная pre-submission проверка · не результат организаторов",
+        "Переданные результаты оценки двух симуляторов",
+        "CHDD 4 666,4 млн ₽",
+        "CHDD 4 678,4 млн ₽",
+        "это не мера точности и не универсальное свойство",
+        "сопоставимой пары финальных сеток",
+        "не organizer-native оценка и не файл для сдачи из текущего репозитория",
+        "7ec93189cdb22c2d4b3731492a4af9c4da60e6a82295bec07a448fc1108a8b9e",
+        "Файл не встроен в текущую UI-сборку",
+        "Per-metric локальные результаты указаны отдельно в раскрываемой pre-submission записи.",
+        "По validation brief",
+        "первичный result receipt не встроен в UI-сборку",
+        "producer BHP: HOLD",
+        "50,0 bara при требовании 50 атм = 50,6625 bara",
     ):
         assert marker in html
 
-    assert "id=\"jury-final-hash\"" in html
+    assert "ОРГАНИЗАТОРСКИЙ РЕЗУЛЬТАТ" not in html
+    assert "Команда ROMASHKA_misis_guap_udgu_izhgtu заняла 3-е место" not in html
+
+    assert 'id="jury-final-download"' in html
     assert "submission_ready === true" in html
     assert "oldFinalLink.removeAttribute('href')" in html
     assert "1.29%" not in html
@@ -240,7 +287,7 @@ def test_jury_navigation_modes_and_run_sorting_remain_presentation_only() -> Non
         "MAS ON: live LLM-агенты через Polza при настроенном API; иначе offline/typed MAS.",
         "MAS OFF · deterministic typed plan",
         "agent-assisted typed SearchPlan",
-        "current physical incumbent без отдельного Strict OPM replay",
+        "не выполняет Strict OPM replay и не заменяет результат отдельной физической проверки",
         "sortRunCards",
         "const categoryOrder = {official: 0, predicted: 1, research: 2, failed: 3}",
         "Date.parse(row.cells?.[1]?.textContent || '')",

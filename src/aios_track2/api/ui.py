@@ -51,7 +51,7 @@ def render_ui(*, model: str, provider: str) -> bytes:
 <section id="view-overview" class="view">
   <div id="overview-notice" class="notice"><strong>Evaluator snapshot.</strong> Состояние системы загружается из API.</div>
   <div id="h14-overview" class="hero-grid">
-    <article class="card hero-card hero-main"><div class="hero-icon">∿</div><p class="kicker">BEST PHYSICAL RESULT · CURRENT INCUMBENT</p><h2 id="current-physical-heading">Текущий лучший физически подтвержденный кандидат</h2><p id="current-physical-control">Данные candidate и control загружаются из authoritative physical registry.</p><div class="hero-metrics"><div><span>Physical / Official CHDD</span><strong id="h14-candidate">—</strong><small id="h14-baseline">Baseline: —</small></div><div><span>Delta CHDD</span><strong id="h14-delta">—</strong><small id="h14-uplift">Uplift: —</small></div><div><span>Reproductions</span><strong id="h14-repro">—</strong><small id="h14-diff">Absolute diff: —</small></div></div><div class="hero-footer"><span id="h14-fidelity" class="status-badge warn">Fidelity: —</span><span id="h14-parity" class="status-badge warn">Organizer parity: —</span><button class="secondary" data-action="go-physical">Открыть физические доказательства →</button></div></article>
+    <article class="card hero-card hero-main"><div class="hero-icon">∿</div><p class="kicker">ИСТОРИЧЕСКОЕ LOCAL STRICT OPM EVIDENCE · PRE-FINAL</p><h2 id="current-physical-heading">Историческая локальная physical reference</h2><p id="current-physical-control">Сохранённая локальная запись загружается отдельно от organizer results.</p><div class="hero-metrics"><div><span>Локальный CHDD</span><strong id="h14-candidate">—</strong><small id="h14-baseline">Локальная база: —</small></div><div><span>Δ CHDD</span><strong id="h14-delta">—</strong><small id="h14-uplift">Uplift: —</small></div><div><span>Повторы</span><strong id="h14-repro">—</strong><small id="h14-diff">Абсолютная разница: —</small></div></div><div class="hero-footer"><span id="h14-fidelity" class="status-badge info">Fidelity: —</span><span id="h14-parity" class="status-badge info">Organizer parity: —</span><button class="secondary" data-action="go-physical">Открыть архив проверок →</button></div></article>
     <article class="card hero-card claim-card"><div><div class="hero-icon">▷</div><h3>Что можно запустить сейчас</h3><p id="overview-run-detail">Загрузка доступности траекторий.</p></div><button class="secondary" data-action="go-optimize">Открыть запуск →</button></article>
     <article class="card hero-card claim-card predicted"><div><div class="hero-icon">▥</div><h3>Прогнозный результат</h3><span id="overview-surrogate" class="claim-value">—</span><small>Модельно-относительная оценка для скрининга</small></div></article>
     <article class="card hero-card claim-card organizer"><div><div class="hero-icon">▤</div><h3>Граница отправки</h3><span id="overview-organizer" class="claim-value">—</span><small>Организаторская эквивалентность</small></div></article>
@@ -59,11 +59,11 @@ def render_ui(*, model: str, provider: str) -> bytes:
   <div class="section-title"><div><p class="kicker">Evaluator path · Логика решения</p><h3>Как AIOS принимает решение</h3></div><p>Поиск управляется сценарием и ограничениями, а строгий OPM остаётся отдельной линией.</p></div>
   <div class="pipeline stepper stepper-overview"><div class="pipeline-step"><span class="pipeline-num stepper-num">1</span><strong>Сценарий</strong><span>103 скважины · начальное состояние</span></div><div class="pipeline-step"><span class="pipeline-num stepper-num">2</span><strong>План MAS</strong><span>Координатор и планировщики · по запросу</span></div><div class="pipeline-step"><span class="pipeline-num stepper-num">3</span><strong>Поиск</strong><span>Ограниченные кандидаты</span></div><div class="pipeline-step"><span class="pipeline-num stepper-num">4</span><strong>Суррогатная модель</strong><span>Прогноз траекторий</span></div><div class="pipeline-step"><span class="pipeline-num stepper-num">5</span><strong>Official CHDD</strong><span>Ранжирование экономики</span></div></div>
   <div class="two-col" style="margin-top:14px"><article class="card action-card"><h3>Рекомендуемые действия</h3><p>Короткий путь для проверки текущего окружения.</p><div class="action-row"><div><strong>Запустить каноническую оптимизацию</strong><span>Поиск по командной surrogate-модели, если артефакт доступен</span></div><button class="primary" data-action="canonical">Запустить каноническую оптимизацию →</button></div><div class="action-row"><div><strong>Просмотреть физические доказательства</strong><span>Сохранённый H14 и текущая возможность replay</span></div><button class="secondary" data-action="go-physical">Открыть доказательства</button></div></article><article class="card action-card"><h3>Передача трекеру</h3><p>Что можно передать из конкретного завершённого запуска.</p><div class="handoff-list"><div class="handoff-item"><div><strong>wells_schedule.inc</strong><span>Расписание выбранного запуска</span></div><span class="status-badge" id="handoff-schedule">После запуска</span></div><div class="handoff-item"><div><strong>ЧДД / NPV</strong><span>С указанием уровня доказательности</span></div><span class="status-badge warn">Проверить границы</span></div><div class="handoff-item"><div><strong>Трасса и provenance</strong><span>Параметры, кандидаты и диагностика</span></div><span class="status-badge info">Доступны в запуске</span></div></div></article></div>
-<div class="notice" style="margin-top:14px"><strong>Важно для интерпретации результатов.</strong> Прогнозный ЧДД — скрининговое доказательство, а текущий R1 incumbent — provisional physical evidence. H14-001 показывается только как исторический результат; organizer-native parity — отдельный gate.</div>
+  <div class="notice" style="margin-top:14px"><strong>Важно для интерпретации результатов.</strong> Прогнозный ЧДД — скрининговое доказательство. R1 и H14 — исторические локальные research records; organizer-native parity и результат организаторов показаны отдельно.</div>
 </section>
 
 <section id="view-optimize" class="view" hidden>
-  <div id="predicted-physical-explanation" class="notice blue">Обычный запуск выполняет MAS + numerical optimization на surrogate и формирует прогнозный результат. Он не заменяет current physical incumbent без отдельного Strict OPM replay.</div>
+  <div id="predicted-physical-explanation" class="notice blue">Обычный запуск выполняет MAS и численную оптимизацию на surrogate и формирует прогноз. Он не выполняет Strict OPM replay и не заменяет результат отдельной физической проверки.</div>
   <div class="view-head"><div><p class="kicker">Запуск</p><h2>Запуск оптимизации</h2><p>Начните с готового пресета. Расширенные настройки открываются только при необходимости.</p></div><div class="top-tags"><span class="tag" id="opt-wells">— скважин</span><span class="tag blue" id="opt-months">— месяцев</span></div></div>
   <div class="preset-grid"><button class="preset selected" data-preset-card="canonical"><span class="preset-kicker">РЕКОМЕНДУЕТСЯ</span><h3>Канонический Model Z</h3><p>Канонический сценарий с реальным начальным состоянием и рекомендованным поиском.</p></button><button class="preset" data-preset-card="smoke"><span class="preset-kicker">БЫСТРЫЙ ТЕСТ</span><h3>Быстрый тест</h3><p>Короткий прогон для проверки настройки и работоспособности.</p></button><button class="preset" data-preset-card="advanced"><span class="preset-kicker">ИССЛЕДОВАНИЕ</span><h3>Исследование / расширенный режим</h3><p>Гибкая конфигурация провайдера, бюджета, политики поиска и MAS.</p></button></div>
   <div class="form-shell" style="margin-top:14px"><article class="card form-card"><h3 id="form-title">Настройка canonical-запуска</h3><p id="form-subtitle">Параметры оптимизации, рекомендуемые для канонического benchmark.</p><div class="form-grid">
@@ -85,7 +85,7 @@ def render_ui(*, model: str, provider: str) -> bytes:
 </section>
 
 <section id="view-physical" class="view" hidden>
-  <div id="physical-incumbent-explanation" class="notice blue">R1-W6-RATE195 — сохранённый физически проверенный incumbent. Local Strict OPM reproductions: 2/2. Повторный Strict OPM replay в текущем Docker environment недоступен, поэтому обычная кнопка оптимизации не воспроизводит physical CHDD.</div>
+  <div id="physical-incumbent-explanation" class="notice blue">R1-W6-RATE195 — историческая локальная Strict OPM запись до финальной валидации ограничений; 2/2 воспроизведения. Она не является результатом организаторов или финальной заявкой. Повторный Strict OPM replay недоступен в текущем Docker environment.</div>
   <div class="card physical-download-card" style="margin-top:14px;padding:18px"><div><p class="kicker">PRE-FINAL-CONSTRAINTS PHYSICAL REFERENCE</p><h3>Historical R1 reference</h3><p class="download-note">Физическое evidence неизменно, но well-6 repair отсутствует: это не final submission.</p></div><a id="physical-download" class="primary" href="/api/physical-incumbent/schedule">Скачать physical reference</a></div>
   <div class="card physical-download-card" style="margin-top:14px;padding:18px"><div><p class="kicker">FINAL SUBMISSION</p><h3>Submission-approved schedule</h3><p class="download-note">Доступно только при SUBMISSION_READY=true и валидном SHA/CHDD binding.</p></div><a class="secondary" href="/api/final-submission/schedule">Скачать FINAL wells_schedule.inc для сдачи</a></div>
   <div class="view-head"><div><p class="kicker">Физическая верификация</p><h2>H14-001 · Физическая верификация</h2><p>Сохранённые строгие OPM-доказательства отделены от возможности текущего окружения запустить replay.</p></div><div class="top-tags"><span class="tag">103 скважины</span><span class="tag blue">224 месяца</span></div></div><div class="card" style="padding:18px"><div class="top-tags" style="justify-content:flex-start"><span class="status-badge">ЛУЧШИЙ ИЗВЕСТНЫЙ ФИЗИЧЕСКИЙ РЕЗУЛЬТАТ</span><span class="status-badge warn">PROVISIONAL STRICT OPM</span></div><div class="metrics"><div class="metric"><span>Базовый результат</span><strong id="physical-baseline">—</strong><small>Official CHDD</small></div><div class="metric"><span>Кандидат</span><strong id="physical-candidate">—</strong><small>Official CHDD</small></div><div class="metric"><span>Прирост</span><strong id="physical-delta">—</strong><small id="physical-uplift">—</small></div><div class="metric"><span>Воспроизведения</span><strong id="physical-reproductions">—</strong><small id="physical-absolute-diff">—</small></div><div class="metric purple"><span>Organizer-native</span><strong id="physical-organizer">—</strong><small>Отдельная граница claim</small></div></div></div><div class="two-col" style="margin-top:14px"><article class="card card-pad"><h3>Цепочка верификации</h3><p class="form-help">Состояние сохранённого evidence, не скрытая замена текущей capability.</p><div id="physical-chain" class="check-list"></div></article><article class="card card-pad"><h3>Текущее окружение · Strict OPM evidence status</h3><p class="form-help">Возможность повторно запустить проверку в этой среде.</p><div id="physical-capability" class="check-list"></div><button id="verify-physical" class="primary" type="button" disabled style="margin-top:15px">Проверить H14-001 через Strict OPM</button><p id="physical-verification-status" class="form-status" style="margin-top:10px">Проверка capability...</p></article></div><div class="two-col" style="margin-top:14px"><article class="card card-pad"><h3>Экономическая интерпретация · Economic basis and replay</h3><div id="physical-economics" class="summary-list"></div><p class="form-help">Official CHDD decomposition — описательное evidence, не причинная атрибуция.</p></article><article class="card card-pad"><h3>Граница claim</h3><p id="physical-claim-boundary" class="muted">—</p></article></div>
@@ -126,13 +126,13 @@ async function api(url,options){const r=await fetch(url,options);let data={};try
 const state={status:null,scenarios:[],providers:[],scenario:null,result:null,pending:false,capability:null};
 function boolText(value){return value===true?'ДА':value===false?'НЕТ':'—'}
 function statusBadge(value,labels={}){const key=String(value||'').toLowerCase();const cls=key.includes('ready')||key==='available'||key==='verified'||key==='true'?'':' '+(key.includes('block')||key.includes('missing')||key.includes('false')?'bad':'warn');return `<span class="status-badge${cls}">${escapeHtml(labels[value]||String(value||'—'))}</span>`}
-function readinessItem(label,value,detail){const ok=value===true||['ready','available','verified','AVAILABLE','READY'].includes(value);const bad=value===false||['blocked','missing','BLOCKED','UNAVAILABLE'].includes(value);return `<div class="check"><span class="status-icon check-mark ${ok?'':' '+(bad?'bad':'warn')}" aria-hidden="true">${ok?'✓':bad?'!':'·'}</span><div><strong>${escapeHtml(label)}</strong><span>${escapeHtml(detail||String(value??'—'))}</span></div></div>`}
+function readinessItem(label,value,detail){const ok=value===true||['ready','available','verified','AVAILABLE','READY'].includes(value);const bad=value===false||['blocked','missing','BLOCKED','UNAVAILABLE'].includes(value);const info=['optional','not_available','info','OPTIONAL','NOT_AVAILABLE','INFO'].includes(value);return `<div class="check"><span class="status-icon check-mark ${ok?'':info?'info':bad?'bad':'warn'}" aria-hidden="true">${ok?'✓':bad?'!':info?'i':'·'}</span><div><strong>${escapeHtml(label)}</strong><span>${escapeHtml(detail||String(value??'—'))}</span></div></div>`}
 function nav(view){const target=view||location.hash.slice(1)||'overview';const known=['overview','optimize','runs','physical','setup','technical'].includes(target)?target:'overview';document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==`view-${known}`);document.querySelectorAll('.nav-link').forEach(x=>x.classList.toggle('active',x.dataset.view===known));const titles={overview:'Центр управления оптимизацией месторождения',optimize:'Запуск оптимизации',runs:'Запуски и результаты',physical:'Физическая верификация',setup:'Настройка среды и диагностика',technical:'Техническое рабочее пространство'};$('page-title').textContent=titles[known];if(location.hash.slice(1)!==known)history.replaceState(null,'',`#${known}`);if(known==='runs')loadHistory();}
 function go(view){if(location.hash.slice(1)!==view)location.hash=view;else nav(view)}
 function setFormStatus(message,error=false){$('status').textContent=message;$('status').className=`form-status${error?' error':''}`}
 function errorCopy(e){return {SCENARIO_NOT_FOUND:'Сценарий отсутствует в утверждённом каталоге.',PROVIDER_UNAVAILABLE:'Провайдер недоступен. Выберите development provider или установите artifact.',TRAJECTORY_PROVIDER_UNAVAILABLE:'Провайдер траекторий недоступен.',LLM_CONFIGURATION_ERROR:'Конфигурация LLM недоступна. Для проверки используйте MAS OFF.',LLM_PROVIDER_UNAVAILABLE:'LLM provider недоступен.',LLM_OUTPUT_INVALID:'Planner вернул невалидный structured output.',RUN_FAILED:'Запуск не завершён. Технические детали доступны в server log.'}[e.code]||'Не удалось выполнить запрос.'}
 function renderStatus(s){state.status=s;const flags=s.flags||{}, high=s.model_z_high_fidelity||{}, team=s.team_surrogate||{}, physical=s.physical_verification||{}, artifact=s.artifact_delivery||{};const implementation=s.implementation_status||'—';const uiReady=flags.experiment_ui_ready===true;$('app-status-pill').textContent=uiReady?'UI/API доступен':'UI/API заблокирован';$('app-status-pill').className=`status-pill ${uiReady?'ready':'blocked'}`;$('app-state').textContent=implementation;$('app-state-detail').textContent=uiReady?'Текущий artifact и Strict OPM capability показаны отдельно.':'Проверка runtime не готова.';$('sidebar-release').textContent=uiReady?'Release-кандидат':'Проверка среды';$('sidebar-release-detail').textContent=team.artifact_available?'Локальные доказательства и artifact доступны.':'Artifact недоступен; development providers остаются отдельным режимом.';$('overview-notice').innerHTML=`<strong>PREDICTED_SURROGATE.</strong> Team surrogate и development providers дают прогнозный CHDD. Они не подтверждают strict OPM или organizer parity.`;const h=s.h14_evidence||{}, strict=h.provisional_strict_opm||{}, org=h.organizer_reference||{};$('h14-candidate').textContent=money(strict.candidate_chdd_m);$('h14-baseline').textContent=`Базовый: ${money(strict.baseline_chdd_m)}`;$('h14-delta').textContent=money(strict.delta_chdd_m);$('h14-uplift').textContent=pct(strict.uplift_percent);$('h14-repro').textContent=`${strict.reproduction_count??'—'} / ${strict.reproduction_count??'—'}`;$('h14-diff').textContent=`Абсолютная разница: ${fmt(strict.reproduction_absolute_diff)}`;$('overview-surrogate').textContent=flags.real_surrogate_inference_ready?'ДОСТУПЕН / PROVISIONAL':'ЗАБЛОКИРОВАН';$('overview-organizer').textContent=org.status||'NOT_CONFIRMED';$('overview-run-detail').textContent=team.artifact_available?'Canonical surrogate · artifact проверен':'Smoke / development providers';$('physical-claim-boundary').textContent=`${h.organizer_reference?.label||'ORGANIZER_REFERENCE'}: ${org.status||'NOT_CONFIRMED'}. Сохранённый H14 не означает текущую возможность запуска replay.`;$('handoff-schedule').textContent=state.result?'ГОТОВО ДЛЯ RUN':'После запуска';renderReadiness(s);renderArtifact(s);}
-function renderReadiness(s){const r=s.readiness||{},f=s.flags||{},team=r.team_surrogate||{},llm=r.live_llm||{},physical=s.physical_verification||{};const rows=[readinessItem('Приложение',f.experiment_api_ready===true?'ready':'blocked',f.experiment_api_ready?'API и UI доступны':'API недоступен'),readinessItem('Командная surrogate-модель',team.available===true?'available':'blocked',team.reason||'Состояние артефакта из readiness'),readinessItem('MAS / LLM',llm.available===true?'available':'blocked',llm.reason||'Состояние live-провайдера'),readinessItem('Strict OPM',physical.current_replay_executable?'available':'blocked',physical.current_replay_executable?'Исполняемый replay доступен':'Текущий replay заблокирован'),readinessItem('Official CHDD',r.official_chdd?.verified===true?'verified':'blocked',r.official_chdd?.scope||'Официальный адаптер')];$('run-readiness').innerHTML=rows.join('');$('environment-readiness').innerHTML=rows.join('');}
+function renderReadiness(s){const r=s.readiness||{},f=s.flags||{},team=r.team_surrogate||{},llm=r.live_llm||{},physical=s.physical_verification||{};const rows=[readinessItem('Приложение',f.experiment_api_ready===true?'ready':'blocked',f.experiment_api_ready?'API и UI доступны':'API недоступен'),readinessItem('Командная surrogate-модель',team.available===true?'available':'not_available',team.reason||'Артефакт не установлен в текущем окружении'),readinessItem('MAS / LLM',llm.available===true?'available':'optional',llm.reason||'Live LLM опционален; доступен offline/typed MAS'),readinessItem('Strict OPM',physical.current_replay_executable?'available':'not_available',physical.current_replay_executable?'Исполняемый replay доступен':'Replay не доступен в текущем окружении'),readinessItem('Official CHDD',r.official_chdd?.verified===true?'verified':'blocked',r.official_chdd?.scope||'Официальный адаптер')];$('run-readiness').innerHTML=rows.join('');$('environment-readiness').innerHTML=rows.join('');}
 function renderArtifact(s){const a=s.artifact_delivery||{}, item=(a.checks||[])[0]||{}, team=s.team_surrogate||{};$('artifact-id').textContent=item.artifact_id||team.artifact_id||'—';$('artifact-path').textContent=item.install_path||team.artifact_path||'—';$('artifact-checks').innerHTML=[['Текущий статус',item.status||'missing'],['Manifest и обязательные файлы',a.required_ready?'Проверены':'Не готовы'],['Checkpoint SHA-256',item.checkpoint_sha256?'Совпадает':'Не проверен'],['Размер',item.size_bytes?`${item.size_bytes.toLocaleString('ru-RU')} bytes`:'—']].map(x=>`<div class="artifact-check-row"><span>${escapeHtml(x[0])}</span>${statusBadge(x[1],{ready:'READY',missing:'MISSING',true:'ГОТОВО',false:'ОТСУТСТВУЕТ'})}</div>`).join('');}
 function renderPhysical(s,cap){const h=s.h14_evidence||{},strict=h.provisional_strict_opm||{},org=h.organizer_reference||{},c=h.control_summary||{},e=h.economic_effect||{},d=e.delta||{};$('physical-baseline').textContent=money(strict.baseline_chdd_m);$('physical-candidate').textContent=money(strict.candidate_chdd_m);$('physical-delta').textContent=money(strict.delta_chdd_m);$('physical-uplift').textContent=pct(strict.uplift_percent);$('physical-reproductions').textContent=`${strict.reproduction_count??'—'} / ${strict.reproduction_count??'—'}`;$('physical-absolute-diff').textContent=`Reproduction absolute diff: ${fmt(strict.reproduction_absolute_diff)}`;$('physical-organizer').textContent=org.status||'NOT_CONFIRMED';$('physical-chain').innerHTML=[readinessItem('Идентичность кандидата зафиксирована',h.status==='AVAILABLE','H14-001 · '+(h.candidate_id||'—')),readinessItem('Хэш расписания проверен',h.status==='AVAILABLE','Сохранённое evidence'),readinessItem('Строгий OPM replay сохранён',h.status==='AVAILABLE',`Reproduction: ${strict.reproduction_count??'—'}`),readinessItem('Траектории разобраны',h.status==='AVAILABLE','Сохранённый результат'),readinessItem('Official CHDD оценён',h.status==='AVAILABLE','Официальный адаптер')].join('');const current=cap||{};$('physical-capability').innerHTML=[readinessItem('Сохранённые доказательства',s.physical_verification?.stored_h14_evidence_available===true?'available':'missing','Отдельно от текущего replay'),readinessItem('Входные данные для replay',current.inputs_available===true?'available':'missing',current.inputs_available?'Найдены в текущем окружении':'Не найдены'),readinessItem('Исполняемый Strict OPM',current.executable===true?'available':'blocked',current.executable?'Доступен':'Текущий executable отсутствует')].join('');const button=$('verify-physical');button.disabled=current.executable!==true;$('physical-verification-status').textContent=current.executable?'Replay доступен для запуска.':`Blocked: ${(current.reasons||[]).join('; ')||'capability unavailable'}`;$('physical-economics').innerHTML=[['Δ inflow',money(d.discounted_inflow_m)],['Δ outflow',money(d.discounted_outflow_m)],['Δ FCF',money(d.fcf_m)],['Authority',e.authority||'Official CHDD']].map(x=>`<div><span>${escapeHtml(x[0])}</span><strong>${escapeHtml(x[1])}</strong></div>`).join('');}
 function renderScenarios(){const select=$('scenario');select.innerHTML=state.scenarios.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(scenarioLabel(x))}</option>`).join('');const preferred=state.scenarios.find(x=>x.id==='baseline-real-initial-state-v1')||state.scenarios[0];if(preferred){select.value=preferred.id;inspector();}}
@@ -459,7 +459,7 @@ init();
     const heroCopy=document.querySelector('#h14-overview p');
     if(heroCopy)heroCopy.textContent=`${id} · ${display}`;
     const evidenceTitle=document.querySelector('#view-physical .view-head h2');
-    if(evidenceTitle)evidenceTitle.textContent=`${id} · Текущий physical incumbent`;
+    if(evidenceTitle)evidenceTitle.textContent=`${id} · Историческая локальная проверка · PRE-FINAL`;
     const evidenceIntro=document.querySelector('#view-physical .view-head p');
     if(evidenceIntro)evidenceIntro.textContent='Текущее physical evidence отделено от возможности окружения повторно запустить Strict OPM; H14-001 сохранён как исторический reference.';
     document.querySelectorAll('#view-physical button, #physical-verification-panel button').forEach(button=>{
@@ -523,7 +523,7 @@ init();
     const evidence=currentEvidence(s), strict=evidence.provisional_strict_opm||{}, controls=evidence.control_summary||{}, window=controls.window||{}, schedule=evidence.schedule||{};
     const id=evidence.incumbent_id||'—';
     const set=(selector,text)=>{const node=document.querySelector(selector);if(node)node.textContent=text};
-    set('#view-physical .view-head h2',`${id} · Текущий physical incumbent`);
+    set('#view-physical .view-head h2',`${id} · Историческая локальная проверка`);
     set('#view-physical .view-head p','Текущее physical evidence отделено от возможности окружения повторно запустить Strict OPM; H14-001 сохранён только как исторический reference.');
     set('#view-runs .compare-card.physical h3','Текущий физический incumbent');
     set('#view-runs .compare-card.physical p',`${id} · исторический H14-001 отдельно`);
@@ -605,16 +605,17 @@ init();
     const view=$('view-optimize'), presets=view?.querySelector('.preset-grid');if(!view||!presets)return null;
     let card=$('optimization-physical-reference');
     if(!card){
-      card=document.createElement('article');card.id='optimization-physical-reference';card.className='card physical-reference-card';
-      card.innerHTML='<div><p class="kicker">PHYSICAL REFERENCE · НЕ МЕНЯЕТСЯ ОТ НОВОГО RUN</p><h3>Текущий physical incumbent</h3><p id="opt-physical-control">Загружается из authoritative registry.</p></div><div class="reference-grid"><div><span>Candidate</span><strong id="opt-physical-id">—</strong></div><div><span>Physical CHDD</span><strong id="opt-physical-chdd">—</strong></div><div><span>Uplift</span><strong id="opt-physical-uplift">—</strong></div></div><div class="reference-footer"><span id="opt-physical-status" class="status-badge warn">Verification: —</span><button class="secondary" data-action="go-physical">Открыть физические доказательства →</button></div>';
-      presets.before(card);
+      card=document.createElement('details');card.id='optimization-physical-reference';card.className='card physical-reference-card';
+      card.innerHTML='<summary>Историческая physical reference · PRE-FINAL / RESEARCH · не финальная заявка</summary><div class="physical-reference-content"><div><p class="kicker">ЛОКАЛЬНОЕ STRICT OPM · ИСТОРИЧЕСКАЯ ЗАПИСЬ</p><h3>Физическая проверка до финальной валидации ограничений</h3><p id="opt-physical-control">Загрузка сохранённой записи.</p></div><div class="reference-grid"><div><span>Кандидат</span><strong id="opt-physical-id">—</strong></div><div><span>Локальный CHDD</span><strong id="opt-physical-chdd">—</strong></div><div><span>Изменение к локальной базе</span><strong id="opt-physical-uplift">—</strong></div></div><div class="reference-footer"><span id="opt-physical-status" class="status-badge info">PRE-FINAL · RESEARCH</span><button class="secondary" data-action="go-physical">Открыть архив проверок →</button></div><p class="physical-reference-disclaimer">Это локальное исследовательское evidence, не результат организаторов и не финальная заявка.</p></div>';
     }
     const e=expected(), id=current().incumbent_id;
     setText('opt-physical-id',id);setText('opt-physical-chdd',money(e.candidate_chdd_m));setText('opt-physical-uplift',pct(e.uplift_percent));setText('opt-physical-control',physicalAvailable()?`${id} · ${controlLabel()}`:'Authoritative physical registry unavailable');
-    setText('opt-physical-status',physicalAvailable()?`Verification: ${value(current().fidelity||'PROVISIONAL_STRICT_OPM')}`:'Verification: unavailable');
+    setText('opt-physical-status',physicalAvailable()?`PRE-FINAL · ${value(current().fidelity||'PROVISIONAL_STRICT_OPM')}`:'Локальная запись не загружена');
     let explanation=$('optimization-physical-explanation');
-    if(!explanation){explanation=document.createElement('p');explanation.id='optimization-physical-explanation';explanation.className='download-note';card.after(explanation)}
-    explanation.textContent='Обычный запуск выполняет MAS + numerical optimization на surrogate и формирует прогнозный результат. Он не заменяет current physical incumbent без отдельного Strict OPM replay.';
+    if(!explanation){explanation=document.createElement('p');explanation.id='optimization-physical-explanation';explanation.className='notice blue';}
+    explanation.textContent='Обычный запуск выполняет MAS и численную оптимизацию на surrogate и формирует прогноз. Он не выполняет Strict OPM replay и не заменяет результат отдельной физической проверки.';
+    const form=view.querySelector('.form-shell');if(form&&form.nextElementSibling!==explanation)form.after(explanation);
+    if(explanation.nextElementSibling!==card)explanation.after(card);
     return card;
   }
   function ensureCurrentDetails(){
@@ -622,8 +623,8 @@ init();
     let details=$('current-physical-details');
     if(!details){details=document.createElement('div');details.id='current-physical-details';details.className='card physical-current-details';card.insertAdjacentElement('afterend',details)}
     const e=expected(), c=controls(), w=c.window||{}, s=schedule(), id=current().incumbent_id;
-    details.innerHTML='<div class="section-title" style="margin:0 0 10px"><div><p class="kicker">CURRENT REGISTRY</p><h3>Идентичность текущего physical evidence</h3></div><p>Historical H14-001 не используется в current incumbent fields.</p></div><div class="facts physical-facts">'+[
-      ['Candidate',id],['Control',controlLabel()],['Control window',`${value(w.start)} — ${value(w.end)} · ${value(w.date_count)} monthly points`],['Schedule SHA-256',s.sha256],['Exact CHDD',precise(e.candidate_chdd_m)],['Reproductions',reproductionLabel()]
+    details.innerHTML='<div class="section-title" style="margin:0 0 10px"><div><p class="kicker">ИСТОРИЧЕСКАЯ ЗАПИСЬ · PRE-FINAL</p><h3>Локальное physical evidence</h3></div><p>Не organizer-native результат и не финальная заявка.</p></div><div class="facts physical-facts">'+[
+      ['Кандидат',id],['Управление',controlLabel()],['Окно управления',`${value(w.start)} — ${value(w.end)} · ${value(w.date_count)} месяцев`],['SHA-256 расписания',s.sha256],['Локальный CHDD',precise(e.candidate_chdd_m)],['Повторы Strict OPM',reproductionLabel()]
     ].map(([label,item])=>`<div class="fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value(item))}</strong></div>`).join('')+'</div>';
   }
   function ensurePhysicalDetails(s){
@@ -646,37 +647,37 @@ init();
   function paintReadiness(s){
     const live=s?.readiness?.live_llm?.available===true||s?.live_llm?.available===true;
     const physical=s?.physical_verification||{}, count=Number(s?.physical_incumbent?.provisional_strict_opm?.reproduction_count||0);
-    const strictState=physical.current_replay_executable===true?'available':count>0?'warn':'blocked';
-    const strictText=physical.current_replay_executable===true?'Strict OPM replay available in current environment':count>0?`Strict OPM replay unavailable in current environment · Saved physical evidence: ${count}/${count}`:'No executable replay or saved physical evidence';
+    const strictState=physical.current_replay_executable===true?'available':'not_available';
+    const strictText=physical.current_replay_executable===true?'Strict OPM replay доступен в текущем окружении':count>0?`Повторный replay недоступен здесь; сохранённая локальная запись: ${count}/${count}`:'Исполняемый Strict OPM replay не найден в текущем окружении';
     const replace=(root,label,status,detail)=>{if(!root)return;const row=[...root.querySelectorAll('.check')].find(x=>x.querySelector('strong')?.textContent===label);if(row)row.outerHTML=readinessItem(label,status,detail)};
-    ['run-readiness','environment-readiness'].forEach(id=>{const root=$(id);replace(root,'MAS / LLM',live?'available':'warn',live?'Live MAS available · Polza':'Offline/typed MAS available · live provider not configured');replace(root,'Strict OPM',strictState,strictText)});
+    ['run-readiness','environment-readiness'].forEach(id=>{const root=$(id);replace(root,'MAS / LLM',live?'available':'optional',live?'Live-агенты доступны через Polza':'OPTIONAL · используется offline/typed MAS; live provider не настроен');replace(root,'Strict OPM',strictState,strictText)});
     ensureMasLegend();
   }
   function paintOverview(s){
     const e=s?.physical_incumbent?.provisional_strict_opm||{}, id=s?.physical_incumbent?.incumbent_id;
-    setText('current-physical-heading','Текущий лучший физически подтвержденный кандидат');setText('current-physical-control',id?`${id} · ${controlLabel()}`:'Authoritative physical registry unavailable');
+    setText('current-physical-heading','Историческая локальная physical reference');setText('current-physical-control',id?`${id} · ${controlLabel()}`:'Сохранённая локальная запись недоступна');
     setText('h14-candidate',money(e.candidate_chdd_m));setText('h14-baseline',`Baseline: ${money(e.baseline_chdd_m)}`);setText('h14-delta',money(e.delta_chdd_m));setText('h14-uplift',`Uplift: ${pct(e.uplift_percent)}`);setText('h14-repro',reproductionLabel());setText('h14-diff',`Absolute diff: ${precise(e.reproduction_absolute_diff)}`);setText('h14-fidelity',`Fidelity: ${value(s?.physical_incumbent?.fidelity)}`);setText('h14-parity',`Organizer parity: ${organizerLabel()}`);
-    if($('overview-notice'))$('overview-notice').innerHTML='<strong>Как читать результат.</strong> BEST PHYSICAL RESULT загружен из authoritative registry. Любой новый run ниже — отдельный predicted surrogate result и не заменяет physical incumbent.';
+    if($('overview-notice'))$('overview-notice').innerHTML='<strong>Как читать результат.</strong> Сохранённые локальные Strict OPM проверки относятся к исторической исследовательской линии. Новый запуск даёт отдельный прогноз surrogate; организаторские результаты показаны отдельно.';
     if($('overview-organizer'))$('overview-organizer').textContent=organizerLabel();
     if($('overview-surrogate'))$('overview-surrogate').textContent=s?.team_surrogate?.artifact_available?'Доступен · только прогнозный':'Недоступен';
   }
   function paintPhysical(s){
     const e=s?.physical_incumbent||{}, x=e.provisional_strict_opm||{}, o=e.organizer_reference||{}, c=e.control_summary||{}, w=c.window||{}, sch=e.schedule||{}, id=e.incumbent_id;
-    const currentLabel=id?`${id} · ${controlLabel()}`:'Authoritative physical registry unavailable';
+    const currentLabel=id?`${id} · ${controlLabel()}`:'Сохранённая локальная запись недоступна';
     const title=$('view-physical')?.querySelector('.view-head h2'), intro=title?.nextElementSibling;
-    if(title)title.textContent=id?`Текущий physical incumbent · ${id}`:'Текущий physical incumbent';
-    if(intro)intro.textContent='Current physical evidence загружен из registry; historical H14-001 показан только как отдельный reference.';
-    const firstBadge=[...($('view-physical')?.querySelectorAll(':scope > .card .status-badge')||[])][0];if(firstBadge)firstBadge.textContent='CURRENT PHYSICAL INCUMBENT';
+    if(title)title.textContent=id?`Историческая локальная проверка · ${id}`:'Историческая локальная проверка';
+    if(intro)intro.textContent='Запись относится к pre-final research. Она не является organizer-native результатом или финальной заявкой.';
+    const firstBadge=[...($('view-physical')?.querySelectorAll(':scope > .card .status-badge')||[])][0];if(firstBadge)firstBadge.textContent='PRE-FINAL · RESEARCH';
     setText('physical-baseline',money(x.baseline_chdd_m));setText('physical-candidate',money(x.candidate_chdd_m));setText('physical-delta',money(x.delta_chdd_m));setText('physical-uplift',pct(x.uplift_percent));setText('physical-reproductions',reproductionLabel());setText('physical-absolute-diff',`Reproduction absolute diff: ${precise(x.reproduction_absolute_diff)}`);setText('physical-organizer',value(o.status||'NOT_CONFIRMED'));
     const exactLabel=(id,number,label='Точное значение')=>{const node=$(id);if(node){node.title=precise(number);const small=node.parentElement?.querySelector('small');if(small)small.textContent=`${label}: ${precise(number)}`}};
     exactLabel('physical-baseline',x.baseline_chdd_m);exactLabel('physical-candidate',x.candidate_chdd_m);exactLabel('physical-delta',x.delta_chdd_m);setText('physical-uplift',`Uplift: ${pct(x.uplift_percent)}`);setText('physical-absolute-diff',`Reproduction absolute diff: ${precise(x.reproduction_absolute_diff)}`);
-    const chain=$('physical-chain');if(chain)chain.innerHTML=[readinessItem('Current candidate identity',Boolean(id),currentLabel),readinessItem('Schedule SHA-256',Boolean(sch.sha256),value(sch.sha256)),readinessItem('Local Strict OPM',Number(x.reproduction_count||0)>0,`Reproduced: ${reproductionLabel()}`),readinessItem('Official CHDD',x.candidate_chdd_m!==undefined,`Exact CHDD: ${precise(x.candidate_chdd_m)}`),readinessItem('Organizer parity','warn',value(o.status||'NOT_CONFIRMED'))].join('');
-    const cap=s?.physical_verification||{}, replayState=cap.current_replay_executable===true?'available':Number(x.reproduction_count||0)>0?'warn':'blocked', capBox=$('physical-capability');if(capBox)capBox.innerHTML=[readinessItem('Saved physical evidence',Number(x.reproduction_count||0)>0,`Local Strict OPM: ${reproductionLabel()}`),readinessItem('Strict OPM replay',replayState,cap.current_replay_executable===true?'Available in current environment':'Unavailable in current environment'),readinessItem('Fidelity',Boolean(e.fidelity),value(e.fidelity||'—')),readinessItem('Organizer parity','warn',value(o.status||'NOT_CONFIRMED'))].join('');
-    const verify=$('verify-physical');if(verify){verify.disabled=cap.current_replay_executable!==true;verify.textContent=id?`Проверить ${id} через Strict OPM`:'Проверить current physical incumbent';}
-    const status=$('physical-verification-status');if(status)status.textContent=cap.current_replay_executable===true?'Strict OPM replay available for current incumbent.':Number(x.reproduction_count||0)>0?`Strict OPM replay unavailable in current environment · Saved physical evidence: ${reproductionLabel()}`:'No current physical evidence available.';
+    const chain=$('physical-chain');if(chain)chain.innerHTML=[readinessItem('Локальная запись',Boolean(id),currentLabel),readinessItem('SHA-256 расписания',Boolean(sch.sha256),value(sch.sha256)),readinessItem('Локальные Strict OPM повторы',Number(x.reproduction_count||0)>0,`Воспроизведения: ${reproductionLabel()}`),readinessItem('Локальный CHDD',x.candidate_chdd_m!==undefined,`Точное значение: ${precise(x.candidate_chdd_m)}`),readinessItem('Совпадение с организаторским окружением','info',value(o.status||'NOT_CONFIRMED'))].join('');
+    const cap=s?.physical_verification||{}, replayState=cap.current_replay_executable===true?'available':'not_available', capBox=$('physical-capability');if(capBox)capBox.innerHTML=[readinessItem('Сохранённое локальное evidence',Number(x.reproduction_count||0)>0,`Strict OPM: ${reproductionLabel()}`),readinessItem('Повторный Strict OPM replay',replayState,cap.current_replay_executable===true?'Доступен в текущем окружении':'Недоступен в текущем окружении'),readinessItem('Fidelity','info',value(e.fidelity||'—')),readinessItem('Organizer parity','info',value(o.status||'NOT_CONFIRMED'))].join('');
+    const verify=$('verify-physical');if(verify){verify.disabled=cap.current_replay_executable!==true;verify.textContent=id?`Повторить Strict OPM для ${id}`:'Повторить Strict OPM';}
+    const status=$('physical-verification-status');if(status)status.textContent=cap.current_replay_executable===true?'Strict OPM replay доступен в текущем окружении.':Number(x.reproduction_count||0)>0?`Повторный Strict OPM replay недоступен в текущем окружении; сохранённые локальные воспроизведения: ${reproductionLabel()}.`:'Сохранённая локальная запись не загружена.';
     const econ=e.economic_effect||{}, d=econ.delta||{}, unavailable='Не опубликовано в current registry';
     if($('physical-economics'))$('physical-economics').innerHTML=[['Δ inflow',d.discounted_inflow_m??unavailable],['Δ outflow',d.discounted_outflow_m??unavailable],['Δ FCF',d.fcf_m??unavailable],['Official CHDD delta',d.chdd_m??x.delta_chdd_m??unavailable],['Authority',econ.authority||'Official CHDD']].map(([label,item])=>`<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(typeof item==='number'?money(item):value(item))}</strong></div>`).join('');
-    if($('physical-claim-boundary'))$('physical-claim-boundary').textContent=`${id||'Current registry unavailable'} · ${value(e.fidelity||'—')}. Organizer parity: ${value(o.status||'NOT_CONFIRMED')}. Historical H14-001 is not this candidate.`;
+    if($('physical-claim-boundary'))$('physical-claim-boundary').textContent=`${id||'Сохранённая запись недоступна'} · ${value(e.fidelity||'—')}. Совпадение с organizer-native средой: ${value(o.status||'NOT_CONFIRMED')}. Это историческое локальное evidence.`;
     ensureCurrentDetails();ensurePhysicalDetails(s);
   }
   function ensureResultPhysical(){
@@ -712,11 +713,10 @@ init();
     const e=current(), x=e.provisional_strict_opm||{};
     setText('result-tier',physicalRun?'PHYSICAL REPLAY · VERIFIED':'ПРОГНОЗНЫЙ РЕЗУЛЬТАТ · SURROGATE');
     metricLabel('baseline',physicalRun?'Run baseline ЧДД':'Predicted baseline ЧДД');metricLabel('optimized',physicalRun?'Run winner ЧДД':'Predicted winner ЧДД');metricLabel('delta',physicalRun?'Run delta ЧДД':'Predicted delta ЧДД');metricLabel('uplift',physicalRun?'Run uplift':'Predicted uplift');
-    const download=$('download');if(download){download.textContent='Скачать schedule прогнозного запуска';download.setAttribute('aria-label','Скачать schedule прогнозного запуска')}
+    const download=$('download');if(download){download.textContent='Скачать wells_schedule.inc этого запуска';download.setAttribute('aria-label','Скачать schedule конкретного запуска')}
     const actions=document.querySelector('#result-panel .result-actions');if(actions&&!$('download-note')){const note=document.createElement('p');note.id='download-note';note.className='download-note';actions.append(note)}
-    setText('download-note',physicalRun?'Run-specific schedule этого replay; physical submission claim показывается только через repository evidence.':'Это schedule конкретного predicted run. Он не является current physical submission candidate.');
-    const panel=$('result-panel'), metrics=panel?.querySelector('.metrics');if(panel&&metrics&&!$('result-separation-note')){const note=document.createElement('div');note.id='result-separation-note';note.className='notice result-separation-note';note.innerHTML='<strong>Границы подтверждения.</strong> Прогнозный победитель не заменяет physical incumbent до отдельной физической проверки.';metrics.after(note)}
-    const compare=document.querySelector('#view-runs .compare-card.physical');if(compare){const h=compare.querySelector('h3'), text=compare.querySelector('p'), small=compare.querySelector('small');if(h)h.textContent='CURRENT PHYSICAL INCUMBENT';if(text)text.textContent=e.incumbent_id?`${e.incumbent_id} · отдельная physical evidence линия`:'Physical registry unavailable';if(small)small.textContent=`${value(e.fidelity||'PROVISIONAL_STRICT_OPM')} · Organizer parity: ${organizerLabel()}`}
+    setText('download-note',physicalRun?'Это schedule конкретной сохранённой физической проверки.':'Это schedule конкретного predicted run; он не является финальной физической заявкой.');
+    const compare=document.querySelector('#view-runs .compare-card.physical');if(compare){const h=compare.querySelector('h3'), text=compare.querySelector('p'), small=compare.querySelector('small');if(h)h.textContent='Историческая локальная запись';if(text)text.textContent=e.incumbent_id?`${e.incumbent_id} · pre-final research evidence`:'Сохранённая запись недоступна';if(small)small.textContent=`${value(e.fidelity||'PROVISIONAL_STRICT_OPM')} · organizer parity: ${organizerLabel()}`}
     setText('physical-compare',pct(x.uplift_percent));setText('result-physical-chdd',money(x.candidate_chdd_m));setText('result-physical-uplift',pct(x.uplift_percent));setText('result-physical-verification',x.reproduction_count===undefined?'—':`Local Strict OPM ${reproductionLabel()}`);setText('result-physical-id',e.incumbent_id);
     const chain=$('decision-chain');if(chain){chain.classList.add('stepper','stepper-result-chain');chain.querySelectorAll('.pipeline-num').forEach(node=>node.classList.add('stepper-num'))}
     const masStatus=masRunStatus(p);const truth=$('mas-truth');if(truth)truth.textContent=masStatus.status==='LIVE_SUCCEEDED'?'MAS ON · MAS trace доступна в технических деталях · Live MAS · Polza · numerical optimizer remains authority':masStatus.status==='OFFLINE_TYPED'?'MAS ON · Offline / typed MAS · deterministic provider':masStatus.status==='LIVE_FAILED_OFFLINE_FALLBACK'?'MAS fallback · LIVE_FAILED preserved · deterministic coverage floor':'MAS OFF · deterministic plan; agent trace не запускалась';ensureMasTraceSummary(p);
@@ -762,13 +762,16 @@ init();
     if(!panel)return null;
     let card=document.getElementById('phase1-reference-result');
     if(!card){
-      card=document.createElement('section');
-      card.id='phase1-reference-result';
-      card.className='card phase1-reference-result';
-      const metrics=panel.querySelector('.metrics');
-      (metrics||panel.firstElementChild)?.after(card);
-    }
-    return card;
+       card=document.createElement('details');
+       card.id='phase1-reference-result';
+       card.className='card phase1-reference-result';
+       const summary=document.createElement('summary');summary.textContent='Сохранённая локальная физическая проверка · PRE-FINAL / RESEARCH · не финальная заявка';
+       const body=document.createElement('div');body.id='phase1-reference-body';body.className='phase1-reference-body';
+       card.append(summary,body);
+       const metrics=panel.querySelector('.metrics');
+       (metrics||panel.firstElementChild)?.after(card);
+     }
+     return card.querySelector('#phase1-reference-body')||card;
   }
   function paintReferenceResult(payload){
     const card=ensureReferenceResultCard();if(!card)return;
@@ -780,19 +783,21 @@ init();
     const refUplift=physicalUplift(physical);
     const repro=physical.reproduction_count??reference?.reproduction_count;
     const refAvailable=Boolean(reference?.candidate_id||reference?.incumbent_id);
-    card.innerHTML=`<div class="section-title" style="margin:0 0 12px"><div><p class="kicker">SCORE SEPARATION · PHASE 1</p><h3>Predicted winner и verified physical incumbent</h3><p>Два независимых score: surrogate screening не заменяет сохранённое физическое evidence.</p></div><span class="status-badge info">AUTOMATIC PROMOTION: OFF</span></div><div class="reference-result-grid"><article><span>Current predicted winner</span><strong>${escapeHtml(predicted.candidate_id||'—')}</strong><b>${escapeHtml(predictedScore===null||predictedScore===undefined?'—':money(predictedScore))} · ${escapeHtml(predictedState)}</b><small>Not physically verified</small></article><article><span>Current verified physical incumbent</span><strong>${escapeHtml(refAvailable?refId:'registry unavailable')}</strong><b>${escapeHtml(refScore===null||refScore===undefined?'—':money(refScore))} · ${escapeHtml(refUplift===null||refUplift===undefined?'—':pct(refUplift))}</b><small>${escapeHtml(reference?.fidelity||physical?.label||'PROVISIONAL_STRICT_OPM')} · Local Strict OPM reproductions: ${escapeHtml(repro===undefined?'—':`${repro}/2`)}</small></article></div><div class="notice blue phase1-reference-note">Новый predicted challenger остаётся в состоянии PREDICTED. Promotion в INCUMBENT возможна только через отдельный PHYSICAL_VERIFIED verification gate.</div>`;
+    card.innerHTML=`<div class="section-title" style="margin:0 0 12px"><div><p class="kicker">ПРОГНОЗ И ИСТОРИЧЕСКОЕ ЛОКАЛЬНОЕ EVIDENCE</p><h3>Два разных источника оценки</h3><p>Значения относятся к разным evidence lanes и не сравниваются как единый рейтинг.</p></div><span class="status-badge info">Автоматического повышения статуса нет</span></div><div class="reference-result-grid"><article><span>Прогноз выбранного запуска</span><strong>${escapeHtml(predicted.candidate_id||'—')}</strong><b>${escapeHtml(predictedScore===null||predictedScore===undefined?'—':money(predictedScore))} · ${escapeHtml(predictedState)}</b><small>Surrogate screening · не physical replay</small></article><article><span>Историческая локальная Strict OPM запись · PRE-FINAL</span><strong>${escapeHtml(refAvailable?refId:'Запись не загружена')}</strong><b>${escapeHtml(refScore===null||refScore===undefined?'—':money(refScore))} · ${escapeHtml(refUplift===null||refUplift===undefined?'—':pct(refUplift))}</b><small>${escapeHtml(reference?.fidelity||physical?.label||'PROVISIONAL_STRICT_OPM')} · повторы ${escapeHtml(repro===undefined?'—':`${repro}/2`)}</small></article></div><div class="notice blue phase1-reference-note">Сохранённая локальная проверка не является результатом организаторов или финальной заявкой. Новый predicted run не воспроизводит её CHDD.</div>`;
   }
   function ensurePhysicalPhase1Note(){
     const view=document.getElementById('view-physical');if(!view||document.getElementById('phase1-physical-note'))return;
     const note=document.createElement('div');note.id='phase1-physical-note';note.className='notice blue';
-    const anchor=document.getElementById('current-physical-details')||view.querySelector(':scope > .card');
-    if(anchor)anchor.after(note);else view.append(note);
+    const archive=view.querySelector('#historical-research-archive');
+    const archiveBody=archive?.querySelector('.legacy-evidence-content')||archive;
+    const anchor=document.getElementById('current-physical-details')||archiveBody;
+    if(anchor===archiveBody)anchor?.append(note);else if(anchor)anchor.after(note);else view.append(note);
     note.textContent='';
   }
   function paintPhysicalPhase1(s){
     const reference=phase1Reference(s), physical=physicalEvidence(reference), id=physicalId(reference);
     const note=document.getElementById('phase1-physical-note');
-    if(note)note.textContent=`${id} — сохранённый физически проверенный incumbent. Его physical score не заменяется predicted run; повторная promotion возможна только через отдельный PHYSICAL_VERIFIED verification gate.`;
+    if(note)note.textContent=`${id} — историческая локальная Strict OPM запись до финальной валидации ограничений; воспроизведено ${physical.reproduction_count??'—'}/2. Это не результат организаторов и не финальная заявка. Повторный replay доступен только при наличии OPM в текущем окружении.`;
     const resultPhysical=document.getElementById('result-physical-id');
     if(resultPhysical&&id!=='—')resultPhysical.textContent=id;
   }
@@ -845,19 +850,18 @@ init();
     <section class="jury-hero" aria-labelledby="jury-title">
       <div class="jury-hero-copy">
         <p class="jury-eyebrow">AIOS 2026 · Track 2 · Model Z · Multi-Agent Reservoir Optimization</p>
-        <h2 id="jury-title">Финалист хакатона — 3-е место в Track 2</h2>
+        <h2 id="jury-title">AIOS Track 2 / Model Z</h2>
         <p>Управляющая последовательность AIOS прошла организаторскую оценку в OPM Flow и tNavigator. Ниже отдельно показаны результаты AIOS, классического решения и межсимуляторное расхождение.</p>
-        <div class="jury-badges"><span class="jury-badge accepted">ОРГАНИЗАТОРСКАЯ ВАЛИДАЦИЯ</span><span class="jury-badge">103 скважины</span><span class="jury-badge">224 месячные точки</span><span class="jury-badge">2 симулятора</span></div>
+        <div class="jury-badges"><span class="jury-badge">Организаторская валидация</span><span class="jury-badge">103 скважины</span><span class="jury-badge">224 месячные точки</span><span class="jury-badge">2 симулятора</span></div>
         <nav class="jury-quick-nav" aria-label="Переход к разделам итоговой оценки"><button type="button" data-scroll-target="comparison-title">Сравнить результаты</button><button type="button" data-scroll-target="pipeline-title">Как работает AIOS</button><button type="button" data-action="go-physical">Открыть Trust Center</button></nav>
       </div>
-      <div class="jury-rank"><span>Итог Track 2</span><strong>3<span>-е</span></strong><small>место · финал</small></div>
+      <div class="jury-rank"><span>Результат Track 2</span><strong>3<span>-е</span></strong><small>место · справочно</small></div>
     </section>
 
     <section class="jury-kpis" aria-label="Официальные результаты AIOS">
       <article class="jury-kpi"><span>AIOS · OPM Flow CHDD</span><strong>4 666,4</strong><small>млн ₽ · результат организаторов</small></article>
       <article class="jury-kpi"><span>AIOS · tNavigator CHDD</span><strong>4 678,4</strong><small>млн ₽ · результат организаторов</small></article>
-      <article class="jury-kpi accent"><span>Расхождение AIOS между симуляторами</span><strong>12,0</strong><small>млн ₽ · 0,26% от OPM Flow</small></article>
-      <article class="jury-kpi"><span>Кандидат финальной защиты</span><strong class="candidate-name">CANDIDATE_SAFE</strong><small>официально оценённая управляющая последовательность</small></article>
+      <article class="jury-kpi"><span>Кандидат организаторской оценки</span><strong class="candidate-name">CANDIDATE_SAFE</strong><small>Идентификатор из задачи организаторов</small></article>
     </section>
 
     <section class="jury-section" aria-labelledby="comparison-title">
@@ -874,13 +878,13 @@ init();
           <div class="jury-delta"><span>AIOS − классика</span><strong>−462,9 млн ₽ · −9,00%</strong></div>
         </article>
       </div>
-      <div class="jury-interpretation"><span class="interpretation-icon" aria-hidden="true">↔</span><p><strong>Наблюдение по этому validation case:</strong> CHDD AIOS различается между OPM Flow и tNavigator на 12,0 млн ₽ (0,26%), у классического решения — на 38,6 млн ₽ (0,76%). Это сравнение межсимуляторного расхождения, а не утверждение о точности или универсальном превосходстве; классическое решение показало больший CHDD в обоих симуляторах.</p></div>
-      <p class="jury-method-note">Значения приведены по итогам организаторской оценки двух симуляторов. Разность AIOS − классика рассчитана отдельно внутри каждого симулятора; причинность отличий по отдельным скважинам без сопоставимого well-level evidence не заявляется.</p>
+      <div class="jury-interpretation"><span class="interpretation-icon" aria-hidden="true">↔</span><p><strong>Главный результат:</strong> классическое решение имеет больший CHDD в обеих моделях. Межсимуляторное расхождение AIOS меньше только в этом кейсе и не доказывает точность или общее превосходство.</p></div>
+      <details class="jury-method-details"><summary>Методика сравнения и ограничения вывода</summary><div><p>Шкала полос 0–5 500 млн ₽; CHDD сравнивается внутри каждого симулятора отдельно. AIOS: OPM Flow 4 666,4; tNavigator 4 678,4. Классическое решение: 5 102,7 и 5 141,3 соответственно. Межсимуляторный spread не является мерой точности относительно истинного пласта.</p><p>Локальная копия не содержит сопоставимой пары финальных AIOS и классических сеток с подтверждённой идентичностью. Поэтому причинность отличий по отдельным скважинам, режимам или времени управления не заявляется.</p></div></details>
     </section>
 
     <section class="jury-section" aria-labelledby="method-title">
       <div class="jury-section-head"><div><p class="jury-overline">МЕТОД И ГРАНИЦЫ ВЫВОДА</p><h3 id="method-title">Как интерпретировать различие стратегий</h3></div><span class="jury-unit">Без неподтверждённых причинных выводов</span></div>
-      <div class="jury-method-card"><p>В каждой модели отдельно сопоставлены CHDD управляющей последовательности AIOS и классического решения; межсимуляторное расхождение рассчитано внутри каждой последовательности. В этом validation case расхождение AIOS меньше, однако это не мера точности относительно истинного пласта и не доказательство универсального преимущества.</p><p>Локальная копия не содержит сопоставимой пары финальных AIOS и классической сеток с подтверждённой идентичностью. Поэтому здесь не приписываются различия отдельным решениям по закачке, отбору, остановкам, ремонтам, BHP или времени управления.</p></div>
+      <div class="jury-method-card"><p>MAS формирует bounded typed SearchPlan; численный optimizer выбирает rates.</p><p>Surrogate используется для screening, а физическая оценка остаётся отдельной.</p><p>Без сопоставимой пары финальных сеток причинные выводы по отдельным скважинам не заявляются.</p></div>
     </section>
 
     <section class="jury-actions" aria-label="Демонстрационный маршрут">
@@ -900,47 +904,48 @@ init();
         <li><span>06</span><strong>Физическая оценка</strong><small>Организаторские результаты OPM Flow / tNavigator</small></li>
         <li><span>07</span><strong>Управляющий файл</strong><small>wells_schedule.inc для оценённого кандидата</small></li>
       </ol>
-      <div class="jury-mas-note"><strong>Граница MAS и numerical logic</strong><span>MAS задаёт ограниченное направление поиска и формирует typed SearchPlan; при доступном Polza API могут работать live LLM-агенты, иначе используется offline/typed MAS. Численный оптимизатор выбирает управляющие воздействия, surrogate оценивает траектории, слой ограничений проверяет controls, а физический симулятор остаётся источником физической проверки. LLM не назначает авторитетные rates и не подменяет CHDD.</span></div>
+      <div class="jury-mas-note"><strong>Граница ответственности</strong><span>Production Planner, Injection Planner и Coordinator формируют bounded typed SearchPlan. LLM задаёт область поиска; численный optimizer выбирает rates. Surrogate используется для screening, а физическая проверка и Official CHDD остаются отдельными authority.</span></div>
     </section>
 
     <section class="jury-section" aria-labelledby="constraints-title">
-      <div class="jury-section-head"><div><p class="jury-overline">КОНВЕРТ КЕЙСА</p><h3 id="constraints-title">Условия задачи и статус локальных метрик</h3></div><span class="jury-unknown">UNKNOWN · per-metric evidence в локальном пакете отсутствует</span></div>
+      <div class="jury-section-head"><div><p class="jury-overline">КОНВЕРТ КЕЙСА</p><h3 id="constraints-title">Условия задачи и статус локальных метрик</h3></div><span class="jury-unknown">Локальная per-metric проверка не загружена</span></div>
       <div class="jury-constraint-grid">
-        <article><span>Период управления</span><strong>01.01.2007 — 01.09.2025</strong><small>правая граница не включается</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
-        <article><span>Нагнетание</span><strong>≤ 600 м³/сут</strong><small>суммарный лимит</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
-        <article><span>Добыча жидкости</span><strong>≤ 600 м³/сут</strong><small>суммарный лимит</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
-        <article><span>Компенсация отбора</span><strong>0,85–1,15</strong><small>предпочтительная цель · среднее за 3 месяца</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
-        <article><span>Среднее пластовое давление</span><strong>≥ 108 атм</strong><small>ограничение модели</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
-        <article><span>Забойное давление добывающих</span><strong>≥ 50 атм</strong><small>ограничение модели</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
-        <article><span>Забойное давление нагнетательных</span><strong>≤ 300 атм</strong><small>ограничение модели</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
-        <article><span>Ремонтные окна и режимы</span><strong>Ремонты · STOP/RESTART · добывающая → нагнетательная</strong><small>103 скважины · 224 месячные точки</small><b class="unknown-state">UNKNOWN · локальный отчёт не приложен</b></article>
+        <article><span>Период управления</span><strong>01.01.2007 — 01.09.2025</strong><small>правая граница не включается</small><b class="unknown-state">Локальная per-metric проверка не загружена</b></article>
+        <article><span>Нагнетание</span><strong>≤ 600 м³/сут</strong><small>суммарный лимит</small><b class="unknown-state">Локальная per-metric проверка не загружена</b></article>
+        <article><span>Добыча жидкости</span><strong>≤ 600 м³/сут</strong><small>суммарный лимит</small><b class="unknown-state">Локальная per-metric проверка не загружена</b></article>
+        <article><span>Компенсация отбора</span><strong>0,85–1,15</strong><small>предпочтительная цель · среднее за 3 месяца</small><b class="unknown-state">Локальная per-metric проверка не загружена</b></article>
+        <article><span>Среднее пластовое давление</span><strong>≥ 108 атм</strong><small>ограничение модели</small><b class="unknown-state">Локальная per-metric проверка не загружена</b></article>
+        <article><span>Забойное давление добывающих</span><strong>≥ 50 атм</strong><small>ограничение модели</small><b class="unknown-state">Локальная per-metric проверка не загружена</b></article>
+        <article><span>Забойное давление нагнетательных</span><strong>≤ 300 атм</strong><small>ограничение модели</small><b class="unknown-state">Локальная per-metric проверка не загружена</b></article>
+        <article><span>Ремонтные окна и режимы</span><strong>Ремонты · STOP/RESTART · добывающая → нагнетательная</strong><small>103 скважины · 224 месячные точки</small><b class="unknown-state">Локальная per-metric проверка не загружена</b></article>
       </div>
-      <p class="jury-footnote">Статус финалиста и официальные значения CHDD показаны отдельно от локальной поэлементной проверки ограничений. UNKNOWN не означает PASS или нарушение.</p>
+      <p class="jury-footnote">Организаторские результаты и локальные per-metric проверки — разные evidence. Если локальный отчёт не загружен, это не означает ни PASS, ни нарушение.</p>
     </section>
     ${overviewArchive.outerHTML}`;
 
   physical.innerHTML = `
     <section class="trust-hero" aria-labelledby="trust-title">
-      <div><p class="jury-overline">TRUST CENTER · РЕЗУЛЬТАТЫ ОРГАНИЗАТОРОВ</p><h2 id="trust-title">Финальная валидация Track 2</h2><p>Официально оценённый кандидат: <strong>CANDIDATE_SAFE</strong>. Команда ROMASHKA_misis_guap_udgu_izhgtu заняла 3-е место.</p></div>
-      <span class="jury-badge accepted">ACCEPTED · FINALIST</span>
+      <div><p class="jury-overline">РЕЗУЛЬТАТЫ ОРГАНИЗАТОРОВ</p><h2 id="trust-title">Организаторская валидация · Track 2</h2><p>Оценённая управляющая последовательность: <strong>CANDIDATE_SAFE</strong>. Команда: ROMASHKA_misis_guap_udgu_izhgtu.</p></div>
+      <span class="jury-badge">Официальная оценка</span>
     </section>
     <div class="trust-results">
       <article><span>OPM Flow · AIOS</span><strong>4 666,4 <small>млн ₽</small></strong><b>ОРГАНИЗАТОРСКАЯ ВАЛИДАЦИЯ</b></article>
       <article><span>tNavigator · AIOS</span><strong>4 678,4 <small>млн ₽</small></strong><b>ОРГАНИЗАТОРСКАЯ ВАЛИДАЦИЯ</b></article>
       <article><span>Межсимуляторное расхождение</span><strong>12,0 <small>млн ₽ · 0,26%</small></strong><b>AIOS · данный validation case</b></article>
     </div>
-    <section class="trust-card"><div class="jury-section-head"><div><p class="jury-overline">IDENTITY И HANDOFF</p><h3>Финальный кандидат защиты</h3></div><span class="jury-badge accepted">CANDIDATE_SAFE</span></div>
-      <dl class="trust-identity"><div><dt>Команда</dt><dd>ROMASHKA_misis_guap_udgu_izhgtu</dd></div><div><dt>Трек / модель</dt><dd>Track 2 / Model Z</dd></div><div><dt>Место</dt><dd>3-е место в Track 2</dd></div><div><dt>Файл handoff</dt><dd>wells_schedule.inc</dd></div><div><dt>Результат OPM Flow</dt><dd>4 666,4 млн ₽ · организаторская оценка</dd></div><div><dt>Результат tNavigator</dt><dd>4 678,4 млн ₽ · организаторская оценка</dd></div><div><dt>Локальный SHA-256 финальной сетки</dt><dd><details class="trust-hash"><summary>Показать, если подтверждён</summary><code id="jury-final-hash">Не подтверждён в локальном submission packet</code></details></dd></div></dl>
-      <div class="final-download-row"><div><strong>Файл финального candidate · wells_schedule.inc</strong><p id="jury-final-download-note" role="status" aria-live="polite">Загрузка статуса локального submission packet…</p></div><a id="jury-final-download" class="jury-button primary is-disabled" aria-disabled="true">Финальная сетка недоступна в этой копии</a></div>
-      <p class="jury-footnote">Локальный endpoint остаётся fail-closed: ссылка появится только при совпадающих статусе SUBMISSION_APPROVED, candidate CANDIDATE_SAFE и SHA-256 в API. Историческая R1-сетка не используется как замена.</p>
+    <section class="trust-card"><div class="jury-section-head"><div><p class="jury-overline">ИДЕНТИЧНОСТЬ РЕЗУЛЬТАТА</p><h3>Кандидат организаторской оценки</h3></div><span class="jury-badge">CANDIDATE_SAFE</span></div>
+      <dl class="trust-identity"><div><dt>Команда</dt><dd>ROMASHKA_misis_guap_udgu_izhgtu</dd></div><div><dt>Трек / модель</dt><dd>Track 2 / Model Z</dd></div><div><dt>Результат OPM Flow</dt><dd>4 666,4 млн ₽ · организаторская оценка</dd></div><div><dt>Результат tNavigator</dt><dd>4 678,4 млн ₽ · организаторская оценка</dd></div><div><dt>Файл управляющей последовательности</dt><dd>wells_schedule.inc · локальный SHA-256 в этой UI-сборке не подтверждён</dd></div></dl>
+      <div class="final-download-row"><div><strong>Локальный файл управляющей последовательности</strong><p id="jury-final-download-note" role="status" aria-live="polite">Файл не встроен в текущую UI-сборку.</p></div><a id="jury-final-download" class="jury-button primary is-disabled" aria-disabled="true">Файл не встроен в UI-сборку</a></div>
+      <p class="jury-footnote">Скачивание закрыто, пока tracked manifest и fail-closed API одновременно не подтвердят статус, candidate identity и SHA-256. Локальные pre-submission replay не используются как замена.</p>
     </section>
-    <section class="trust-card simulator-validation" aria-labelledby="simulator-validation-title"><div class="jury-section-head"><div><p class="jury-overline">ОРГАНИЗАТОРСКАЯ ФИЗИЧЕСКАЯ ОЦЕНКА</p><h3 id="simulator-validation-title">Результат подтверждён в двух симуляторах</h3></div><span class="jury-badge accepted">2 / 2 RESULT SETS</span></div><ul class="simulator-checks"><li><span aria-hidden="true">✓</span><div><strong>OPM Flow</strong><small>CHDD 4 666,4 млн ₽ · результат организаторской оценки</small></div><b>РЕЗУЛЬТАТ ПОЛУЧЕН</b></li><li><span aria-hidden="true">✓</span><div><strong>tNavigator</strong><small>CHDD 4 678,4 млн ₽ · результат организаторской оценки</small></div><b>РЕЗУЛЬТАТ ПОЛУЧЕН</b></li></ul><p class="jury-footnote">Это опубликованные результаты организаторов, а не локальный повтор Strict OPM. Локальный per-metric статус ограничений остаётся UNKNOWN без соответствующих отчётов.</p></section>
+    <details class="local-replay-evidence"><summary>Локальная pre-submission проверка · не результат организаторов</summary><div class="local-replay-content"><p><strong>CANDIDATE_SAFE</strong>: симуляция Strict OPM на преобразованной входной модели завершилась (Flow 2026.04). Это отдельный local snapshot, не organizer-native оценка и не файл для сдачи из текущего репозитория. Завершение симуляции само по себе не означает, что пройдены все ограничения.</p><dl><div><dt>Локальный Official CHDD</dt><dd>4 544,521476 млн ₽</dd></div><div><dt>Идентификатор freeze</dt><dd>68fff03c2184c83cee5b165884046e4fd67704dd</dd></div><div><dt>SHA-256 schedule snapshot</dt><dd><code>7ec93189cdb22c2d4b3731492a4af9c4da60e6a82295bec07a448fc1108a8b9e</code></dd></div><div><dt>Период управления</dt><dd>01.01.2007 — 01.09.2025, 224 месяца; исторические управления не включены</dd></div><div><dt>Локальные результаты ограничений</dt><dd>Закачка 598,536 / 600; жидкость 447,382 / 600 м³/сут; <strong>producer BHP: HOLD — минимум 50,0 bara при требовании 50 атм = 50,6625 bara; прежняя проверка сравнила 50,0 с 50,0 без конверсии.</strong> Injector BHP: значение по local audit, требует пересверки единиц; FPR: минимум 109,512 bara при пороге 108 атм = 109,431 bara; ремонты 16/16.</dd></div></dl><p class="jury-footnote">Результаты взяты из local audit/manifest, не являются organizer validation. BHP gate не PASS до unit-aware пересчёта. Schedule не встроен в UI и отсюда не скачивается. Freeze SHA относится к численному снимку; эта ветка содержит только UI и UI tests.</p></div></details>
+     <section class="trust-card simulator-validation" aria-labelledby="simulator-validation-title"><div class="jury-section-head"><div><p class="jury-overline">ОРГАНИЗАТОРСКИЕ РЕЗУЛЬТАТЫ</p><h3 id="simulator-validation-title">Переданные результаты оценки двух симуляторов</h3></div><span class="jury-badge">По validation brief</span></div><ul class="simulator-checks"><li><span aria-hidden="true">OPM</span><div><strong>OPM Flow</strong><small>CHDD 4 666,4 млн ₽</small></div></li><li><span aria-hidden="true">tN</span><div><strong>tNavigator</strong><small>CHDD 4 678,4 млн ₽</small></div></li></ul><p class="jury-footnote">Эти значения переданы как organizer validation results; первичный result receipt не встроен в UI-сборку. Это не локальный Strict OPM replay. Per-metric локальные результаты указаны отдельно в раскрываемой pre-submission записи.</p></section>
     <section class="trust-card"><div class="jury-section-head"><div><p class="jury-overline">ЧЕСТНОЕ СРАВНЕНИЕ</p><h3>Результаты AIOS и классического решения</h3></div><span class="jury-unit">CHDD, млн ₽</span></div>
       <div class="trust-table-wrap"><table class="trust-table"><thead><tr><th>Управляющая последовательность</th><th>OPM Flow CHDD</th><th>tNavigator CHDD</th><th>Разница OPM ↔ tNavigator</th></tr></thead><tbody><tr><th>AIOS · CANDIDATE_SAFE</th><td>4 666,4</td><td>4 678,4</td><td>12,0 · 0,26%</td></tr><tr><th>Классическое решение</th><td>5 102,7</td><td>5 141,3</td><td>38,6 · 0,76%</td></tr></tbody></table></div>
-      <p class="jury-interpretation compact"><strong>Интерпретация:</strong> на данном validation case управляющая последовательность AIOS показала меньшее расхождение ЧДД между OPM Flow и tNavigator. Разница AIOS − классика составляет −436,3 млн ₽ (−8,55%) в OPM Flow и −462,9 млн ₽ (−9,00%) в tNavigator. Это не мера точности и не универсальное свойство; классическое решение имеет больший CHDD в обеих моделях.</p>
+      <p class="jury-interpretation compact"><strong>Интерпретация:</strong> классическое решение имеет больший CHDD в обеих моделях. Межсимуляторное расхождение AIOS меньше только в этом validation case; это не мера точности и не универсальное свойство.</p>
     </section>
-    <section class="trust-card"><div class="jury-section-head"><div><p class="jury-overline">ПЕРИМЕТР ПРОВЕРКИ</p><h3>Ограничения Model Z</h3></div><span class="jury-unknown">UNKNOWN · нет локального per-metric report</span></div><p class="jury-method-note">Кейс включает 103 скважины и 224 месячные точки в окне 01.01.2007–01.09.2025 [правая граница не включается]. Лимиты: закачка и добыча жидкости ≤600 м³/сут; компенсация 0,85–1,15 как предпочтительная цель по скользящему среднему за 3 месяца; среднее пластовое давление ≥108 атм; BHP добывающих ≥50 атм и нагнетательных ≤300 атм; обязательные ремонты, временные STOP/RESTART и разрешённые конверсии добывающая → нагнетательная. Каждый локальный per-metric статус остаётся UNKNOWN без соответствующего отчёта; общий финальный результат организаторов показан отдельно.</p></section>
-    <section class="trust-research-notice"><strong>О воспроизводимости</strong><span>Официальные организаторские CHDD здесь не смешиваются с локальными pre-final OPM replay. Локальный повтор Strict OPM в текущем Docker environment недоступен. PRE-FINAL записи R1/H14 находятся ниже, в свернутом исследовательском архиве.</span></section>
+    <section class="trust-card"><div class="jury-section-head"><div><p class="jury-overline">ПЕРИМЕТР КЕЙСА</p><h3>Ограничения Model Z</h3></div><span class="jury-unknown">Локальная per-metric проверка не загружена выше</span></div><p class="jury-method-note">Кейс включает 103 скважины и 224 месячные точки в окне 01.01.2007–01.09.2025 [правая граница не включается]. Лимиты: закачка и добыча жидкости ≤600 м³/сут; компенсация 0,85–1,15 как предпочтительная цель по скользящему среднему за 3 месяца; среднее пластовое давление ≥108 атм; BHP добывающих ≥50 атм и нагнетательных ≤300 атм; обязательные ремонты, временные STOP/RESTART и разрешённые конверсии добывающая → нагнетательная. Локальные gate values доступны в отдельной раскрываемой записи; их нельзя выдавать за organizer validation.</p></section>
+    <section class="trust-research-notice"><strong>Граница локального replay</strong><span>Organizer CHDD, локальный pre-submission replay и исторические R1/H14 записи показаны отдельно. Текущую доступность повторного Strict OPM смотрите в разделе «Среда»; отсутствие локального replay не меняет результат организаторов.</span></section>
     <button class="jury-text-button" data-action="go-runs">Перейти к отдельным запускам →</button>`;
   physical.append(physicalArchive);
 
@@ -955,17 +960,17 @@ init();
     target.tabIndex = -1;
     target.focus({preventScroll: true});
   });
-  const pageTitles = {overview:'Итоги организаторской оценки',optimize:'Демонстрационный запуск оптимизации',runs:'История запусков',physical:'Финальная валидация · Trust Center',setup:'Среда и готовность компонентов',technical:'Expert Mode · Технические детали'};
+  const pageTitles = {overview:'Организаторская оценка',optimize:'Новый screening run',runs:'История запусков',physical:'Организаторская валидация',setup:'Среда и готовность компонентов',technical:'Expert Mode · технические данные'};
   const applyPageTitle = () => {
     const view = location.hash.slice(1) || 'overview';
     if (byId('page-title')) byId('page-title').textContent = pageTitles[view] || pageTitles.overview;
     const subtitle = document.querySelector('.topbar .subtitle');
-    if (subtitle) subtitle.textContent = 'Официальные результаты AIOS 2026 Track 2 и прозрачная граница между прогнозом, физической проверкой и локальной готовностью.';
+      if (subtitle) subtitle.textContent = 'Результаты AIOS Track 2 и отдельные границы между organizer validation, локальным replay и прогнозным screening.';
   };
   const priorNav = window.nav;
   if (typeof priorNav === 'function') window.nav = function(view) { priorNav(view); applyPageTitle(); };
   applyPageTitle();
-  const navLabels = {overview:'Итог защиты',optimize:'Запуск',runs:'Запуски',physical:'Валидация',setup:'Среда',technical:'Expert Mode'};
+  const navLabels = {overview:'Итог',optimize:'Запуск',runs:'Запуски',physical:'Валидация',setup:'Среда',technical:'Expert Mode'};
   document.querySelectorAll('.nav-link[data-view]').forEach(button => {
     const label = button.querySelector('span:last-child');
     if (label && navLabels[button.dataset.view]) label.textContent = navLabels[button.dataset.view];
@@ -977,10 +982,11 @@ init();
       previousStatus(payload);
       const release = byId('sidebar-release');
       const releaseDetail = byId('sidebar-release-detail');
-      if (release) release.textContent = 'Финалист · 3-е место';
-      if (releaseDetail) releaseDetail.textContent = 'Организаторские результаты: OPM Flow и tNavigator.';
-      if (byId('app-state')) byId('app-state').textContent = 'Финалист · Track 2';
-      if (byId('app-state-detail')) byId('app-state-detail').textContent = '3-е место · официальная оценка OPM Flow и tNavigator.';
+      if (release) release.textContent = 'Организаторская оценка';
+      if (releaseDetail) releaseDetail.textContent = 'Результаты Model Z отделены от runtime readiness.';
+      if (byId('app-status-pill')) byId('app-status-pill').textContent = payload?.flags?.experiment_ui_ready===true?'UI/API доступен':'Проверка среды';
+      if (byId('app-state')) byId('app-state').textContent = payload?.flags?.experiment_ui_ready===true?'Интерфейс доступен':'Проверка интерфейса';
+      if (byId('app-state-detail')) byId('app-state-detail').textContent = 'Состояние приложения не является оценкой кандидата.';
       const hash = byId('jury-final-hash');
       const link = byId('jury-final-download');
       const note = byId('jury-final-download-note');
@@ -996,13 +1002,13 @@ init();
         const checkId = ++finalDownloadCheck;
         const disableDownload = (message) => {
           link.removeAttribute('href');
-          link.textContent = 'Финальная сетка недоступна в этой копии';
+          link.textContent = 'Файл не встроен в UI-сборку';
           link.classList.add('is-disabled');
           link.setAttribute('aria-disabled', 'true');
           note.textContent = message;
         };
         if (!safe) {
-          disableDownload('Локальный manifest сейчас указывает на pre-final R1 и не подтверждает CANDIDATE_SAFE; кнопка скачивания отключена.');
+           disableDownload('Локальная UI-сборка не подтвердила полный manifest + API binding для файла; скачивание закрыто.');
         } else if (link.dataset.verifiedSha === sha) {
           if (hash) hash.textContent = sha;
           link.href = '/api/final-submission/schedule';
@@ -1059,21 +1065,21 @@ init();
         || payload?.candidate_state === 'PHYSICAL_VERIFIED';
       const tier = byId('result-tier');
       const download = byId('download');
-      if (tier) tier.textContent = official ? 'ORGANIZER VALIDATED' : verified ? 'PHYSICAL VERIFIED' : 'PREDICTED / SURROGATE';
+      if (tier) tier.textContent = official ? 'РЕЗУЛЬТАТ ОРГАНИЗАТОРОВ' : verified ? 'ЛОКАЛЬНАЯ ФИЗИЧЕСКАЯ ПРОВЕРКА' : 'ПРОГНОЗ · SURROGATE';
       if (download) download.textContent = 'Скачать wells_schedule.inc этого запуска';
       const panel = byId('result-panel');
       if (panel && !byId('jury-predicted-download-note')) {
         const note = document.createElement('p');
         note.id = 'jury-predicted-download-note';
         note.className = 'jury-run-note';
-        note.textContent = 'Это schedule конкретного predicted run. Он не является current physical submission candidate.';
+        note.textContent = 'Это schedule конкретного predicted run. Он не является текущей физической заявкой и не содержит organizer replay.';
         panel.querySelector('.result-hero')?.insertAdjacentElement('afterend', note);
       }
       const compare = document.querySelector('#view-runs .compare-card.physical');
       if (compare) {
         compare.classList.remove('physical');
         compare.classList.add('official-context');
-        compare.innerHTML = '<h3>Отдельная организаторская оценка</h3><p>Финальные CHDD AIOS: OPM Flow 4 666,4 млн ₽ · tNavigator 4 678,4 млн ₽. Это не значение выбранного run.</p>';
+        compare.innerHTML = '<h3>Отдельная организаторская оценка</h3><p>CHDD AIOS: OPM Flow 4 666,4 млн ₽ · tNavigator 4 678,4 млн ₽. Это не значение выбранного запуска.</p>';
       }
     };
   }
@@ -1081,7 +1087,10 @@ init();
   const optimize = byId('view-optimize');
   if (optimize) {
     const explanation = byId('predicted-physical-explanation');
-    if (explanation) explanation.textContent = 'Обычный запуск выполняет MAS + численную оптимизацию на surrogate и формирует прогнозный результат. Он не заменяет current physical incumbent без отдельного Strict OPM replay.';
+    if (explanation) explanation.textContent = 'Обычный запуск выполняет MAS и численную оптимизацию на surrogate и формирует прогноз. Он не выполняет Strict OPM replay и не заменяет результат отдельной физической проверки.';
+    const optimizeTitle=optimize.querySelector('.view-head h2');if(optimizeTitle)optimizeTitle.textContent='Новый screening run';
+    const formTitle=byId('form-title');if(formTitle)formTitle.textContent='Настройка screening run';
+    const runButton=byId('run');if(runButton)runButton.textContent='▷ Новый screening run';
     const presets = optimize.querySelectorAll('[data-preset-card]');
     presets.forEach(card => card.setAttribute('aria-pressed', String(card.classList.contains('selected'))));
     document.addEventListener('click', event => {
@@ -1096,7 +1105,7 @@ init();
     mas?.querySelector('option[value="false"]')?.replaceChildren('MAS OFF · deterministic typed plan');
     mas?.querySelector('option[value="true"]')?.replaceChildren('MAS ON · agent-assisted typed SearchPlan');
     const masHelp = byId('mas-capability');
-    if (masHelp) masHelp.textContent = 'MAS ON: live LLM-агенты через Polza при настроенном API; иначе offline/typed MAS. MAS OFF: детерминированный план без агентов. В обоих режимах numerical optimizer выбирает управляющие воздействия.';
+    if (masHelp) masHelp.textContent = 'MAS ON: live LLM-агенты через Polza при настроенном API; иначе offline/typed MAS. MAS OFF: детерминированный план без агентов. В обоих режимах численный optimizer выбирает управляющие воздействия.';
     const advanced = optimize.querySelector('details.advanced');
     if (advanced) {
       advanced.open = false;
@@ -1109,9 +1118,9 @@ init();
   if (oldFinalLink) {
     oldFinalLink.removeAttribute('href');
     oldFinalLink.setAttribute('aria-disabled', 'true');
-    oldFinalLink.textContent = 'Локальная финальная сетка недоступна';
+    oldFinalLink.textContent = 'Файл не встроен в текущую UI-сборку';
     const note = oldFinalLink.closest('.physical-download-card')?.querySelector('.download-note');
-    if (note) note.textContent = 'Старый локальный submission packet не подтверждает финальный candidate; endpoint остаётся fail-closed.';
+    if (note) note.textContent = 'Архивная ссылка отключена; final-submission endpoint остаётся fail-closed.';
   }
 
   const setup = byId('view-setup');
@@ -1131,6 +1140,10 @@ init();
   }
   const setupHeading = setup?.querySelector('.view-head h2');
   if (setupHeading) setupHeading.textContent = 'Среда и готовность компонентов';
+  const optimizeHeading = byId('view-optimize')?.querySelector('.view-head h2');
+  if (optimizeHeading) optimizeHeading.textContent = 'Новый screening run';
+  const runButton = byId('run');
+  if (runButton) runButton.textContent = '▷  Запустить screening run';
   const technical = byId('view-technical');
   if (technical) {
     const heading = technical.querySelector('.view-head');
@@ -1140,13 +1153,15 @@ init();
       label.textContent = 'EXPERT MODE';
       heading.querySelector('.top-tags')?.replaceChildren(label);
     }
+    const empty=byId('technical-empty');
+    if(empty)empty.innerHTML='<div class="expert-empty-copy"><p class="jury-overline">EXPERT MODE</p><h3>Выберите завершённый запуск</h3><p>После выбора отчёта здесь доступны:</p><ul><li>MAS trace и typed planner intents</li><li>ранжирование кандидатов</li><li>диагностика численного optimizer</li><li>Official CHDD decomposition</li><li>provenance и raw JSON</li></ul><button type="button" class="jury-button secondary" data-action="go-runs">Перейти к истории запусков →</button></div>';
   }
 
   const runFilters = document.createElement('div');
   runFilters.id = 'jury-run-filters';
   runFilters.className = 'jury-run-filters';
   runFilters.setAttribute('aria-label', 'Фильтр уровня подтверждения запусков');
-  runFilters.innerHTML = '<span>Уровень evidence</span><button type="button" data-run-filter="all" aria-pressed="true">Все</button><button type="button" data-run-filter="official">Организаторские / physical</button><button type="button" data-run-filter="predicted">Predicted / surrogate</button><button type="button" data-run-filter="research">Research</button><button type="button" data-run-filter="failed">Failed</button><span class="run-sort-note">Сортировка: evidence → свежие</span>';
+  runFilters.innerHTML = '<span>Уровень подтверждения</span><button type="button" data-run-filter="all" aria-pressed="true">Все</button><button type="button" data-run-filter="official">Организаторские / physical</button><button type="button" data-run-filter="predicted">Прогноз / surrogate</button><button type="button" data-run-filter="research">История исследований</button><button type="button" data-run-filter="failed">Ошибка без результата</button><span class="run-sort-note">Сначала уровень evidence, затем свежие</span>';
   const historyHeading = document.querySelector('#view-runs > .section-title');
   historyHeading?.insertAdjacentElement('afterend', runFilters);
   const classifyRun = (card) => {
@@ -1235,8 +1250,16 @@ init();
 
   const polishStyle = document.createElement('style');
   polishStyle.textContent = `
-    .jury-hero,.trust-hero{background:#123b52;border:1px solid #28556a;border-left:5px solid #15978d;box-shadow:none}
-    .jury-bar-track i{background:#148f86}.jury-bar-track i.classic-bar{background:#8299ad}
+    .jury-hero,.trust-hero{background:#123b52;border:1px solid #28556a;border-left:5px solid #387fa0;box-shadow:none}
+    .jury-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.jury-bar-track i{background:#347fa0}.jury-bar-track i.classic-bar{background:#8293a4}
+    .jury-rank{justify-self:end;padding:11px 13px;background:rgba(255,255,255,.045);border-color:rgba(225,247,250,.15)}.jury-rank strong{font-size:36px;color:#d4e5ec}.jury-rank strong span{font-size:16px;color:#d4e5ec}
+    .jury-interpretation{border-left-color:#4c86a4;background:#edf3f7;color:#3d566b}.interpretation-icon{background:#dce8ef;color:#345c75}
+    .jury-kpi.accent{border-top-color:#7891a4}.jury-kpi.accent strong{color:#244e68}
+    .jury-unknown,.unknown-state{border-color:#d9e2e9;background:#f2f5f7;color:#586c7a}.jury-unknown{border:1px solid #d9e2e9}.unknown-state{font-size:11px}
+    .jury-pipeline small,.jury-constraint-grid article>small{font-size:11px;line-height:1.45}
+    .trust-results article{border-top-color:#587d96}.trust-results article>b,.simulator-checks li>b{color:#435d70}.simulator-checks li{border-color:#d9e2e9;background:#f7f9fb}.simulator-checks li>span{background:#e6edf2;color:#3e596d}
+    .jury-method-details,.local-replay-evidence{margin:12px 0;border:1px solid var(--jury-line);border-radius:10px;background:#fff;color:#40586c}.jury-method-details>summary,.local-replay-evidence>summary{padding:13px 16px;cursor:pointer;font-size:12px;font-weight:800;color:#31556e}.jury-method-details>div,.local-replay-content{padding:0 16px 14px;font-size:12px;line-height:1.55}.jury-method-details p{margin:8px 0}.local-replay-content dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.local-replay-content dl>div{min-width:0;padding:10px;border-radius:7px;background:#f3f6f8}.local-replay-content dt{font-size:10px;color:#62758b}.local-replay-content dd{margin:4px 0 0;font-size:11px;font-weight:700;overflow-wrap:anywhere}.local-replay-content code{overflow-wrap:anywhere;font-size:10px}.local-replay-content .jury-footnote{margin-bottom:0}
+    .physical-reference-card{display:block;margin:8px 0 0;padding:0;border:1px solid #d9e2e9;background:#f7f9fb;box-shadow:none}.physical-reference-card>summary{padding:12px 15px;cursor:pointer;font-size:12px;font-weight:800;color:#445f72}.physical-reference-content{display:grid;gap:12px;padding:0 15px 15px}.physical-reference-content h3{margin:2px 0 4px;font-size:15px}.physical-reference-content .kicker{font-size:10px}.physical-reference-content .reference-grid{margin:0}.physical-reference-disclaimer{margin:0;color:#5e7180;font-size:11px;line-height:1.45}.phase1-reference-result{margin:12px 0;padding:0;background:#f7f9fb}.phase1-reference-result>summary{padding:12px 15px;cursor:pointer;font-size:12px;font-weight:800;color:#445f72}.phase1-reference-body{padding:0 15px 15px}.expert-empty-copy h3{margin:0 0 7px;font-size:19px}.expert-empty-copy p{margin:0 0 8px;color:var(--jury-muted);font-size:12px}.expert-empty-copy ul{margin:8px 0 14px;padding-left:20px;color:#42596d;font-size:12px;line-height:1.7}.check-mark.info{background:#eaf0f4;color:#546c7e}.jury-method-card{font-size:12px;line-height:1.55}.trust-identity dd{font-size:12px}
     .jury-quick-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
     .jury-quick-nav button{min-height:37px;padding:8px 11px;border:1px solid #6b8997;border-radius:7px;background:#1c4b60;color:#f2fbff;font-size:11px;font-weight:800}
     .jury-quick-nav button:hover{background:#276276}
@@ -1251,8 +1274,10 @@ init();
     .trust-hash code{display:block;margin-top:6px;overflow-wrap:anywhere;font-size:10px;font-weight:500}
     .run-sort-note{margin-left:auto;color:var(--jury-muted);font-size:10px}
     [data-scroll-target]:focus-visible{outline:3px solid #63cdbd;outline-offset:3px}
-    @media(max-width:780px){.simulator-checks{grid-template-columns:1fr}.run-sort-note{flex-basis:100%;margin-left:0}}
-    @media(max-width:520px){.jury-quick-nav{display:grid;grid-template-columns:1fr}.jury-quick-nav button{width:100%}.simulator-checks li{grid-template-columns:28px minmax(0,1fr)}.simulator-checks li>b{grid-column:2;text-align:left}.jury-method-card{padding:14px}}
+    .trust-research-notice{border-left-color:#7393a7;background:#f0f5f8;color:#445f72}
+    @media(max-width:1120px){.jury-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:780px){.jury-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.jury-rank{justify-self:start}.simulator-checks{grid-template-columns:1fr}.run-sort-note{flex-basis:100%;margin-left:0}.local-replay-content dl{grid-template-columns:1fr}}
+    @media(max-width:520px){.jury-kpis{grid-template-columns:1fr}.jury-quick-nav{display:grid;grid-template-columns:1fr}.jury-quick-nav button{width:100%}.simulator-checks li{grid-template-columns:28px minmax(0,1fr)}.simulator-checks li>b{grid-column:2;text-align:left}.jury-method-card{padding:14px}}
   `;
   document.head.append(polishStyle);
 

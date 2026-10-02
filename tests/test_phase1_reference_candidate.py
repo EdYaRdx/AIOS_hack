@@ -95,12 +95,13 @@ def test_reference_is_injected_without_challenger_budget_or_promotion(tmp_path: 
 def test_ui_and_api_expose_score_separation_and_promotion_gate() -> None:
     html = _html().decode("utf-8")
 
-    assert "Current predicted winner" in html
-    assert "Current verified physical incumbent" in html
+    assert "Predicted winner ЧДД" in html
+    assert "Историческая локальная Strict OPM запись · PRE-FINAL" in html
+    assert "Сохранённая локальная физическая проверка · PRE-FINAL / RESEARCH · не финальная заявка" in html
     assert "predicted_score" in html
     assert "verified_physical_score" in html
     assert "PHYSICAL_VERIFIED" in html
-    assert "AUTOMATIC PROMOTION: OFF" in html
+    assert "Автоматического повышения статуса нет" in html
     assert "/api/physical-incumbent" in html or "verified_physical_incumbent" in html
 
     client = TestClient(create_app(repo_root=ROOT))
